@@ -3,8 +3,13 @@ import assert from "node:assert/strict";
 import { makeBundle } from "./helpers.mjs";
 import {
   META_SORT_KEYS,
+  MOMENTUM_WR_BADGE_PP,
+  MOMENTUM_BAN_BADGE_PP,
+  heroRankStats,
+  heroMomentum,
   metaRows,
   filterAndSortMetaHeroes,
+  metaMovers,
 } from "../js/meta.js";
 
 const close = (actual, expected, eps = 1e-9) =>
@@ -152,6 +157,8 @@ test("metaRows exposes presence, pro stats, CC and shape fields", () => {
     "winRate",
     "pickRate",
     "banRate",
+    "wrDeltaPp",
+    "banDeltaPp",
     "proWinRate",
     "proPickRate",
     "proBanRate",
@@ -284,4 +291,54 @@ test("meta search understands nicknames and keeps substring matches", () => {
   assert.ok(bySub.includes(bundle.heroes[1].id));
   const byTypo = filterAndSortMetaHeroes(bundle, { search: "yi sun shni" }).map((h) => h.id);
   assert.ok(byTypo.includes(bundle.heroes[0].id));
+});
+
+test("metaRows, sorting and metaMovers switch by rankTier and handle legacy bundles", () => {
+  assert.equal(MOMENTUM_WR_BADGE_PP, 0.75);
+  assert.equal(MOMENTUM_BAN_BADGE_PP, 3.0);
+
+  const bundle = metaFixture();
+  // Legacy hero (no rankStats / momentum) falls back cleanly
+  const legacyStats = heroRankStats(bundle.heroes[0], "glory");
+  close(legacyStats.winRate, 0.55);
+  assert.deepEqual(heroMomentum(bundle.heroes[0], "glory"), {
+    wrDeltaPp: null,
+    banDeltaPp: null,
+    pickDeltaPp: null,
+  });
+
+  // Add rankStats & momentum to subset of heroes
+  bundle.heroes[0].rankStats = {
+    glory: { winRate: 0.44, pickRate: 0.01, banRate: 0.02 },
+    mythic: { winRate: 0.55, pickRate: 0.1, banRate: 0.2 },
+  };
+  bundle.heroes[0].momentum = {
+    glory: { wrDeltaPp: -1.5, banDeltaPp: -4.0, pickDeltaPp: -0.2 },
+  };
+  bundle.heroes[1].rankStats = {
+    glory: { winRate: 0.61, pickRate: 0.03, banRate: 0.65 },
+  };
+  bundle.heroes[1].momentum = {
+    glory: { wrDeltaPp: 2.1, banDeltaPp: 5.5, pickDeltaPp: 0.4 },
+  };
+  bundle.heroes[2].momentum = {
+    glory: { wrDeltaPp: 0.9, banDeltaPp: 1.2, pickDeltaPp: 0.1 },
+  };
+
+  // Glory WR sort puts Bravo (61%) at top and Alpha (44%) at bottom
+  const gloryWr = ids(filterAndSortMetaHeroes(bundle, { rankTier: "glory", sortKey: "winRate", sortDir: "desc" }));
+  assert.equal(gloryWr[0], "Bravo");
+  assert.equal(gloryWr[gloryWr.length - 1], "Alpha");
+
+  // wrDeltaPp sort keeps null deltas last in both directions
+  const descDelta = ids(filterAndSortMetaHeroes(bundle, { rankTier: "glory", sortKey: "wrDeltaPp", sortDir: "desc" }));
+  assert.deepEqual(descDelta.slice(0, 3), ["Bravo", "Charlie", "Alpha"]);
+  const ascDelta = ids(filterAndSortMetaHeroes(bundle, { rankTier: "glory", sortKey: "wrDeltaPp", sortDir: "asc" }));
+  assert.deepEqual(ascDelta.slice(0, 3), ["Alpha", "Charlie", "Bravo"]);
+
+  // metaMovers returns rising WR, falling WR, rising Ban capped at limit
+  const movers = metaMovers(bundle, "glory", 2);
+  assert.deepEqual(movers.risingWr.map((m) => m.hero.name), ["Bravo", "Charlie"]);
+  assert.deepEqual(movers.fallingWr.map((m) => m.hero.name), ["Alpha"]);
+  assert.deepEqual(movers.risingBan.map((m) => m.hero.name), ["Bravo", "Charlie"]);
 });
