@@ -96,6 +96,7 @@ npm run benchmark   # real-bundle optimizer latency check (includes the empty-bo
 | `npm run data:build` | Validates the external source manifest, parses the historical Liquipedia dataset and the MPL ID S18 tables, catalogs the Rone OpenAPI surface, and writes `data/processed/external_data_summary.json` plus the historical/scraped datasets. |
 | `npm run data:rones` | Fetches unused public Rone Arena hero/academy/esports endpoints into `data/raw/` (cached; no app bundle change) and writes a compact `rone_extras_summary.json`. |
 | `npm run data:tournaments` | Indexes all Liquipedia S/A/B/C tournament pages through the MediaWiki API into `data/external/liquipedia_tournament_catalog.json` (does not scrape every page's drafts). |
+| `npm run data:train-history` | Reproduces the combined historical+current model experiment (not the shipped app model) and writes `data/processed/model_historical_experiment.json`. |
 | `npm run data:liquipedia` | Scrapes current S-Tier tournament stage wikitext through the Liquipedia MediaWiki API (serialized, ≥3 second gap) into `data/external/liquipedia_s_tier_2025_2026_games.csv`; rerun `data:build` afterwards. |
 
 `py` is only used to create the virtual environment. `npm run refresh` / `npm run train` invoke `.venv\Scripts\python` because system `py` does not have the project dependencies.
@@ -104,7 +105,7 @@ npm run benchmark   # real-bundle optimizer latency check (includes the empty-bo
 
 ## Data
 
-Two sources feed the app:
+The delivered app is fed by two live sources; the data-expansion layer adds the historical/pro/static datasets below:
 
 | Data | Source / endpoint | Used for |
 | --- | --- | --- |

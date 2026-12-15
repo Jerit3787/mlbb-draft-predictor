@@ -11,6 +11,7 @@
     "data:build": ".venv\\Scripts\\python -m pipeline.external_data",
     "data:rones": ".venv\\Scripts\\python -m pipeline.rone_expand",
     "data:liquipedia": ".venv\\Scripts\\python -m pipeline.liquipedia_scrape",
-    "data:tournaments": ".venv\\Scripts\\python -m pipeline.liquipedia_catalog"
+    "data:tournaments": ".venv\\Scripts\\python -m pipeline.liquipedia_catalog",
+    "data:train-history": ".venv\\Scripts\\python -m pipeline.train_historical"
   }
 }

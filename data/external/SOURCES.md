@@ -60,8 +60,16 @@
 - **Version:** 1.9.12
 - **Retrieved:** 2026-12-15
 - **Scale:** 93 paths / 94 operations: 88 GET + 6 POST; 79 public GET operations; 12 currently consumed by this app.
-- **Use:** the generated `data/processed/rone_endpoint_catalog.json` records every operation, auth requirement, tags and whether the app consumes it. Authenticated `/api/user/*` operations require a bearer token and are not fetched.
+- **Use:** the generated `data/processed/rone_endpoint_catalog.json` records every operation, auth requirement, tags and whether the app consumes it. Authenticated `/api/user/*` operations require a bearer token and are not fetched. `npm run data:rones` additionally caches unused public hero/academy analytics and esports endpoints, including rank snapshots for epic/legend/mythic/honor/glory across 1/3/7/15/30-day windows; raw responses stay under git-ignored `data/raw/` and a compact summary is written to `data/processed/rone_extras_summary.json`.
 - **Attribution:** Data from Rone Arena API (https://arena.rone.dev). Game data © Moonton. Not affiliated with Moonton.
+
+## `liquipedia_tournament_catalog.json` (complete tournament index)
+
+- **Source:** Liquipedia Mobile Legends MediaWiki API categories: S-Tier, A-Tier, B-Tier, C-Tier.
+- **License:** CC BY-SA 3.0.
+- **Retrieved:** 2026-12-15.
+- **Scale:** 1,504 unique tournament pages — S 53, A 306, B 617, C 528. Includes title and tier; this is the index for future stage-level scraping, not a claim that every page contains complete draft data.
+- **Generator:** `python -m pipeline.liquipedia_catalog` (`npm run data:tournaments`).
 
 ## `liquipedia_s_tier_2025_2026_games.csv` (own Liquipedia scrape)
 

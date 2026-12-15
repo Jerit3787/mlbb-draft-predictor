@@ -32,6 +32,7 @@ Last updated: 2026-12-15.
 - Official Moonton live telemetry, in-game account match history and real-time professional feeds are not public.
 - Rone `/api/user/*` needs a bearer token; no account is used here.
 - Kaggle/Apify datasets that require login or payment are not used; only public GitHub mirrors and the public Liquipedia MediaWiki API are ingested.
+- The MLBB Almanac historical archive has useful patch/balance tables but no explicit data license in its repository; it is referenced as a discovery lead, not vendored without a clear license.
 - Liquipedia wikitext varies by event. Unfinished maps, incomplete drafts and ambiguous sides are skipped; the supplemental scrape is intentionally separate from the main MPL training CSV until overlap/era effects are evaluated.
 - Historical tournament data contains older patches and formats; it is stored as a separate dataset, not silently mixed into the current app training file. A combined historical+current training experiment (13,611 historical + 1,607 current = 15,218 games, 6,477 series) is recorded in `data/processed/model_historical_experiment.json`: calibrated CV log loss 0.6888 for draft-only and 0.6393 for Elo+draft; it is evidence for future model work, not the shipped model.
 
@@ -40,4 +41,5 @@ Last updated: 2026-12-15.
 - `npm run data:build` validates every file hash and rebuilds the historical/MPL/static/catalog artifacts.
 - `npm run data:rones` records endpoint counts and failures in `rone_extra_fetch_summary.json`.
 - `npm run data:liquipedia` records per-tournament game counts and errors in the scrape summary.
+- `npm run data:train-history` reproduces the historical+current model experiment.
 - `python -m unittest discover -s pipeline\tests` covers the historical and scraped loaders, source manifest, MPL table counts and Rone catalog. Node tests cover the app/engine behavior independently.

@@ -374,6 +374,23 @@ DEFAULT_TOURNAMENTS = [
     "NACT/2025/Spring",
     "Copa da Freya",
     "SILAB: Road to MWI",
+    # Regional MPL seasons in the gap between the historical consolidation
+    # (through April 2024) and the current S16-S18 training CSV.
+    "MPL/Philippines/Season 13",
+    "MPL/Philippines/Season 14",
+    "MPL/Philippines/Season 15",
+    "MPL/Indonesia/Season 13",
+    "MPL/Indonesia/Season 14",
+    "MPL/Indonesia/Season 15",
+    "MPL/Malaysia/Season 13",
+    "MPL/Malaysia/Season 14",
+    "MPL/Malaysia/Season 15",
+    "MPL/Singapore/Season 10",
+    "MPL/Singapore/Season 11",
+    "MPL/Singapore/Season 12",
+    "MPL/Cambodia/Season 9",
+    "MPL/Cambodia/Season 10",
+    "MPL/Cambodia/Season 11",
 ]
 
 
