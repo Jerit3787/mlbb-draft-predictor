@@ -469,6 +469,71 @@ class FitTests(unittest.TestCase):
         p_ba = float(sigmoid_array(z_ba / temperature))
         self.assertAlmostEqual(p_ab + p_ba, 1.0, places=12)
 
+    def test_fit_model_with_offset_and_sample_weight(self):
+        from pipeline.train_model import fit_model, predict_logit
+
+        rng = np.random.default_rng(19)
+        hero_count = 4
+        other_count = 7
+        n = 200
+        X = rng.normal(0, 1, (n, hero_count + other_count))
+        offset = rng.normal(0, 0.8, n)
+        true_w = rng.normal(0, 0.7, hero_count + other_count)
+        y = (offset + X @ true_w > 0).astype(float)
+        sw = rng.uniform(0.3, 1.0, n)
+        prior = np.zeros(hero_count)
+        fitted = fit_model(
+            X,
+            y,
+            prior,
+            hero_count=hero_count,
+            gamma=0.0,
+            l2_hero=0.05,
+            l2_other=0.05,
+            offset=offset,
+            sample_weight=sw,
+        )
+        z = offset + predict_logit(fitted, X, hero_count)
+        self.assertGreater(float(np.mean((z > 0) == y)), 0.85)
+        self.assertTrue(np.all(np.isfinite(fitted["wHero"])))
+        self.assertTrue(np.all(np.isfinite(fitted["wOther"])))
+
+    def test_fit_residual_temperature_recovers_scale(self):
+        from scipy.special import expit
+
+        from pipeline.train_model import fit_residual_temperature
+
+        rng = np.random.default_rng(29)
+        base_logit = rng.normal(0, 0.7, 4000)
+        draft_logit = rng.normal(0, 0.4, 4000)
+        y = rng.binomial(1, expit(base_logit + 2.5 * draft_logit)).astype(float)
+        temp = fit_residual_temperature(base_logit, draft_logit, y)
+        self.assertAlmostEqual(temp, 0.4, delta=0.1)
+
+    def test_apply_unseen_hero_fallback_handles_unseen_and_zero_variance(self):
+        from pipeline.train_model import apply_unseen_hero_fallback
+
+        w_hero = np.array([0.04, -0.02, 0.02, 0.0, 0.0])
+        prior = np.array([0.10, -0.05, 0.05, 0.08, -0.04])
+        pick_counts = np.array([10, 8, 5, 0, 0])
+        adjusted, scale, unseen = apply_unseen_hero_fallback(
+            w_hero, prior, pick_counts, gamma=0.0
+        )
+        self.assertEqual(unseen, 2)
+        self.assertGreater(scale, 0.0)
+        self.assertLessEqual(scale, 1.0)
+        self.assertAlmostEqual(float(adjusted[0]), 0.04, places=12)
+        self.assertAlmostEqual(float(adjusted[3]), scale * 0.08, places=12)
+        self.assertAlmostEqual(float(adjusted[4]), scale * -0.04, places=12)
+
+        # Zero variance in prior or seen weights yields finite scale=0.0 without NaN.
+        zero_adj, zero_scale, zero_unseen = apply_unseen_hero_fallback(
+            np.zeros(5), np.zeros(5), pick_counts, gamma=0.0
+        )
+        self.assertEqual(zero_unseen, 2)
+        self.assertEqual(zero_scale, 0.0)
+        self.assertTrue(np.all(np.isfinite(zero_adj)))
+
 
 class TemperatureAndMetricTests(unittest.TestCase):
     def test_temperature_positive_and_improves_or_preserves_calibration(self):
@@ -534,38 +599,53 @@ class VariantSelectionTests(unittest.TestCase):
         y = np.array([1.0, 0.0])
         folds = np.array([0, 1])
         prior = np.zeros(2)
-        z_by_gamma = {0.5: np.array([1.0, -1.0]), 1.0: np.array([0.5, -0.5])}
+        elo_diff = np.array([0.2, -0.2])
+        dates = ["2026-08-01", "2026-08-02"]
+        z_by_gamma = {0.25: np.array([1.0, -1.0]), 1.0: np.array([0.5, -0.5])}
         temperatures = {1.0: 4.0, 0.5: 1.0}
         original_oof = tm._oof_logits
-        original_temperature = tm.fit_temperature
+        original_res_temp = tm.fit_residual_temperature
+        original_temp = tm.fit_temperature
 
-        def fake_oof(X, labels, split, priors, hero_count, gamma, l2_hero, l2_other, *, hero_only=False):
-            return z_by_gamma[gamma].copy()
+        def fake_oof(
+            X, labels, split, priors, hero_count, gamma, l2_hero, l2_other,
+            *, elo_diff=None, sample_weight=None, hero_only=False,
+        ):
+            return np.zeros_like(labels), z_by_gamma[gamma].copy()
 
-        def fake_temperature(z, labels):
+        def fake_res_temp(base_z, draft_z, labels):
+            return temperatures[float(draft_z[0])]
+
+        def fake_temp(z, labels):
             return temperatures[float(z[0])]
 
         tm._oof_logits = fake_oof
-        tm.fit_temperature = fake_temperature
+        tm.fit_residual_temperature = fake_res_temp
+        tm.fit_temperature = fake_temp
         try:
             result = tm._tune_variant(
-                np.zeros((2, 10)),
+                np.zeros((2, 9)),
                 y,
                 folds,
                 prior,
                 2,
+                elo_diff=elo_diff,
+                dates=dates,
                 hero_only=False,
-                grid=[(0.5, 0.3, 1.0), (1.0, 1.0, 1.0)],
+                grid=[(0.25, 0.3, 1.0, None), (1.0, 1.0, 1.0, None)],
             )
         finally:
             tm._oof_logits = original_oof
-            tm.fit_temperature = original_temperature
+            tm.fit_residual_temperature = original_res_temp
+            tm.fit_temperature = original_temp
 
-        # Raw OOF loss favors gamma=0.5 ([1,-1]), but after temperature scaling
-        # (T=4 vs T=1) the calibrated loss favors gamma=1.0.
         self.assertEqual(result["gamma"], 1.0)
-        self.assertEqual(result["temperature"], 1.0)
-        self.assertAlmostEqual(result["metrics"]["logLoss"], math.log(1.0 + math.exp(-0.5)), places=9)
+        self.assertEqual(result["eloDraftTemperature"], 1.0)
+        self.assertAlmostEqual(
+            result["eloPlusDraftMetrics"]["logLoss"],
+            math.log(1.0 + math.exp(-0.5)),
+            places=9,
+        )
 
 
 class EndToEndTrainingTests(unittest.TestCase):
@@ -586,17 +666,29 @@ class EndToEndTrainingTests(unittest.TestCase):
         strengths = rng.normal(0, 0.9, 12)
         games = []
         per_series = n_games // n_series
+        teams = ["team_a", "team_b", "team_c", "team_d", "team_e", "team_f"]
+        team_skill = {t: (i - 2.5) * 0.4 for i, t in enumerate(teams)}
         for s in range(n_series):
+            bt = teams[s % len(teams)]
+            rt = teams[(s + 1 + s // len(teams)) % len(teams)]
             for g in range(per_series):
                 perm = rng.permutation(12)
                 a_idx, b_idx = list(perm[:5]), list(perm[5:10])
-                latent = strengths[a_idx].sum() - strengths[b_idx].sum() + rng.normal(0, 0.6)
+                latent = (
+                    team_skill[bt]
+                    - team_skill[rt]
+                    + strengths[a_idx].sum()
+                    - strengths[b_idx].sum()
+                    + rng.normal(0, 0.6)
+                )
                 winner = 1 if latent > 0 else 0
                 games.append(
                     {
                         "game_id": f"ph:s{s:02d}:{g + 1}",
                         "series_id": f"ph:s{s:02d}",
                         "date": f"2026-{1 + s // 4:02d}-{1 + (s % 4) * 7:02d}",
+                        "blue_team": bt,
+                        "red_team": rt,
                         "blue_heroes": [heroes[i]["name"] for i in a_idx],
                         "red_heroes": [heroes[i]["name"] for i in b_idx],
                         "blue_win": winner,
@@ -629,38 +721,54 @@ class EndToEndTrainingTests(unittest.TestCase):
                     "nSeries",
                     "modelKind",
                     "cv",
+                    "cvEloPlusDraft",
                     "variants",
                     "baselines",
                     "chronological",
                     "calibration",
                     "selected",
                     "temperature",
+                    "eloDraftTemperature",
+                    "unseenHeroFallback",
+                    "rankedLens",
                     "heroCoverage",
                     "blueWinRate",
                 },
             )
             self.assertEqual(set(on_disk_metrics["variants"]), {"full", "tunedHeroOnly"})
             for name, block in on_disk_metrics["variants"].items():
-                self.assertEqual(set(block), {"logLoss", "brier", "accuracy", "n"})
-                self.assertEqual(block["n"], 60)
-            self.assertEqual(set(on_disk_metrics["baselines"]), {"constant50", "metaOnly", "heroOnly"})
+                self.assertEqual(set(block), {"eloPlusDraft", "draftOnly"})
+                for sub in block.values():
+                    self.assertEqual(set(sub), {"logLoss", "brier", "accuracy", "n"})
+                    self.assertEqual(sub["n"], 60)
+            self.assertEqual(
+                set(on_disk_metrics["baselines"]),
+                {"constant50", "metaOnly", "heroOnly", "eloOnly"},
+            )
             for name, block in on_disk_metrics["baselines"].items():
                 self.assertEqual(set(block), {"logLoss", "brier", "accuracy", "n"})
                 self.assertEqual(block["n"], 60)
             chrono = on_disk_metrics["chronological"]
-            self.assertIn("logLoss", chrono)
-            self.assertIn("brier", chrono)
-            self.assertIn("accuracy", chrono)
+            self.assertEqual(set(chrono), {"nTrain", "nTest", "eloPlusDraft", "draftOnly"})
             self.assertGreater(chrono["nTrain"], 0)
             self.assertGreater(chrono["nTest"], 0)
             self.assertEqual(chrono["nTrain"] + chrono["nTest"], 60)
             self.assertEqual(on_disk_metrics["cv"]["n"], 60)
+            self.assertEqual(on_disk_metrics["cvEloPlusDraft"]["n"], 60)
             self.assertGreater(on_disk_metrics["temperature"], 0)
+            self.assertGreater(on_disk_metrics["eloDraftTemperature"], 0)
             self.assertEqual(
-                set(on_disk_metrics["selected"]), {"kind", "gamma", "l2Hero", "l2Other"}
+                set(on_disk_metrics["selected"]),
+                {"kind", "gamma", "l2Hero", "l2Other", "halfLifeDays"},
             )
             self.assertEqual(on_disk_metrics["modelKind"], on_disk_metrics["selected"]["kind"])
             self.assertIn(on_disk_metrics["modelKind"], {"full", "hero_only"})
+            self.assertEqual(set(on_disk_metrics["unseenHeroFallback"]), {"scale", "count"})
+            ranked_meta = on_disk_metrics["rankedLens"]
+            self.assertEqual(ranked_meta["kind"], "empirical-bayes-mythic")
+            self.assertEqual(ranked_meta["metaPickShrink"], 0.002)
+            self.assertEqual(set(ranked_meta["proCheck"]), {"chronologicalHoldout", "allGames"})
+            self.assertIn("p50", ranked_meta["boardSpread"])
             self.assertAlmostEqual(
                 on_disk_metrics["blueWinRate"],
                 float(np.mean([g["blue_win"] for g in games])),
@@ -671,6 +779,10 @@ class EndToEndTrainingTests(unittest.TestCase):
             expected_model_keys = {
                 "heroIds",
                 "heroPrior",
+                "heroFrontline",
+                "heroHardCc",
+                "heroEarlyWr",
+                "heroLateWr",
                 "heroWeights",
                 "allyMatrix",
                 "counterMatrix",
@@ -678,9 +790,17 @@ class EndToEndTrainingTests(unittest.TestCase):
                 "otherScales",
                 "otherWeights",
                 "temperature",
+                "defaultLens",
+                "lenses",
                 "training",
             }
             self.assertEqual(set(model), expected_model_keys)
+            self.assertEqual(model["defaultLens"], "ranked")
+            self.assertEqual(set(model["lenses"]), {"ranked", "pro"})
+            self.assertEqual(model["lenses"]["ranked"]["temperature"], 1.0)
+            self.assertEqual(model["lenses"]["ranked"]["heroWeights"], [0.0] * 12)
+            self.assertEqual(model["lenses"]["pro"]["heroWeights"], model["heroWeights"])
+            self.assertEqual(model["lenses"]["pro"]["otherWeights"], model["otherWeights"])
             self.assertEqual(model["heroIds"], list(range(1, 13)))
             self.assertEqual(len(model["heroWeights"]), 12)
             self.assertEqual(len(model["heroPrior"]), 12)
@@ -760,18 +880,21 @@ class EndToEndTrainingTests(unittest.TestCase):
             self.assertEqual(model["otherWeights"], [0.0] * 7)
             self.assertEqual(model["otherScales"], [1.0] * 7)
             self.assertEqual(set(metrics["variants"]), {"full", "tunedHeroOnly"})
-            self.assertEqual(set(metrics["baselines"]), {"constant50", "metaOnly", "heroOnly"})
-            self.assertNotEqual(metrics["variants"]["tunedHeroOnly"], metrics["baselines"]["heroOnly"])
+            self.assertEqual(
+                set(metrics["baselines"]), {"constant50", "metaOnly", "heroOnly", "eloOnly"}
+            )
+            self.assertNotEqual(
+                metrics["variants"]["tunedHeroOnly"]["draftOnly"], metrics["baselines"]["heroOnly"]
+            )
 
-            # Independently recompute the fixed v1 hero-only baseline (gamma=0, L2 hero=3) so
-            # the assertion cannot pass just because the metrics file was written twice.
+            # Independently recompute the fixed v1 hero-only baseline (gamma=0, L2 hero=3, no Elo)
             data = tm.build_training_data(heroes, meta, games)
             hero_count = len(data["heroIds"])
             prior = tm.compute_hero_prior(heroes, data["heroIds"])
             folds = tm.make_group_folds(
                 data["seriesIds"], n_folds=tm.config.CV_FOLDS, seed=tm.config.TRAIN_SEED
             )
-            fixed_z = tm._oof_logits(
+            _, fixed_z = tm._oof_logits(
                 data["X"],
                 data["y"],
                 folds,
@@ -780,6 +903,8 @@ class EndToEndTrainingTests(unittest.TestCase):
                 tm.config.FIXED_HERO_ONLY_GAMMA,
                 tm.config.FIXED_HERO_ONLY_L2_HERO,
                 0.0,
+                elo_diff=None,
+                sample_weight=None,
                 hero_only=True,
             )
             fixed_temperature = tm.fit_temperature(fixed_z, data["y"])
