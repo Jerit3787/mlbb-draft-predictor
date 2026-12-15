@@ -54,6 +54,7 @@ import {
 } from "./meta.js";
 import { draftPrediction } from "./prediction.js";
 import { orderPickerHeroes } from "./heroSearch.js";
+import { parseCommand, commandRows, applyCommand, shouldOpenCommandBar } from "./command.js";
 import { recommendPicks, recommendBans } from "./engine.js";
 import {
   formatPercent,
@@ -101,6 +102,7 @@ const app = {
   metaOpen: false,
   meta: { search: "", lane: "all", role: "all", sortKey: "presence", sortDir: "desc" },
   howOpen: false,
+  command: { open: false, text: "", highlight: 0, rows: [], status: "", statusError: false },
   toastTimer: null,
   lastFocus: null,
 };
@@ -333,6 +335,7 @@ function render() {
   computeRecommendations();
   renderRecommendations();
   renderDetail();
+  renderCommand();
 }
 
 function activeLensKey() {
@@ -2819,6 +2822,167 @@ function closeHow() {
   }
 }
 
+/* Quick entry */
+
+function performUndo() {
+  if (app.history.length === 0) return false;
+  const snapshot = app.history.pop();
+  app.draft = undoDraft(app.draft, snapshot, app.autoTab);
+  syncSounds();
+  persistDraft();
+  render();
+  app.sounds?.play("undo");
+  return true;
+}
+
+function firstEnabledRow(rows, from = 0, step = 1) {
+  for (let i = from; i >= 0 && i < rows.length; i += step) {
+    if (!rows[i].disabled) return i;
+  }
+  return -1;
+}
+
+function setCommandStatus(text, isError = false) {
+  app.command.status = text;
+  app.command.statusError = isError;
+}
+
+function renderCommand() {
+  const bar = $("command-bar");
+  if (!bar) return;
+  bar.classList.toggle("hidden", !app.command.open);
+  if (!app.command.open || !app.bundle || !app.draft) return;
+  const parsed = parseCommand(app.command.text);
+  const rows = commandRows(app.bundle, app.draft, parsed);
+  app.command.rows = rows;
+  const current = app.command.highlight;
+  if (current < 0 || current >= rows.length || rows[current]?.disabled) {
+    app.command.highlight = firstEnabledRow(rows);
+  }
+  const list = $("command-results");
+  if (parsed?.kind === "undo") {
+    list.replaceChildren(
+      h(
+        "li",
+        { class: "command-row highlight", role: "option", "aria-selected": "true" },
+        h("span", { class: "command-row-name", text: "Undo" }),
+        h("span", { class: "command-row-label", text: "Enter: undo the last change" })
+      )
+    );
+  } else {
+    list.replaceChildren(
+      ...rows.map((row, index) => {
+        const selected = index === app.command.highlight;
+        return h(
+          "li",
+          {
+            class: `command-row${selected ? " highlight" : ""}`,
+            role: "option",
+            "aria-selected": selected ? "true" : "false",
+            "aria-disabled": row.disabled ? "true" : "false",
+            dataset: row.disabled
+              ? { heroId: String(row.hero.id) }
+              : { action: "command-choose", heroId: String(row.hero.id) },
+          },
+          portraitEl(row.hero, "small"),
+          h("span", { class: "command-row-name", text: row.hero.name }),
+          h("span", { class: "command-row-label", text: row.disabled ?? row.label })
+        );
+      })
+    );
+  }
+  const status = $("command-status");
+  status.textContent = app.command.status;
+  status.classList.toggle("error", app.command.statusError);
+}
+
+function openCommand(text = "") {
+  app.command.open = true;
+  app.command.text = text;
+  app.command.highlight = 0;
+  setCommandStatus("");
+  renderCommand();
+  const input = $("command-input");
+  input.value = text;
+  input.focus();
+  input.setSelectionRange(text.length, text.length);
+}
+
+function closeCommand() {
+  if (!app.command.open) return;
+  app.command = { ...app.command, open: false, text: "", rows: [], highlight: 0 };
+  setCommandStatus("");
+  $("command-input").value = "";
+  renderCommand();
+  $("command-input").blur();
+}
+
+function commandConfirmation(parsed, hero, lane) {
+  if (parsed.action === "ban") {
+    return parsed.side === "enemy" ? `Enemy banned ${hero.name}` : `Banned ${hero.name}`;
+  }
+  if (parsed.action === "flex") return `${hero.name} → Enemy flex`;
+  const where = laneLabel(lane);
+  return parsed.side === "enemy" ? `Enemy ${hero.name} → ${where}` : `${hero.name} → ${where}`;
+}
+
+function commitCommand() {
+  const parsed = parseCommand(app.command.text);
+  if (!parsed) return;
+  const input = $("command-input");
+  if (parsed.kind === "undo") {
+    const undone = performUndo();
+    setCommandStatus(undone ? "Undone." : "Nothing to undo.", !undone);
+    app.command.text = "";
+    input.value = "";
+    renderCommand();
+    input.focus();
+    return;
+  }
+  const row = app.command.rows[app.command.highlight];
+  if (!row || row.disabled) return;
+  try {
+    const before = app.draft;
+    const heroId = Number(row.hero.id);
+    const { next, lane, cueAction } = applyCommand(app.bundle, before, parsed, heroId);
+    const cue = soundForAction(before, cueAction, { side: parsed.side, heroId, lane });
+    setCommandStatus(commandConfirmation(parsed, row.hero, lane));
+    app.command.text = "";
+    app.command.highlight = 0;
+    input.value = "";
+    commit(next, { pushHistory: true, allowAutoTab: true });
+    if (cue) app.sounds?.play(cue);
+  } catch (error) {
+    setCommandStatus(error instanceof Error ? error.message : String(error), true);
+  }
+  renderCommand();
+  input.focus();
+}
+
+function moveCommandHighlight(step) {
+  const rows = app.command.rows;
+  if (rows.length === 0) return;
+  const start = app.command.highlight < 0 ? (step > 0 ? 0 : rows.length - 1) : app.command.highlight + step;
+  const next = firstEnabledRow(rows, start, step);
+  if (next >= 0) {
+    app.command.highlight = next;
+    renderCommand();
+  }
+}
+
+function handleCommandKeydown(event) {
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    moveCommandHighlight(event.key === "ArrowDown" ? 1 : -1);
+  } else if (event.key === "Enter") {
+    event.preventDefault();
+    commitCommand();
+  } else if (event.key === "Escape") {
+    event.preventDefault();
+    closeCommand();
+  }
+}
+
 function showToast(message) {
   const toast = $("toast");
   toast.textContent = message;
@@ -2862,14 +3026,23 @@ function handleClick(event) {
         else if (target.dataset.modal === "how") closeHow();
         else if (target.dataset.modal === "meta") closeMeta();
         break;
-      case "undo": {
-        if (app.history.length === 0) break;
-        const snapshot = app.history.pop();
-        app.draft = undoDraft(app.draft, snapshot, app.autoTab);
-        syncSounds();
-        persistDraft();
-        render();
-        app.sounds?.play("undo");
+      case "undo":
+        performUndo();
+        break;
+      case "open-command":
+        openCommand(app.command.open ? app.command.text : "");
+        break;
+      case "close-command":
+        closeCommand();
+        break;
+      case "command-choose": {
+        const index = app.command.rows.findIndex(
+          (row) => Number(row.hero.id) === Number(target.dataset.heroId)
+        );
+        if (index >= 0) {
+          app.command.highlight = index;
+          commitCommand();
+        }
         break;
       }
       case "reset": {
@@ -3109,17 +3282,59 @@ function handleInput(event) {
     renderMetaResults();
     return;
   }
+  if (event.target && event.target.id === "command-input" && app.command.open) {
+    app.command.text = event.target.value;
+    app.command.highlight = 0;
+    if (app.command.statusError) setCommandStatus("");
+    renderCommand();
+    return;
+  }
   if (event.target && event.target.id === "picker-search" && app.picker.open) {
     app.picker = { ...app.picker, search: event.target.value };
     renderPickerGrid();
   }
 }
 
+function anyModalOpen() {
+  return app.picker.open || app.metaOpen || app.howOpen || Boolean(app.resultsOpen);
+}
+
 function handleKeydown(event) {
-  if (event.key !== "Escape") return;
-  if (app.picker.open) closePicker();
-  else if (app.metaOpen) closeMeta();
-  else if (app.howOpen) closeHow();
+  const target = event.target instanceof Element ? event.target : null;
+  if (target && target.id === "command-input") {
+    handleCommandKeydown(event);
+    return;
+  }
+  if (event.key === "Escape") {
+    if (app.picker.open) closePicker();
+    else if (app.metaOpen) closeMeta();
+    else if (app.howOpen) closeHow();
+    else if (app.command.open) closeCommand();
+    return;
+  }
+  if (!app.draft || !app.bundle) return;
+  // The bar's own input is handled above, so a key that reaches here with the bar
+  // open came from elsewhere on the page: refocus the bar and keep typing into it.
+  const decision = shouldOpenCommandBar({
+    key: event.key,
+    ctrlKey: event.ctrlKey,
+    metaKey: event.metaKey,
+    altKey: event.altKey,
+    targetTag: target?.tagName ?? "",
+    targetEditable: Boolean(target?.isContentEditable),
+    modalOpen: anyModalOpen(),
+    barOpen: false,
+  });
+  if (decision === "letter") {
+    event.preventDefault();
+    openCommand((app.command.open ? app.command.text : "") + event.key);
+  } else if (decision === "slash") {
+    event.preventDefault();
+    openCommand(app.command.open ? app.command.text : "");
+  } else if (decision === "undo") {
+    event.preventDefault();
+    performUndo();
+  }
 }
 
 function attachEvents() {

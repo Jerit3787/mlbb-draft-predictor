@@ -99,3 +99,30 @@ export function commandRows(bundle, draft, parsed, { limit = 5 } = {}) {
     }
   });
 }
+
+const TYPING_TAGS = new Set(["INPUT", "SELECT", "TEXTAREA"]);
+
+/**
+ * Decide what a page-level keydown does: open quick entry with a letter, open it empty
+ * with "/", undo with Ctrl/Cmd+Z, or nothing. Never acts while the user is typing in a
+ * field, while a modal is open, or while the bar is already open.
+ */
+export function shouldOpenCommandBar({
+  key,
+  ctrlKey = false,
+  metaKey = false,
+  altKey = false,
+  targetTag = "",
+  targetEditable = false,
+  modalOpen = false,
+  barOpen = false,
+} = {}) {
+  if (barOpen || modalOpen || targetEditable) return null;
+  if (TYPING_TAGS.has(String(targetTag).toUpperCase())) return null;
+  const k = String(key ?? "");
+  if (!altKey && ctrlKey !== metaKey && k.toLowerCase() === "z") return "undo";
+  if (ctrlKey || metaKey || altKey) return null;
+  if (k === "/") return "slash";
+  if (/^[a-z]$/i.test(k)) return "letter";
+  return null;
+}

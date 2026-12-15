@@ -2,7 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { makeBundle } from "./helpers.mjs";
 import { createEmptyDraft, addPick, addBan } from "../js/state.js";
-import { LANE_WORDS, parseCommand, commandRows, applyCommand } from "../js/command.js";
+import {
+  LANE_WORDS,
+  parseCommand,
+  commandRows,
+  applyCommand,
+  shouldOpenCommandBar,
+} from "../js/command.js";
 
 test("lane words", () => {
   assert.deepEqual(LANE_WORDS, {
@@ -148,4 +154,38 @@ test("row limit and undo", () => {
   assert.equal(commandRows(bundle, draft, parseCommand("hero"), { limit: 2 }).length, 2);
   assert.deepEqual(commandRows(bundle, draft, { kind: "undo" }), []);
   assert.deepEqual(commandRows(bundle, draft, null), []);
+});
+
+const key = (overrides) => ({
+  key: "a",
+  ctrlKey: false,
+  metaKey: false,
+  altKey: false,
+  targetTag: "BODY",
+  targetEditable: false,
+  modalOpen: false,
+  barOpen: false,
+  ...overrides,
+});
+
+test("which keys open the command bar or undo", () => {
+  assert.equal(shouldOpenCommandBar(key({})), "letter");
+  assert.equal(shouldOpenCommandBar(key({ key: "Q" })), "letter");
+  assert.equal(shouldOpenCommandBar(key({ targetTag: "INPUT" })), null);
+  assert.equal(shouldOpenCommandBar(key({ targetTag: "SELECT" })), null);
+  assert.equal(shouldOpenCommandBar(key({ targetTag: "TEXTAREA" })), null);
+  assert.equal(shouldOpenCommandBar(key({ targetEditable: true })), null);
+  assert.equal(shouldOpenCommandBar(key({ modalOpen: true })), null);
+  assert.equal(shouldOpenCommandBar(key({ ctrlKey: true })), null);
+  assert.equal(shouldOpenCommandBar(key({ altKey: true })), null);
+  assert.equal(shouldOpenCommandBar(key({ barOpen: true })), null);
+  assert.equal(shouldOpenCommandBar(key({ key: "/" })), "slash");
+  assert.equal(shouldOpenCommandBar(key({ key: "z", ctrlKey: true })), "undo");
+  assert.equal(shouldOpenCommandBar(key({ key: "Z", metaKey: true })), "undo");
+  assert.equal(shouldOpenCommandBar(key({ key: "z", ctrlKey: true, metaKey: true })), null);
+  assert.equal(shouldOpenCommandBar(key({ key: "z", ctrlKey: true, altKey: true })), null);
+  assert.equal(shouldOpenCommandBar(key({ key: "z", ctrlKey: true, targetTag: "INPUT" })), null);
+  assert.equal(shouldOpenCommandBar(key({ key: "Enter" })), null);
+  assert.equal(shouldOpenCommandBar(key({ key: "1" })), null);
+  assert.equal(shouldOpenCommandBar(key({ key: "Shift" })), null);
 });

@@ -2786,3 +2786,107 @@ body.modal-open {
   margin: 0 0 10px;
   font-size: 0.82rem;
 }
+
+/* Quick entry */
+
+.command-bar {
+  position: sticky;
+  top: 8px;
+  z-index: 40;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+}
+
+.command-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+#command-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+}
+
+#command-input:focus {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+}
+
+.command-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.command-results:empty {
+  display: none;
+}
+
+.command-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.command-row:hover,
+.command-row.highlight {
+  border-color: rgba(45, 212, 191, 0.4);
+  background: rgba(45, 212, 191, 0.09);
+}
+
+.command-row-name {
+  font-weight: 700;
+}
+
+.command-row-label {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.command-row[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.command-row[aria-disabled="true"]:hover {
+  border-color: transparent;
+  background: none;
+}
+
+.command-status {
+  margin: 0;
+  min-height: 1.2em;
+  color: var(--teal-soft);
+  font-size: 0.88rem;
+}
+
+.command-status.error {
+  color: var(--red);
+}
+
+.command-help {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.command-help code {
+  color: var(--text);
+}

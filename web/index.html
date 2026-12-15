@@ -24,6 +24,15 @@
         <div class="topbar-right">
           <span id="meta-chip" class="chip">Mythic · snapshot …</span>
           <div class="topbar-actions">
+            <button
+              id="quick-btn"
+              class="btn btn-ghost"
+              type="button"
+              data-action="open-command"
+              title="Type a hero name anywhere on the page to log it"
+            >
+              Quick entry (/)
+            </button>
             <button id="meta-btn" class="btn btn-ghost" type="button" data-action="open-meta">
               Meta &amp; pool
             </button>
@@ -48,6 +57,35 @@
           </div>
         </div>
       </header>
+
+      <section id="command-bar" class="command-bar card hidden" aria-label="Quick entry">
+        <div class="command-input-row">
+          <input
+            id="command-input"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="fanny · e kagura mid · b lolita · eb ling · f chou · u"
+            aria-label="Quick entry"
+            aria-controls="command-results"
+          />
+          <button
+            class="icon-btn"
+            type="button"
+            data-action="close-command"
+            aria-label="Close quick entry"
+          >
+            &times;
+          </button>
+        </div>
+        <ul id="command-results" class="command-results" role="listbox"></ul>
+        <p id="command-status" class="command-status" aria-live="polite"></p>
+        <p class="command-help">
+          Name or nickname picks for you (add a lane: <code>fanny jg</code>) ·
+          <code>e</code> enemy pick · <code>f</code> enemy flex · <code>b</code> ban ·
+          <code>eb</code> enemy ban · <code>u</code> undo · ↑↓ choose · Enter log · Esc close
+        </p>
+      </section>
 
       <div id="fatal" class="fatal hidden" role="alert"></div>
 
