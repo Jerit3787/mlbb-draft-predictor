@@ -2422,3 +2422,114 @@ body.modal-open {
 .meta-attribution {
   color: #93a9c6;
 }
+
+/* Win/lose draft prediction */
+
+.prediction-bar {
+  padding: 11px 16px;
+  min-width: 0;
+}
+
+.prediction-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-width: 0;
+}
+
+.prediction-eyebrow {
+  color: var(--teal);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.prediction-verdict {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  font-size: 0.9rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+}
+
+.prediction-verdict.win {
+  color: #86efac;
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(52, 211, 153, 0.14);
+}
+
+.prediction-verdict.lose {
+  color: #fda4af;
+  border-color: rgba(251, 113, 133, 0.45);
+  background: rgba(251, 113, 133, 0.13);
+}
+
+.prediction-verdict.even {
+  color: #cbd5e1;
+  border-color: rgba(148, 163, 184, 0.35);
+  background: rgba(148, 163, 184, 0.12);
+}
+
+.prediction-prob {
+  color: #eafffb;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.prediction-detail,
+.prediction-context {
+  color: #aebfd7;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.prediction-disclaimer {
+  margin-left: auto;
+  color: #7c90ac;
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+
+.prediction-wait {
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.prediction-inner.error .prediction-wait {
+  color: #fca5a5;
+}
+
+.prediction-inner.card {
+  margin-bottom: 12px;
+  padding: 13px 14px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: rgba(5, 13, 26, 0.42);
+}
+
+.prediction-inner.card .prediction-verdict {
+  padding: 5px 13px;
+  font-size: 1rem;
+}
+
+.prediction-inner.card .prediction-prob {
+  font-size: 1.5rem;
+}
+
+@media (max-width: 640px) {
+  .prediction-disclaimer {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+}

@@ -12,6 +12,7 @@ Version 2 adds:
 - **My pool**: three comfort tiers (Main / Comfort / Learning) with ranking-only bonuses, optional pool-only filtering, and pool badges.
 - **Meta & pool** modal: sortable/filterable table with Mythic and pro stats, CC traits, timing shape, and pool controls.
 - **Draft strategy** tab: team comparison (roles, frontline, CC/hard CC, early/late win rates), deterministic advice bullets, pool availability, and compact pick/ban plans.
+- **Win/lose draft prediction**: a live **WIN / LOSE / EVEN** call with strength label and win estimate in the prediction bar under the board and in the Strategy tab. Partial boards are filled by neutral completion; a completed 5v5 board equals the calibrated 10-hero model estimate.
 - **Hero insights**: CC and hard-CC counts derived from Moonton skill tags/descriptions, plus historical win rate by game length for every eligible lane.
 - **Original synthesized sound cues** via Web Audio with a mute toggle (no Moonton or external audio files).
 
@@ -43,7 +44,7 @@ Open <http://127.0.0.1:5173> in a desktop browser while MLBB is open on your pho
 Optional checks:
 
 ```powershell
-npm test            # 82 JS unit tests (model, neutral completion, optimizer, state, pool, strategy, meta, sounds, explanations, server)
+npm test            # 86 JS unit tests (model, neutral completion, optimizer, prediction, state, pool, strategy, meta, sounds, explanations, server)
 npm run benchmark   # real-bundle optimizer latency check (includes the empty-board strategy scenario)
 .venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 60 Python tests
 ```
@@ -56,10 +57,11 @@ npm run benchmark   # real-bundle optimizer latency check (includes the empty-bo
 4. **Pick tab.** Read the top cards (top three primary, then compact rows): model estimate, swing versus neutral completion, worst reply, and a main reason. Select a row for details. **Prefer my pool** is on by default: heroes in your pool get a ranking-only boost (`Main +2.0`, `Comfort +1.0`, `Learning +0.5` percentage points), shown with `MAIN` / `COMFORT` / `LEARNING` badges; the displayed model estimate itself never changes. **Pool only** filters the list to heroes in your pool; with an empty pool the tab explains how to add heroes instead of silently showing everything. The picker has a transient `My pool only` checkbox.
 5. **Hero detail.** For the selected hero: model estimate/ban details, **My pool** buttons (`Not in pool` / `Main` / `Comfort` / `Learning`), CC skills / hard CC chips plus hard-CC types and speciality, a historical win-rate-by-game-length bar chart with early (10–14 min) and late (18+ min) badges and shape versus the lane total, component breakdown, and the published reference build. Traits/timing are analysis layers, not inputs to the calibrated model.
 6. **Meta & pool.** Opens from the header. Search by name, filter by lane or role, sort by Mythic/pro rates, presence, CC/hard CC, early shape or late shape (ascending/descending; missing values always last), and set pool tiers directly in the table. Includes source notes, definitions and the pool bonus legend.
-7. **Draft strategy tab.** Covers the whole board regardless of lane focus and pool-only filtering. It shows `Draft read · based on X/5 picks each`, a Your team / Enemy / Diff comparison table (picks, roles, frontline, CC skills, hard CC skills, early/late win rate), deterministic bullets (timing, hard CC, frontline, wasted bans, pool options, scope note, pick/ban plan), and compact plan chips. Its pick plan covers all lanes and respects `Prefer my pool` ordering; `Pool only` never empties the strategy plan. It is a heuristic team read, not a match simulation.
-8. **Undo / Reset.** `Undo` (50 states, in memory) restores **board picks/bans only** from snapshots; it never reverts preferences, pool tiers, or your current tab. If auto-tab is active and `Prioritise ban` is on, Undo recomputes the tab for the restored board. `Reset` clears picks/bans and selection, keeps preferences, sets the tab according to `Prioritise ban`, re-enables auto-tab, and is itself undoable.
-9. **Persistence.** Draft state and preferences persist under `localStorage` key `mlbb-draft-assistant:v1` with schema `version: 2` (v1 saved drafts migrate cleanly; malformed/stale data is sanitised, unknown versions load an empty draft). Pool tiers persist separately under `mlbb-draft-assistant:pool:v1`. Preference defaults: `preferPool: true`, `poolOnly: false`, `prioritizeBan: true`, `soundsEnabled: true`.
-10. **Sounds and How it works.** Header `Sounds: On/Off` toggles original synthesized Web Audio cues (`pick`, `enemyPick`, `ban`, `duplicateBan`, `undo`, `reset`); audio context is created lazily on interaction and all audio errors are non-fatal. **How it works** shows both data sources, counts, validation metrics, calibration, model settings, limitations, attributions and the sound note.
+7. **Win/lose draft prediction.** The prediction bar under the board (and the Strategy tab card) shows a live **WIN / LOSE / EVEN** call with your estimated win chance, margin versus even, and a strength label (`Near coin flip`, `Slight edge/deficit`, `Clear edge/deficit`, `Strong edge/Steep deficit`). A partial board is completed neutrally and averaged over both starting orders; a completed 5v5 board equals the calibrated model estimate. Empty board waits for picks or bans; it is an estimate, not a guarantee.
+8. **Draft strategy tab.** Covers the whole board regardless of lane focus and pool-only filtering. It shows `Draft read · based on X/5 picks each`, the prediction card, timing coverage, a Your team / Enemy / Diff comparison table (picks, roles, frontline, CC skills, hard CC skills, early/late win rate), deterministic bullets (timing, hard CC, frontline, wasted bans, pool options, scope note, pick/ban plan), and compact plan chips. Its pick plan covers all lanes and respects `Prefer my pool` ordering; `Pool only` never empties the strategy plan. It is a heuristic team read, not a match simulation.
+9. **Undo / Reset.** `Undo` (50 states, in memory) restores **board picks/bans only** from snapshots; it never reverts preferences, pool tiers, or your current tab. If auto-tab is active and `Prioritise ban` is on, Undo recomputes the tab for the restored board. `Reset` clears picks/bans and selection, keeps preferences, sets the tab according to `Prioritise ban`, re-enables auto-tab, and is itself undoable.
+10. **Persistence.** Draft state and preferences persist under `localStorage` key `mlbb-draft-assistant:v1` with schema `version: 2` (v1 saved drafts migrate cleanly; malformed/stale data is sanitised, unknown versions load an empty draft). Pool tiers persist separately under `mlbb-draft-assistant:pool:v1`. Preference defaults: `preferPool: true`, `poolOnly: false`, `prioritizeBan: true`, `soundsEnabled: true`.
+11. **Sounds and How it works.** Header `Sounds: On/Off` toggles original synthesized Web Audio cues (`pick`, `enemyPick`, `ban`, `duplicateBan`, `undo`, `reset`); audio context is created lazily on interaction and all audio errors are non-fatal. **How it works** shows both data sources, counts, validation metrics, calibration, model settings, limitations, attributions and the sound note.
 
 ---
 
@@ -200,6 +202,15 @@ Model artifact: `data/processed/model.json` + `data/processed/model_metrics.json
 
 Everything below runs synchronously in the browser on the exported bundle; no network calls happen during a draft.
 
+### Win/lose draft prediction
+
+The prediction bar under the board and the Strategy tab show a live **WIN / LOSE / EVEN** call for your team:
+
+- Probability = `valueForUs(ourPicks, enemyPicks, bans)` — any unfilled pick slots are filled by alternating neutral completion, averaged over both starting orders. An empty board waits for picks or bans.
+- Completed 5v5 board equals `evaluateBoard` for your side: `p > 50% → WIN`, `p < 50% → LOSE`, exactly `50% → EVEN`.
+- Strength labels are descriptive: `Near coin flip` (<1.5 pp from even), `Slight edge` / `Slight deficit` (1.5–5 pp), `Clear edge` / `Clear deficit` (5–10 pp), `Strong edge` / `Steep deficit` (10+ pp).
+- It is a threshold call on the same calibrated estimate (not a separate classifier) and is shown with a disclaimer; it is not a guarantee.
+
 ### Static lane score and neutral completion
 
 - Hero eligibility comes from Rone Arena lane data. For an eligible `(hero, lane)`:
@@ -320,6 +331,7 @@ web/
   index.html, styles.css   static UI (no framework/build step)
   js/
     model.js               pure 10-hero evaluator
+    prediction.js          win/lose draft prediction classification + neutral-completion prediction
     engine.js              lane scores, neutral completion, pick/ban optimizer
     explain.js             formatting + breakdown/summary/build lookup helpers
     state.js               immutable draft state v2, prefs, shared bans, snapshots, localStorage migration
@@ -329,7 +341,7 @@ web/
     sounds.js              original Web Audio synth cues + action mapping
     app.js                 DOM rendering, modals, events, how-it-works content
   data/draft-data.json     generated bundle consumed by the app
-  tests/                   82 node:test tests + synthetic bundle helper
+  tests/                   86 node:test tests + synthetic bundle helper
 scripts/
   serve.mjs                dependency-free static server
   benchmark.mjs            real-bundle performance check

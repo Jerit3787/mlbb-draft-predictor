@@ -44,6 +44,7 @@ import {
   metaRows,
   filterAndSortMetaHeroes,
 } from "./meta.js";
+import { draftPrediction } from "./prediction.js";
 import { recommendPicks, recommendBans } from "./engine.js";
 import {
   formatPercent,
@@ -76,6 +77,7 @@ const app = {
     error: null,
     strategy: null,
   },
+  prediction: null,
   pool: createEmptyPool(),
   picker: { open: false, purpose: "pick", side: "our", lane: null, search: "", poolOnly: false },
   metaOpen: false,
@@ -290,12 +292,84 @@ function commit(next, { pushHistory = false, allowAutoTab = false } = {}) {
 
 function render() {
   if (!app.bundle || !app.draft) return;
+  app.prediction = draftPrediction(app.bundle, app.draft);
   renderHeader();
   renderControls();
   renderBoard();
+  renderPredictionBar();
   computeRecommendations();
   renderRecommendations();
   renderDetail();
+}
+
+function predictionNode(prediction, variant = "bar") {
+  if (!prediction) return null;
+  const wrap = h("div", {
+    class: `prediction-inner ${variant} ${prediction.ok ? prediction.verdict : "error"}`,
+  });
+  wrap.appendChild(h("span", { class: "prediction-eyebrow", text: "Draft prediction" }));
+  if (!prediction.ok) {
+    wrap.appendChild(
+      h("span", {
+        class: "prediction-wait",
+        text: `Prediction unavailable: ${prediction.error ?? "unable to evaluate this board."}`,
+      })
+    );
+    return wrap;
+  }
+  if (prediction.verdict === "none") {
+    wrap.appendChild(
+      h("span", {
+        class: "prediction-wait",
+        text: "Add picks or bans to see a WIN/LOSE call.",
+      })
+    );
+    return wrap;
+  }
+  wrap.appendChild(
+    h("span", {
+      class: `prediction-verdict ${prediction.verdict}`,
+      text: prediction.verdictLabel,
+    })
+  );
+  wrap.appendChild(
+    h("span", { class: "prediction-prob", text: formatPercent(prediction.probability) })
+  );
+  wrap.appendChild(
+    h("span", {
+      class: "prediction-detail",
+      text: `estimated win chance \u00b7 ${formatSignedPp(prediction.marginPp)} vs even`,
+    })
+  );
+  const context = prediction.complete
+    ? `Completed draft \u00b7 ${prediction.ourPicks}/5 vs ${prediction.enemyPicks}/5 picks`
+    : `Partial draft \u00b7 ${prediction.ourPicks}/5 vs ${prediction.enemyPicks}/5 picks \u00b7 remaining picks filled neutrally`;
+  wrap.appendChild(
+    h("span", {
+      class: "prediction-context",
+      text: `${prediction.strength} \u00b7 ${context}`,
+    })
+  );
+  wrap.appendChild(
+    h("span", {
+      class: "prediction-disclaimer",
+      text: "Model estimate of draft strength, not a guarantee.",
+    })
+  );
+  return wrap;
+}
+
+function renderPredictionBar() {
+  const bar = $("prediction-bar");
+  if (!bar) return;
+  const node = predictionNode(app.prediction, "bar");
+  bar.replaceChildren(
+    node ??
+      h("div", { class: "prediction-inner bar none" }, h("span", {
+        class: "prediction-wait",
+        text: "Add picks or bans to see a WIN/LOSE call.",
+      }))
+  );
 }
 
 function renderHeader() {
@@ -800,6 +874,8 @@ function renderStrategy(body, read, plan) {
       text: `Draft read \u00b7 based on ${ours.pickedCount}/5 picks each`,
     })
   );
+  const predictionCard = predictionNode(app.prediction, "card");
+  if (predictionCard) nodes.push(predictionCard);
   nodes.push(
     h("p", {
       class: "strategy-coverage muted",
@@ -1754,6 +1830,7 @@ function renderHowBody() {
     "Pro records contain final five-hero lineups and per-side bans, not chronological pick order; bans are not model inputs. The model learns hero and composition value and treats both teams symmetrically (no Blue/Red side intercept; the 52.5% Blue win rate in this sample is context only).",
     "Unknown future picks are filled by a deterministic neutral-completion heuristic, not a forecast of what either team will actually take.",
     "Pick and ban values use one adversarial reply from a bounded shortlist and then neutral completion. This is not a full draft simulator.",
+    "The WIN/LOSE draft prediction is a threshold call on the calibrated model estimate for your side: partial boards are filled by neutral completion and averaged over both starting orders; 50% is even, above is WIN and below is LOSE. It is an estimate, not a guarantee.",
     "CC and hard-CC counts are derived from Moonton skill tags/descriptions with a curated keyword table; they are analysis heuristics, not frame-perfect combat simulation. Early/late timing compares historical win rate by game length, not a causal power spike.",
     "Pool tiers (Main +2.0, Comfort +1.0, Learning +0.5 pp) and Prefer my pool change pick ordering only; the displayed calibrated estimate never changes. Pool-only filtering and lane focus apply to Pick for me only; Draft strategy always covers all lanes.",
     "Ranked bans are blind, so the same hero can be banned by both teams; duplicate bans consume one slot per side, are marked wasted, and remove the hero once.",
