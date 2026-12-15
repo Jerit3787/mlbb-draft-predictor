@@ -1,0 +1,287 @@
+{
+ "fetchedAt": "2026-12-15T10:15:28Z",
+ "path": "/esports/ph/matches/apbr-omg-20261009",
+ "body": {
+  "games": [
+   {
+    "number": 1,
+    "teams": [
+     {
+      "team": {
+       "name": "APBR",
+       "full_name": "AP BREN",
+       "logo": "https://wsrv.nl?url=https://ik.imagekit.io/nloe8dhf7w/mplph/s18/teams/apbren-400.webp"
+      },
+      "winner": null,
+      "players": [
+       {
+        "name": "JamesPangks.",
+        "hero": {
+         "name": "Hirara"
+        },
+        "items": [
+         {
+          "id": "3432"
+         },
+         {
+          "id": "3009"
+         },
+         {
+          "id": "2013"
+         },
+         {
+          "id": "3001"
+         },
+         {
+          "id": "3004"
+         },
+         {
+          "id": "3207"
+         }
+        ]
+       },
+       {
+        "name": "SpiderMilez",
+        "hero": {
+         "name": "Minotaur"
+        },
+        "items": [
+         {
+          "id": "3523"
+         },
+         {
+          "id": "3203"
+         },
+         {
+          "id": "2203"
+         },
+         {
+          "id": "3112"
+         },
+         {
+          "id": "3207"
+         },
+         {
+          "id": "1202"
+         }
+        ]
+       },
+       {
+        "name": "LanceCy",
+        "hero": {
+         "name": "Valentina"
+        },
+        "items": [
+         {
+          "id": "2304"
+         },
+         {
+          "id": "3105"
+         },
+         {
+          "id": "3101"
+         },
+         {
+          "id": "2112"
+         },
+         {
+          "id": "3108"
+         },
+         {
+          "id": "2101"
+         }
+        ]
+       },
+       {
+        "name": "JMPINKMAN",
+        "hero": {
+         "name": "Barats"
+        },
+        "items": [
+         {
+          "id": "2302"
+         },
+         {
+          "id": "3206"
+         },
+         {
+          "id": "3212"
+         },
+         {
+          "id": "3210"
+         },
+         {
+          "id": "3202"
+         }
+        ]
+       },
+       {
+        "name": "Shizou",
+        "hero": {
+         "name": "Chou"
+        },
+        "items": [
+         {
+          "id": "2301"
+         },
+         {
+          "id": "2013"
+         },
+         {
+          "id": "3004"
+         },
+         {
+          "id": "3208"
+         },
+         {
+          "id": "3001"
+         },
+         {
+          "id": "3013"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "team": {
+       "name": "OMG",
+       "full_name": "Smart Omega",
+       "logo": "https://wsrv.nl?url=https://ik.imagekit.io/nloe8dhf7w/mplph/s18/teams/smart-400.webp"
+      },
+      "winner": null,
+      "players": [
+       {
+        "name": "Minguin",
+        "hero": {
+         "name": "Zhuxin"
+        },
+        "items": [
+         {
+          "id": "3113"
+         },
+         {
+          "id": "2302"
+         },
+         {
+          "id": "3105"
+         },
+         {
+          "id": "2014"
+         },
+         {
+          "id": "3104"
+         },
+         {
+          "id": "3208"
+         }
+        ]
+       },
+       {
+        "name": "Cull",
+        "hero": {
+         "name": "Freya"
+        },
+        "items": [
+         {
+          "id": "2009"
+         },
+         {
+          "id": "2006"
+         },
+         {
+          "id": "2013"
+         },
+         {
+          "id": "2008"
+         },
+         {
+          "id": "3013"
+         },
+         {
+          "id": "3001"
+         }
+        ]
+       },
+       {
+        "name": "Raizen",
+        "hero": {
+         "name": "Nolan"
+        },
+        "items": [
+         {
+          "id": "3432"
+         },
+         {
+          "id": "3009"
+         },
+         {
+          "id": "3001"
+         },
+         {
+          "id": "3004"
+         },
+         {
+          "id": "3008"
+         }
+        ]
+       },
+       {
+        "name": "Perkziva",
+        "hero": {
+         "name": "Gatotkaca"
+        },
+        "items": [
+         {
+          "id": "3521"
+         },
+         {
+          "id": "3203"
+         },
+         {
+          "id": "3205"
+         },
+         {
+          "id": "3206"
+         },
+         {
+          "id": "3207"
+         },
+         {
+          "id": "2201"
+         }
+        ]
+       },
+       {
+        "name": "Louis",
+        "hero": {
+         "name": "Uranus"
+        },
+        "items": [
+         {
+          "id": "3203"
+         },
+         {
+          "id": "2302"
+         },
+         {
+          "id": "3204"
+         },
+         {
+          "id": "3208"
+         },
+         {
+          "id": "2204"
+         },
+         {
+          "id": "1202"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,8 +1,15 @@
 {
-  "builtAt": "2026-12-15T10:43:05Z",
+  "builtAt": "2026-12-15T11:17:32Z",
   "dataFetchedLatest": "2026-12-15T06:40:54Z",
   "dataFetchedOldest": "2026-12-15T05:08:23Z",
   "heroCount": 133,
+  "itemData": {
+    "guideBuilds": 3886,
+    "items": 61,
+    "proGames": 387,
+    "proGamesWithWinner": 232,
+    "unmatchedHeroRows": 0
+  },
   "proData": {
     "attribution": "Pro draft data from Liquipedia Mobile Legends (https://liquipedia.net/mobilelegends), CC BY-SA 3.0.",
     "blueWinRate": 0.522370848708487,

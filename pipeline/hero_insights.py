@@ -10,6 +10,8 @@ from typing import Any
 from . import config
 
 _TAG_RE = re.compile(r"<[^>]+>")
+# Official Rone skill tags kept as hero-level booleans (lower-case tag names).
+SKILL_TAG_KEYS = ("heal", "shield", "burst", "mobility")
 _HARD_CC = [
     (name, re.compile(pattern, re.IGNORECASE))
     for name, pattern in config.HARD_CC_PATTERNS.items()
@@ -60,9 +62,26 @@ def _skill_tags(skill: dict) -> list[str]:
     return tags
 
 
-def parse_hero_traits(detail_body: Any) -> dict:
-    """Summarize CC-tagged skills and hard-CC types from a hero detail body."""
+def _damage_type(physical: int, magic: int, roles: list[str] | None) -> str:
+    if physical == 0 and magic == 0:
+        return "magic" if "mage" in (roles or []) else "physical"
+    if magic == 0 or physical >= 3 * magic:
+        return "physical"
+    if physical == 0 or magic >= 3 * physical:
+        return "magic"
+    return "mixed"
+
+
+def parse_hero_traits(detail_body: Any, roles: list[str] | None = None) -> dict:
+    """Summarize CC skills, damage type and official skill tags from a hero detail body.
+
+    ``roles`` only feeds the damage-type fallback for heroes whose skill text has
+    no ``Physical Damage`` / ``Magic Damage`` labels.
+    """
     hero = _hero_data(detail_body)
+    physical_labels = 0
+    magic_labels = 0
+    skill_tags = {key: False for key in SKILL_TAG_KEYS}
     raw_speciality = hero.get("speciality")
     speciality = []
     if isinstance(raw_speciality, list):
@@ -86,6 +105,12 @@ def parse_hero_traits(detail_body: Any) -> dict:
                     continue
                 tags = _skill_tags(skill)
                 lower_tags = {tag.lower() for tag in tags}
+                raw_desc = str(skill.get("skilldesc") or "")
+                physical_labels += raw_desc.count("Physical Damage")
+                magic_labels += raw_desc.count("Magic Damage")
+                for key in SKILL_TAG_KEYS:
+                    if key in lower_tags:
+                        skill_tags[key] = True
                 if "cc" not in lower_tags:
                     continue
                 cc_skills += 1
@@ -111,6 +136,8 @@ def parse_hero_traits(detail_body: Any) -> dict:
         "hardCcTypes": sorted(hard_types),
         "ccSkillDetails": details,
         "speciality": speciality,
+        "damageType": _damage_type(physical_labels, magic_labels, roles),
+        "skillTags": skill_tags,
     }
 
 

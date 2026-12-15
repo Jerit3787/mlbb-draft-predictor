@@ -328,6 +328,8 @@ class BuildAllTests(unittest.TestCase):
             "pro_games.json",
             "pro_hero_stats.json",
             "dataset_summary.json",
+            "items.json",
+            "counter_evidence.json",
         }
         self.assertEqual({p.name for p in self.out_dir.iterdir()}, expected_files)
         on_disk = json.loads((self.out_dir / "dataset_summary.json").read_text(encoding="utf-8"))
@@ -346,6 +348,7 @@ class BuildAllTests(unittest.TestCase):
                 "proData",
                 "skippedGames",
                 "unresolvedHeroes",
+                "itemData",
             },
         )
         self.assertEqual(summary["snapshotDate"], "2026-12-15")
@@ -417,6 +420,7 @@ class BuildAllTests(unittest.TestCase):
                 "traits",
                 "laneCurves",
                 "pro",
+                "itemAffinity",
             },
         )
         miya = heroes[0]
@@ -612,6 +616,77 @@ class BuildAllTests(unittest.TestCase):
         self.assertEqual(heroes[3]["roles"], ["fighter"])
         self.assertEqual(heroes[3]["traits"]["ccSkills"], 0)
         self.assertEqual(heroes[3]["laneCurves"], {})
+
+
+PHASE3 = Path(__file__).parent / "fixtures_phase3"
+
+
+class BuildAllItemDataTests(unittest.TestCase):
+    def setUp(self):
+        import shutil
+
+        self._tmp = tempfile.TemporaryDirectory()
+        self.raw_dir = Path(self._tmp.name) / "raw"
+        self.out_dir = Path(self._tmp.name) / "processed"
+        self.csv_path = Path(self._tmp.name) / "fixture_drafts.csv"
+        self.raw_dir.mkdir(parents=True)
+        self.addCleanup(self._tmp.cleanup)
+        write_fixture_tree(self.raw_dir)
+        write_fixture_csv(self.csv_path)
+        self.shutil = shutil
+
+    def add_item_sources(self):
+        for name, cache in (
+            ("equipment_expanded.json", "extra_global_academy_equipment_expanded"),
+            ("guides_hero_001.json", "extra_hero_001_academy_recommended"),
+        ):
+            body = json.loads((PHASE3 / name).read_text(encoding="utf-8"))
+            write_raw(self.raw_dir, cache, body)
+        for match_file in (PHASE3 / "raw").glob("*.json"):
+            self.shutil.copy(match_file, self.raw_dir / match_file.name)
+
+    def test_build_all_adds_item_data(self):
+        from pipeline.build_dataset import build_all
+
+        self.add_item_sources()
+        summary = build_all(self.raw_dir, self.out_dir, external_csv=self.csv_path)
+        items = json.loads((self.out_dir / "items.json").read_text(encoding="utf-8"))
+        tags = {tag for item in items.values() for tag in item["tags"]}
+        self.assertTrue({"antiHeal", "magicDefense", "antiAttackSpeed", "antiCrit"} <= tags)
+        heroes = json.loads((self.out_dir / "heroes.json").read_text(encoding="utf-8"))
+        miya = heroes[0]
+        self.assertGreater(miya["itemAffinity"]["builds"], 0)
+        self.assertIn("gold", miya["itemAffinity"]["byLane"])
+        self.assertIn(miya["traits"]["damageType"], {"physical", "magic", "mixed"})
+        self.assertEqual(set(miya["traits"]["skillTags"]), {"heal", "shield", "burst", "mobility"})
+        evidence = json.loads((self.out_dir / "counter_evidence.json").read_text(encoding="utf-8"))
+        self.assertEqual(evidence["games"], 2)
+        self.assertEqual(
+            summary["itemData"],
+            {
+                "items": len(items),
+                "guideBuilds": 11,
+                "proGames": 2,
+                "proGamesWithWinner": 1,
+                "unmatchedHeroRows": summary["itemData"]["unmatchedHeroRows"],
+            },
+        )
+        # Item sources never move the snapshot (their fetchedAt is ignored).
+        self.assertEqual(summary["dataFetchedOldest"], "2026-12-15T00:00:00Z")
+        self.assertEqual(summary["snapshotDate"], "2026-12-15")
+
+    def test_build_all_without_item_sources(self):
+        from pipeline.build_dataset import build_all
+
+        summary = build_all(self.raw_dir, self.out_dir, external_csv=self.csv_path)
+        self.assertEqual(json.loads((self.out_dir / "items.json").read_text(encoding="utf-8")), {})
+        evidence = json.loads((self.out_dir / "counter_evidence.json").read_text(encoding="utf-8"))
+        self.assertEqual(evidence["games"], 0)
+        self.assertEqual(evidence["threats"], {"marksman": {}, "twoMarksmen": {}, "magic": {}})
+        heroes = json.loads((self.out_dir / "heroes.json").read_text(encoding="utf-8"))
+        self.assertEqual(heroes[0]["itemAffinity"], {"builds": 0, "items": {}, "byLane": {}})
+        self.assertEqual(summary["itemData"]["items"], 0)
+        self.assertEqual(summary["itemData"]["proGames"], 0)
 
 
 if __name__ == "__main__":

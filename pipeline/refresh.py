@@ -12,6 +12,7 @@ from .build_dataset import build_all
 from .export_app import build_bundle, export_bundle
 from .fantasy import _normalize_lane
 from .fetch import RoneClient, raw_exists
+from .rone_expand import fetch_item_sources
 from .train_model import train_and_validate
 
 
@@ -127,6 +128,13 @@ def fetch_all(raw_dir: str | Path = config.DATA_RAW, client: RoneClient | None =
     return counts
 
 
+def _fetch_everything(force: bool) -> dict:
+    """Core draft data, then the Phase 3 item sources (both cache-first)."""
+    core = fetch_all(force=force) or {}
+    items = fetch_item_sources(force=force) or {}
+    return {key: int(core.get(key, 0)) + int(items.get(key, 0)) for key in ("fetched", "cached", "requests")}
+
+
 def run_refresh(
     *,
     skip_fetch: bool = False,
@@ -138,7 +146,7 @@ def run_refresh(
     train_fn: Any = None,
     export_fn: Any = None,
 ) -> int:
-    fetch = fetch_fn or (lambda: fetch_all(force=force))
+    fetch = fetch_fn or (lambda: _fetch_everything(force))
     build = build_fn or (lambda: build_all(config.DATA_RAW, config.DATA_PROCESSED))
     train = train_fn or (lambda: train_and_validate(config.DATA_PROCESSED, config.DATA_PROCESSED))
     export = export_fn or export_bundle

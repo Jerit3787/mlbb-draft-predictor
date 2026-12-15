@@ -2748,3 +2748,41 @@ body.modal-open {
 #picker-any-lane-field[hidden] {
   display: none;
 }
+
+/* Counter-build swaps (Phase 3) */
+.counter-profile {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.counter-swap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.counter-swap-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0;
+  font-size: 0.84rem;
+}
+
+.counter-reason {
+  font-size: 0.74rem;
+}
+
+.counter-evidence,
+.counter-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.strategy-enemy-line {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+}

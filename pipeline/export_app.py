@@ -19,6 +19,10 @@ def _read_json(path: Path) -> Any:
         return json.load(handle)
 
 
+def _read_optional(path: Path) -> Any:
+    return _read_json(path) if path.is_file() else {}
+
+
 def build_bundle(processed_dir: str | Path = config.DATA_PROCESSED) -> dict:
     processed = Path(processed_dir)
     summary = _read_json(processed / "dataset_summary.json")
@@ -44,6 +48,7 @@ def build_bundle(processed_dir: str | Path = config.DATA_PROCESSED) -> dict:
         "proGameCount": int(summary.get("proGameCount", 0)),
         "proSeriesCount": int(summary.get("proSeriesCount", 0)),
         "proData": summary.get("proData", {}),
+        "itemData": summary.get("itemData", {}),
     }
     bundle_model = dict(model)
     bundle_model["metrics"] = metrics
@@ -55,6 +60,8 @@ def build_bundle(processed_dir: str | Path = config.DATA_PROCESSED) -> dict:
         "heroes": heroes,
         "model": bundle_model,
         "builds": builds,
+        "items": _read_optional(processed / "items.json"),
+        "counterEvidence": _read_optional(processed / "counter_evidence.json"),
     }
 
 

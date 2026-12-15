@@ -93,21 +93,37 @@ def _walk_ids(value: Any, keys: set[str], found: set[str]) -> None:
             _walk_ids(item, keys, found)
 
 
+def _played_match_ids(value: Any, found: set[str]) -> None:
+    """Match ids from a schedule/playoffs body, skipping matches not yet played: an
+    unplayed match has no games, and caching that empty body would hide it for good."""
+    if isinstance(value, dict):
+        match_id = next((value[k] for k in ("match_id", "matchId", "match_slug") if value.get(k) not in (None, "")), None)
+        if match_id is not None and value.get("status") in (None, "", "finished"):
+            found.add(str(match_id))
+        for item in value.values():
+            if isinstance(item, (dict, list)):
+                _played_match_ids(item, found)
+    elif isinstance(value, list):
+        for item in value:
+            _played_match_ids(item, found)
+
+
 def _safe(value: str) -> str:
     return re.sub(r"[^a-zA-Z0-9_-]+", "_", str(value)).strip("_") or "unknown"
 
 
-def fetch_expanded(raw_dir=config.DATA_RAW, client=None, force=False):
-    raw_dir = Path(raw_dir)
-    client = client or RoneClient(
+def _default_client(raw_dir: Path) -> RoneClient:
+    return RoneClient(
         raw_dir=raw_dir,
         min_interval=config.MIN_REQUEST_INTERVAL,
         max_retries=0,
         upstream_backoff=0.25,
         timeout=15.0,
     )
-    counts = {"planned": 0, "requests": 0, "cached": 0, "fetched": 0, "failed": 0}
-    errors = []
+
+
+def _cached_getter(raw_dir: Path, client, force: bool, counts: dict, errors: list):
+    """A cache-first ``get(path, params, cache_name)`` that never raises."""
 
     def get(path, params, cache_name):
         counts["planned"] += 1
@@ -131,6 +147,60 @@ def fetch_expanded(raw_dir=config.DATA_RAW, client=None, force=False):
         else:
             counts["fetched"] += 1
         return body
+
+    return get
+
+
+def _hero_ids_from_cache(raw_dir: Path) -> list[int]:
+    if not raw_exists(raw_dir, "heroes"):
+        return []
+    ids: set[int] = set()
+    for record in _first_records(load_raw(raw_dir, "heroes")):
+        data = record.get("data") if isinstance(record, dict) else None
+        if isinstance(data, dict) and str(data.get("hero_id") or "").isdigit():
+            ids.add(int(data["hero_id"]))
+    return sorted(ids)
+
+
+ITEM_SOURCE_LEAGUES = ("id", "ph", "my")
+
+
+def fetch_item_sources(raw_dir=config.DATA_RAW, client=None, force=False) -> dict:
+    """Phase 3 inputs, cache-first, under the same ``extra_*`` names as ``fetch_expanded``:
+    the item catalogue, each hero's player guides and pro match details."""
+    raw_dir = Path(raw_dir)
+    client = client or _default_client(raw_dir)
+    counts = {"planned": 0, "requests": 0, "cached": 0, "fetched": 0, "failed": 0}
+    errors: list = []
+    get = _cached_getter(raw_dir, client, force, counts, errors)
+
+    get("/academy/equipment/expanded", {"size": 300}, "extra_global_academy_equipment_expanded")
+    for hero_id in _hero_ids_from_cache(raw_dir):
+        get(
+            f"/academy/heroes/{hero_id}/recommended",
+            {"size": 50},
+            f"extra_hero_{hero_id:03d}_academy_recommended",
+        )
+    for league in ITEM_SOURCE_LEAGUES:
+        match_ids: set[str] = set()
+        for suffix in ("schedule", "playoffs"):
+            body = get(f"/esports/{league}/{suffix}", None, f"extra_esports_{league}_{suffix}")
+            _played_match_ids(body, match_ids)
+        for match_id in sorted(match_ids):
+            get(
+                f"/esports/{league}/matches/{match_id}",
+                None,
+                f"extra_esports_{league}_match_{_safe(match_id)}",
+            )
+    return {"fetched": counts["fetched"], "cached": counts["cached"], "requests": counts["requests"], "failed": counts["failed"]}
+
+
+def fetch_expanded(raw_dir=config.DATA_RAW, client=None, force=False):
+    raw_dir = Path(raw_dir)
+    client = client or _default_client(raw_dir)
+    counts = {"planned": 0, "requests": 0, "cached": 0, "fetched": 0, "failed": 0}
+    errors = []
+    get = _cached_getter(raw_dir, client, force, counts, errors)
 
     for path, params, suffix in EXTRA_GLOBAL:
         get(path, params, f"extra_global_{suffix}")
@@ -166,8 +236,8 @@ def fetch_expanded(raw_dir=config.DATA_RAW, client=None, force=False):
             get(template, params, f"extra_esports_{league}_{suffix}")
 
         match_ids: set[str] = set()
-        _walk_ids(schedule_body, {"match_id", "matchId", "match_slug"}, match_ids)
-        _walk_ids(playoffs_body, {"match_id", "matchId", "match_slug"}, match_ids)
+        _played_match_ids(schedule_body, match_ids)
+        _played_match_ids(playoffs_body, match_ids)
         for match_id in sorted(match_ids):
             get(
                 f"/esports/{league}/matches/{match_id}",

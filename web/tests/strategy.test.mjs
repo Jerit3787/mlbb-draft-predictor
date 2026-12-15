@@ -12,7 +12,9 @@ import {
   banPriorityTier,
   timingCoverageText,
   buildStrategyRead,
+  damageMixText,
 } from "../js/strategy.js";
+import { makeItemBundle, itemDraft, ITEM_HERO } from "./helpers.mjs";
 
 const close = (actual, expected, eps = 1e-9, msg = "") =>
   assert.ok(
@@ -508,4 +510,121 @@ test("teamProfile and buildStrategyRead include enemyFlex heroes", () => {
   assert.equal(read.theirs.pickedCount, 1);
   assert.equal(read.theirs.frontline, 1);
   assert.equal(read.theirs.hardCcSkills, 2);
+});
+
+const NO_EXTRAS = { pool: createEmptyPool(), rankedPickRows: [], banRecs: { available: false, reason: "No bans." } };
+
+test("damage mix counts and text", () => {
+  assert.equal(damageMixText({ physical: 2, magic: 2, mixed: 1 }), "2P 2M 1X");
+  assert.equal(damageMixText({ physical: 0, magic: 3, mixed: 0 }), "3M");
+  assert.equal(damageMixText({ physical: 0, magic: 0, mixed: 0 }), "\u2014");
+  const bundle = makeItemBundle();
+  const draft = itemDraft(bundle, { ours: ["Tigreal", "Eudora", ["Esmeralda", "exp"]] });
+  assert.deepEqual(teamProfile(bundle, draft.ourPicks).damageMix, { physical: 1, magic: 1, mixed: 1 });
+});
+
+test("enemy line wording", () => {
+  const bundle = makeItemBundle();
+  const draft = itemDraft(bundle, {
+    enemy: [["Kagura", "mid"], ["Pharsa", "jungle"], ["Estes", "roam"], ["Karrie", "gold"], ["Balmond", "exp"]],
+  });
+  const read = buildStrategyRead(bundle, draft, NO_EXTRAS);
+  assert.equal(read.enemyLine, "Enemy: 3 magic \u00b7 2 physical \u00b7 1 marksman \u00b7 sustain (Estes)");
+  const two = itemDraft(bundle, { enemy: [["Karrie", "gold"], ["Claude", "exp"], ["Esmeralda", "jungle"]] });
+  assert.equal(
+    buildStrategyRead(bundle, two, NO_EXTRAS).enemyLine,
+    "Enemy: 2 physical \u00b7 1 mixed \u00b7 2 marksmen \u00b7 sustain (Esmeralda)"
+  );
+  assert.equal(buildStrategyRead(bundle, itemDraft(bundle, {}), NO_EXTRAS).enemyLine, null);
+});
+
+test("Build swaps bullet lists swaps or says none", () => {
+  const bundle = makeItemBundle();
+  const swaps = buildStrategyRead(
+    bundle,
+    itemDraft(bundle, { ours: ["Tigreal", "Eudora"], enemy: [["Karrie", "gold"]] }),
+    NO_EXTRAS
+  );
+  const bullet = swaps.bullets.find((b) => b.topic === "Build swaps");
+  assert.equal(bullet.text, "Tigreal: Antique Cuirass \u2192 Chastise Pauldron");
+  assert.equal(swaps.swaps.available, true);
+
+  const healer = buildStrategyRead(
+    bundle,
+    itemDraft(bundle, { ours: ["Eudora", "Miya"], enemy: [["Estes", "roam"]] }),
+    NO_EXTRAS
+  );
+  assert.equal(
+    healer.bullets.find((b) => b.topic === "Build swaps").text,
+    "Eudora: Genius Wand \u2192 Glowing Wand \u00b7 anti-heal: Eudora"
+  );
+
+  const none = buildStrategyRead(bundle, itemDraft(bundle, { ours: ["Ling"], enemy: [["Balmond", "exp"]] }), NO_EXTRAS);
+  assert.equal(none.bullets.find((b) => b.topic === "Build swaps").text, "No build swaps needed yet.");
+});
+
+test("no Build swaps bullet without item data", () => {
+  const bundle = v2Bundle(6);
+  const read = buildStrategyRead(bundle, draftWith({ roam: 1 }, { roam: 2 }), NO_EXTRAS);
+  assert.equal(read.bullets.find((b) => b.topic === "Build swaps"), undefined);
+  assert.equal(read.enemyLine, null);
+  assert.equal(read.swaps.available, false);
+});
+
+test("Build swaps bullet names heroes with no free slot instead of saying none are needed", () => {
+  const bundle = makeItemBundle((b) => {
+    // Dominance Ice (anti-heal) and Blade Armor (two marksmen) hold slots 2-3, so Chastise has nowhere to go.
+    b.builds[String(ITEM_HERO.Tigreal)].roam.items = [3203, 3206, 2207].map((id) => ({ id, name: String(id), icon: "" }));
+  });
+  const draft = itemDraft(bundle, {
+    ours: ["Tigreal"],
+    enemy: [["Karrie", "gold"], ["Claude", "exp"], ["Estes", "roam"]],
+  });
+  const read = buildStrategyRead(bundle, draft, NO_EXTRAS);
+  assert.equal(
+    read.bullets.find((b) => b.topic === "Build swaps").text,
+    "No free slot to swap: Tigreal (marksman) \u00b7 anti-heal: covered by Dominance Ice (Tigreal)"
+  );
+});
+
+test("Build swaps bullet does not claim nothing is needed for heroes without item data", () => {
+  const bundle = makeItemBundle((b) => delete b.heroes[ITEM_HERO.Tigreal - 1].itemAffinity);
+  const draft = itemDraft(bundle, { ours: ["Tigreal"], enemy: ["Karrie"] });
+  const read = buildStrategyRead(bundle, draft, NO_EXTRAS);
+  assert.equal(read.bullets.find((b) => b.topic === "Build swaps").text, "No item data for your picks yet.");
+});
+
+test("Build swaps bullet reports missing anti-heal instead of saying nothing is needed", () => {
+  const bundle = makeItemBundle();
+  const draft = itemDraft(bundle, { ours: ["Ling"], enemy: ["Esmeralda"] });
+  const read = buildStrategyRead(bundle, draft, NO_EXTRAS);
+  assert.equal(
+    read.bullets.find((b) => b.topic === "Build swaps").text,
+    "Anti-heal: no one on your team usually builds it"
+  );
+});
+
+test("Build swaps bullet keeps no-slot heroes and the anti-heal holder next to other swaps", () => {
+  const bundle = makeItemBundle((b) => {
+    b.builds[String(ITEM_HERO.Chou)].exp.items = [3001, 3206, 2207].map((id) => ({ id, name: String(id), icon: "" }));
+    b.heroes[ITEM_HERO.Chou - 1].roles = ["tank"];
+  });
+  const draft = itemDraft(bundle, {
+    ours: ["Tigreal", "Chou"],
+    enemy: [["Karrie", "gold"], ["Claude", "jungle"], ["Estes", "roam"]],
+  });
+  const read = buildStrategyRead(bundle, draft, NO_EXTRAS);
+  assert.equal(
+    read.bullets.find((b) => b.topic === "Build swaps").text,
+    "Tigreal: Antique Cuirass \u2192 Chastise Pauldron; Tigreal: Athena's Shield \u2192 Blade Armor \u00b7 No free slot to swap: Chou (marksman) \u00b7 anti-heal: covered by Dominance Ice (Tigreal)"
+  );
+});
+
+test("Build swaps bullet names the anti-heal holder when nothing else is needed", () => {
+  const bundle = makeItemBundle();
+  const read = buildStrategyRead(bundle, itemDraft(bundle, { ours: ["Tigreal"], enemy: [["Estes", "roam"]] }), NO_EXTRAS);
+  assert.equal(
+    read.bullets.find((b) => b.topic === "Build swaps").text,
+    "No build swaps needed yet \u00b7 anti-heal: covered by Dominance Ice (Tigreal)"
+  );
 });

@@ -44,7 +44,9 @@ import {
   banPriorityTier,
   timingCoverageText,
   buildStrategyRead,
+  damageMixText,
 } from "./strategy.js";
+import { enemyProfileText, placeCandidate, teamSwaps } from "./counterbuild.js";
 import {
   META_SORT_KEYS,
   metaRows,
@@ -1067,6 +1069,7 @@ function renderStrategy(body, read, plan) {
       text: timingCoverageText(ours, theirs),
     })
   );
+  if (read.enemyLine) nodes.push(h("p", { class: "strategy-enemy-line", text: read.enemyLine }));
   if (ours.pickedCount === 0 && theirs.pickedCount === 0) {
     nodes.push(
       h("p", {
@@ -1103,6 +1106,7 @@ function renderStrategy(body, read, plan) {
       signedInt(diff.roleCounts[role] ?? 0),
     ]),
     ["Frontline", String(ours.frontline), String(theirs.frontline), signedInt(diff.frontline)],
+    ["Damage mix", damageMixText(ours.damageMix), damageMixText(theirs.damageMix), ""],
     ["CC skills", String(ours.ccSkills), String(theirs.ccSkills), signedInt(diff.ccSkills)],
     [
       "Hard CC skills",
@@ -1773,7 +1777,139 @@ function renderDetail() {
   nodes.push(
     buildSection(hero, buildLane ?? (isPick ? selected.lane ?? null : null), build)
   );
+  if (isPick) {
+    const counter = counterBuildFor(hero.id, placedLane);
+    if (counter) nodes.push(counterBuildSection(hero, counter));
+  }
   body.replaceChildren(...nodes);
+}
+
+const THREAT_LABELS = {
+  marksman: "marksman",
+  twoMarksmen: "two marksmen",
+  magic: "magic damage",
+  sustain: "sustain",
+};
+const THREAT_FACING = {
+  marksman: "a marksman",
+  twoMarksmen: "two marksmen",
+  magic: "a magic-heavy team",
+};
+const ROLE_PLURAL_LOWER = {
+  tank: "tanks",
+  fighter: "fighters",
+  support: "supports",
+  marksman: "marksmen",
+  mage: "mages",
+  assassin: "assassins",
+};
+
+/**
+ * Counter-build swaps for a hero on our team (locked) or a pick recommendation.
+ * Enemy heroes and bundles without item data get nothing.
+ */
+function counterBuildFor(heroId, lane) {
+  const draft = app.draft;
+  const id = Number(heroId);
+  const enemyIds = [...Object.values(draft.enemyPicks ?? {}), ...(draft.enemyFlex ?? [])].map(Number);
+  if (enemyIds.includes(id)) return null;
+  const ourLane = Object.keys(draft.ourPicks ?? {}).find((key) => Number(draft.ourPicks[key]) === id);
+  const placed = ourLane ? { draft, lane: ourLane } : placeCandidate(app.bundle, draft, id, lane);
+  if (!placed) return null;
+  const result = teamSwaps(app.bundle, placed.draft);
+  if (!result.available) return null;
+  const entry = result.byLane[placed.lane];
+  // No item data for this hero: show nothing rather than "no swap needed".
+  return entry?.advice ? { result, entry } : null;
+}
+
+function counterBuildSection(hero, { result, entry }) {
+  const bundle = app.bundle;
+  const itemName = (id) => bundle.items?.[String(id)]?.name ?? `Item ${id}`;
+  const heroName = (id) => app.heroById.get(Number(id))?.name ?? `Hero ${id}`;
+  const card = h("section", { class: "build-card counter-block", "aria-label": "Swaps vs this enemy" });
+  const profileText = enemyProfileText(bundle, result.profile, { names: false });
+  card.appendChild(
+    h(
+      "div",
+      { class: "build-head" },
+      h("span", { class: "build-eyebrow", text: "vs this enemy" }),
+      profileText ? h("span", { class: "counter-profile", text: `(${profileText})` }) : null
+    )
+  );
+
+  for (const swap of entry.swaps) {
+    const evidence =
+      swap.threat === "sustain"
+        ? Number.isFinite(swap.evidence?.teamShare)
+          ? `${Math.round(swap.evidence.teamShare * 100)}% of pro teams carry an anti-heal item.`
+          : ""
+        : `Pro ${ROLE_PLURAL_LOWER[swap.evidence.role] ?? `${swap.evidence.role}s`} facing ${
+            THREAT_FACING[swap.threat]
+          } build it ${Math.round(swap.evidence.with * 100)}% of games (${Math.round(
+            swap.evidence.without * 100
+          )}% without).`;
+    card.appendChild(
+      h(
+        "div",
+        { class: "counter-swap" },
+        h(
+          "p",
+          { class: "counter-swap-line" },
+          h("span", { class: "build-strong", text: `Swap ${itemName(swap.out)} \u2192 ${itemName(swap.in)}` }),
+          h("span", {
+            class: "counter-reason muted",
+            text: `${THREAT_LABELS[swap.threat]}: ${swap.because.map(heroName).join(", ")}`,
+          })
+        ),
+        evidence ? h("p", { class: "counter-evidence", text: evidence }) : null
+      )
+    );
+  }
+
+  for (const note of entry.notes) {
+    const text =
+      note.kind === "alreadyInBuild"
+        ? `Already in build: ${itemName(note.itemId)} (${THREAT_LABELS[note.threat]}).`
+        : `No slot free for ${THREAT_LABELS[note.threat]} (core items 2\u20133 already counter other threats).`;
+    card.appendChild(h("p", { class: "counter-note", text }));
+  }
+
+  const antiHeal = result.antiHeal;
+  if (antiHeal.status === "covered") {
+    const who = antiHeal.heroId === entry.heroId ? "this hero" : heroName(antiHeal.heroId);
+    card.appendChild(
+      h("p", { class: "counter-note", text: `Anti-heal: covered by ${itemName(antiHeal.itemId)} (${who}).` })
+    );
+  } else if (antiHeal.status === "assigned") {
+    card.appendChild(h("p", { class: "counter-note", text: `Anti-heal: ${heroName(antiHeal.heroId)} takes it.` }));
+  } else if (antiHeal.status === "none") {
+    card.appendChild(
+      h("p", { class: "counter-note", text: "Anti-heal: no one on your team usually builds it." })
+    );
+  }
+
+  // "No swap needed" only when nothing was left uncovered (a full build is not "no need").
+  if (entry.swaps.length === 0 && !entry.notes.some((note) => note.kind === "noSlot")) {
+    const open = Math.max(0, 5 - result.profile.heroIds.length);
+    card.appendChild(
+      h("p", {
+        class: "build-empty",
+        text: `No swap needed against this enemy yet${open > 0 ? ` \u00b7 ${open} enemy ${open === 1 ? "pick" : "picks"} still open` : ""}`,
+      })
+    );
+  }
+  const games = Number(bundle.counterEvidence?.games) || 0;
+  const range = bundle.counterEvidence?.dateRange;
+  card.appendChild(
+    h("p", {
+      class: "build-source",
+      text: `From Rone item data, player guides and ${games} pro games${
+        range?.from && range?.to ? ` (${range.from} to ${range.to})` : ""
+      }. Suggestions, not a win promise.`,
+    })
+  );
+  return card;
 }
 
 function metricCell(value, digits = 4) {

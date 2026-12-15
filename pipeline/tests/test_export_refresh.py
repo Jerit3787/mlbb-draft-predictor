@@ -205,7 +205,13 @@ class ExportBundleTests(unittest.TestCase):
         from pipeline.export_app import build_bundle
 
         bundle = build_bundle(self.processed)
-        self.assertEqual(set(bundle), {"meta", "lanes", "laneLabels", "roles", "heroes", "model", "builds"})
+        self.assertEqual(
+            set(bundle),
+            {"meta", "lanes", "laneLabels", "roles", "heroes", "model", "builds", "items", "counterEvidence"},
+        )
+        # Processed dirs from before Phase 3 have no item files: empty, not a failure.
+        self.assertEqual(bundle["items"], {})
+        self.assertEqual(bundle["counterEvidence"], {})
         meta = bundle["meta"]
         self.assertEqual(
             set(meta),
@@ -220,8 +226,10 @@ class ExportBundleTests(unittest.TestCase):
                 "proGameCount",
                 "proSeriesCount",
                 "proData",
+                "itemData",
             },
         )
+        self.assertEqual(meta["itemData"], {})
         self.assertEqual(meta["generatedAt"], "2026-12-15T04:05:06Z")
         self.assertEqual(meta["snapshotDate"], "2026-12-14")
         self.assertEqual(
@@ -557,6 +565,110 @@ class RunRefreshTests(unittest.TestCase):
         self.assertEqual(exported, [])
         self.assertIn("training exploded", err)
         self.assertIn("previous bundle", err.lower())
+
+
+class ItemDataBundleTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.processed = Path(self._tmp.name) / "processed"
+        self.addCleanup(self._tmp.cleanup)
+        make_processed(self.processed)
+
+    def test_bundle_has_items_and_evidence(self):
+        from pipeline.export_app import build_bundle
+
+        items = {"3212": {"id": 3212, "name": "Chastise Pauldron", "icon": "", "type": "Defense", "stats": [], "tags": ["antiAttackSpeed"]}}
+        evidence = {"games": 1, "gamesWithWinner": 1, "counterTag": {}, "threats": {}, "antiHeal": {}}
+        (self.processed / "items.json").write_text(json.dumps(items), encoding="utf-8")
+        (self.processed / "counter_evidence.json").write_text(json.dumps(evidence), encoding="utf-8")
+        summary_path = self.processed / "dataset_summary.json"
+        summary = json.loads(summary_path.read_text(encoding="utf-8"))
+        summary["itemData"] = {"items": 1, "guideBuilds": 0, "proGames": 1, "proGamesWithWinner": 1, "unmatchedHeroRows": 0}
+        summary_path.write_text(json.dumps(summary), encoding="utf-8")
+
+        bundle = build_bundle(self.processed)
+        self.assertEqual(bundle["items"], items)
+        self.assertEqual(bundle["counterEvidence"], evidence)
+        self.assertEqual(bundle["meta"]["itemData"]["proGames"], 1)
+        self.assertIn("esports match data", bundle["meta"]["attribution"])
+
+
+class FetchItemSourcesTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.raw_dir = Path(self._tmp.name)
+        self.addCleanup(self._tmp.cleanup)
+
+    def bodies(self):
+        heroes = api_records([{"data": {"hero_id": 1}}, {"data": {"hero_id": 2}}])
+        schedule = {"weeks": [{"matches": [{"match_id": "m1"}]}]}
+        out = {
+            "heroes": heroes,
+            "extra_global_academy_equipment_expanded": api_records([]),
+            "extra_hero_001_academy_recommended": api_records([]),
+            "extra_hero_002_academy_recommended": api_records([]),
+        }
+        for league in ("id", "ph", "my"):
+            out[f"extra_esports_{league}_schedule"] = schedule
+            out[f"extra_esports_{league}_playoffs"] = {}
+            out[f"extra_esports_{league}_match_m1"] = {"games": []}
+        return out
+
+    def test_fetch_item_sources_plan(self):
+        from pipeline.fetch import write_raw
+        from pipeline.rone_expand import fetch_item_sources
+
+        bodies = self.bodies()
+        write_raw(self.raw_dir, "heroes", path="/heroes", body=bodies["heroes"], fetched_at="2026-12-15T00:00:00Z")
+        client = FakeClient(bodies)
+        summary = fetch_item_sources(self.raw_dir, client=client)
+        by_name = {c["cache_name"]: c for c in client.calls}
+        self.assertEqual(by_name["extra_global_academy_equipment_expanded"]["path"], "/academy/equipment/expanded")
+        self.assertEqual(by_name["extra_hero_002_academy_recommended"]["path"], "/academy/heroes/2/recommended")
+        self.assertEqual(by_name["extra_hero_002_academy_recommended"]["params"], {"size": 50})
+        self.assertEqual(by_name["extra_esports_ph_match_m1"]["path"], "/esports/ph/matches/m1")
+        self.assertFalse(any("_kh_" in c["cache_name"] for c in client.calls))
+        self.assertEqual(summary["requests"], len(client.calls))
+        self.assertEqual(summary["requests"], 1 + 2 + 3 * 3)
+
+    def test_fetch_item_sources_skips_unplayed_matches(self):
+        from pipeline.fetch import write_raw
+        from pipeline.rone_expand import fetch_item_sources
+
+        bodies = self.bodies()
+        for league in ("id", "ph", "my"):
+            bodies[f"extra_esports_{league}_schedule"] = {
+                "weeks": [{"matches": [{"match_id": "m1", "status": "finished"}, {"match_id": "m2", "status": "scheduled"}]}]
+            }
+        write_raw(self.raw_dir, "heroes", path="/heroes", body=bodies["heroes"], fetched_at="2026-12-15T00:00:00Z")
+        client = FakeClient(bodies)
+        fetch_item_sources(self.raw_dir, client=client)
+        names = {c["cache_name"] for c in client.calls}
+        self.assertIn("extra_esports_id_match_m1", names)
+        self.assertFalse(any(name.endswith("_match_m2") for name in names))
+
+    def test_fetch_item_sources_is_cache_first(self):
+        from pipeline.fetch import write_raw
+        from pipeline.rone_expand import fetch_item_sources
+
+        bodies = self.bodies()
+        for name, body in bodies.items():
+            write_raw(self.raw_dir, name, path=f"/{name}", body=body, fetched_at="2026-12-15T00:00:00Z")
+
+        from pipeline.fetch import RoneClient
+
+        class NoNetwork:
+            calls = 0
+
+            def __getattr__(self, name):
+                NoNetwork.calls += 1
+                raise AssertionError(f"network used: {name}")
+
+        client = RoneClient(raw_dir=self.raw_dir, session=NoNetwork())
+        summary = fetch_item_sources(self.raw_dir, client=client)
+        self.assertEqual(NoNetwork.calls, 0)
+        self.assertEqual(summary["fetched"], 0)
+        self.assertEqual(summary["cached"], summary["requests"])
 
 
 if __name__ == "__main__":

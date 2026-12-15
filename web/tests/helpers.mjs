@@ -144,3 +144,150 @@ export function pickOnePerLane(bundle, laneOrder = LANES) {
   }
   return picks;
 }
+
+const ITEM_TAGS = {
+  3206: ["antiHeal", "magicDefense", "physicalDefense"], // Dominance Ice
+  3205: ["magicDefense"], // Athena's Shield
+  3210: ["magicDefense"], // Radiant Armor
+  3203: ["physicalDefense"], // Antique Cuirass
+  3212: ["antiAttackSpeed", "physicalDefense"], // Chastise Pauldron
+  2207: ["antiCrit", "physicalDefense"], // Blade Armor
+  3013: ["antiHeal"], // Sea Halberd
+  3105: ["antiHeal"], // Glowing Wand
+  3005: [],
+  3003: [],
+  3002: [],
+  3101: [],
+  3110: [],
+  3111: [],
+  3001: [],
+  3008: [],
+  3009: [],
+};
+const ITEM_NAMES = {
+  3206: "Dominance Ice",
+  3205: "Athena's Shield",
+  3210: "Radiant Armor",
+  3203: "Antique Cuirass",
+  3212: "Chastise Pauldron",
+  2207: "Blade Armor",
+  3013: "Sea Halberd",
+  3105: "Glowing Wand",
+  3005: "Windtalker",
+  3003: "Berserker's Fury",
+  3002: "Haas' Claws",
+  3101: "Clock of Destiny",
+  3110: "Holy Crystal",
+  3111: "Genius Wand",
+  3001: "Malefic Roar",
+  3008: "Blade of Despair",
+  3009: "Hunter Strike",
+};
+
+/** Hero sheet for counter-build tests: [name, roles, lanes, damageType, skillTags, core build, affinity]. */
+const ITEM_HEROES = [
+  ["Tigreal", ["tank"], ["roam"], "physical", {}, ["3206", "3205", "3203"], { 3206: 0.6, 3205: 0.5, 3203: 0.4, 3212: 0.3, 2207: 0.12, 3210: 0.2 }],
+  ["Eudora", ["mage"], ["mid"], "magic", { burst: true }, ["3101", "3110", "3111"], { 3101: 0.7, 3110: 0.6, 3111: 0.5, 3105: 0.4 }],
+  ["Miya", ["marksman"], ["gold"], "physical", {}, ["3005", "3003", "3002"], { 3005: 0.8, 3003: 0.7, 3002: 0.6, 3013: 0.3 }],
+  ["Chou", ["fighter"], ["exp"], "physical", { mobility: true }, ["3001", "3008", "3009"], { 3001: 0.5, 3008: 0.4, 3009: 0.3, 3212: 0.08, 3013: 0.2, 3210: 0.1 }],
+  ["Ling", ["assassin"], ["jungle"], "physical", { mobility: true }, ["3008", "3001", "3009"], { 3008: 0.6, 3001: 0.5, 3009: 0.4 }],
+  ["Karrie", ["marksman"], ["gold"], "physical", {}, ["3005", "3003", "3002"], {}],
+  ["Estes", ["support"], ["roam"], "magic", { heal: true }, ["3101", "3110", "3111"], {}],
+  ["Kagura", ["mage"], ["mid"], "magic", {}, ["3101", "3110", "3111"], {}],
+  ["Pharsa", ["mage"], ["mid"], "magic", {}, ["3101", "3110", "3111"], {}],
+  ["Claude", ["marksman"], ["gold"], "physical", {}, ["3005", "3003", "3002"], {}],
+  ["Esmeralda", ["tank", "mage"], ["exp"], "mixed", { shield: true }, ["3206", "3205", "3203"], {}],
+  ["Balmond", ["fighter"], ["jungle"], "physical", {}, ["3001", "3008", "3009"], {}],
+];
+
+export const ITEM_HERO = Object.fromEntries(ITEM_HEROES.map(([name], i) => [name, i + 1]));
+
+export const ITEM_EVIDENCE = {
+  games: 387,
+  gamesWithWinner: 232,
+  counterTag: { marksman: "antiAttackSpeed", twoMarksmen: "antiCrit", magic: "magicDefense" },
+  threats: {
+    marksman: {
+      tank: { with: 0.56, without: 0.3, nWith: 600, nWithout: 200 },
+      support: { with: 0.3, without: 0.15, nWith: 280, nWithout: 80 },
+      fighter: { with: 0.2, without: 0.11, nWith: 500, nWithout: 280 },
+      mage: { with: 0.03, without: 0.03, nWith: 400, nWithout: 120 },
+    },
+    twoMarksmen: { tank: { with: 0.24, without: 0.06, nWith: 42, nWithout: 860 } },
+    magic: {
+      tank: { with: 0.76, without: 0.68, nWith: 272, nWithout: 635 },
+      fighter: { with: 0.2, without: 0.15, nWith: 226, nWithout: 570 },
+    },
+  },
+  antiHeal: { teamShare: 0.98, holderCounts: { 0: 15, 1: 274, 2: 310 } },
+};
+
+/**
+ * makeBundle() with Phase 3 item data: real-looking item ids and tags, a 12-hero sheet
+ * with damage types, skill tags, reference builds and item affinity, and pro evidence.
+ * `mutate(bundle)` may adjust anything before it is returned.
+ */
+export function makeItemBundle(mutate = null) {
+  const bundle = makeBundle({ heroCount: ITEM_HEROES.length });
+  const items = {};
+  for (const [id, tags] of Object.entries(ITEM_TAGS)) {
+    items[id] = { id: Number(id), name: ITEM_NAMES[id], icon: "", type: "Defense", stats: [], tags };
+  }
+  bundle.items = items;
+  bundle.counterEvidence = structuredClone(ITEM_EVIDENCE);
+  bundle.builds = {};
+  ITEM_HEROES.forEach(([name, roles, lanes, damageType, tags, core, affinity], i) => {
+    const hero = bundle.heroes[i];
+    Object.assign(hero, { name, roles, lanes, laneWinRates: Object.fromEntries(lanes.map((l) => [l, 0.5])) });
+    hero.traits = {
+      ccSkills: 0,
+      hardCcSkills: 0,
+      softCcSkills: 0,
+      hardCcTypes: [],
+      ccSkillDetails: [],
+      speciality: [],
+      damageType,
+      skillTags: { heal: false, shield: false, burst: false, mobility: false, ...tags },
+    };
+    const shares = Object.fromEntries(Object.entries(affinity).map(([k, v]) => [String(k), v]));
+    hero.itemAffinity = {
+      builds: Object.keys(shares).length ? 100 : 0,
+      items: shares,
+      byLane: Object.keys(shares).length ? { [lanes[0]]: { builds: 80, items: { ...shares } } } : {},
+    };
+    bundle.builds[String(hero.id)] = Object.fromEntries(
+      lanes.map((lane) => [
+        lane,
+        {
+          items: core.map((id) => ({ id: Number(id), name: ITEM_NAMES[id], icon: "" })),
+          emblem: { name: "", attrs: "", icon: "" },
+          spell: { id: "", name: "", icon: "" },
+          runes: [],
+          pickRate: 0.1,
+          winRate: 0.5,
+        },
+      ])
+    );
+  });
+  if (mutate) mutate(bundle);
+  return bundle;
+}
+
+/** Draft with our and enemy heroes by name; lanes are each hero's first lane unless given. */
+export function itemDraft(bundle, { ours = [], enemy = [], flex = [] } = {}) {
+  const byName = new Map(bundle.heroes.map((h) => [h.name, h]));
+  const place = (list) => {
+    const picks = emptyPicks(bundle.lanes);
+    for (const entry of list) {
+      const [name, lane] = Array.isArray(entry) ? entry : [entry, null];
+      const hero = byName.get(name);
+      picks[lane ?? hero.lanes[0]] = hero.id;
+    }
+    return picks;
+  };
+  return {
+    ourPicks: place(ours),
+    enemyPicks: place(enemy),
+    enemyFlex: flex.map((name) => byName.get(name).id),
+  };
+}
