@@ -1,0 +1,546 @@
+{
+  "games": 1469,
+  "generatedAt": "2026-12-15T16:47:48Z",
+  "license": "CC BY-SA 3.0",
+  "scope": "selected top-level B/C-tier 2025-2026 catalog titles (qualifiers, grassroots and deeper regional subpages excluded)",
+  "series": 592,
+  "source": "https://liquipedia.net/mobilelegends",
+  "summaries": [
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Akmola International Esports Cup/2026"
+    },
+    {
+      "error": null,
+      "games": 32,
+      "tier": "B/C-Tier",
+      "tournament": "Asian Games/2026"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Asian Games/2026/Kazakhstan"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Asian Games/2026/Kyrgyzstan"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Asian Games/2026/Tajikistan"
+    },
+    {
+      "error": null,
+      "games": 7,
+      "tier": "B/C-Tier",
+      "tournament": "CBDEL Campeonato Brasileiro de Esports/2025/Women"
+    },
+    {
+      "error": null,
+      "games": 52,
+      "tier": "B/C-Tier",
+      "tournament": "China Professional Invitational/2025/Stage 1"
+    },
+    {
+      "error": null,
+      "games": 94,
+      "tier": "B/C-Tier",
+      "tournament": "China Professional Invitational/2025/Stage 2"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "China-ASEAN Esports Competition/2025"
+    },
+    {
+      "error": null,
+      "games": 24,
+      "tier": "B/C-Tier",
+      "tournament": "China-ASEAN Esports Competition/2026"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Dhiraagu Maldives Gaming Conquest/2026"
+    },
+    {
+      "error": null,
+      "games": 26,
+      "tier": "B/C-Tier",
+      "tournament": "Dunia Games Laga/2025"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "E-Dawry 2025"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "E-Dawry 2026"
+    },
+    {
+      "error": null,
+      "games": 38,
+      "tier": "B/C-Tier",
+      "tournament": "ESN/National Championship/2025"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Epic Trial/2026"
+    },
+    {
+      "error": null,
+      "games": 23,
+      "tier": "B/C-Tier",
+      "tournament": "Esports National Championship/2025"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Feldarian Esports Championship/2025"
+    },
+    {
+      "error": null,
+      "games": 22,
+      "tier": "B/C-Tier",
+      "tournament": "GG Gaming Festival/2026/Men"
+    },
+    {
+      "error": null,
+      "games": 29,
+      "tier": "B/C-Tier",
+      "tournament": "GG Gaming Festival/2026/Women"
+    },
+    {
+      "error": null,
+      "games": 27,
+      "tier": "B/C-Tier",
+      "tournament": "GMX Azteca Champions/2025"
+    },
+    {
+      "error": null,
+      "games": 110,
+      "tier": "B/C-Tier",
+      "tournament": "GMX Lightborn Tournament/2025"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "GMX Lightborn Tournament/2026"
+    },
+    {
+      "error": null,
+      "games": 28,
+      "tier": "B/C-Tier",
+      "tournament": "Galaxy Gaming Academy Campus Series/2025"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Galaxy Gaming Academy Campus Series/2025/Indonesia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Galaxy Gaming Academy Campus Series/2025/Malaysia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Galaxy Gaming Academy Campus Series/2025/Philippines"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Galaxy Gaming Academy Campus Series/2025/Singapore"
+    },
+    {
+      "error": null,
+      "games": 9,
+      "tier": "B/C-Tier",
+      "tournament": "Gameverse Champion League/2025"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Global Esports Games/2026/Women"
+    },
+    {
+      "error": null,
+      "games": 8,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championship/2026"
+    },
+    {
+      "error": null,
+      "games": 146,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2025"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "IQOO Esports Cup/2025"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "India Rising/2026"
+    },
+    {
+      "error": null,
+      "games": 7,
+      "tier": "B/C-Tier",
+      "tournament": "Infinix Campus Cup/2025"
+    },
+    {
+      "error": null,
+      "games": 17,
+      "tier": "B/C-Tier",
+      "tournament": "Infinix Campus Cup/2025/Cambodia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Infinix Campus Cup/2025/Myanmar"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Infinix Campus Cup/2025/Philippines"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Johor International Esports Championship/2025"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Legend Rising/2026"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "MESL/National Esports Championship/2026"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "MESL/Road to WEC/2025"
+    },
+    {
+      "error": null,
+      "games": 71,
+      "tier": "B/C-Tier",
+      "tournament": "MLBB Campus League/2025"
+    },
+    {
+      "error": null,
+      "games": 52,
+      "tier": "B/C-Tier",
+      "tournament": "MLBB Women's International/2026/Myanmar"
+    },
+    {
+      "error": null,
+      "games": 23,
+      "tier": "B/C-Tier",
+      "tournament": "MLBB Women's Invitational/2025/Mekong"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "MLBB Women's Invitational/2025/Mongolia"
+    },
+    {
+      "error": null,
+      "games": 35,
+      "tier": "B/C-Tier",
+      "tournament": "MSC/2025/Mongolia"
+    },
+    {
+      "error": null,
+      "games": 47,
+      "tier": "B/C-Tier",
+      "tournament": "Mahar Invitational Cup/2026/Season 3"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Malaysia Esports League/2026"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Malaysia Esports League/2026/Women"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "OPPO Hyper Legend Cup/2026"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "OPPO Hyper Legend Cup/2026/Malaysia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "OPPO Smooth Legend Cup/2025/Legendary"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "PBA Esports Bakbakan/2025"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "PTPTN Esports Challenge/2026"
+    },
+    {
+      "error": null,
+      "games": 66,
+      "tier": "B/C-Tier",
+      "tournament": "Piala Esports Malaysia/2025"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Qazaqstan Respublikasyny\u014b Kubogi/2025"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Rakan Muda Women's Esports Championship/2025"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "SUKMA/2026/Men"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "SUKMA/2026/Women"
+    },
+    {
+      "error": null,
+      "games": 39,
+      "tier": "B/C-Tier",
+      "tournament": "SURGE/European Midseason Cup/2025"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Saudi eLeague/2025/Championship"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Saudi eLeague/2025/Major 1"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Saudi eLeague/2025/Major 2"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Saudi eLeague/2026/Major 1"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Shanghai Esports Masters/2025"
+    },
+    {
+      "error": null,
+      "games": 32,
+      "tier": "B/C-Tier",
+      "tournament": "Sting Hyper Arena/2025"
+    },
+    {
+      "error": null,
+      "games": 2,
+      "tier": "B/C-Tier",
+      "tournament": "Syberia/Spring Clash/2025"
+    },
+    {
+      "error": null,
+      "games": 22,
+      "tier": "B/C-Tier",
+      "tournament": "Tambay League 2025 Election Season"
+    },
+    {
+      "error": null,
+      "games": 27,
+      "tier": "B/C-Tier",
+      "tournament": "University Esports Championship/2026"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Varsity Esports Championship/2025"
+    },
+    {
+      "error": null,
+      "games": 45,
+      "tier": "B/C-Tier",
+      "tournament": "Varsity Esports Championship/2026/Season 1"
+    },
+    {
+      "error": null,
+      "games": 85,
+      "tier": "B/C-Tier",
+      "tournament": "Vietnam MLBB Championship/2025/Spring"
+    },
+    {
+      "error": null,
+      "games": 89,
+      "tier": "B/C-Tier",
+      "tournament": "Vietnam MLBB Championship/2025/Winter"
+    },
+    {
+      "error": null,
+      "games": 42,
+      "tier": "B/C-Tier",
+      "tournament": "Vietnam MLBB Championship/2026/Fall"
+    },
+    {
+      "error": null,
+      "games": 93,
+      "tier": "B/C-Tier",
+      "tournament": "Vietnam MLBB Championship/2026/Spring"
+    }
+  ],
+  "tier": "B/C-Tier",
+  "titles": [
+    "Akmola International Esports Cup/2026",
+    "Asian Games/2026",
+    "Asian Games/2026/Kazakhstan",
+    "Asian Games/2026/Kyrgyzstan",
+    "Asian Games/2026/Tajikistan",
+    "CBDEL Campeonato Brasileiro de Esports/2025/Women",
+    "China Professional Invitational/2025/Stage 1",
+    "China Professional Invitational/2025/Stage 2",
+    "China-ASEAN Esports Competition/2025",
+    "China-ASEAN Esports Competition/2026",
+    "Dhiraagu Maldives Gaming Conquest/2026",
+    "Dunia Games Laga/2025",
+    "E-Dawry 2025",
+    "E-Dawry 2026",
+    "ESN/National Championship/2025",
+    "Epic Trial/2026",
+    "Esports National Championship/2025",
+    "Feldarian Esports Championship/2025",
+    "GG Gaming Festival/2026/Men",
+    "GG Gaming Festival/2026/Women",
+    "GMX Azteca Champions/2025",
+    "GMX Lightborn Tournament/2025",
+    "GMX Lightborn Tournament/2026",
+    "Galaxy Gaming Academy Campus Series/2025",
+    "Galaxy Gaming Academy Campus Series/2025/Indonesia",
+    "Galaxy Gaming Academy Campus Series/2025/Malaysia",
+    "Galaxy Gaming Academy Campus Series/2025/Philippines",
+    "Galaxy Gaming Academy Campus Series/2025/Singapore",
+    "Gameverse Champion League/2025",
+    "Global Esports Games/2026/Women",
+    "IESF/World Esports Championship/2026",
+    "IESF/World Esports Championships/2025",
+    "IQOO Esports Cup/2025",
+    "India Rising/2026",
+    "Infinix Campus Cup/2025",
+    "Infinix Campus Cup/2025/Cambodia",
+    "Infinix Campus Cup/2025/Myanmar",
+    "Infinix Campus Cup/2025/Philippines",
+    "Johor International Esports Championship/2025",
+    "Legend Rising/2026",
+    "MESL/National Esports Championship/2026",
+    "MESL/Road to WEC/2025",
+    "MLBB Campus League/2025",
+    "MLBB Women's International/2026/Myanmar",
+    "MLBB Women's Invitational/2025/Mekong",
+    "MLBB Women's Invitational/2025/Mongolia",
+    "MSC/2025/Mongolia",
+    "Mahar Invitational Cup/2026/Season 3",
+    "Malaysia Esports League/2026",
+    "Malaysia Esports League/2026/Women",
+    "OPPO Hyper Legend Cup/2026",
+    "OPPO Hyper Legend Cup/2026/Malaysia",
+    "OPPO Smooth Legend Cup/2025/Legendary",
+    "PBA Esports Bakbakan/2025",
+    "PTPTN Esports Challenge/2026",
+    "Piala Esports Malaysia/2025",
+    "Qazaqstan Respublikasyny\u014b Kubogi/2025",
+    "Rakan Muda Women's Esports Championship/2025",
+    "SUKMA/2026/Men",
+    "SUKMA/2026/Women",
+    "SURGE/European Midseason Cup/2025",
+    "Saudi eLeague/2025/Championship",
+    "Saudi eLeague/2025/Major 1",
+    "Saudi eLeague/2025/Major 2",
+    "Saudi eLeague/2026/Major 1",
+    "Shanghai Esports Masters/2025",
+    "Sting Hyper Arena/2025",
+    "Syberia/Spring Clash/2025",
+    "Tambay League 2025 Election Season",
+    "University Esports Championship/2026",
+    "Varsity Esports Championship/2025",
+    "Varsity Esports Championship/2026/Season 1",
+    "Vietnam MLBB Championship/2025/Spring",
+    "Vietnam MLBB Championship/2025/Winter",
+    "Vietnam MLBB Championship/2026/Fall",
+    "Vietnam MLBB Championship/2026/Spring"
+  ],
+  "tournaments": 34
+}

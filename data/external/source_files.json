@@ -14,6 +14,18 @@
       "sha256": "3596be6259da62c4774454ebd1ef3ce8d5dc371d82a8ba445c5b8b26dddc835f"
     },
     {
+      "path": "liquipedia_bc_tier_2025_2026_games.csv",
+      "url": "https://liquipedia.net/mobilelegends (MediaWiki API scrape; see pipeline/liquipedia_scrape.py)",
+      "bytes": 980067,
+      "sha256": "9cc779305f36435216a2cf32941d0d83122ffd0e40529f837a5d976d3b60b91e"
+    },
+    {
+      "path": "liquipedia_bc_tier_2025_2026_summary.json",
+      "url": "https://liquipedia.net/mobilelegends (MediaWiki API scrape; see pipeline/liquipedia_scrape.py)",
+      "bytes": 13470,
+      "sha256": "d540099a747562fa41bbeb73a11222974d43a6b5d636341e868e93b77e1c20b2"
+    },
+    {
       "path": "liquipedia_historical/consolidated_game_data_20240505.csv",
       "url": "https://raw.githubusercontent.com/LiTianYeoh/MLBB_Tournament_Analysis/master/analysis/data/consolidated_game_data_20240505.csv",
       "bytes": 4038893,

@@ -61,7 +61,7 @@ CI: GitHub Actions runs `.github/workflows/ci.yml` on every push/PR (Python unit
 Optional checks:
 
 ```powershell
-npm test            # 133 JS unit tests (model, neutral completion, optimizer, prediction, state, pool, strategy, meta, sounds, explanations, server)
+npm test            # 142 JS unit tests (model, neutral completion, optimizer, prediction, state, pool, strategy, meta, sounds, explanations, server)
 npm run benchmark   # real-bundle optimizer latency check (includes the empty-board strategy scenario)
 .venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 116 Python tests
 ```
@@ -160,6 +160,8 @@ Combined pro-draft coverage is **19,778 games** (1,607 current MPL + 13,611 hist
 | Liquipedia tournament index | Liquipedia MediaWiki API, CC BY-SA 3.0 | **1,504 tournament pages** (S 53, A 306, B 617, C 528) |
 | Current S-Tier Liquipedia scrape | Liquipedia MediaWiki API, CC BY-SA 3.0 | **3,509 valid games / 1,360 series / 27 tournaments**, 2024-03-08 to 2026-11-15: M6/M7, MSC 2024-2026, MPL PH/ID/MY S13?S15, MPL SG S10?S12, MPL KH S9?S11, Games of the Future, Women's Invitational/International, NACT, Copa da Freya, SILAB; pick/ban/winner per map |
 | A-Tier 2025-2026 Liquipedia scrape | Liquipedia MediaWiki API, CC BY-SA 3.0 | **1,051 valid games / 373 series / 26 tournaments**, 2025-03-04 to 2026-12-13: MCT 2026 Americas/East Asia/SEA/Laos, CBDEL 2025, ESL Snapdragon 2025 Masters, Games of the Future 2025, MLBB China Masters 2025 S1, MLBB Super Cup Invitational 2025, SIBOL/SEA Games/Asian Games/Vietnam selections; pick/ban/winner per map |
+| Remaining S-Tier Liquipedia scrape | Liquipedia MediaWiki API, CC BY-SA 3.0 | **1,137 valid games / 449 series / 20 tournaments**, 2019-11-11 to 2026-06-14: M1-M5 World Championships, MSC/2023, M6 China, M7 Japan, MSC 2024/2025 China/Japan, women's regional pages; all **53/53** catalog S-Tier pages attempted (32 with drafts, 21 without) |
+| Selected B/C-Tier 2025-2026 Liquipedia scrape | Liquipedia MediaWiki API, CC BY-SA 3.0 | **1,469 valid games / 592 series / 34 tournaments**, 2025-01-11 to 2026-12-15: 76 selected top-level B/C-tier titles (Asian Games 2026, China Professional Invitational, IESF 2025/2026, Vietnam MLBB Championship, Saudi eLeague, Liga Esports Nasional, GMX/MLBB Campus, Varsity/University, MLBB Women's regional events, etc.); 0 skipped/unresolved |
 
 Generated coverage files (see also [docs/data-coverage.md](docs/data-coverage.md)):
 
@@ -171,7 +173,7 @@ Generated coverage files (see also [docs/data-coverage.md](docs/data-coverage.md
 - `data/processed/external_data_summary.json` — counts, source hashes, coverage and known-unavailable sources.
 - `data/processed/rone_extras_summary.json` - compact summary of the expanded Rone hero/academy/esports fetch (when `npm run data:rones` has run).
 - `data/processed/rone_endpoint_coverage.json` - per-operation Rone coverage classification (79 public GETs: 0 unclassified gaps; 1 upstream-offline, 2 list-mirror details, 1 utility).
-- `data/processed/liquipedia_tournament_coverage.json` - per-tournament Liquipedia coverage across all 1,504 catalog pages: 64 attempted, 53 with parsed drafts, 1,440 remaining (S 39 / A 256 / B 617 / C 528).
+- `data/processed/liquipedia_tournament_coverage.json` - per-tournament Liquipedia coverage across all 1,504 catalog pages: 179 attempted, 107 with parsed drafts, 1,325 remaining (S 0 / A 256 / B 576 / C 493). `liquipediaScrapedAllGames` = 7,166 across all scrapes; core combined pro total remains 19,778 until overlap/era effects for the auxiliary batches are evaluated.
 - `data/processed/liquipedia_a_tier_games.json` / `_hero_stats.json` / `_summary.json` - A-Tier 2025-2026 scraped drafts, kept separate from the S-Tier training supplement.
 - `data/external/rone_weekly_meta/` - dated weekly meta snapshots plus `history.csv`; summary in `data/processed/rone_weekly_meta_summary.json`.
 
