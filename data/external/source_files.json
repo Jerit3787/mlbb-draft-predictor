@@ -50,6 +50,18 @@
       "sha256": "50ebdcb075bb5489c613408749e0c19a2c3b26c3da4f6c6001f4248df232d765"
     },
     {
+      "path": "liquipedia_s_tier_remaining_games.csv",
+      "url": "https://liquipedia.net/mobilelegends (MediaWiki API scrape; see pipeline/liquipedia_scrape.py)",
+      "bytes": 661922,
+      "sha256": "45bfd48df69039a227884fbac7da98fd6d62e1741bcc52694f45b4ef0a7d688b"
+    },
+    {
+      "path": "liquipedia_s_tier_remaining_summary.json",
+      "url": "https://liquipedia.net/mobilelegends (MediaWiki API scrape; see pipeline/liquipedia_scrape.py)",
+      "bytes": 7087,
+      "sha256": "d384a6eb515dafd5f10498a7d17bf2d2140b78aaf1ab3ee89a5f2a28c027e667"
+    },
+    {
       "path": "liquipedia_tournament_catalog.json",
       "url": "https://liquipedia.net/mobilelegends (MediaWiki API category index; see pipeline/liquipedia_catalog.py)",
       "bytes": 125054,

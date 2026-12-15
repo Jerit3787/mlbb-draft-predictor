@@ -417,14 +417,12 @@ def build_liquipedia_tournament_coverage(external_dir):
         for item in catalog.get("tournaments", [])
     }
     sources = []
-    for name, prefix in (
-        ("s-tier-2024-2026", "liquipedia_s_tier_2025_2026"),
-        ("a-tier-2025-2026", "liquipedia_a_tier_2025_2026"),
-    ):
-        summary_path = external_dir / f"{prefix}_summary.json"
+    for summary_path in sorted(external_dir.glob("liquipedia_*_summary.json")):
+        prefix = summary_path.name[: -len("_summary.json")]
         games_path = external_dir / f"{prefix}_games.csv"
-        if not summary_path.is_file() or not games_path.is_file():
+        if not games_path.is_file():
             continue
+        name = prefix.removeprefix("liquipedia_").replace("_", "-")
         summary = json.loads(summary_path.read_text(encoding="utf-8"))
         titles = summary.get("titles") or []
         per_title = {
@@ -561,6 +559,24 @@ def build_external_data(
         _write_json(output_dir / "liquipedia_a_tier_games.json", a_tier_result["games"])
         _write_json(output_dir / "liquipedia_a_tier_hero_stats.json", a_tier_stats)
         _write_json(output_dir / "liquipedia_a_tier_summary.json", a_tier)
+    known_scrape_prefixes = {
+        "liquipedia_s_tier_2025_2026",
+        "liquipedia_a_tier_2025_2026",
+    }
+    extra_scrapes = []
+    for summary_path in sorted(external_dir.glob("liquipedia_*_summary.json")):
+        prefix = summary_path.name[: -len("_summary.json")]
+        if prefix in known_scrape_prefixes:
+            continue
+        games_path = external_dir / f"{prefix}_games.csv"
+        if not games_path.is_file():
+            continue
+        result = load_scraped_games(games_path, heroes)
+        stats = compute_historical_hero_stats(result["games"], heroes)
+        _write_json(output_dir / f"{prefix}_games.json", result["games"])
+        _write_json(output_dir / f"{prefix}_hero_stats.json", stats)
+        _write_json(output_dir / f"{prefix}_summary.json", result["summary"])
+        extra_scrapes.append(result["summary"])
     tournament_coverage = build_liquipedia_tournament_coverage(external_dir)
     mpl = build_mpl_summary(external_dir / "mpl_id_s18")
     mpl_my = build_mpl_my_summary(external_dir / "mpl_my")
@@ -607,7 +623,11 @@ def build_external_data(
     )
 
     coverage = {
-        "externalDatasets": 4 + (1 if scraped else 0) + (1 if a_tier else 0) + (1 if meta_weekly else 0),
+        "externalDatasets": 4
+        + (1 if scraped else 0)
+        + (1 if a_tier else 0)
+        + len(extra_scrapes)
+        + (1 if meta_weekly else 0),
         "sourceFiles": len(sources),
         "sourceBytes": sum(item["actualBytes"] for item in sources),
         "historicalGames": historical["summary"]["games"],
@@ -630,6 +650,20 @@ def build_external_data(
         "aTierScrapedTournaments": a_tier["tournaments"] if a_tier else 0,
         "aTierScrapedSeries": a_tier["series"] if a_tier else 0,
         "aTierScrapedDateRange": a_tier["dateRange"] if a_tier else None,
+        "additionalScrapedBatches": len(extra_scrapes),
+        "additionalScrapedGames": sum(item["games"] for item in extra_scrapes),
+        "additionalScrapedTournaments": sum(item["tournaments"] for item in extra_scrapes),
+        "additionalScrapedSeries": sum(item["series"] for item in extra_scrapes),
+        "liquipediaScrapedAllGames": (
+            (scraped["games"] if scraped else 0)
+            + (a_tier["games"] if a_tier else 0)
+            + sum(item["games"] for item in extra_scrapes)
+        ),
+        "liquipediaScrapedAllTournaments": (
+            (scraped["tournaments"] if scraped else 0)
+            + (a_tier["tournaments"] if a_tier else 0)
+            + sum(item["tournaments"] for item in extra_scrapes)
+        ),
         "liquipediaTournamentCoverage": tournament_coverage["summary"],
         "combinedProGames": (
             (current_summary.get("proGameCount") or 0)
@@ -717,6 +751,7 @@ def build_external_data(
         "liquipediaTournamentCatalog": tournament_catalog,
         "liquipediaScraped": scraped,
         "liquipediaATierScraped": a_tier,
+        "liquipediaExtraScraped": extra_scrapes,
         "liquipediaTournamentCoverage": tournament_coverage,
         "mplIdS18": mpl,
         "mplMy": mpl_my,

@@ -115,6 +115,8 @@ class ExternalCatalogTests(unittest.TestCase):
             self.assertEqual(summary["coverage"]["liquipediaTournamentCatalogByTier"], {"A": 306, "B": 617, "C": 528, "S": 53})
             self.assertIn("coverage", summary)
             self.assertGreaterEqual(summary["coverage"]["externalDatasets"], 4)
+            self.assertEqual(summary["coverage"]["liquipediaTournamentCoverage"]["byTier"]["S"]["unscrapedTitles"], 0)
+            self.assertGreaterEqual(summary["coverage"]["additionalScrapedGames"], 1137)
             for name in (
                 "historical_games.json",
                 "historical_hero_stats.json",

@@ -44,7 +44,7 @@ Last updated: 2026-12-15.
 
 - `npm run data:build` validates every file hash and rebuilds the historical/MPL/static/catalog artifacts.
 - `npm run data:rones` records endpoint counts and failures in `rone_extra_fetch_summary.json`; scoped runs accept `--scope all|global|heroes|esports`, `--league id|ph|my|kh`, `--max-fetches N`.
-- `npm run data:meta` writes a dated snapshot, `history.csv`, manifest hashes and week-over-week movers; run weekly (automation scheduled Mondays 09:00 Asia/Kuala_Lumpur).
+- `npm run data:meta` writes a dated snapshot, `history.csv`, manifest hashes and week-over-week movers; run weekly (GitHub Actions workflow `.github/workflows/meta-weekly.yml`, Mondays 09:00 Asia/Kuala_Lumpur / 01:00 UTC).
 - `npm run data:liquipedia` records per-tournament game counts and errors in the scrape summary; separate A-tier batches run with `--tier A-Tier --output data/external/liquipedia_a_tier_2025_2026_games.csv --summary data/external/liquipedia_a_tier_2025_2026_summary.json`.
 - `npm run data:train-history` reproduces the historical+current model experiment.
 - `python -m unittest discover -s pipeline\tests` covers the historical and scraped loaders, source manifest, MPL table counts and Rone catalog. Node tests cover the app/engine behavior independently.

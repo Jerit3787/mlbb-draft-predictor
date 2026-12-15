@@ -27,11 +27,11 @@
       },
       "S": {
         "catalogTitles": 53,
-        "gameRows": 1373,
-        "scrapedTitles": 14,
-        "titlesWithGames": 12,
-        "titlesWithoutGames": 2,
-        "unscrapedTitles": 39
+        "gameRows": 2510,
+        "scrapedTitles": 53,
+        "titlesWithGames": 32,
+        "titlesWithoutGames": 21,
+        "unscrapedTitles": 0
       }
     },
     "catalogByTier": {
@@ -41,19 +41,10 @@
       "S": 53
     },
     "catalogTotal": 1504,
-    "scrapedTitles": 64,
-    "scrapedTitlesWithGames": 53,
-    "scrapedTitlesWithoutGames": 11,
+    "scrapedTitles": 103,
+    "scrapedTitlesWithGames": 73,
+    "scrapedTitlesWithoutGames": 30,
     "sources": [
-      {
-        "games": 3509,
-        "gamesCsv": "liquipedia_s_tier_2025_2026_games.csv",
-        "license": "CC BY-SA 3.0",
-        "name": "s-tier-2024-2026",
-        "series": 1360,
-        "summary": "liquipedia_s_tier_2025_2026_summary.json",
-        "titlesAttempted": 29
-      },
       {
         "games": 1051,
         "gamesCsv": "liquipedia_a_tier_2025_2026_games.csv",
@@ -62,9 +53,27 @@
         "series": 373,
         "summary": "liquipedia_a_tier_2025_2026_summary.json",
         "titlesAttempted": 35
+      },
+      {
+        "games": 3509,
+        "gamesCsv": "liquipedia_s_tier_2025_2026_games.csv",
+        "license": "CC BY-SA 3.0",
+        "name": "s-tier-2025-2026",
+        "series": 1360,
+        "summary": "liquipedia_s_tier_2025_2026_summary.json",
+        "titlesAttempted": 29
+      },
+      {
+        "games": 1137,
+        "gamesCsv": "liquipedia_s_tier_remaining_games.csv",
+        "license": "CC BY-SA 3.0",
+        "name": "s-tier-remaining",
+        "series": 449,
+        "summary": "liquipedia_s_tier_remaining_summary.json",
+        "titlesAttempted": 39
       }
     ],
-    "unscrapedTitles": 1440
+    "unscrapedTitles": 1401
   },
   "tournaments": [
     {
@@ -775,7 +784,7 @@
       "gameRows": 137,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "A",
       "title": "MPL/Cambodia/Season 10"
@@ -791,7 +800,7 @@
       "gameRows": 142,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "A",
       "title": "MPL/Cambodia/Season 11"
@@ -842,7 +851,7 @@
       "gameRows": 99,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "A",
       "title": "MPL/Cambodia/Season 9"
@@ -907,7 +916,7 @@
       "gameRows": 214,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "A",
       "title": "MPL/Indonesia/Season 13"
@@ -916,7 +925,7 @@
       "gameRows": 211,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "A",
       "title": "MPL/Indonesia/Season 14"
@@ -925,7 +934,7 @@
       "gameRows": 216,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "A",
       "title": "MPL/Indonesia/Season 15"
@@ -1396,7 +1405,7 @@
       "gameRows": 141,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "A",
       "title": "MPL/Malaysia/Season 13"
@@ -1412,7 +1421,7 @@
       "gameRows": 136,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "A",
       "title": "MPL/Malaysia/Season 14"
@@ -1428,7 +1437,7 @@
       "gameRows": 133,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "A",
       "title": "MPL/Malaysia/Season 15"
@@ -1598,7 +1607,7 @@
       "gameRows": 159,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "A",
       "title": "MPL/Philippines/Season 13"
@@ -1607,7 +1616,7 @@
       "gameRows": 168,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "A",
       "title": "MPL/Philippines/Season 14"
@@ -1616,7 +1625,7 @@
       "gameRows": 174,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "A",
       "title": "MPL/Philippines/Season 15"
@@ -1786,7 +1795,7 @@
       "gameRows": 81,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "A",
       "title": "MPL/Singapore/Season 10"
@@ -1795,7 +1804,7 @@
       "gameRows": 83,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "A",
       "title": "MPL/Singapore/Season 11"
@@ -1804,7 +1813,7 @@
       "gameRows": 42,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "A",
       "title": "MPL/Singapore/Season 12"
@@ -10328,7 +10337,7 @@
       "gameRows": 8,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "S",
       "title": "Copa da Freya"
@@ -10337,78 +10346,98 @@
       "gameRows": 0,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "S",
       "title": "Esports Nations Cup/2026"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "Esports Nations Cup/2026/Central and West Africa"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "Esports Nations Cup/2026/EECA"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "Esports Nations Cup/2026/East Asia"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "Esports Nations Cup/2026/Europe West"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "Esports Nations Cup/2026/MENA"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "Esports Nations Cup/2026/North America"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "Esports Nations Cup/2026/SEA and Oceania"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "Esports Nations Cup/2026/South America"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "Esports Nations Cup/2026/South Asia"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "Esports Nations Cup/2026/Southern and East Africa"
     },
@@ -10416,43 +10445,53 @@
       "gameRows": 65,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "S",
       "title": "Games of the Future/2026"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 85,
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "M1 World Championship"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 65,
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "M2 World Championship"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 96,
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "M3 World Championship"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 155,
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "M4 World Championship"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 201,
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "M5 World Championship"
     },
@@ -10460,15 +10499,17 @@
       "gameRows": 305,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "S",
       "title": "M6 World Championship"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 95,
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "M6 World Championship/China"
     },
@@ -10476,15 +10517,17 @@
       "gameRows": 137,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "S",
       "title": "M7 World Championship"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 12,
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "M7 World Championship/Japan"
     },
@@ -10492,7 +10535,7 @@
       "gameRows": 0,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "S",
       "title": "M8 World Championship"
@@ -10501,57 +10544,71 @@
       "gameRows": 155,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "S",
       "title": "MLBB Women's International/2026"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 3,
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "MLBB Women's International/2026/Africa"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 2,
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "MLBB Women's International/2026/China"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "MLBB Women's International/2026/MENA"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 34,
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "MLBB Women's International/2026/Mekong"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "MLBB Women's International/2026/North America"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 11,
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "MLBB Women's International/2026/South America"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 4,
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "MLBB Women's International/2026/Turkiye"
     },
@@ -10559,29 +10616,35 @@
       "gameRows": 45,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "S",
       "title": "MLBB Women's Invitational/2024"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "MLBB Women's Invitational/2024/China"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "MLBB Women's Invitational/2024/MENA"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 11,
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "MLBB Women's Invitational/2024/North America"
     },
@@ -10589,71 +10652,89 @@
       "gameRows": 68,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "S",
       "title": "MLBB Women's Invitational/2025"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 3,
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "MLBB Women's Invitational/2025/Africa"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 2,
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "MLBB Women's Invitational/2025/China"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "MLBB Women's Invitational/2025/LATAM"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "MLBB Women's Invitational/2025/MENA"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "MLBB Women's Invitational/2025/MYSG"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 21,
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "MLBB Women's Invitational/2025/Myanmar"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "MLBB Women's Invitational/2025/North America"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "MLBB Women's Invitational/2025/Turkiye"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 139,
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "MSC/2023"
     },
@@ -10661,15 +10742,17 @@
       "gameRows": 258,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "S",
       "title": "MSC/2024"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 109,
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "MSC/2024/China"
     },
@@ -10677,22 +10760,26 @@
       "gameRows": 193,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "S",
       "title": "MSC/2025"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 75,
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "MSC/2025/China"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 14,
+      "scraped": true,
+      "sources": [
+        "s-tier-remaining"
+      ],
       "tier": "S",
       "title": "MSC/2025/Japan"
     },
@@ -10700,7 +10787,7 @@
       "gameRows": 113,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "S",
       "title": "MSC/2026"
@@ -10709,7 +10796,7 @@
       "gameRows": 19,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "S",
       "title": "NACT/2025/Spring"
@@ -10718,7 +10805,7 @@
       "gameRows": 7,
       "scraped": true,
       "sources": [
-        "s-tier-2024-2026"
+        "s-tier-2025-2026"
       ],
       "tier": "S",
       "title": "SILAB: Road to MWI"
@@ -11006,16 +11093,6 @@
     "Esports National Championship/2023",
     "Esports National Championship/2024",
     "Esports National Championship/2025",
-    "Esports Nations Cup/2026/Central and West Africa",
-    "Esports Nations Cup/2026/EECA",
-    "Esports Nations Cup/2026/East Asia",
-    "Esports Nations Cup/2026/Europe West",
-    "Esports Nations Cup/2026/MENA",
-    "Esports Nations Cup/2026/North America",
-    "Esports Nations Cup/2026/SEA and Oceania",
-    "Esports Nations Cup/2026/South America",
-    "Esports Nations Cup/2026/South Asia",
-    "Esports Nations Cup/2026/Southern and East Africa",
     "Esports State League/Season 1",
     "Europebet Cup/2023",
     "ExitLag CHAMPS/Season 1",
@@ -11320,7 +11397,6 @@
     "M Challenge Cup/Mekong/Season 7",
     "M Challenge Cup/Mekong/Season 7/Laos Qualifier",
     "M Challenge Cup/Thailand & Laos/Season 1",
-    "M1 World Championship",
     "M1 World Championship/Brazil",
     "M1 World Championship/Cambodia",
     "M1 World Championship/Japan",
@@ -11329,20 +11405,14 @@
     "M1 World Championship/Thailand & Laos",
     "M1 World Championship/Turkey",
     "M1 World Championship/Vietnam",
-    "M2 World Championship",
     "M3 Arabia Major",
-    "M3 World Championship",
     "M3 World Championship/North America",
     "M3/KOL Carnival",
-    "M4 World Championship",
     "M4 World Championship/Mekong",
     "M4 World Championship/Myanmar",
-    "M5 World Championship",
     "M5 World Championship/Myanmar",
     "M5dness x Cyberhero Cup",
-    "M6 World Championship/China",
     "M6 World Championship/Myanmar",
-    "M7 World Championship/Japan",
     "MAL Malaysia",
     "MDL Indonesia",
     "MDL Philippines",
@@ -11499,33 +11569,15 @@
     "MLBB Super League/Thailand/Season 2/Qualifier",
     "MLBB Tech Evolution Invitational",
     "MLBB Universite Kupasi",
-    "MLBB Women's International/2026/Africa",
-    "MLBB Women's International/2026/China",
-    "MLBB Women's International/2026/MENA",
-    "MLBB Women's International/2026/Mekong",
     "MLBB Women's International/2026/Mekong/Thailand Qualifier",
     "MLBB Women's International/2026/Myanmar",
-    "MLBB Women's International/2026/North America",
-    "MLBB Women's International/2026/South America",
-    "MLBB Women's International/2026/Turkiye",
     "MLBB Women's Invitational/2022",
     "MLBB Women's Invitational/2023",
-    "MLBB Women's Invitational/2024/China",
-    "MLBB Women's Invitational/2024/MENA",
     "MLBB Women's Invitational/2024/MYSG",
     "MLBB Women's Invitational/2024/Mekong",
     "MLBB Women's Invitational/2024/Myanmar",
-    "MLBB Women's Invitational/2024/North America",
-    "MLBB Women's Invitational/2025/Africa",
-    "MLBB Women's Invitational/2025/China",
-    "MLBB Women's Invitational/2025/LATAM",
-    "MLBB Women's Invitational/2025/MENA",
-    "MLBB Women's Invitational/2025/MYSG",
     "MLBB Women's Invitational/2025/Mekong",
     "MLBB Women's Invitational/2025/Mongolia",
-    "MLBB Women's Invitational/2025/Myanmar",
-    "MLBB Women's Invitational/2025/North America",
-    "MLBB Women's Invitational/2025/Turkiye",
     "MLBB: Around Nation S2",
     "MLBB: Around Nation S3",
     "MPC/S2/Men",
@@ -11725,15 +11777,11 @@
     "MSC/2022",
     "MSC/2022/Mekong",
     "MSC/2022/Myanmar",
-    "MSC/2023",
     "MSC/2023/Mekong",
     "MSC/2023/Mekong/Thailand Last Chance",
     "MSC/2023/Myanmar",
-    "MSC/2024/China",
     "MSC/2024/Mongolia",
     "MSC/2024/Myanmar",
-    "MSC/2025/China",
-    "MSC/2025/Japan",
     "MSC/2025/Mongolia",
     "MSL Collegiate Cup/Season 1",
     "MSL Collegiate Cup/Season 2",

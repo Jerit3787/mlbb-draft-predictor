@@ -56,6 +56,8 @@ Open <http://127.0.0.1:5173> in a desktop browser while MLBB is open on your pho
 
 `npm run refresh` is **cache-first**: it only makes HTTP requests for raw responses that are not cached yet. Rone Academy/live-data fetches no longer include esports requests; the pro dataset is the committed `data/external/liquipedia_mpl_drafts.csv` (see `data/external/SOURCES.md`). A first full refresh makes ~731 Rone requests (6 global calls plus teammates, counters, hero detail and lane timeline/build calls per hero; sequential and throttled). Repeat runs are fast and keep their original snapshot date. To pull fresh Rone data before a session, run `npm run refresh -- --force`.
 
+CI: GitHub Actions runs `.github/workflows/ci.yml` on every push/PR (Python unittest suite + external source-manifest rebuild + Node test suite). The separate `Weekly meta snapshot` workflow (`.github/workflows/meta-weekly.yml`) refreshes dated meta snapshots every Monday 09:00 Asia/Kuala_Lumpur and commits changes.
+
 Optional checks:
 
 ```powershell
@@ -95,7 +97,7 @@ npm run benchmark   # real-bundle optimizer latency check (includes the empty-bo
 | `npm run benchmark` | Times optimizer calls (and the empty-board strategy path) on the real bundle and checks the 300 ms median budget. |
 | `npm run data:build` | Validates the external source manifest, parses the historical Liquipedia dataset and the MPL ID S18 tables, catalogs the Rone OpenAPI surface, and writes `data/processed/external_data_summary.json` plus the historical/scraped datasets. |
 | `npm run data:rones` | Fetches unused public Rone Arena hero/academy/esports endpoints into `data/raw/` (cached; no app bundle change) and writes a compact `rone_extras_summary.json`. Supports `--scope all|global|heroes|esports`, `--league id|ph|my|kh` and `--max-fetches N` for smaller cache-first batches. |
-| `npm run data:meta` | Collects a fresh dated weekly meta snapshot (25 rank windows across epic/legend/mythic/honor/glory ? 1/3/7/15/30 days + patch version) into `data/external/rone_weekly_meta/`, rewrites `history.csv` and updates `data/processed/rone_weekly_meta_summary.json` with week-over-week movers. Run weekly; use `--force` to refetch the same UTC date. |
+| `npm run data:meta` | Collects a fresh dated weekly meta snapshot (25 rank windows across epic/legend/mythic/honor/glory ? 1/3/7/15/30 days + patch version) into `data/external/rone_weekly_meta/`, rewrites `history.csv` and updates `data/processed/rone_weekly_meta_summary.json` with week-over-week movers. Run weekly; use `--force` to refetch the same UTC date. GitHub Actions workflow `.github/workflows/meta-weekly.yml` runs it Mondays 09:00 Asia/Kuala_Lumpur. |
 | `npm run data:tournaments` | Indexes all Liquipedia S/A/B/C tournament pages through the MediaWiki API into `data/external/liquipedia_tournament_catalog.json` (does not scrape every page's drafts). |
 | `npm run data:train-history` | Reproduces the combined historical+current model experiment (not the shipped app model) and writes `data/processed/model_historical_experiment.json`. |
 | `npm run data:liquipedia` | Scrapes current S-Tier tournament stage wikitext through the Liquipedia MediaWiki API (serialized, ≥3 second gap) into `data/external/liquipedia_s_tier_2025_2026_games.csv`; rerun `data:build` afterwards. |
