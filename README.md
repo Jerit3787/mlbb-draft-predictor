@@ -4,12 +4,20 @@ A local, second-screen draft assistant for **Mobile Legends: Bang Bang** ranked 
 
 It combines a **trained, calibrated draft model** (Liquipedia MPL pro draft outcomes + current Mythic aggregate stats) with **bounded enemy-response lookahead**, running entirely in your browser after one data refresh.
 
-Version 3 (Phase 1 — Model v3) adds:
+Version 3 (Phase 2 — Engine Upgrade) adds:
+
+- **Typed-array fast evaluator (`Float64Array`)**: compiles hero weights, dense `H×H` ally/counter matrices, and per-hero vectors once per bundle (`WeakMap` cached) and runs allocation-free neutral completion — cutting empty-board Strategy latency from 232.4 ms to 41.0 ms (5.7×) and mid-draft Ban latency from 51.3 ms to 1.1 ms (46×).
+- **Lens-, counter- & synergy-aware reply shortlist**: ranks enemy replies by lens-specific lane priority (`pro` weights under `Pro · MPL`), plus direct counter (+6) and ally synergy (+4) expansions so niche counters (such as Diggie vs Atlas) are never pruned.
+- **Multi-threat ban denial**: ranks bans by exponentially weighted denial (`decay = 0.65`, top `M = min(10, openSlots × 2)`) over the baseline enemy threat pool (collapsing to exact `max_1` at 1 open enemy slot), eliminating flat ties and negative ban artifacts.
+- **Blind-pick safety (`counterDropPp`)**: badges primary Pick cards (`Safe blind` ≤ 1.0 pp, `Counterable` ≥ 2.5 pp) and reports exact worst-reply counter drop in Hero detail on counter-aware lenses (`Ranked · Mythic`).
+- **Flex lane swaps & `Enemy Flex` tray (state v4)**: one-click lane moves and mutual swaps on multi-lane pick slots, plus an `Enemy Flex (lane TBD)` strip backed by exact backtracking lane assignment (`resolveEnemyFlex`) integrated across recommendations, prediction, and Strategy.
+
+Version 3 (Phase 1 — Model v3) added:
 
 - **Dual-lens model (`Ranked · Mythic` / `Pro · MPL`)**: switch between the default current-patch Mythic empirical model (active hero priors, ally synergies, enemy counters, and frontline/hard-CC guardrails) and the Elo-deconfounded, recency-weighted MPL S16–S18 pro model.
 - **Per-slot Mythic shrinkage calibration (`META_PICK_SHRINK = 0.002`)**: aligns reliability shrinkage with Rone's per-slot appearance rates (`sum == 1.0`), restoring niche counter-picks (such as Diggie vs Atlas).
 - **Pre-series Team Elo de-confounding & unseen-hero fallback**: controls for team skill during pro training (`elo_diff = 0` at draft inference) and gives the 16 MPL-unseen heroes a scaled Mythic-prior fallback instead of `0.0`.
-- **State v3 (`modelLens`)**: persists the active model lens cleanly and migrates v1/v2 saved drafts automatically.
+- **State v3/v4 (`modelLens`, `enemyFlex`)**: persists the active model lens and unplaced enemy flex picks cleanly and migrates v1/v2/v3 saved drafts automatically.
 
 Version 2 added:
 
@@ -51,23 +59,23 @@ Open <http://127.0.0.1:5173> in a desktop browser while MLBB is open on your pho
 Optional checks:
 
 ```powershell
-npm test            # 92 JS unit tests (model, neutral completion, optimizer, prediction, state, pool, strategy, meta, sounds, explanations, server)
+npm test            # 100 JS unit tests (model, neutral completion, optimizer, prediction, state, pool, strategy, meta, sounds, explanations, server)
 npm run benchmark   # real-bundle optimizer latency check (includes the empty-board strategy scenario)
-.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 66 Python tests
+.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 67 Python tests
 ```
 
 ### How to use it during a draft
 
 1. **Fresh draft / controls.** `Prioritise ban` is on by default: a fresh board opens on **Ban for me**, with tabs in the order `Ban for me`, `Pick for me`, `Draft strategy`. While auto-tab is active, the first pick (either side) switches to **Pick for me**, and clearing picks returns to Ban. Clicking any tab manually stops auto-tab until **Reset** (or until you toggle `Prioritise ban` back on). **Lane focus** and **Your side** (`Blue` / `Red`) are display/filter controls; the model treats both teams symmetrically.
-2. **Log bans and picks.** Log bans with `+ Ban` and picks by tapping a lane slot and searching for the hero. Both teams have five pick slots and five ban slots; the board does not enforce a pick order. Because ranked bans are blind, the picker for a ban lets you log a hero already banned by the *other* team: both chips are marked **WASTED**, the board and Ban tab show `Wasted bans: {Hero} (banned by both teams)`, each side consumes one ban slot, and the hero is unavailable to picks once.
-3. **Ban tab.** Rows are sorted by denied edge and labelled `Top priority` (ranks 1–3), `High priority` (4–6) or `Situational` (7+). Each row shows the denied edge, Mythic ban/pick rates, our estimate after the ban plus reply, the enemy's best remaining pick, and a reason summary. A blind-wave note reminds you that both teams can ban the same hero while the enemy has fewer than three bans logged.
-4. **Pick tab.** Read the top cards (top three primary, then compact rows): model estimate, swing versus neutral completion, worst reply, and a main reason. Select a row for details. **Prefer my pool** is on by default: heroes in your pool get a ranking-only boost (`Main +2.0`, `Comfort +1.0`, `Learning +0.5` percentage points), shown with `MAIN` / `COMFORT` / `LEARNING` badges; the displayed model estimate itself never changes. **Pool only** filters the list to heroes in your pool; with an empty pool the tab explains how to add heroes instead of silently showing everything. The picker has a transient `My pool only` checkbox.
+2. **Log bans, picks, flex swaps, and Enemy Flex.** Log bans with `+ Ban` and picks by tapping a lane slot and searching for the hero. Filled multi-lane pick slots show compact `⇄ Lane` buttons to move a hero to an empty eligible lane or swap mutually eligible heroes. When the enemy drafts a flex pick whose lane isn't confirmed yet, add it via `+ Flex` in the **Flex (lane TBD)** strip; the engine resolves it into the enemy's optimal open lane automatically, and you can lock its lane in one click when confirmed. Because ranked bans are blind, the picker for a ban lets you log a hero already banned by the *other* team: both chips are marked **WASTED**, the board and Ban tab show `Wasted bans: {Hero} (banned by both teams)`, each side consumes one ban slot, and the hero is unavailable to picks once.
+3. **Ban tab.** Rows are sorted by multi-threat denied edge (weighted denial across the enemy's top threat pool, collapsing to exact best-pick denial when 1 enemy slot remains) and labelled `Top priority` (ranks 1–3), `High priority` (4–6) or `Situational` (7+). Each row shows the denied edge, Mythic ban/pick rates, our estimate after the ban plus reply, the enemy's best remaining pick, and a reason summary. A blind-wave note reminds you that both teams can ban the same hero while the enemy has fewer than three bans logged.
+4. **Pick tab.** Read the top cards (top three primary, then compact rows): model estimate, swing versus neutral completion, worst reply, blind-pick safety badge (`Safe blind` / `Counterable` on counter-aware lenses), and a main reason. Select a row for details (including exact `Counter drop: −X.X pp`). **Prefer my pool** is on by default: heroes in your pool get a ranking-only boost (`Main +2.0`, `Comfort +1.0`, `Learning +0.5` percentage points), shown with `MAIN` / `COMFORT` / `LEARNING` badges; the displayed model estimate itself never changes. **Pool only** filters the list to heroes in your pool; with an empty pool the tab explains how to add heroes instead of silently showing everything. The picker has a transient `My pool only` checkbox.
 5. **Hero detail.** For the selected hero: model estimate/ban details, **My pool** buttons (`Not in pool` / `Main` / `Comfort` / `Learning`), CC skills / hard CC chips plus hard-CC types and speciality, a historical win-rate-by-game-length bar chart with early (10–14 min) and late (18+ min) badges and shape versus the lane total, component breakdown, and the published reference build. Hard-CC count enters the `Ranked · Mythic` lens as a small diminishing-returns guardrail (`0.04`) and is part of the shared v3 feature contract; game-length curves and speciality remain analysis heuristics in the UI.
 6. **Meta & pool.** Opens from the header. Search by name, filter by lane or role, sort by Mythic/pro rates, presence, CC/hard CC, early shape or late shape (ascending/descending; missing values always last), and set pool tiers directly in the table. Includes source notes, definitions and the pool bonus legend.
 7. **Win/lose draft prediction.** The prediction bar under the board (and the Strategy tab card) shows a live **WIN / LOSE / EVEN** call with your estimated win chance, margin versus even, and a strength label (`Near coin flip`, `Slight edge/deficit`, `Clear edge/deficit`, `Strong edge/Steep deficit`). A partial board is completed neutrally and averaged over both starting orders; a completed 5v5 board equals the calibrated model estimate. Empty board waits for picks or bans; it is an estimate, not a guarantee.
 8. **Draft strategy tab.** Covers the whole board regardless of lane focus and pool-only filtering. It shows `Draft read · based on X/5 picks each`, the prediction card, timing coverage, a Your team / Enemy / Diff comparison table (picks, roles, frontline, CC skills, hard CC skills, early/late win rate), deterministic bullets (timing, hard CC, frontline, wasted bans, pool options, scope note, pick/ban plan), and compact plan chips. Its pick plan covers all lanes and respects `Prefer my pool` ordering; `Pool only` never empties the strategy plan. It is a heuristic team read, not a match simulation.
 9. **Undo / Reset.** `Undo` (50 states, in memory) restores **board picks/bans only** from snapshots; it never reverts preferences, pool tiers, or your current tab. If auto-tab is active and `Prioritise ban` is on, Undo recomputes the tab for the restored board. `Reset` clears picks/bans and selection, keeps preferences, sets the tab according to `Prioritise ban`, re-enables auto-tab, and is itself undoable.
-10. **Persistence.** Draft state and preferences persist under `localStorage` key `mlbb-draft-assistant:v1` with schema `version: 3` (v1 and v2 saved drafts migrate cleanly to v3 with `modelLens: "ranked"`; malformed/stale data is sanitised, unknown versions load an empty draft). Pool tiers persist separately under `mlbb-draft-assistant:pool:v1`. Preference defaults: `modelLens: "ranked"`, `preferPool: true`, `poolOnly: false`, `prioritizeBan: true`, `soundsEnabled: true`.
+10. **Persistence.** Draft state and preferences persist under `localStorage` key `mlbb-draft-assistant:v1` with schema `version: 4` (v1, v2, and v3 saved drafts migrate cleanly to v4 with `modelLens: "ranked"` and `enemyFlex: []`; malformed/stale data is sanitised, unknown versions load an empty draft). Pool tiers persist separately under `mlbb-draft-assistant:pool:v1`. Preference defaults: `modelLens: "ranked"`, `preferPool: true`, `poolOnly: false`, `prioritizeBan: true`, `soundsEnabled: true`.
 11. **Sounds and How it works.** Header `Sounds: On/Off` toggles original synthesized Web Audio cues (`pick`, `enemyPick`, `ban`, `duplicateBan`, `undo`, `reset`); audio context is created lazily on interaction and all audio errors are non-fatal. **How it works** shows both data sources, counts, validation metrics, calibration, model settings, limitations, attributions and the sound note.
 
 ---
@@ -229,23 +237,24 @@ The prediction bar under the board and the Strategy tab show a live **WIN / LOSE
 For every legal `(hero, open lane)` candidate for our side (or only the focused lane):
 
 1. Add the candidate to our side.
-2. Build the opponent's reply shortlist: score the top `max(K, 12)` available heroes by static lane score per open enemy lane by their quick neutral-completion win probability, then keep the top `K` replies (`K = 12`). Ties: hero ID ascending, lane order.
-3. Our candidate's value is the **minimum** win probability over those replies (their best answer), each after symmetric neutral completion. The first reply by quick score is the worst for us. If the enemy has no open pick slot, the value is simply the neutral-completion value and the worst reply is `null`.
-4. Keep the best lane per hero (ties: probability, pre-reply value, lane order). Raw sort: probability descending, pre-reply value descending, hero name ascending, lane order.
-5. **Pool ranking overlay**: `rankPickRows` filters by `poolOnly` if enabled, then computes `rankingScore = probability × 100 + poolBonusPp`, where bonus is Main `+2.0`, Comfort `+1.0`, Learning `+0.5` pp only when `preferPool` is on and the hero is in the pool. Sort is ranking score descending, then raw probability descending, then hero name ascending, then lane order (with no pool bonuses active, ordering follows the raw engine order). Raw `probability`, `preReplyProbability`, and `swingPp` are never modified. With `preferPool` off or an empty pool, ordering matches the raw model ordering.
-6. Display top three as primary cards and the rest as compact rows. Each row shows the unchanged `Model estimate`, swing versus the current neutral baseline, worst reply, one-line reason summary, and a pool badge when tiered.
+2. Build the opponent's reply shortlist: combine the top `max(K, 12)` available heroes per flex-compatible open enemy lane (ordered by lens-specific lane priority — `pro` hero weights under `Pro · MPL`, static Mythic lane score under `Ranked · Mythic`) with direct counter (+6 per open lane) and ally synergy (+4 per open lane) candidates whenever the active lens has non-zero counter/synergy weights. When `enemyFlex` heroes are present, enumerate replies jointly with `resolveEnemyFlex` so flex heroes can shift lanes cleanly. Score those candidates by quick neutral-completion win probability (using the compiled `Float64Array` evaluator) and keep the top `K` replies (`K = 12`). Ties: hero ID ascending, lane order.
+3. Our candidate's value is the **minimum** win probability over those replies (their best answer), each after symmetric neutral completion. The first reply by quick score is the worst for us. If the enemy has no open pick slot (including when `enemyFlex` fills all remaining slots), the value is the neutral-completion value and the worst reply is `null`.
+4. Compute blind-pick safety `counterDropPp = max(0, (preReplyProbability − probability) × 100)` and `counterAware = (|counterScaleW| > 0)` for the active lens, so counter-aware lenses (`Ranked · Mythic`) can badge `Safe blind` (≤ 1.0 pp) and `Counterable` (≥ 2.5 pp) picks without false badges on hero-only lenses (`Pro · MPL`).
+5. Keep the best lane per hero (ties: probability, pre-reply value, lane order). Raw sort: probability descending, pre-reply value descending, hero name ascending, lane order.
+6. **Pool ranking overlay**: `rankPickRows` filters by `poolOnly` if enabled, then computes `rankingScore = probability × 100 + poolBonusPp`, where bonus is Main `+2.0`, Comfort `+1.0`, Learning `+0.5` pp only when `preferPool` is on and the hero is in the pool. Sort is ranking score descending, then raw probability descending, then hero name ascending, then lane order (with no pool bonuses active, ordering follows the raw engine order). Raw `probability`, `preReplyProbability`, and `swingPp` are never modified. With `preferPool` off or an empty pool, ordering matches the raw model ordering.
+7. Display top three as primary cards and the rest as compact rows. Each row shows the unchanged `Model estimate`, swing versus the current neutral baseline, worst reply, blind-pick badge (on primary cards when counter-aware), one-line reason summary, and a pool badge when tiered.
 
 All root candidates are evaluated; only the opponent's reply list is bounded. A lane can be absent from the all-lanes list when every hero eligible there is assigned to a better lane; pick that lane in **Lane focus** to see its candidates.
 
 ### Ban recommendations (`Ban for me`)
 
-Available while our side has an open ban slot and the enemy has an open pick slot; otherwise the tab states why it is unavailable. The ban optimizer is unchanged; the Ban tab adds presentation and guidance:
+Available while our side has an open ban slot and the enemy has an open pick slot (`filledEnemyPicks + enemyFlex.length < 5`); otherwise the tab states why it is unavailable:
 
-- Baseline: the enemy's best pick value = maximum over their shortlisted replies of `1 − valueForUs` after that reply plus neutral completion.
-- For every available hero (picked/banned heroes excluded, any role/lane): add the ban to our side, recompute the enemy's best reply over an updated shortlist, and report `banValuePp = (no-ban enemy best − enemy best after ban) × 100`.
+- **Baseline enemy threat pool:** compute the enemy's ranked shortlist (`topEnemyReplies`) once on the current board (deduped to each hero's best open lane). Let `openSlots = 5 − filledEnemyPicks − enemyFlex.length`, `M = openSlots === 1 ? 1 : min(10, openSlots × 2)`, and `decay = 0.65`. The baseline threat-pool score is the normalized weighted sum `Σ_{r=0..M-1} 0.65^r × p_r / Σ_{r=0..M-1} 0.65^r`, which collapses to exact best-pick (`max_1`) when 1 enemy slot remains.
+- **Candidate ban evaluation:** for every available hero (picked, enemy-flex, and banned heroes excluded), filter that hero from the baseline threat pool and score the top `M` remaining replies against the baseline's fixed denominator (`banValuePp = (baselineThreat − filteredThreat) × 100`), guaranteeing strict `#1 > #2 > ... > 0` monotonicity for threats in the pool. If a ban leaves the enemy unable to complete a lane, the row reports full denial (the entire baseline threat score) with no enemy best reply.
 - Rows show the denied edge, our estimate after the ban and enemy reply, the enemy's best remaining pick, a reason summary, a priority tier (`Top priority` ranks 1–3, `High priority` 4–6, `Situational` 7+), and threat context (`Mythic ban X% · pick Y%`).
 - Blind-wave note when the enemy has fewer than 3 bans logged: `Blind ban wave: both teams can ban the same hero. If the enemy matches your ban, it is marked as wasted — the hero is still removed once.`
-- If a ban would leave no legal enemy pick, the row reports 100% denial. Duplicate-banned heroes are excluded from recommendation rows because they are already unavailable.
+- Duplicate-banned heroes are excluded from recommendation rows because they are already unavailable.
 
 ### Draft strategy (`Draft strategy`)
 
@@ -263,14 +272,16 @@ The strategy read is a deterministic overview over the whole board; it ignores `
 - Columns: Hero, Lanes, Roles, Mythic WR/Pick/Ban, Pro WR (picks), Pro Pick/Ban/Presence, CC / Hard CC, Early / Late shape, Pool tier buttons. Unseen pro heroes show `—` for Pro WR and 0% pro pick/ban. Row summary shows `N of 133 heroes`.
 - Data never mutates the draft; pool edits persist immediately and rerank picks without retraining.
 
-### Duplicate bans, preferences and state v3
+### Duplicate bans, flex state, preferences and state v4
 
-- State version `3`: `{version, ourSide, ourPicks, enemyPicks, ourBans, enemyBans, laneFocus, modelLens, tab, selected, preferPool, poolOnly, prioritizeBan, soundsEnabled}`.
-- `addBan` allows a hero already banned by the other team, rejects duplicate bans on the same side, heroes picked by either side, and more than 5 bans per side. `addPick` rejects heroes picked or banned by either side (union), and picked heroes cannot be banned.
-- Deserializer handles picks first (both sides, de-duplicated), then our bans, then enemy bans: shared bans across sides are allowed; within-side duplicates and picked-hero bans are dropped; each side is capped at 5. v1 and v2 drafts migrate cleanly to v3 (`modelLens: "ranked"`); invalid `modelLens` values sanitize to `"ranked"`, and unknown/corrupt input returns an empty v3 draft.
-- `desiredTab(hasAnyPick, prioritizeBan)`: `prioritizeBan ? (hasAnyPick ? "pick" : "ban") : null`. Auto-tab starts enabled on a fresh draft/reset and stops on manual tab click or saved-draft load; toggling `Prioritise ban` on re-enables auto-tab and applies the desired tab, toggling it off leaves the current tab.
-- Undo history stores board snapshots only (`ourPicks`, `enemyPicks`, `ourBans`, `enemyBans`, max 50). Preferences (`modelLens`, `preferPool`, `poolOnly`, `prioritizeBan`, `soundsEnabled`), pool tiers, side, focus and tab are not in history and are never reverted by Undo. On Undo, selection clears; if auto-tab is active (`autoTab && prioritizeBan`) the tab is recomputed for the restored board.
-- `resetBoard` keeps preferences/side/lane focus/`modelLens`, clears picks/bans/selection, sets tab to `prioritizeBan ? "ban" : "pick"`, and the app re-enables auto-tab.
+- State version `4`: `{version, ourSide, ourPicks, enemyPicks, enemyFlex, ourBans, enemyBans, laneFocus, modelLens, tab, selected, preferPool, poolOnly, prioritizeBan, soundsEnabled}`.
+- `movePick(state, bundle, side, fromLane, toLane)` moves a hero into an empty eligible lane or swaps two mutually eligible heroes; enemy moves also verify `canAssignFlex` against `enemyFlex`.
+- `addEnemyFlex` / `removeEnemyFlex` / `assignEnemyFlex` manage unplaced enemy flex picks while enforcing exact bipartite lane-assignability (`canAssignFlex`) and total enemy picks (`filledEnemyPicks + enemyFlex.length ≤ 5`).
+- `addBan` allows a hero already banned by the other team, rejects duplicate bans on the same side, heroes picked or flexed by either side, and more than 5 bans per side. `addPick` rejects heroes picked, flexed, or banned by either side (union), and picked/flexed heroes cannot be banned.
+- Deserializer handles picks first (both sides, de-duplicated), then `enemyFlex` (validated against `canAssignFlex`), then our bans, then enemy bans: shared bans across sides are allowed; within-side duplicates and picked/flexed-hero bans are dropped; each side is capped at 5. v1, v2, and v3 drafts migrate cleanly to v4 (`modelLens: "ranked"`, `enemyFlex: []`); invalid `modelLens` values sanitize to `"ranked"`, and unknown/corrupt input returns an empty v4 draft.
+- `desiredTab(hasAnyPick, prioritizeBan)`: `prioritizeBan ? (hasAnyPick ? "pick" : "ban") : null` (where `stateHasAnyPick` counts `ourPicks`, `enemyPicks`, and `enemyFlex`). Auto-tab starts enabled on a fresh draft/reset and stops on manual tab click or saved-draft load; toggling `Prioritise ban` on re-enables auto-tab and applies the desired tab, toggling it off leaves the current tab.
+- Undo history stores board snapshots only (`ourPicks`, `enemyPicks`, `enemyFlex`, `ourBans`, `enemyBans`, max 50). Preferences (`modelLens`, `preferPool`, `poolOnly`, `prioritizeBan`, `soundsEnabled`), pool tiers, side, focus and tab are not in history and are never reverted by Undo. On Undo, selection clears; if auto-tab is active (`autoTab && prioritizeBan`) the tab is recomputed for the restored board.
+- `resetBoard` keeps preferences/side/lane focus/`modelLens`, clears picks/flex/bans/selection, sets tab to `prioritizeBan ? "ban" : "pick"`, and the app re-enables auto-tab.
 
 ### Sounds
 
@@ -282,13 +293,13 @@ The strategy read is a deterministic overview over the whole board; it ignores `
 
 | Case | Median | Min | Max |
 | --- | ---: | ---: | ---: |
-| Pick — empty board (all lanes) | 126.0 ms | 120.8 ms | 150.8 ms |
-| Pick — mid-draft (2v2 picks, 3v3 bans) | 37.2 ms | 35.7 ms | 39.0 ms |
-| Pick — mid-draft, Mid focus | 10.1 ms | 9.5 ms | 12.4 ms |
-| Ban — mid-draft (3 of 5 ban slots used) | 51.3 ms | 48.7 ms | 75.3 ms |
-| Strategy — empty board (picks + bans + read) | 232.4 ms | 222.1 ms | 264.8 ms |
+| Pick — empty board (all lanes) | 40.9 ms | 39.1 ms | 45.4 ms |
+| Pick — mid-draft (2v2 picks, 3v3 bans) | 17.6 ms | 16.2 ms | 18.7 ms |
+| Pick — mid-draft, Mid focus | 4.8 ms | 4.7 ms | 5.4 ms |
+| Ban — mid-draft (3 of 5 ban slots used) | 1.1 ms | 1.0 ms | 3.0 ms |
+| Strategy — empty board (picks + bans + read) | 41.0 ms | 39.0 ms | 41.5 ms |
 
-All medians are below the 300 ms target. Timings vary by run and machine; the empty-board strategy path is the closest to the budget. Pool edits rerank pick rows only (no engine recomputation); Meta table rendering is a pure filter/sort over 133 rows.
+All medians are well below the 300 ms target (empty-board Strategy runs in ~41 ms, ~7× inside budget). Timings vary by run and machine. Pool edits rerank pick rows only (no engine recomputation); Meta table rendering is a pure filter/sort over 133 rows.
 
 ### Reference builds
 
@@ -323,7 +334,7 @@ pipeline/                  Python data + model pipeline
   build_dataset.py         assembles data/processed/* from Rone cache + Liquipedia CSV
   train_model.py           features, variant selection, grouped CV, calibration, metrics, CLI
   export_app.py            bundle builder + atomic directory export
-  tests/                   66 unittest tests (fixtures mirror real API/Liquipedia shapes; includes dual-lens JS/Python parity check)
+  tests/                   67 unittest tests (fixtures mirror real API/Liquipedia shapes; includes dual-lens JS/Python parity check)
 data/
   raw/                     git-ignored raw Rone API cache
   external/                committed Liquipedia CSV + SOURCES.md (provenance, license, SHA-256)
@@ -331,18 +342,18 @@ data/
 web/
   index.html, styles.css   static UI (no framework/build step)
   js/
-    model.js               pure 10-hero evaluator
+    model.js               pure 10-hero evaluator + Float64Array compiled fast path
     prediction.js          win/lose draft prediction classification + neutral-completion prediction
-    engine.js              lane scores, neutral completion, pick/ban optimizer
-    explain.js             formatting + breakdown/summary/build lookup helpers
-    state.js               immutable draft state v3, prefs, modelLens, shared bans, snapshots, localStorage migration
+    engine.js              lane scores, neutral completion, lens/counter shortlist, multi-threat ban denial, Enemy Flex solver
+    explain.js             formatting + breakdown/summary/build lookup + blind-pick safety helpers
+    state.js               immutable draft state v4, prefs, modelLens, flex swaps, enemyFlex, shared bans, snapshots, localStorage migration
     pool.js                hero pool storage, pool bonuses + ranking-only pool overlay
     strategy.js            timing curves, TIMING_EDGE_PP, team profiles, ban priority, strategy read
     meta.js                Meta table row extraction, filtering and sorting
     sounds.js              original Web Audio synth cues + action mapping
-    app.js                 DOM rendering, modals, events, how-it-works content
+    app.js                 DOM rendering, flex UI, modals, events, how-it-works content
   data/draft-data.json     generated bundle consumed by the app
-  tests/                   92 node:test tests + synthetic bundle helper
+  tests/                   100 node:test tests + synthetic bundle helper
 scripts/
   serve.mjs                dependency-free static server
   benchmark.mjs            real-bundle performance check
@@ -361,7 +372,7 @@ Refresh flow: `fetch_all` → `build_all` → `train_and_validate` → `build_bu
 - **`py` cannot find numpy/scipy/requests** — use `.venv\Scripts\python` directly (for example `.venv\Scripts\python -m pipeline.refresh`), or run `npm run refresh`, which uses the virtual environment.
 - **Port 5173 in use** — set `PORT` in PowerShell before `npm run dev` (for example `$env:PORT=5174; npm run dev`).
 - **Portraits or item icons do not load** — images are remote URLs from Rone Arena/Moonton through `wsrv.nl`; offline or blocked image hosts show initials or fallback tiles while names, builds, and recommendations keep working.
-- **Slow recommendations on an older laptop** — the app recomputes synchronously on board/tab/focus changes; typical mid-draft updates are tens of milliseconds, while empty-board Pick and Strategy are the largest cases (~150–290 ms median on the test machine). `npm run benchmark` checks the 300 ms median budget.
+- **Slow recommendations on an older laptop** — the app recomputes synchronously on board/tab/focus changes using a compiled `Float64Array` fast path; typical mid-draft updates are under 20 ms and empty-board Pick/Strategy run in ~41 ms median on the test machine. `npm run benchmark` checks the 300 ms median budget.
 - **Sound toggle shows On but no sound** — browsers suspend audio until a user gesture; the first pick/ban/toggle interaction creates/resumes the AudioContext. Missing or blocked audio is ignored silently and never affects drafting.
 - **Data accuracy or ladders changed** — run `npm run refresh -- --force` (then `npm test`). Liquipedia validation counts and unresolved names appear in `data/processed/dataset_summary.json` under `proData` (`skippedReasons`, `unresolvedBanNames`, `unresolvedPicks`); add normalized aliases in `pipeline/config.py` (`HERO_NAME_ALIASES`) or update the CSV provenance in `data/external/SOURCES.md` with tests if the upstream dataset changes.
 - **Previously saved draft opens on a different tab** — saved drafts restore their saved tab and disable auto-tab until Reset; fresh drafts (or after Reset) start on Ban with auto-tab active.

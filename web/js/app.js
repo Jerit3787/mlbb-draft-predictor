@@ -922,10 +922,10 @@ function recommendationButton(mode, row, rank) {
           text: poolBadge(row.poolTier) ?? row.poolTier.toUpperCase(),
         })
       : null,
-    blindInfo && (blindInfo.tier === "safe" || blindInfo.tier === "risky")
+    blindInfo && (blindInfo.level === "safe" || blindInfo.level === "risky")
       ? h("span", {
-          class: `blind-badge ${blindInfo.tier}`,
-          title: `Worst-reply drop: \u2212${blindInfo.dropPp.toFixed(1)} pp`,
+          class: `blind-badge ${blindInfo.level}`,
+          title: `Worst-reply drop: \u2212${Number(row.counterDropPp).toFixed(1)} pp`,
           text: blindInfo.label,
         })
       : null,
@@ -1657,8 +1657,8 @@ function renderDetail() {
     if (blindInfo) {
       nodes.push(
         h("p", {
-          class: `detail-note detail-blind ${blindInfo.tier}`,
-          text: `Counter drop: \u2212${blindInfo.dropPp.toFixed(1)} pp (${blindInfo.label})`,
+          class: `detail-note detail-blind ${blindInfo.level}`,
+          text: `Counter drop: \u2212${Number(row.counterDropPp).toFixed(1)} pp (${blindInfo.label})`,
         })
       );
     }
