@@ -27,15 +27,31 @@ export function formatPp(points) {
   return `${value > 0 ? "+" : "-"}${Math.abs(value).toFixed(1)} pp`;
 }
 
+const RANK_TIER_LABELS = {
+  epic: "Epic",
+  legend: "Legend",
+  mythic: "Mythic",
+  honor: "Honor",
+  glory: "Glory",
+};
+
+function metaPriorLabel(bundle, rankTier) {
+  if (!rankTier || rankTier === "mythic") return "Mythic meta prior";
+  const label =
+    bundle?.meta?.rankMeta?.tierLabels?.[rankTier] ?? RANK_TIER_LABELS[rankTier] ?? "Mythic";
+  return `${label} meta prior`;
+}
+
 /**
  * Split a model logit breakdown into positive and negative contributors.
  * Contributions with |value| < 0.005 are treated as noise and omitted.
  */
-export function describeBreakdown(bundle, breakdown, { maxPerSide = 3 } = {}) {
-  void bundle;
+export function describeBreakdown(bundle, breakdown, { maxPerSide = 3, rankTier = null } = {}) {
+  const metaLabel = metaPriorLabel(bundle, rankTier);
   const positives = [];
   const negatives = [];
-  for (const [key, label] of TERMS) {
+  for (const [key, defaultLabel] of TERMS) {
+    const label = key === "meta" ? metaLabel : defaultLabel;
     const contribution = Number(breakdown?.[key] ?? 0);
     if (!Number.isFinite(contribution) || Math.abs(contribution) < MIN_TERM) continue;
     const text = `${label} (${contribution > 0 ? "+" : ""}${contribution.toFixed(2)})`;
@@ -52,8 +68,11 @@ export function describeBreakdown(bundle, breakdown, { maxPerSide = 3 } = {}) {
   };
 }
 
-export function explanationSummary(bundle, breakdown) {
-  const { positives, negatives } = describeBreakdown(bundle, breakdown, { maxPerSide: 1 });
+export function explanationSummary(bundle, breakdown, { rankTier = null } = {}) {
+  const { positives, negatives } = describeBreakdown(bundle, breakdown, {
+    maxPerSide: 1,
+    rankTier,
+  });
   const parts = [];
   if (positives[0]) parts.push(`${positives[0].label} +${positives[0].contribution.toFixed(2)}`);
   if (negatives[0]) parts.push(`${negatives[0].label} ${negatives[0].contribution.toFixed(2)}`);

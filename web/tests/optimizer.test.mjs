@@ -804,6 +804,16 @@ test("engine staticLaneScore, valueForUs, recommendPicks and recommendBans follo
     staticLaneScore(bundle, 1, h1Lane, { rankTier: "glory" }) >
       staticLaneScore(bundle, 1, h1Lane, { rankTier: "epic" })
   );
+  const ourH1 = { ...emptyPicks(), [h1Lane]: 1 };
+  assert.ok(
+    valueForUs(bundle, ourH1, emptyPicks(), [], { lens: "ranked", rankTier: "glory" }) >
+      valueForUs(bundle, ourH1, emptyPicks(), [], { lens: "ranked", rankTier: "epic" })
+  );
+  assert.equal(
+    valueForUs(bundle, ourH1, emptyPicks(), [], { lens: "pro", rankTier: "glory" }),
+    valueForUs(bundle, ourH1, emptyPicks(), [], { lens: "pro", rankTier: "epic" })
+  );
+
   const picksGlory = recommendPicks(
     bundle,
     { ourPicks: emptyPicks(), enemyPicks: emptyPicks(), ourBans: [], enemyBans: [], modelLens: "ranked", rankTier: "glory" },
@@ -818,6 +828,29 @@ test("engine staticLaneScore, valueForUs, recommendPicks and recommendBans follo
   const h1Epic = picksEpic.rows.find((r) => r.heroId === 1);
   assert.ok(h1Glory.probability > h1Epic.probability + 0.05);
 
+  const ourOtherInH1Lane = findHeroForLane(bundle, h1Lane, new Set([1]));
+  const banStateBase = {
+    ourPicks: { ...emptyPicks(), [h1Lane]: ourOtherInH1Lane },
+    enemyPicks: emptyPicks(),
+    ourBans: [],
+    enemyBans: [],
+  };
+  const bansGlory = recommendBans(
+    bundle,
+    { ...banStateBase, modelLens: "ranked", rankTier: "glory" },
+    { k: 6 }
+  );
+  const bansEpic = recommendBans(
+    bundle,
+    { ...banStateBase, modelLens: "ranked", rankTier: "epic" },
+    { k: 6 }
+  );
+  assert.equal(bansGlory.baseline.enemyBestReply.heroId, 1);
+  assert.notEqual(bansEpic.baseline.enemyBestReply.heroId, 1);
+  const banH1Glory = bansGlory.rows.find((r) => r.heroId === 1);
+  const banH1Epic = bansEpic.rows.find((r) => r.heroId === 1);
+  assert.ok(banH1Glory.banValuePp > banH1Epic.banValuePp);
+
   const proGlory = recommendPicks(
     bundle,
     { ourPicks: emptyPicks(), enemyPicks: emptyPicks(), ourBans: [], enemyBans: [], modelLens: "pro", rankTier: "glory" },
@@ -831,5 +864,20 @@ test("engine staticLaneScore, valueForUs, recommendPicks and recommendBans follo
   assert.deepEqual(
     proGlory.rows.map((r) => [r.heroId, r.probability]),
     proEpic.rows.map((r) => [r.heroId, r.probability])
+  );
+
+  const proBansGlory = recommendBans(
+    bundle,
+    { ourPicks: emptyPicks(), enemyPicks: emptyPicks(), ourBans: [], enemyBans: [], modelLens: "pro", rankTier: "glory" },
+    { k: 6 }
+  );
+  const proBansEpic = recommendBans(
+    bundle,
+    { ourPicks: emptyPicks(), enemyPicks: emptyPicks(), ourBans: [], enemyBans: [], modelLens: "pro", rankTier: "epic" },
+    { k: 6 }
+  );
+  assert.deepEqual(
+    proBansGlory.rows.map((r) => [r.heroId, r.banValuePp]),
+    proBansEpic.rows.map((r) => [r.heroId, r.banValuePp])
   );
 });

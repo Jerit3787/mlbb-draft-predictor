@@ -82,6 +82,18 @@ test("explanationSummary joins the top positive and negative or says Balanced dr
     "Balanced draft"
   );
   assert.equal(explanationSummary(bundle, {}), "Balanced draft");
+
+  const glorySummary = explanationSummary(
+    bundle,
+    { hero: 0, meta: 0.25, ally: 0, counter: -0.1, composition: 0 },
+    { rankTier: "glory" }
+  );
+  assert.equal(glorySummary, "Glory meta prior +0.25; Counter matchups -0.10");
+  const { describeBreakdown } = await import("../js/explain.js");
+  const epicDesc = describeBreakdown(bundle, { meta: 0.2 }, { rankTier: "epic" });
+  assert.equal(epicDesc.positives[0].label, "Epic meta prior");
+  const defaultDesc = describeBreakdown(bundle, { meta: 0.2 });
+  assert.equal(defaultDesc.positives[0].label, "Mythic meta prior");
 });
 
 test("buildCardFor resolves lane builds and falls back to the best eligible lane", async () => {

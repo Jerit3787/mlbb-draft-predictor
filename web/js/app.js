@@ -412,6 +412,7 @@ function hasRankMeta() {
 }
 
 function activeRankTier() {
+  if (!hasRankMeta()) return DEFAULT_RANK_TIER;
   const tier = app.draft?.rankTier;
   return RANK_TIERS.includes(tier) ? tier : DEFAULT_RANK_TIER;
 }
@@ -440,7 +441,8 @@ function activeLensLabel(lens = activeLensKey(), rankTier = activeRankTier()) {
 function predictionNode(prediction, variant = "bar") {
   if (!prediction) return null;
   const lens = prediction.lens === "pro" ? "pro" : activeLensKey();
-  const lensText = activeLensLabel(lens);
+  const tier = hasRankMeta() ? prediction.rankTier ?? activeRankTier() : DEFAULT_RANK_TIER;
+  const lensText = activeLensLabel(lens, tier);
   const wrap = h("div", {
     class: `prediction-inner ${variant} ${prediction.ok ? prediction.verdict : "error"}`,
   });
@@ -495,7 +497,7 @@ function predictionNode(prediction, variant = "bar") {
       text:
         lens === "pro"
           ? "Pro MPL calibrated draft estimate (equal-skill teams), not a guarantee."
-          : "Current-patch Mythic empirical draft estimate, not a guarantee.",
+          : `Current-patch ${rankTierLabel(tier)} empirical draft estimate, not a guarantee.`,
     })
   );
   return wrap;
@@ -1323,10 +1325,11 @@ function recommendationButton(mode, row, rank) {
       ? `Worst reply: ${heroName(row.worstReply.heroId)} — edge falls to ${formatPercent(row.probability)}`
       : "No enemy picks left";
     main.appendChild(h("span", { class: "rec-reply", text: replyCopy }));
+    const explainTier = lens === "pro" ? DEFAULT_RANK_TIER : rankTier;
     main.appendChild(
       h("span", {
         class: "rec-reason",
-        text: `Why: ${explanationSummary(app.bundle, row.breakdown)}`,
+        text: `Why: ${explanationSummary(app.bundle, row.breakdown, { rankTier: explainTier })}`,
       })
     );
     metric = h(
@@ -1373,7 +1376,7 @@ function recommendationButton(mode, row, rank) {
     main.appendChild(
       h("span", {
         class: "rec-reason",
-        text: `Why: ${explanationSummary(app.bundle, row.breakdown)}`,
+        text: `Why: ${explanationSummary(app.bundle, row.breakdown, { rankTier: threatTier })}`,
       })
     );
     metric = h(
@@ -2139,7 +2142,11 @@ function renderDetail() {
 
   if (row) {
     nodes.push(h("p", { class: "detail-section-title", text: "Why (worst-case reply board)" }));
-    const described = describeBreakdown(app.bundle, row.breakdown, { maxPerSide: 4 });
+    const explainTier = activeLensKey() === "pro" ? DEFAULT_RANK_TIER : rankTier;
+    const described = describeBreakdown(app.bundle, row.breakdown, {
+      maxPerSide: 4,
+      rankTier: explainTier,
+    });
     const entries = [...described.positives, ...described.negatives];
     if (entries.length === 0) {
       nodes.push(
@@ -2905,7 +2912,7 @@ function closePicker() {
 }
 
 const META_SORT_LABELS = {
-  presence: "Mythic presence (pick + ban)",
+  presence: "Ranked presence (pick + ban)",
   winRate: "Ranked win rate",
   pickRate: "Ranked pick rate",
   banRate: "Ranked ban rate",
@@ -3263,7 +3270,9 @@ function renderMetaResults() {
     "div",
     { class: "meta-notes" },
     h("p", {
-      text: `Mythic snapshot ${meta.snapshotDate ?? "\u2014"} \u00b7 ${meta.rank ?? "mythic"} aggregate rates from Rone Arena.`,
+      text: hasRankMeta()
+        ? `${tierName} snapshot ${meta.rankMeta?.snapshotDate ?? meta.snapshotDate ?? "\u2014"} \u00b7 7-day ${tierName.toLowerCase()} aggregate rates from Rone Arena.`
+        : `Mythic snapshot ${meta.snapshotDate ?? "\u2014"} \u00b7 ${meta.rank ?? "mythic"} aggregate rates from Rone Arena.`,
     }),
     h("p", {
       text: `Pro stats from Liquipedia MPL S16\u2013S18: ${proData.games ?? meta.proGameCount ?? "\u2014"} valid games, ${
