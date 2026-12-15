@@ -17,6 +17,7 @@ from .fantasy import (
 from .fetch import load_raw_envelope, raw_exists
 from .hero_insights import parse_hero_traits, parse_lane_curves
 from .liquipedia import compute_pro_hero_stats, load_liquipedia_games
+from .liquipedia_scrape import load_scraped_games, select_pro_supplement
 from .names import normalize_name
 
 _normalize_name = normalize_name
@@ -36,11 +37,20 @@ def build_all(
     raw_dir: str | Path,
     processed_dir: str | Path,
     external_csv: str | Path | None = None,
+    supplement_csv: str | Path | None = None,
 ) -> dict:
+    """Build processed datasets.
+
+    ``supplement_csv`` is the own Liquipedia scrape whose tier-1 games are appended
+    to the Pro lens training set. It defaults to ``config.PRO_SUPPLEMENT_CSV`` only
+    when ``external_csv`` is also defaulted, so a custom CSV builds on its own.
+    """
     raw_dir = Path(raw_dir)
     processed_dir = Path(processed_dir)
     processed_dir.mkdir(parents=True, exist_ok=True)
     csv_path = Path(external_csv) if external_csv is not None else config.LIQUIPEDIA_CSV
+    if supplement_csv is None and external_csv is None and config.PRO_SUPPLEMENT_CSV.is_file():
+        supplement_csv = config.PRO_SUPPLEMENT_CSV
 
     fetched_times: list[str] = []
 
@@ -114,9 +124,25 @@ def build_all(
     builds = parse_builds(heroes, builds_bodies, equipment_body, spells_body, emblems_body)
 
     pro_result = load_liquipedia_games(csv_path, heroes)
-    pro_games = pro_result["games"]
+    csv_games = pro_result["games"]
     liq_summary = pro_result["summary"]
-    pro_stats = compute_pro_hero_stats(pro_games, heroes)
+    # Hero pro presence stays on the current-season CSV; older seasons only train the lens.
+    pro_stats = compute_pro_hero_stats(csv_games, heroes)
+
+    supplement_summary = None
+    supplement_games: list[dict] = []
+    if supplement_csv is not None:
+        scraped = load_scraped_games(supplement_csv, heroes)
+        selected = select_pro_supplement(scraped["games"], csv_games)
+        supplement_games = selected["games"]
+        supplement_summary = {
+            **selected["summary"],
+            "csvSha256": scraped["summary"]["csvSha256"],
+            "skippedRows": scraped["summary"]["skippedRows"],
+            "skippedReasons": scraped["summary"]["skippedReasons"],
+            "unresolvedPicks": scraped["summary"]["unresolvedPicks"],
+        }
+    pro_games = csv_games + supplement_games
 
     for hero in heroes:
         hero_id = int(hero["id"])
@@ -143,23 +169,39 @@ def build_all(
         fetched_latest = built_at
         snapshot_date = built_at[:10]
 
+    leagues = dict(liq_summary["leagues"])
+    seasons = dict(liq_summary["seasons"])
+    for game in supplement_games:
+        leagues[game["league"]] = leagues.get(game["league"], 0) + 1
+        if isinstance(game["season"], int):
+            key = str(game["season"])
+            seasons[key] = seasons.get(key, 0) + 1
+    pro_dates = sorted(g["date"] for g in pro_games if g["date"])
+    pro_series = len({g["series_id"] for g in pro_games})
     pro_data = {
         "source": "Liquipedia Mobile Legends",
         "mirrorUrl": config.LIQUIPEDIA_CSV_URL,
         "license": config.PRO_DATA_LICENSE,
         "attribution": config.PRO_DATA_ATTRIBUTION,
-        "seasons": liq_summary["seasons"],
-        "leagues": liq_summary["leagues"],
-        "games": liq_summary["games"],
-        "series": liq_summary["series"],
+        "seasons": seasons,
+        "leagues": leagues,
+        "games": len(pro_games),
+        "series": pro_series,
         "skippedRows": liq_summary["skippedRows"],
         "skippedReasons": liq_summary["skippedReasons"],
         "unresolvedBanNames": liq_summary["unresolvedBanNames"],
         "unresolvedPicks": liq_summary["unresolvedPicks"],
-        "dateRange": liq_summary["dateRange"],
-        "blueWinRate": liq_summary["blueWinRate"],
+        "dateRange": {
+            "oldest": pro_dates[0] if pro_dates else None,
+            "latest": pro_dates[-1] if pro_dates else None,
+        },
+        "blueWinRate": (
+            sum(int(g["blue_win"]) for g in pro_games) / len(pro_games) if pro_games else None
+        ),
         "csvSha256": liq_summary["csvSha256"],
         "csvRetrievedAt": liq_summary["csvRetrievedAt"],
+        "csvGames": liq_summary["games"],
+        "supplement": supplement_summary,
     }
     summary = {
         "builtAt": built_at,
@@ -168,7 +210,7 @@ def build_all(
         "dataFetchedLatest": fetched_latest,
         "heroCount": len(heroes),
         "proGameCount": len(pro_games),
-        "proSeriesCount": liq_summary["series"],
+        "proSeriesCount": pro_series,
         "proData": pro_data,
         "skippedGames": liq_summary["skippedRows"],
         "unresolvedHeroes": liq_summary["unresolvedPicks"],

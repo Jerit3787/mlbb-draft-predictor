@@ -377,6 +377,8 @@ class BuildAllTests(unittest.TestCase):
                 "blueWinRate",
                 "csvSha256",
                 "csvRetrievedAt",
+                "csvGames",
+                "supplement",
             },
         )
         self.assertEqual(pro_data["source"], "Liquipedia Mobile Legends")
@@ -395,6 +397,8 @@ class BuildAllTests(unittest.TestCase):
         self.assertAlmostEqual(pro_data["blueWinRate"], 2 / 3)
         self.assertEqual(pro_data["csvSha256"], hashlib.sha256(self.csv_path.read_bytes()).hexdigest())
         self.assertEqual(pro_data["csvRetrievedAt"], config.CSV_RETRIEVED_AT)
+        self.assertEqual(pro_data["csvGames"], 3)
+        self.assertIsNone(pro_data["supplement"])
 
         heroes = json.loads((self.out_dir / "heroes.json").read_text(encoding="utf-8"))
         self.assertEqual(len(heroes), 15)
@@ -510,6 +514,75 @@ class BuildAllTests(unittest.TestCase):
         self.assertEqual(games[1]["blue_win"], 0)
         self.assertEqual(games[2]["date"], "2026-09-06")
         self.assertIsNone(games[2]["duration_seconds"])
+
+    def test_build_all_appends_tier1_supplement_for_training_only(self):
+        from pipeline.build_dataset import build_all
+        from pipeline.liquipedia_scrape import write_games_csv
+
+        side_a = [h.lower() for h in SIDE_A]
+        side_b = [h.lower() for h in SIDE_B]
+
+        def scraped(tournament, page, date, series, game_number, blue, red, blue_win):
+            return {
+                "source": "liquipedia-scrape",
+                "tournament": tournament,
+                "tier": "S-Tier",
+                "page": page,
+                "date": date,
+                "series_id": series,
+                "game_number": game_number,
+                "blue_team": "EEE",
+                "red_team": "FFF",
+                "blue_heroes": blue,
+                "red_heroes": red,
+                "blue_bans": [],
+                "red_bans": [],
+                "blue_win": blue_win,
+                "duration_seconds": 700,
+                "best_of": 3,
+                "map_name": "",
+                "source_url": "",
+                "game_id": f"{series}:{game_number}",
+            }
+
+        rows = [
+            scraped("MPL/Indonesia/Season 14", "MPL/Indonesia/Season 14/Playoffs", "2024-10-01", "s1", 1, side_a, side_b, 1),
+            scraped("M6 World Championship", "M6 World Championship/Swiss Stage", "2024-12-05", "s2", 1, side_b, side_a, 0),
+            # Women's event is outside the Pro (MPL) scope.
+            scraped("MLBB Women's Invitational/2025", "MLBB Women's Invitational/2025/Group Stage", "2025-05-01", "s3", 1, side_a, side_b, 1),
+            # Same date and lineups as the first vendored CSV row.
+            scraped("MPL/Philippines/Season 16", "MPL/Philippines/Season 16/Regular Season", "2025-08-22", "s4", 1, side_a, side_b, 1),
+        ]
+        supplement_path = Path(self._tmp.name) / "scraped.csv"
+        write_games_csv(rows, supplement_path)
+
+        summary = build_all(
+            self.raw_dir, self.out_dir, external_csv=self.csv_path, supplement_csv=supplement_path
+        )
+        self.assertEqual(summary["proGameCount"], 5)
+        self.assertEqual(summary["proSeriesCount"], 5)
+        pro_data = summary["proData"]
+        self.assertEqual(pro_data["games"], 5)
+        self.assertEqual(pro_data["csvGames"], 3)
+        self.assertEqual(pro_data["leagues"], {"Philippines": 2, "Indonesia": 2, "M-Series": 1})
+        self.assertEqual(pro_data["seasons"], {"16": 2, "17": 1, "14": 1})
+        self.assertEqual(pro_data["dateRange"], {"oldest": "2024-10-01", "latest": "2026-09-06"})
+        self.assertEqual(pro_data["supplement"]["games"], 2)
+        self.assertEqual(
+            pro_data["supplement"]["droppedReasons"], {"already_in_csv": 1, "out_of_scope": 1}
+        )
+
+        games = json.loads((self.out_dir / "pro_games.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(games), 5)
+        added = games[3:]
+        self.assertEqual([g["league"] for g in added], ["Indonesia", "M-Series"])
+        self.assertEqual([g["season"] for g in added], [14, "M6"])
+        self.assertEqual(added[0]["blue_heroes"], SIDE_A)
+        self.assertEqual(added[1]["blue_win"], 0)
+
+        # Hero pro presence still describes the vendored current-season CSV only.
+        pro_stats = json.loads((self.out_dir / "pro_hero_stats.json").read_text(encoding="utf-8"))
+        self.assertEqual(pro_stats["1"]["picks"], 3)
 
     def test_build_all_snapshot_date_comes_from_raw_fetch_times(self):
         from pipeline.build_dataset import build_all

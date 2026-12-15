@@ -568,6 +568,115 @@ def load_scraped_games(csv_path, heroes):
     return {"games": games, "summary": summary}
 
 
+SUPPLEMENT_SOURCE = "liquipedia-scrape"
+_MPL_TOURNAMENT_RE = re.compile(r"^MPL/([^/]+)/Season (\d+)$")
+_MSC_TOURNAMENT_RE = re.compile(r"^MSC/(\d{4})$")
+_M_SERIES_TOURNAMENT_RE = re.compile(r"^(M\d+) World Championship$")
+# Regional side events nested under international pages (MLBB China, Myanmar qualifiers).
+_SIDE_EVENT_PAGE_RE = re.compile(r"/(?:China|Myanmar)/")
+
+
+def pro_league_season(tournament):
+    """Map a scraped tournament title to the pro CSV's ``(league, season)`` fields.
+
+    Returns ``None`` for events outside the tier-1 pro scope (regional MPL leagues,
+    MSC and the M-series World Championships).
+    """
+    text = str(tournament or "").strip()
+    mpl = _MPL_TOURNAMENT_RE.match(text)
+    if mpl:
+        return mpl.group(1), int(mpl.group(2))
+    msc = _MSC_TOURNAMENT_RE.match(text)
+    if msc:
+        return "MSC", msc.group(1)
+    m_series = _M_SERIES_TOURNAMENT_RE.match(text)
+    if m_series:
+        return "M-Series", m_series.group(1)
+    return None
+
+
+def _lineups(game):
+    """Side-agnostic pair of sorted five-hero lineups."""
+    return frozenset(
+        (tuple(sorted(game["blue_heroes"])), tuple(sorted(game["red_heroes"])))
+    )
+
+
+def _draft_fingerprint(game):
+    return (str(game.get("date") or ""), _lineups(game))
+
+
+def select_pro_supplement(scraped_games, existing_games):
+    """Pick tier-1 scraped games to train the Pro lens alongside the vendored CSV.
+
+    ``scraped_games`` come from :func:`load_scraped_games` (hero names already
+    canonical). Keeps regional MPL seasons, MSC and M-series main stages; drops
+    women's, amateur and China/Myanmar side events, maps that repeat an earlier
+    draft of the same series (wiki copy-paste), and any game whose date and both
+    lineups already appear in ``existing_games``. Returned games use the same
+    schema as :func:`pipeline.liquipedia.load_liquipedia_games`.
+    """
+    existing = {_draft_fingerprint(game) for game in existing_games}
+    dropped = Counter()
+    seen_series_drafts = set()
+    games = []
+    ordered = sorted(
+        scraped_games,
+        key=lambda g: (str(g.get("series_id") or ""), str(g.get("game_number") or ""), str(g.get("game_id") or "")),
+    )
+    for game in ordered:
+        mapped = pro_league_season(game.get("tournament"))
+        if mapped is None or _SIDE_EVENT_PAGE_RE.search(str(game.get("page") or "")):
+            dropped["out_of_scope"] += 1
+            continue
+        series_draft = (str(game.get("series_id") or ""), _lineups(game))
+        if series_draft in seen_series_drafts:
+            dropped["repeated_draft_in_series"] += 1
+            continue
+        seen_series_drafts.add(series_draft)
+        if _draft_fingerprint(game) in existing:
+            dropped["already_in_csv"] += 1
+            continue
+        league, season = mapped
+        games.append(
+            {
+                "game_id": str(game.get("game_id") or ""),
+                "source": SUPPLEMENT_SOURCE,
+                "league": league,
+                "season": season,
+                "tournament": str(game.get("tournament") or ""),
+                "page": str(game.get("page") or ""),
+                "date": str(game.get("date") or ""),
+                "game_number": game.get("game_number"),
+                "blue_team": str(game.get("blue_team") or ""),
+                "red_team": str(game.get("red_team") or ""),
+                "blue_heroes": list(game["blue_heroes"]),
+                "red_heroes": list(game["red_heroes"]),
+                "blue_bans": list(game.get("blue_bans") or []),
+                "red_bans": list(game.get("red_bans") or []),
+                "blue_win": int(game["blue_win"]),
+                "duration_seconds": game.get("duration_seconds"),
+                "series_id": str(game.get("series_id") or ""),
+            }
+        )
+    games.sort(key=lambda g: (g["date"], g["series_id"], str(g["game_number"])))
+    dates = [g["date"] for g in games]
+    summary = {
+        "source": SUPPLEMENT_SOURCE,
+        "scope": "MPL regional seasons, MSC and M-series main stages",
+        "candidateGames": len(scraped_games),
+        "games": len(games),
+        "series": len({g["series_id"] for g in games}),
+        "droppedReasons": dict(sorted(dropped.items())),
+        "leagues": dict(sorted(Counter(g["league"] for g in games).items())),
+        "dateRange": {
+            "oldest": min(dates) if dates else None,
+            "latest": max(dates) if dates else None,
+        },
+    }
+    return {"games": games, "summary": summary}
+
+
 def write_games_csv(games, path):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)

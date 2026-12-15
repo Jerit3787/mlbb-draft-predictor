@@ -149,5 +149,69 @@ class WikitextParserTests(unittest.TestCase):
         )
 
 
+def _scraped_game(tournament, page, series_id, game_number, blue, red, date="2025-01-10"):
+    return {
+        "game_id": f"{series_id}:{game_number}",
+        "tournament": tournament,
+        "page": page,
+        "date": date,
+        "series_id": series_id,
+        "game_number": game_number,
+        "blue_team": "Alpha",
+        "red_team": "Beta",
+        "blue_heroes": blue,
+        "red_heroes": red,
+        "blue_bans": ["Akai"],
+        "red_bans": [],
+        "blue_win": 1,
+        "duration_seconds": 600,
+    }
+
+
+class ProSupplementTests(unittest.TestCase):
+    BLUE = ["Miya", "Estes", "Tigreal", "Ling", "Lylia"]
+    RED = ["Claude", "Mathilda", "Atlas", "Nolan", "Novaria"]
+
+    def test_league_season_mapping(self):
+        from pipeline.liquipedia_scrape import pro_league_season
+
+        self.assertEqual(pro_league_season("MPL/Indonesia/Season 15"), ("Indonesia", 15))
+        self.assertEqual(pro_league_season("MPL/Cambodia/Season 9"), ("Cambodia", 9))
+        self.assertEqual(pro_league_season("MSC/2025"), ("MSC", "2025"))
+        self.assertEqual(pro_league_season("M7 World Championship"), ("M-Series", "M7"))
+        self.assertIsNone(pro_league_season("MLBB Women's International/2026"))
+        self.assertIsNone(pro_league_season("NACT/2025/Spring"))
+        self.assertIsNone(pro_league_season("Copa da Freya"))
+
+    def test_selects_tier1_and_drops_repeats_side_events_and_overlap(self):
+        from pipeline.liquipedia_scrape import select_pro_supplement
+
+        blue, red = self.BLUE, self.RED
+        other_blue = ["Phoveus", "Yu Zhong", "Hayabusa", "Pharsa", "Brody"]
+        scraped = [
+            _scraped_game("MSC/2025", "MSC/2025/Group Stage", "a", 1, blue, red),
+            # Wiki copy-paste: map 2 repeats map 1's draft in the same series.
+            _scraped_game("MSC/2025", "MSC/2025/Group Stage", "a", 2, red, blue),
+            _scraped_game("MSC/2025", "MSC/2025/China/Group Stage", "b", 1, other_blue, red),
+            _scraped_game("MLBB Women's Invitational/2025", "MLBB Women's Invitational/2025/Playoffs", "c", 1, blue, red),
+            _scraped_game("MPL/Philippines/Season 15", "MPL/Philippines/Season 15/Playoffs", "d", 1, other_blue, red, date="2025-05-01"),
+        ]
+        # Sides are swapped relative to the scrape: overlap is matched side-agnostically.
+        existing = [{"date": "2025-05-01", "blue_heroes": red, "red_heroes": other_blue}]
+        result = select_pro_supplement(scraped, existing)
+
+        self.assertEqual([g["game_id"] for g in result["games"]], ["a:1"])
+        game = result["games"][0]
+        self.assertEqual((game["league"], game["season"]), ("MSC", "2025"))
+        self.assertEqual(game["source"], "liquipedia-scrape")
+        self.assertEqual(game["blue_bans"], ["Akai"])
+        self.assertEqual(
+            result["summary"]["droppedReasons"],
+            {"already_in_csv": 1, "out_of_scope": 2, "repeated_draft_in_series": 1},
+        )
+        self.assertEqual(result["summary"]["candidateGames"], 5)
+        self.assertEqual(result["summary"]["series"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,31 +1,43 @@
 {
-  "builtAt": "2026-12-15T08:24:50Z",
+  "builtAt": "2026-12-15T10:43:05Z",
   "dataFetchedLatest": "2026-12-15T06:40:54Z",
   "dataFetchedOldest": "2026-12-15T05:08:23Z",
   "heroCount": 133,
   "proData": {
     "attribution": "Pro draft data from Liquipedia Mobile Legends (https://liquipedia.net/mobilelegends), CC BY-SA 3.0.",
-    "blueWinRate": 0.5245799626633478,
+    "blueWinRate": 0.522370848708487,
+    "csvGames": 1607,
     "csvRetrievedAt": "2026-12-15",
     "csvSha256": "1b926cfc2e580dbc196ed7a5691f7f3e323099042472d81073027f31718f7bdc",
     "dateRange": {
-      "latest": "2026-11-08",
-      "oldest": "2025-06-29"
+      "latest": "2026-11-15",
+      "oldest": "2024-03-08"
     },
-    "games": 1607,
+    "games": 4336,
     "leagues": {
-      "Indonesia": 624,
-      "Malaysia": 468,
-      "Philippines": 515
+      "Cambodia": 378,
+      "Indonesia": 1264,
+      "M-Series": 270,
+      "MSC": 324,
+      "Malaysia": 878,
+      "Philippines": 1016,
+      "Singapore": 206
     },
     "license": "CC BY-SA 3.0",
     "mirrorUrl": "https://raw.githubusercontent.com/RynLarps/mlbb-draft-predictor/main/data/drafts.csv",
     "seasons": {
+      "10": 218,
+      "11": 225,
+      "12": 42,
+      "13": 514,
+      "14": 515,
+      "15": 522,
       "16": 513,
       "17": 538,
-      "18": 556
+      "18": 556,
+      "9": 99
     },
-    "series": 614,
+    "series": 1681,
     "skippedReasons": {
       "dup_ban_same_team": 3,
       "dup_pick_team": 2,
@@ -33,13 +45,41 @@
     },
     "skippedRows": 13,
     "source": "Liquipedia Mobile Legends",
+    "supplement": {
+      "candidateGames": 3509,
+      "csvSha256": "8cd372531dfdfe872b5c621247f3deb244a39ad68ec49006d18633e34e9fdb02",
+      "dateRange": {
+        "latest": "2026-11-15",
+        "oldest": "2024-03-08"
+      },
+      "droppedReasons": {
+        "out_of_scope": 779,
+        "repeated_draft_in_series": 1
+      },
+      "games": 2729,
+      "leagues": {
+        "Cambodia": 378,
+        "Indonesia": 640,
+        "M-Series": 270,
+        "MSC": 324,
+        "Malaysia": 410,
+        "Philippines": 501,
+        "Singapore": 206
+      },
+      "scope": "MPL regional seasons, MSC and M-series main stages",
+      "series": 1067,
+      "skippedReasons": {},
+      "skippedRows": 0,
+      "source": "liquipedia-scrape",
+      "unresolvedPicks": []
+    },
     "unresolvedBanNames": [
       "val"
     ],
     "unresolvedPicks": []
   },
-  "proGameCount": 1607,
-  "proSeriesCount": 614,
+  "proGameCount": 4336,
+  "proSeriesCount": 1681,
   "skippedGames": 13,
   "snapshotDate": "2026-12-15",
   "unresolvedHeroes": []

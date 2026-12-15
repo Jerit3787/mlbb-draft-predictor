@@ -1015,11 +1015,13 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
     }
 
     pro_description = (
-        "Elo-deconfounded, recency-weighted MPL S16-S18 hero-strength model with Mythic fallback "
+        "Elo-deconfounded, recency-weighted pro hero-strength model (MPL S16-S18 plus MPL S13-S15, "
+        "MSC and M-series 2024-2026) with Mythic fallback "
         "for unseen heroes."
         if kind == "hero_only"
         else (
-            "Elo-deconfounded, recency-weighted MPL S16-S18 draft model (heroes, synergies, "
+            "Elo-deconfounded, recency-weighted pro draft model (MPL S16-S18 plus MPL S13-S15, MSC "
+            "and M-series 2024-2026; heroes, synergies, "
             "counters and composition) with Mythic fallback for unseen heroes."
         )
     )

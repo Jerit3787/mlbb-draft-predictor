@@ -398,6 +398,8 @@ def build_external_data(
             (current_summary.get("proGameCount") or 0)
             + historical["summary"]["games"]
             + (scraped["games"] if scraped else 0)
+            # Tier-1 scraped games are already inside proGameCount.
+            - ((current_pro.get("supplement") or {}).get("games") or 0)
         ),
         "combinedProSources": [
             "current-mpl-s16-s18",

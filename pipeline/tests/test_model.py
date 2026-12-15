@@ -835,7 +835,9 @@ class EndToEndTrainingTests(unittest.TestCase):
             self.assertEqual(model["training"]["nGames"], 60)
             self.assertEqual(model["training"]["nSeries"], 12)
             self.assertEqual(model["training"]["gamma"], on_disk_metrics["selected"]["gamma"])
-            self.assertEqual(model["training"]["dataSource"], "liquipedia-mpl-s16-s18")
+            from pipeline import config
+
+            self.assertEqual(model["training"]["dataSource"], config.DATA_SOURCE)
             self.assertEqual(model["training"]["modelKind"], on_disk_metrics["modelKind"])
             self.assertAlmostEqual(model["temperature"], on_disk_metrics["temperature"], places=8)
             if on_disk_metrics["modelKind"] == "hero_only":

@@ -1840,7 +1840,7 @@ function renderHowBody() {
 
   nodes.push(
     h("p", {
-      text: `Draft Room combines Rone Arena live data with Liquipedia pro draft outcomes. Rone Arena supplies the current Mythic aggregate rates, hero skills/tags, lane win-rate timelines, pair effects and reference builds (generated ${meta.generatedAt ?? "\u2014"}, mythic snapshot ${meta.snapshotDate ?? "\u2014"}${fetchedCopy}). Pro training data comes from Liquipedia MPL ${seasonRange}: ${proGames} valid games in ${proSeries} series (${proData.skippedRows ?? "\u2014"} invalid rows skipped${skippedReasons ? `: ${skippedReasons}` : ""}${unresolvedBanCopy}). Dates ${dateRange.oldest ?? "\u2014"} \u2192 ${dateRange.latest ?? "\u2014"}; leagues ${leagueCopy || "\u2014"}; seasons ${seasonCopy || "\u2014"}; Blue side won ${blueWinRate} of games (context only \u2014 side is not a model input). The snapshot date is the fetch date of the oldest cached Rone response used; a cached rebuild does not advance it.`,
+      text: `Draft Room combines Rone Arena live data with Liquipedia pro draft outcomes. Rone Arena supplies the current Mythic aggregate rates, hero skills/tags, lane win-rate timelines, pair effects and reference builds (generated ${meta.generatedAt ?? "\u2014"}, mythic snapshot ${meta.snapshotDate ?? "\u2014"}${fetchedCopy}). Pro training data comes from Liquipedia MPL ${seasonRange} plus MSC and M-series international events: ${proGames} valid games in ${proSeries} series (${proData.skippedRows ?? "\u2014"} invalid rows skipped${skippedReasons ? `: ${skippedReasons}` : ""}${unresolvedBanCopy}). Dates ${dateRange.oldest ?? "\u2014"} \u2192 ${dateRange.latest ?? "\u2014"}; leagues ${leagueCopy || "\u2014"}; seasons ${seasonCopy || "\u2014"}; Blue side won ${blueWinRate} of games (context only \u2014 side is not a model input). The snapshot date is the fetch date of the oldest cached Rone response used; a cached rebuild does not advance it.`,
     })
   );
 
@@ -1906,7 +1906,7 @@ function renderHowBody() {
     }
     if (proCheck.allGames) {
       checkRows.push([
-        "Ranked lens on all MPL S16–S18 games (includes older patches)",
+        "Ranked lens on all pro training games (includes older patches)",
         proCheck.allGames.logLoss,
         proCheck.allGames.brier,
         proCheck.allGames.accuracy,
@@ -2169,7 +2169,7 @@ function renderHowBody() {
 
   nodes.push(h("h3", { text: "What this model can and cannot know" }));
   const limits = [
-    "Training outcomes are Liquipedia MPL Seasons 16\u201318 pro games (Indonesia, Malaysia, Philippines), not your ranked games. 13 invalid CSV rows are skipped (pick-and-ban conflicts, duplicate picks or bans within a side), and one unresolved ban name (val) is omitted from ban counts.",
+    "Training outcomes are Liquipedia pro games, not your ranked games: MPL Seasons 16\u201318 (Indonesia, Malaysia, Philippines) plus MPL S13\u2013S15 regional seasons (also Singapore S10\u2013S12 and Cambodia S9\u2013S11), MSC 2024\u20132026 and M6/M7. 13 invalid CSV rows are skipped (pick-and-ban conflicts, duplicate picks or bans within a side), and one unresolved ban name (val) is omitted from ban counts. Hero pro pick and ban rates still describe MPL S16\u2013S18 only.",
     "Pro records contain final five-hero lineups and per-side bans, not chronological pick order; bans are not model inputs. The model learns hero and composition value and treats both teams symmetrically (no Blue/Red side intercept; the 52.5% Blue win rate in this sample is context only).",
     "Unknown future picks are filled by a deterministic neutral-completion heuristic, not a forecast of what either team will actually take.",
     "Pick and ban values use one adversarial reply from a lens- and counter-aware shortlist and then neutral completion; bans score weighted denial across the enemy's top threat pool, and unplaced Enemy Flex picks are resolved jointly into open lanes. This is not a full draft simulator.",

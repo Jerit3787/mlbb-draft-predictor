@@ -651,7 +651,7 @@ test("real exported bundle reacts to Mythic counters under ranked lens (Diggie v
   );
 });
 
-test("real exported bundle: lens/counter shortlist catches Claude (pro) and Diggie vs Atlas (ranked), and empty-board bans are positive & monotonic", (t) => {
+test("real exported bundle: lens/counter shortlist matches exhaustive pro reply and catches Diggie vs Atlas (ranked), and empty-board bans are positive & monotonic", (t) => {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const bundlePath = path.resolve(here, "..", "data", "draft-data.json");
   if (!fs.existsSync(bundlePath)) {
@@ -660,10 +660,9 @@ test("real exported bundle: lens/counter shortlist catches Claude (pro) and Digg
   }
   const bundle = JSON.parse(fs.readFileSync(bundlePath, "utf8"));
   const byName = new Map(bundle.heroes.map((h) => [h.name, h]));
-  const claude = byName.get("Claude");
   const atlas = byName.get("Atlas");
   const diggie = byName.get("Diggie");
-  if (!claude || !atlas || !diggie) {
+  if (!atlas || !diggie) {
     t.skip("expected heroes missing");
     return;
   }
@@ -674,9 +673,16 @@ test("real exported bundle: lens/counter shortlist catches Claude (pro) and Digg
     ourBans: [],
     enemyBans: [],
   };
-  // 1. Pro lens empty board top enemy reply finds Claude at k=12 (not Melissa).
+  // 1. Pro lens empty board: the k=12 lens-aware shortlist finds the same #1 enemy reply as an
+  // exhaustive search over every hero (originally a regression for Claude being missed in
+  // favour of a static-meta pick such as Melissa).
   const proReplies = topEnemyReplies(bundle, emptyBoard, 12, { lens: "pro" });
-  assert.equal(proReplies[0].heroId, claude.id, "Pro topEnemyReplies(k=12) should find Claude #1");
+  const proExhaustive = topEnemyReplies(bundle, emptyBoard, bundle.heroes.length, { lens: "pro" });
+  assert.equal(
+    proReplies[0].heroId,
+    proExhaustive[0].heroId,
+    "Pro topEnemyReplies(k=12) should find the exhaustive #1 reply"
+  );
 
   // 2. Ranked lens when we pick Atlas and enemy has Roam open: Diggie (#16 static Roam)
   // must enter topEnemyReplies(k=12) via direct counter shortlist.
@@ -711,12 +717,16 @@ test("real exported bundle: lens/counter shortlist catches Claude (pro) and Digg
     assert.ok(row.banValuePp >= -1e-9, `banValuePp should not be negative (${row.heroId}: ${row.banValuePp})`);
   }
 
-  // 4. counterAware is true under ranked and false under hero_only pro lens.
+  // 4. counterAware is true under ranked; under pro it follows the lens's counter weight
+  // (false for a hero_only pro lens).
   const pickRanked = recommendPicks(bundle, emptyBoard, { k: 12, laneFocus: "roam", lens: "ranked" });
   const pickPro = recommendPicks(bundle, emptyBoard, { k: 12, laneFocus: "roam", lens: "pro" });
   assert.equal(pickRanked.rows[0].counterAware, true);
   assert.ok(typeof pickRanked.rows[0].counterDropPp === "number" && pickRanked.rows[0].counterDropPp >= 0);
-  assert.equal(pickPro.rows[0].counterAware, false);
+  const proLens = bundle.model.lenses.pro;
+  const counterIdx = bundle.model.otherNames.indexOf("counter_edge");
+  const proCounterWeight = Number(proLens.otherWeights?.[counterIdx] ?? 0);
+  assert.equal(pickPro.rows[0].counterAware, Math.abs(proCounterWeight) > 1e-12);
 });
 
 test("resolveEnemyFlex picks enemy-optimal lane and topEnemyReplies jointly shifts flex heroes", () => {

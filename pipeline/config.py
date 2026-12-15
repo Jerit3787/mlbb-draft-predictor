@@ -145,6 +145,9 @@ PRO_DATA_ATTRIBUTION = (
     "CC BY-SA 3.0."
 )
 PRO_DATA_MIRROR_CREDIT = "CSV mirror: RynLarps/mlbb-draft-predictor (GitHub)."
+# Own Liquipedia wikitext scrape (pipeline.liquipedia_scrape); its tier-1 rows
+# (MPL S13-S15 regional leagues, MSC, M6/M7) supplement the Pro lens training set.
+PRO_SUPPLEMENT_CSV = EXTERNAL_DIR / "liquipedia_s_tier_2025_2026_games.csv"
 
 # Additional external datasets (see data/external/SOURCES.md and source_files.json).
 HISTORICAL_DIR = EXTERNAL_DIR / "liquipedia_historical"
@@ -166,6 +169,6 @@ HERO_ONLY_L2_HERO_GRID = (0.3, 1.0, 3.0, 10.0)
 PARSIMONY_TOL = 0.0005
 FIXED_HERO_ONLY_GAMMA = 0.0
 FIXED_HERO_ONLY_L2_HERO = 3.0
-DATA_SOURCE = "liquipedia-mpl-s16-s18"
+DATA_SOURCE = "liquipedia-mpl-s16-s18+tier1-2024-2026"
 
 MIN_REQUEST_INTERVAL = 0.25

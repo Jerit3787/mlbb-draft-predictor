@@ -1,8 +1,8 @@
 """Reproduce the combined historical+current model experiment.
 
-The shipped app model remains trained on the current MPL S16-S18 snapshot. This command
-tests how much signal the additional historical and current S-Tier datasets add before
-any upgrade is considered.
+The shipped Pro lens trains on the MPL S16-S18 CSV plus the tier-1 rows of the own
+Liquipedia scrape. This command tests how much signal the 2017-2024 historical
+consolidation and the remaining scraped events add on top.
 """
 
 from __future__ import annotations
@@ -26,6 +26,9 @@ def run_experiment(processed_dir=config.DATA_PROCESSED, output_dir=config.DATA_P
     scraped_count = 0
     if scraped_path.is_file():
         scraped = json.loads(scraped_path.read_text(encoding="utf-8"))
+        # Tier-1 scraped games already ship inside pro_games.json; do not count them twice.
+        shipped_ids = {str(game.get("game_id")) for game in current}
+        scraped = [game for game in scraped if str(game.get("game_id")) not in shipped_ids]
         games.extend(scraped)
         scraped_count = len(scraped)
     with tempfile.TemporaryDirectory() as tmp:

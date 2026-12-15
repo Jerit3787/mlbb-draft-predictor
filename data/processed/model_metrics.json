@@ -1,122 +1,129 @@
 {
   "baselines": {
     "constant50": {
-      "accuracy": 0.52457996,
+      "accuracy": 0.52237085,
       "brier": 0.25,
       "logLoss": 0.69314718,
-      "n": 1607
+      "n": 4336
     },
     "eloOnly": {
-      "accuracy": 0.61107654,
-      "brier": 0.23245053,
-      "logLoss": 0.65707098,
-      "n": 1607
+      "accuracy": 0.60701107,
+      "brier": 0.23346645,
+      "logLoss": 0.65903578,
+      "n": 4336
     },
     "heroOnly": {
-      "accuracy": 0.5264468,
-      "brier": 0.24792788,
-      "logLoss": 0.68897138,
-      "n": 1607
+      "accuracy": 0.5447417,
+      "brier": 0.24760728,
+      "logLoss": 0.68834898,
+      "n": 4336
     },
     "metaOnly": {
-      "accuracy": 0.50902302,
-      "brier": 0.25000511,
-      "logLoss": 0.69315741,
-      "n": 1607
+      "accuracy": 0.49561808,
+      "brier": 0.2500049,
+      "logLoss": 0.69315699,
+      "n": 4336
     }
   },
-  "blueWinRate": 0.52457996,
+  "blueWinRate": 0.52237085,
   "calibration": [
     {
       "hi": 0.4,
       "lo": 0.3,
-      "n": 26,
-      "observed": 0.26923077,
-      "predicted": 0.38630523
+      "n": 199,
+      "observed": 0.37688442,
+      "predicted": 0.37562798
     },
     {
       "hi": 0.5,
       "lo": 0.4,
-      "n": 783,
-      "observed": 0.49808429,
-      "predicted": 0.46531025
+      "n": 1989,
+      "observed": 0.48717949,
+      "predicted": 0.46021804
     },
     {
       "hi": 0.6,
       "lo": 0.5,
-      "n": 782,
-      "observed": 0.55882353,
-      "predicted": 0.53437664
+      "n": 1954,
+      "observed": 0.56038895,
+      "predicted": 0.53912899
     },
     {
       "hi": 0.7,
       "lo": 0.6,
-      "n": 16,
-      "observed": 0.5625,
-      "predicted": 0.62198812
+      "n": 193,
+      "observed": 0.65284974,
+      "predicted": 0.6211348
+    },
+    {
+      "hi": 0.8,
+      "lo": 0.7,
+      "n": 1,
+      "observed": 0.0,
+      "predicted": 0.71064272
     }
   ],
   "chronological": {
     "draftOnly": {
-      "accuracy": 0.53693182,
-      "brier": 0.24766244,
-      "logLoss": 0.68841735,
-      "n": 352
+      "accuracy": 0.54047891,
+      "brier": 0.24860815,
+      "logLoss": 0.69039264,
+      "n": 877
     },
     "eloPlusDraft": {
-      "accuracy": 0.63068182,
-      "brier": 0.22936193,
-      "logLoss": 0.65122485,
-      "n": 352
+      "accuracy": 0.63283922,
+      "brier": 0.22645633,
+      "logLoss": 0.64374017,
+      "n": 877
     },
-    "nTest": 352,
-    "nTrain": 1255
+    "nTest": 877,
+    "nTrain": 3459
   },
   "cv": {
-    "accuracy": 0.53391413,
-    "brier": 0.24790126,
-    "logLoss": 0.68891289,
-    "n": 1607
+    "accuracy": 0.54543358,
+    "brier": 0.24652146,
+    "logLoss": 0.68613747,
+    "n": 4336
   },
   "cvEloPlusDraft": {
-    "accuracy": 0.62165526,
-    "brier": 0.23031758,
-    "logLoss": 0.65240596,
-    "n": 1607
+    "accuracy": 0.6148524,
+    "brier": 0.229898,
+    "logLoss": 0.65127173,
+    "n": 4336
   },
-  "eloDraftTemperature": 0.36499279,
+  "eloDraftTemperature": 0.18608425,
   "heroCoverage": {
-    "heroesWithAnyPick": 117,
+    "heroesWithAnyPick": 129,
     "totalHeroes": 133
   },
-  "modelKind": "hero_only",
-  "nGames": 1607,
-  "nSeries": 614,
+  "modelKind": "full",
+  "nGames": 4336,
+  "nSeries": 1681,
   "rankedLens": {
     "boardSpread": {
-      "p01": 0.372094,
-      "p05": 0.412247,
-      "p25": 0.465139,
-      "p50": 0.499337,
-      "p75": 0.533745,
-      "p95": 0.578167,
-      "p99": 0.622033,
-      "stdLogit": 0.207988
+      "p01": 0.378355,
+      "p05": 0.415048,
+      "p25": 0.465794,
+      "p50": 0.501124,
+      "p75": 0.534817,
+      "p95": 0.581738,
+      "p99": 0.61869,
+      "stdLogit": 0.207463
     },
     "kind": "empirical-bayes-mythic",
     "metaPickShrink": 0.002,
     "proCheck": {
       "allGames": {
-        "accuracy": 0.50777847,
-        "brier": 0.25086505,
-        "logLoss": 0.69491039,
-        "n": 1607
+        "accuracy": 0.50530443,
+        "brier": 0.25170878,
+        "logLoss": 0.69662068,
+        "n": 4336
       },
       "chronologicalHoldout": {
-        "accuracy": 0.53977273,
-        "brier": 0.24666257,
-        "logLoss": 0.68643581,
-        "n": 352
+        "accuracy": 0.54960091,
+        "brier": 0.24642817,
+        "logLoss": 0.68595542,
+        "n": 877
       }
     },
     "weights": {
@@ -131,43 +138,43 @@
   },
   "selected": {
     "gamma": 0.0,
-    "halfLifeDays": 180.0,
-    "kind": "hero_only",
+    "halfLifeDays": null,
+    "kind": "full",
     "l2Hero": 0.3,
-    "l2Other": 0.0
+    "l2Other": 3.0
   },
-  "temperature": 0.39541219,
+  "temperature": 0.20239779,
   "unseenHeroFallback": {
-    "count": 16,
-    "scale": 0.08201669
+    "count": 4,
+    "scale": 0.05582546
   },
   "variants": {
     "full": {
       "draftOnly": {
-        "accuracy": 0.53640324,
-        "brier": 0.2479862,
-        "logLoss": 0.68908193,
-        "n": 1607
+        "accuracy": 0.54543358,
+        "brier": 0.24652146,
+        "logLoss": 0.68613747,
+        "n": 4336
       },
       "eloPlusDraft": {
-        "accuracy": 0.62414437,
-        "brier": 0.23029079,
-        "logLoss": 0.65219261,
-        "n": 1607
+        "accuracy": 0.6148524,
+        "brier": 0.229898,
+        "logLoss": 0.65127173,
+        "n": 4336
       }
     },
     "tunedHeroOnly": {
       "draftOnly": {
-        "accuracy": 0.53391413,
-        "brier": 0.24790126,
-        "logLoss": 0.68891289,
-        "n": 1607
+        "accuracy": 0.54704797,
+        "brier": 0.24668596,
+        "logLoss": 0.68646817,
+        "n": 4336
       },
       "eloPlusDraft": {
-        "accuracy": 0.62165526,
-        "brier": 0.23031758,
-        "logLoss": 0.65240596,
-        "n": 1607
+        "accuracy": 0.61531365,
+        "brier": 0.23025623,
+        "logLoss": 0.65207179,
+        "n": 4336
       }
     }
   }
