@@ -1,0 +1,819 @@
+{
+  "games": 1704,
+  "generatedAt": "2026-12-15T18:12:32Z",
+  "license": "CC BY-SA 3.0",
+  "scope": "older B/C-tier titles whose main pages were cached by the previous resumable batch (2023-2024 regional/qualifier/community events)",
+  "series": 812,
+  "source": "https://liquipedia.net/mobilelegends",
+  "summaries": [
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "AEC Unleash Your Power/2024"
+    },
+    {
+      "error": null,
+      "games": 20,
+      "tier": "B/C-Tier",
+      "tournament": "ASEAN Para Games/2023"
+    },
+    {
+      "error": null,
+      "games": 24,
+      "tier": "B/C-Tier",
+      "tournament": "AURA x POCO Pro Hunt/2023"
+    },
+    {
+      "error": null,
+      "games": 8,
+      "tier": "B/C-Tier",
+      "tournament": "Arena Esports/2023"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Arena Esports/2023/1"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Arena Esports/2023/2"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Arena Esports/2023/3"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Arena Esports/2023/4"
+    },
+    {
+      "error": null,
+      "games": 48,
+      "tier": "B/C-Tier",
+      "tournament": "Asian Esports Games/2024"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "BES Championship/2023"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "China-ASEAN Esports Competition/2024"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "DANA MABARMANIA Championship/2024"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "DANA MABARMANIA Championship/2024/Showmatch"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "EFC/Super Stage/2024"
+    },
+    {
+      "error": null,
+      "games": 25,
+      "tier": "B/C-Tier",
+      "tournament": "ESN/National Championship/2023"
+    },
+    {
+      "error": null,
+      "games": 35,
+      "tier": "B/C-Tier",
+      "tournament": "ESN/National Championship/2024"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Erafone National Tournament/2023"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Erafone National Tournament/2024"
+    },
+    {
+      "error": null,
+      "games": 16,
+      "tier": "B/C-Tier",
+      "tournament": "Esports National Championship/2023"
+    },
+    {
+      "error": null,
+      "games": 81,
+      "tier": "B/C-Tier",
+      "tournament": "Esports National Championship/2024"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Europebet Cup/2023"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Felda Nation Esports Championship/2024"
+    },
+    {
+      "error": null,
+      "games": 2,
+      "tier": "B/C-Tier",
+      "tournament": "GG Gaming Festival/2023"
+    },
+    {
+      "error": null,
+      "games": 2,
+      "tier": "B/C-Tier",
+      "tournament": "GG Gaming Festival/2023/Showmatch"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "GG Gaming Festival/2023/Women"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "GMX Lightborn Tournament/2024"
+    },
+    {
+      "error": null,
+      "games": 31,
+      "tier": "B/C-Tier",
+      "tournament": "Galaxy Gaming Academy Campus Series/2024"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Gameverse Regional/2024/Mandalay"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Gameverse Regional/2024/Taunggyi"
+    },
+    {
+      "error": null,
+      "games": 2,
+      "tier": "B/C-Tier",
+      "tournament": "Gameverse Regional/2024/Yangon"
+    },
+    {
+      "error": null,
+      "games": 20,
+      "tier": "B/C-Tier",
+      "tournament": "Gameverse/Mission/2024/Female"
+    },
+    {
+      "error": null,
+      "games": 45,
+      "tier": "B/C-Tier",
+      "tournament": "Gameverse/Mission/2024/Male"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Global Esports Games 2024/Kazakhstan"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Global Esports Games 2024/Kyrgyzstan"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Global Esports Games 2024/Myanmar"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Global Esports Games 2024/Women/Kyrgyzstan"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Global Esports Games/2024/Women"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Global Esports Games/2024/Women/Africa"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Global Esports Games/2024/Women/Americas"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Global Esports Games/2024/Women/Asia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Global Esports Games/2024/Women/Europe"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Global Esports Games/2024/Women/Middle East"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "GoPay Arena Community Championship/2023"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "GoPay Arena Community Championship/2024"
+    },
+    {
+      "error": null,
+      "games": 126,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2023"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2023/Africa"
+    },
+    {
+      "error": null,
+      "games": 42,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2023/Asia&Oceania"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2023/Asia&Oceania/Central Asia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2023/Asia&Oceania/South Asia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2023/Asia&Oceania/Southeast Asia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2023/Asia&Oceania/West Asia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2023/Europe"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2023/Panam"
+    },
+    {
+      "error": null,
+      "games": 273,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2024"
+    },
+    {
+      "error": null,
+      "games": 38,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Africa"
+    },
+    {
+      "error": null,
+      "games": 26,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Africa/Northern Africa"
+    },
+    {
+      "error": null,
+      "games": 12,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Africa/Southern Africa"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Americas"
+    },
+    {
+      "error": null,
+      "games": 6,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Asia&Oceania/Central Asia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Asia&Oceania/East Asia"
+    },
+    {
+      "error": null,
+      "games": 2,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Asia&Oceania/Oceania"
+    },
+    {
+      "error": null,
+      "games": 13,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Asia&Oceania/South Asia"
+    },
+    {
+      "error": null,
+      "games": 39,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Asia&Oceania/South East Asia"
+    },
+    {
+      "error": null,
+      "games": 11,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Asia&Oceania/West Asia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Asia/Central Asia/Kazakhstan"
+    },
+    {
+      "error": null,
+      "games": 66,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Europe"
+    },
+    {
+      "error": null,
+      "games": 70,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Women"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Women/Africa"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Women/Africa/Northern Africa"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Women/Africa/Southern Africa"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Women/Americas"
+    },
+    {
+      "error": null,
+      "games": 23,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Women/Asia&Oceania"
+    },
+    {
+      "error": null,
+      "games": 4,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Women/Asia&Oceania/Central Asia"
+    },
+    {
+      "error": null,
+      "games": 3,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Women/Asia&Oceania/East Asia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Women/Asia&Oceania/South Asia"
+    },
+    {
+      "error": null,
+      "games": 23,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Women/Asia&Oceania/South East Asia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Women/Asia&Oceania/West Asia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Women/Europe"
+    },
+    {
+      "error": null,
+      "games": 1,
+      "tier": "B/C-Tier",
+      "tournament": "INSYS Liga Paulista De Esports/2023"
+    },
+    {
+      "error": null,
+      "games": 32,
+      "tier": "B/C-Tier",
+      "tournament": "Johor All Star Esports Championship/2023"
+    },
+    {
+      "error": null,
+      "games": 2,
+      "tier": "B/C-Tier",
+      "tournament": "Juicy Legends Tournament/2023/Q1"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Juicy Legends Tournament/2023/Q2/Pro"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "KBS/MyLadies Esports/2023"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "KBS/MyLadies Esports/2024"
+    },
+    {
+      "error": null,
+      "games": 22,
+      "tier": "B/C-Tier",
+      "tournament": "Last Victory/Invitational/2023"
+    },
+    {
+      "error": null,
+      "games": 19,
+      "tier": "B/C-Tier",
+      "tournament": "Let's Play Arena Carnival/Pro Invitational/2024"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Liga Esports Nasional Pelajar/2023"
+    },
+    {
+      "error": null,
+      "games": 155,
+      "tier": "B/C-Tier",
+      "tournament": "Liga Esports Nasional/2023/Liga/1"
+    },
+    {
+      "error": null,
+      "games": 306,
+      "tier": "B/C-Tier",
+      "tournament": "Liga Esports Nasional/2023/Liga/2"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Liga Esports Nasional/2023/Liga/3"
+    },
+    {
+      "error": null,
+      "games": 202,
+      "tier": "B/C-Tier",
+      "tournament": "Liga Esports Nasional/2024/Liga/1"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Liga Esports Nasional/2024/Liga/2"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Liga Esports Nasional/2024/Liga/3"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Lipo Energy Game Tournament/2024"
+    },
+    {
+      "error": null,
+      "games": 97,
+      "tier": "B/C-Tier",
+      "tournament": "MESL/Pro Series/2024"
+    },
+    {
+      "error": null,
+      "games": 55,
+      "tier": "B/C-Tier",
+      "tournament": "MESL/Pro Series/2024/Season 2"
+    },
+    {
+      "error": null,
+      "games": 12,
+      "tier": "B/C-Tier",
+      "tournament": "MESL/Pro Series/2024/Women"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "MESL/University League/2024"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "MLBB Bangladesh Championship/2023/Fall"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "MLBB Bangladesh Championship/2023/Spring"
+    },
+    {
+      "error": null,
+      "games": 15,
+      "tier": "B/C-Tier",
+      "tournament": "MLBB Champion Battles/2023/Fall"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "MLBB Champion Battles/2023/Spring"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "MLBB Continental Championships/Season 3/Showmatch"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "MLBB Nepal Championship/2023/Fall"
+    },
+    {
+      "error": null,
+      "games": 27,
+      "tier": "B/C-Tier",
+      "tournament": "MLBB Nepal Championship/2023/Spring"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "MLBB Rising Stars Tournament/2024"
+    },
+    {
+      "error": null,
+      "games": 13,
+      "tier": "B/C-Tier",
+      "tournament": "MLBB Women's Invitational/2023"
+    },
+    {
+      "error": null,
+      "games": 18,
+      "tier": "B/C-Tier",
+      "tournament": "PLN ICONNET MLBB Championship 2023"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Qazaqstan Respublikasyny\u014b Kubogi Autum 2023"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Road to IASI 2023 Fun Match"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "SIBOL 2023 National Team Selection/Sea Games 2023/Men"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "SIBOL 2023 National Team Selection/Sea Games 2023/Women"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Seleknas IESF Ia\u0219i 2023"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Seleknas IESF Riyadh 2024"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Way to DEF 2023"
+    }
+  ],
+  "tier": "B/C-Tier",
+  "titles": [
+    "AEC Unleash Your Power/2024",
+    "ASEAN Para Games/2023",
+    "AURA x POCO Pro Hunt/2023",
+    "Arena Esports/2023",
+    "Arena Esports/2023/1",
+    "Arena Esports/2023/2",
+    "Arena Esports/2023/3",
+    "Arena Esports/2023/4",
+    "Asian Esports Games/2024",
+    "BES Championship/2023",
+    "China-ASEAN Esports Competition/2024",
+    "DANA MABARMANIA Championship/2024",
+    "DANA MABARMANIA Championship/2024/Showmatch",
+    "EFC/Super Stage/2024",
+    "ESN/National Championship/2023",
+    "ESN/National Championship/2024",
+    "Erafone National Tournament/2023",
+    "Erafone National Tournament/2024",
+    "Esports National Championship/2023",
+    "Esports National Championship/2024",
+    "Europebet Cup/2023",
+    "Felda Nation Esports Championship/2024",
+    "GG Gaming Festival/2023",
+    "GG Gaming Festival/2023/Showmatch",
+    "GG Gaming Festival/2023/Women",
+    "GMX Lightborn Tournament/2024",
+    "Galaxy Gaming Academy Campus Series/2024",
+    "Gameverse Regional/2024/Mandalay",
+    "Gameverse Regional/2024/Taunggyi",
+    "Gameverse Regional/2024/Yangon",
+    "Gameverse/Mission/2024/Female",
+    "Gameverse/Mission/2024/Male",
+    "Global Esports Games 2024/Kazakhstan",
+    "Global Esports Games 2024/Kyrgyzstan",
+    "Global Esports Games 2024/Myanmar",
+    "Global Esports Games 2024/Women/Kyrgyzstan",
+    "Global Esports Games/2024/Women",
+    "Global Esports Games/2024/Women/Africa",
+    "Global Esports Games/2024/Women/Americas",
+    "Global Esports Games/2024/Women/Asia",
+    "Global Esports Games/2024/Women/Europe",
+    "Global Esports Games/2024/Women/Middle East",
+    "GoPay Arena Community Championship/2023",
+    "GoPay Arena Community Championship/2024",
+    "IESF/World Esports Championships/2023",
+    "IESF/World Esports Championships/2023/Africa",
+    "IESF/World Esports Championships/2023/Asia&Oceania",
+    "IESF/World Esports Championships/2023/Asia&Oceania/Central Asia",
+    "IESF/World Esports Championships/2023/Asia&Oceania/South Asia",
+    "IESF/World Esports Championships/2023/Asia&Oceania/Southeast Asia",
+    "IESF/World Esports Championships/2023/Asia&Oceania/West Asia",
+    "IESF/World Esports Championships/2023/Europe",
+    "IESF/World Esports Championships/2023/Panam",
+    "IESF/World Esports Championships/2024",
+    "IESF/World Esports Championships/2024/Africa",
+    "IESF/World Esports Championships/2024/Africa/Northern Africa",
+    "IESF/World Esports Championships/2024/Africa/Southern Africa",
+    "IESF/World Esports Championships/2024/Americas",
+    "IESF/World Esports Championships/2024/Asia&Oceania/Central Asia",
+    "IESF/World Esports Championships/2024/Asia&Oceania/East Asia",
+    "IESF/World Esports Championships/2024/Asia&Oceania/Oceania",
+    "IESF/World Esports Championships/2024/Asia&Oceania/South Asia",
+    "IESF/World Esports Championships/2024/Asia&Oceania/South East Asia",
+    "IESF/World Esports Championships/2024/Asia&Oceania/West Asia",
+    "IESF/World Esports Championships/2024/Asia/Central Asia/Kazakhstan",
+    "IESF/World Esports Championships/2024/Europe",
+    "IESF/World Esports Championships/2024/Women",
+    "IESF/World Esports Championships/2024/Women/Africa",
+    "IESF/World Esports Championships/2024/Women/Africa/Northern Africa",
+    "IESF/World Esports Championships/2024/Women/Africa/Southern Africa",
+    "IESF/World Esports Championships/2024/Women/Americas",
+    "IESF/World Esports Championships/2024/Women/Asia&Oceania",
+    "IESF/World Esports Championships/2024/Women/Asia&Oceania/Central Asia",
+    "IESF/World Esports Championships/2024/Women/Asia&Oceania/East Asia",
+    "IESF/World Esports Championships/2024/Women/Asia&Oceania/South Asia",
+    "IESF/World Esports Championships/2024/Women/Asia&Oceania/South East Asia",
+    "IESF/World Esports Championships/2024/Women/Asia&Oceania/West Asia",
+    "IESF/World Esports Championships/2024/Women/Europe",
+    "INSYS Liga Paulista De Esports/2023",
+    "Johor All Star Esports Championship/2023",
+    "Juicy Legends Tournament/2023/Q1",
+    "Juicy Legends Tournament/2023/Q2/Pro",
+    "KBS/MyLadies Esports/2023",
+    "KBS/MyLadies Esports/2024",
+    "Last Victory/Invitational/2023",
+    "Let's Play Arena Carnival/Pro Invitational/2024",
+    "Liga Esports Nasional Pelajar/2023",
+    "Liga Esports Nasional/2023/Liga/1",
+    "Liga Esports Nasional/2023/Liga/2",
+    "Liga Esports Nasional/2023/Liga/3",
+    "Liga Esports Nasional/2024/Liga/1",
+    "Liga Esports Nasional/2024/Liga/2",
+    "Liga Esports Nasional/2024/Liga/3",
+    "Lipo Energy Game Tournament/2024",
+    "MESL/Pro Series/2024",
+    "MESL/Pro Series/2024/Season 2",
+    "MESL/Pro Series/2024/Women",
+    "MESL/University League/2024",
+    "MLBB Bangladesh Championship/2023/Fall",
+    "MLBB Bangladesh Championship/2023/Spring",
+    "MLBB Champion Battles/2023/Fall",
+    "MLBB Champion Battles/2023/Spring",
+    "MLBB Continental Championships/Season 3/Showmatch",
+    "MLBB Nepal Championship/2023/Fall",
+    "MLBB Nepal Championship/2023/Spring",
+    "MLBB Rising Stars Tournament/2024",
+    "MLBB Women's Invitational/2023",
+    "PLN ICONNET MLBB Championship 2023",
+    "Qazaqstan Respublikasyny\u014b Kubogi Autum 2023",
+    "Road to IASI 2023 Fun Match",
+    "SIBOL 2023 National Team Selection/Sea Games 2023/Men",
+    "SIBOL 2023 National Team Selection/Sea Games 2023/Women",
+    "Seleknas IESF Ia\u0219i 2023",
+    "Seleknas IESF Riyadh 2024",
+    "Way to DEF 2023"
+  ],
+  "tournaments": 34
+}

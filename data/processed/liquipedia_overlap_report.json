@@ -51,6 +51,16 @@
       "uniqueDraftKeys": 2986
     },
     {
+      "games": 819,
+      "name": "a-tier-remaining",
+      "overlapAnyExisting": 96,
+      "overlapCurrent": 4,
+      "overlapHistorical": 92,
+      "overlapPriorScraped": 0,
+      "uniqueAdded": 723,
+      "uniqueDraftKeys": 819
+    },
+    {
       "games": 272,
       "name": "bc-tier-2025-2026-remaining",
       "overlapAnyExisting": 0,
@@ -71,6 +81,26 @@
       "uniqueDraftKeys": 1468
     },
     {
+      "games": 1704,
+      "name": "bc-tier-cached",
+      "overlapAnyExisting": 416,
+      "overlapCurrent": 0,
+      "overlapHistorical": 416,
+      "overlapPriorScraped": 0,
+      "uniqueAdded": 1288,
+      "uniqueDraftKeys": 1704
+    },
+    {
+      "games": 18,
+      "name": "bc-tier-older",
+      "overlapAnyExisting": 18,
+      "overlapCurrent": 0,
+      "overlapHistorical": 0,
+      "overlapPriorScraped": 18,
+      "uniqueAdded": 0,
+      "uniqueDraftKeys": 18
+    },
+    {
       "games": 1137,
       "name": "s-tier-remaining",
       "overlapAnyExisting": 1045,
@@ -84,16 +114,16 @@
   "summary": {
     "currentProGames": 4336,
     "currentProUniqueKeys": 4334,
-    "deduplicatedCombinedGames": 26344,
+    "deduplicatedCombinedGames": 28355,
     "historicalCurrentOverlap": 0,
     "historicalGames": 13611,
     "historicalUniqueKeys": 13607,
     "key": "date + blue/red sorted 5-hero lineups + blue_win (fallback game_id)",
-    "scrapedGames": 20430,
-    "scrapedNewUniqueGames": 8403,
-    "scrapedOverlapCurrent": 4322,
-    "scrapedOverlapHistorical": 7219,
-    "scrapedUniqueKeys": 19944,
+    "scrapedGames": 22971,
+    "scrapedNewUniqueGames": 10414,
+    "scrapedOverlapCurrent": 4326,
+    "scrapedOverlapHistorical": 7727,
+    "scrapedUniqueKeys": 22467,
     "sources": [
       {
         "games": 3509,
@@ -146,6 +176,16 @@
         "uniqueDraftKeys": 2986
       },
       {
+        "games": 819,
+        "name": "a-tier-remaining",
+        "overlapAnyExisting": 96,
+        "overlapCurrent": 4,
+        "overlapHistorical": 92,
+        "overlapPriorScraped": 0,
+        "uniqueAdded": 723,
+        "uniqueDraftKeys": 819
+      },
+      {
         "games": 272,
         "name": "bc-tier-2025-2026-remaining",
         "overlapAnyExisting": 0,
@@ -164,6 +204,26 @@
         "overlapPriorScraped": 133,
         "uniqueAdded": 1335,
         "uniqueDraftKeys": 1468
+      },
+      {
+        "games": 1704,
+        "name": "bc-tier-cached",
+        "overlapAnyExisting": 416,
+        "overlapCurrent": 0,
+        "overlapHistorical": 416,
+        "overlapPriorScraped": 0,
+        "uniqueAdded": 1288,
+        "uniqueDraftKeys": 1704
+      },
+      {
+        "games": 18,
+        "name": "bc-tier-older",
+        "overlapAnyExisting": 18,
+        "overlapCurrent": 0,
+        "overlapHistorical": 0,
+        "overlapPriorScraped": 18,
+        "uniqueAdded": 0,
+        "uniqueDraftKeys": 18
       },
       {
         "games": 1137,

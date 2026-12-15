@@ -1,0 +1,799 @@
+[
+  {
+    "best_of": 3,
+    "blue_bans": [
+      "Fanny",
+      "Valentina",
+      "Ling",
+      "Floryn",
+      "Khufra"
+    ],
+    "blue_heroes": [
+      "Uranus",
+      "X.Borg",
+      "Pharsa",
+      "Wanwan",
+      "Kaja"
+    ],
+    "blue_team": "Spartan",
+    "blue_win": 0,
+    "date": "2023-08-13",
+    "duration_seconds": 599,
+    "game_id": "liquipedia-scrape:PLN ICONNET MLBB Championship 2023:2023-08-13:1:1:Spartan:Satu Esports",
+    "game_number": 1,
+    "map_name": "",
+    "page": "PLN ICONNET MLBB Championship 2023",
+    "red_bans": [
+      "Claude",
+      "Aamon",
+      "Yve",
+      "Faramis",
+      "Novaria"
+    ],
+    "red_heroes": [
+      "Paquito",
+      "Fredrinn",
+      "Kadita",
+      "Beatrix",
+      "Franco"
+    ],
+    "red_team": "Satu Esports",
+    "series_id": "PLN ICONNET MLBB Championship 2023:2023-08-13:satu esports|spartan",
+    "source": "liquipedia-scrape",
+    "source_url": "https://liquipedia.net/mobilelegends/PLN_ICONNET_MLBB_Championship_2023",
+    "tier": "B/C-Tier",
+    "tournament": "PLN ICONNET MLBB Championship 2023"
+  },
+  {
+    "best_of": 3,
+    "blue_bans": [
+      "Aamon",
+      "Claude",
+      "Yve",
+      "Baxia",
+      "Brody"
+    ],
+    "blue_heroes": [
+      "Benedetta",
+      "Fredrinn",
+      "Kadita",
+      "Popol and Kupa",
+      "Diggie"
+    ],
+    "blue_team": "Satu Esports",
+    "blue_win": 1,
+    "date": "2023-08-13",
+    "duration_seconds": 660,
+    "game_id": "liquipedia-scrape:PLN ICONNET MLBB Championship 2023:2023-08-13:1:2:Satu Esports:Spartan",
+    "game_number": 2,
+    "map_name": "",
+    "page": "PLN ICONNET MLBB Championship 2023",
+    "red_bans": [
+      "Fanny",
+      "Ling",
+      "Paquito",
+      "Beatrix",
+      "Franco"
+    ],
+    "red_heroes": [
+      "Uranus",
+      "Martis",
+      "Valentina",
+      "Karrie",
+      "Lolita"
+    ],
+    "red_team": "Spartan",
+    "series_id": "PLN ICONNET MLBB Championship 2023:2023-08-13:satu esports|spartan",
+    "source": "liquipedia-scrape",
+    "source_url": "https://liquipedia.net/mobilelegends/PLN_ICONNET_MLBB_Championship_2023",
+    "tier": "B/C-Tier",
+    "tournament": "PLN ICONNET MLBB Championship 2023"
+  },
+  {
+    "best_of": null,
+    "blue_bans": [
+      "Fanny",
+      "Kadita",
+      "Valentina",
+      "Faramis",
+      "Pharsa"
+    ],
+    "blue_heroes": [
+      "Terizla",
+      "Alpha",
+      "Yve",
+      "Irithel",
+      "Khufra"
+    ],
+    "blue_team": "Madura Prime Esports",
+    "blue_win": 1,
+    "date": "2023-08-13",
+    "duration_seconds": 1364,
+    "game_id": "liquipedia-scrape:PLN ICONNET MLBB Championship 2023:2023-08-13:2:1:Madura Prime Esports:Good People",
+    "game_number": 1,
+    "map_name": "",
+    "page": "PLN ICONNET MLBB Championship 2023",
+    "red_bans": [
+      "Claude",
+      "Ling",
+      "Fredrinn",
+      "Clint",
+      "Martis"
+    ],
+    "red_heroes": [
+      "X.Borg",
+      "Baxia",
+      "Novaria",
+      "Beatrix",
+      "Minotaur"
+    ],
+    "red_team": "Good People",
+    "series_id": "PLN ICONNET MLBB Championship 2023:2023-08-13:good people|madura prime esports",
+    "source": "liquipedia-scrape",
+    "source_url": "https://liquipedia.net/mobilelegends/PLN_ICONNET_MLBB_Championship_2023",
+    "tier": "B/C-Tier",
+    "tournament": "PLN ICONNET MLBB Championship 2023"
+  },
+  {
+    "best_of": null,
+    "blue_bans": [
+      "Ling",
+      "Irithel",
+      "Valentina",
+      "Faramis",
+      "Kaja"
+    ],
+    "blue_heroes": [
+      "Edith",
+      "Bane",
+      "Yve",
+      "Beatrix",
+      "Khufra"
+    ],
+    "blue_team": "Good People",
+    "blue_win": 0,
+    "date": "2023-08-13",
+    "duration_seconds": 1238,
+    "game_id": "liquipedia-scrape:PLN ICONNET MLBB Championship 2023:2023-08-13:2:2:Good People:Madura Prime Esports",
+    "game_number": 2,
+    "map_name": "",
+    "page": "PLN ICONNET MLBB Championship 2023",
+    "red_bans": [
+      "Kadita",
+      "X.Borg",
+      "Fanny",
+      "Martis",
+      "Baxia"
+    ],
+    "red_heroes": [
+      "Terizla",
+      "Fredrinn",
+      "Pharsa",
+      "Claude",
+      "Floryn"
+    ],
+    "red_team": "Madura Prime Esports",
+    "series_id": "PLN ICONNET MLBB Championship 2023:2023-08-13:good people|madura prime esports",
+    "source": "liquipedia-scrape",
+    "source_url": "https://liquipedia.net/mobilelegends/PLN_ICONNET_MLBB_Championship_2023",
+    "tier": "B/C-Tier",
+    "tournament": "PLN ICONNET MLBB Championship 2023"
+  },
+  {
+    "best_of": null,
+    "blue_bans": [
+      "Claude",
+      "Fanny",
+      "Joy",
+      "Uranus",
+      "Esmeralda"
+    ],
+    "blue_heroes": [
+      "Lapu-Lapu",
+      "Paquito",
+      "Valentina",
+      "Melissa",
+      "Diggie"
+    ],
+    "blue_team": "Sinx",
+    "blue_win": 0,
+    "date": "2023-08-13",
+    "duration_seconds": 885,
+    "game_id": "liquipedia-scrape:PLN ICONNET MLBB Championship 2023:2023-08-13:3:1:Sinx:Mammoth Esports",
+    "game_number": 1,
+    "map_name": "",
+    "page": "PLN ICONNET MLBB Championship 2023",
+    "red_bans": [
+      "Kadita",
+      "Bruno",
+      "Yve",
+      "Fredrinn",
+      "Baxia"
+    ],
+    "red_heroes": [
+      "Edith",
+      "Martis",
+      "Faramis",
+      "Irithel",
+      "Novaria"
+    ],
+    "red_team": "Mammoth Esports",
+    "series_id": "PLN ICONNET MLBB Championship 2023:2023-08-13:mammoth esports|sinx",
+    "source": "liquipedia-scrape",
+    "source_url": "https://liquipedia.net/mobilelegends/PLN_ICONNET_MLBB_Championship_2023",
+    "tier": "B/C-Tier",
+    "tournament": "PLN ICONNET MLBB Championship 2023"
+  },
+  {
+    "best_of": null,
+    "blue_bans": [
+      "Kadita",
+      "Bruno",
+      "Valentina",
+      "Uranus",
+      "Faramis"
+    ],
+    "blue_heroes": [
+      "Grock",
+      "Lancelot",
+      "Yve",
+      "Brody",
+      "Chou"
+    ],
+    "blue_team": "Mammoth Esports",
+    "blue_win": 1,
+    "date": "2023-08-13",
+    "duration_seconds": 834,
+    "game_id": "liquipedia-scrape:PLN ICONNET MLBB Championship 2023:2023-08-13:3:2:Mammoth Esports:Sinx",
+    "game_number": 2,
+    "map_name": "",
+    "page": "PLN ICONNET MLBB Championship 2023",
+    "red_bans": [
+      "Karrie",
+      "Edith",
+      "Claude",
+      "Martis",
+      "Joy"
+    ],
+    "red_heroes": [
+      "Esmeralda",
+      "Baxia",
+      "Xavier",
+      "Beatrix",
+      "Khufra"
+    ],
+    "red_team": "Sinx",
+    "series_id": "PLN ICONNET MLBB Championship 2023:2023-08-13:mammoth esports|sinx",
+    "source": "liquipedia-scrape",
+    "source_url": "https://liquipedia.net/mobilelegends/PLN_ICONNET_MLBB_Championship_2023",
+    "tier": "B/C-Tier",
+    "tournament": "PLN ICONNET MLBB Championship 2023"
+  },
+  {
+    "best_of": null,
+    "blue_bans": [
+      "Fanny",
+      "Paquito",
+      "Claude",
+      "Khufra",
+      "Angela"
+    ],
+    "blue_heroes": [
+      "Edith",
+      "Martis",
+      "Valentina",
+      "Wanwan",
+      "Grock"
+    ],
+    "blue_team": "Behave Esports",
+    "blue_win": 1,
+    "date": "2023-08-13",
+    "duration_seconds": 843,
+    "game_id": "liquipedia-scrape:PLN ICONNET MLBB Championship 2023:2023-08-13:4:1:Behave Esports:Jaksel Pride",
+    "game_number": 1,
+    "map_name": "",
+    "page": "PLN ICONNET MLBB Championship 2023",
+    "red_bans": [
+      "Franco",
+      "Kadita",
+      "Beatrix",
+      "Kaja",
+      "Brody"
+    ],
+    "red_heroes": [
+      "Joy",
+      "Fredrinn",
+      "Yve",
+      "Karrie",
+      "Diggie"
+    ],
+    "red_team": "Jaksel Pride",
+    "series_id": "PLN ICONNET MLBB Championship 2023:2023-08-13:behave esports|jaksel pride",
+    "source": "liquipedia-scrape",
+    "source_url": "https://liquipedia.net/mobilelegends/PLN_ICONNET_MLBB_Championship_2023",
+    "tier": "B/C-Tier",
+    "tournament": "PLN ICONNET MLBB Championship 2023"
+  },
+  {
+    "best_of": null,
+    "blue_bans": [
+      "Franco",
+      "Beatrix",
+      "Edith",
+      "Floryn",
+      "Khufra"
+    ],
+    "blue_heroes": [
+      "Gloo",
+      "Hayabusa",
+      "Kadita",
+      "Brody",
+      "Kaja"
+    ],
+    "blue_team": "Jaksel Pride",
+    "blue_win": 1,
+    "date": "2023-08-13",
+    "duration_seconds": 843,
+    "game_id": "liquipedia-scrape:PLN ICONNET MLBB Championship 2023:2023-08-13:4:2:Jaksel Pride:Behave Esports",
+    "game_number": 2,
+    "map_name": "",
+    "page": "PLN ICONNET MLBB Championship 2023",
+    "red_bans": [
+      "Fanny",
+      "Paquito",
+      "Faramis",
+      "Joy",
+      "Ling"
+    ],
+    "red_heroes": [
+      "Terizla",
+      "Fredrinn",
+      "Yve",
+      "Claude",
+      "Angela"
+    ],
+    "red_team": "Behave Esports",
+    "series_id": "PLN ICONNET MLBB Championship 2023:2023-08-13:behave esports|jaksel pride",
+    "source": "liquipedia-scrape",
+    "source_url": "https://liquipedia.net/mobilelegends/PLN_ICONNET_MLBB_Championship_2023",
+    "tier": "B/C-Tier",
+    "tournament": "PLN ICONNET MLBB Championship 2023"
+  },
+  {
+    "best_of": null,
+    "blue_bans": [
+      "Paquito",
+      "Claude",
+      "Fanny",
+      "Khufra",
+      "Angela"
+    ],
+    "blue_heroes": [
+      "Lapu-Lapu",
+      "Fredrinn",
+      "Pharsa",
+      "Beatrix",
+      "Kaja"
+    ],
+    "blue_team": "Behave Esports",
+    "blue_win": 0,
+    "date": "2023-08-13",
+    "duration_seconds": 1187,
+    "game_id": "liquipedia-scrape:PLN ICONNET MLBB Championship 2023:2023-08-13:4:3:Behave Esports:Jaksel Pride",
+    "game_number": 3,
+    "map_name": "",
+    "page": "PLN ICONNET MLBB Championship 2023",
+    "red_bans": [
+      "Kadita",
+      "Franco",
+      "Edith",
+      "Valentina",
+      "Faramis"
+    ],
+    "red_heroes": [
+      "Gloo",
+      "Helcurt",
+      "Yve",
+      "Brody",
+      "Grock"
+    ],
+    "red_team": "Jaksel Pride",
+    "series_id": "PLN ICONNET MLBB Championship 2023:2023-08-13:behave esports|jaksel pride",
+    "source": "liquipedia-scrape",
+    "source_url": "https://liquipedia.net/mobilelegends/PLN_ICONNET_MLBB_Championship_2023",
+    "tier": "B/C-Tier",
+    "tournament": "PLN ICONNET MLBB Championship 2023"
+  },
+  {
+    "best_of": null,
+    "blue_bans": [
+      "Yve",
+      "Joy",
+      "Edith",
+      "Kaja",
+      "Kadita"
+    ],
+    "blue_heroes": [
+      "Uranus",
+      "Lancelot",
+      "Valentina",
+      "Beatrix",
+      "Minotaur"
+    ],
+    "blue_team": "Satu Esports",
+    "blue_win": 0,
+    "date": "2023-08-26",
+    "duration_seconds": 1510,
+    "game_id": "liquipedia-scrape:PLN ICONNET MLBB Championship 2023:2023-08-26:5:1:Satu Esports:Madura Prime Esports",
+    "game_number": 1,
+    "map_name": "",
+    "page": "PLN ICONNET MLBB Championship 2023",
+    "red_bans": [
+      "Diggie",
+      "Fredrinn",
+      "Paquito",
+      "Franco",
+      "Irithel"
+    ],
+    "red_heroes": [
+      "Terizla",
+      "Martis",
+      "Novaria",
+      "Claude",
+      "Khufra"
+    ],
+    "red_team": "Madura Prime Esports",
+    "series_id": "PLN ICONNET MLBB Championship 2023:2023-08-26:madura prime esports|satu esports",
+    "source": "liquipedia-scrape",
+    "source_url": "https://liquipedia.net/mobilelegends/PLN_ICONNET_MLBB_Championship_2023",
+    "tier": "B/C-Tier",
+    "tournament": "PLN ICONNET MLBB Championship 2023"
+  },
+  {
+    "best_of": null,
+    "blue_bans": [
+      "Paquito",
+      "Diggie",
+      "Joy",
+      "Martis",
+      "Baxia"
+    ],
+    "blue_heroes": [
+      "Edith",
+      "Ling",
+      "Valentina",
+      "Beatrix",
+      "Kaja"
+    ],
+    "blue_team": "Madura Prime Esports",
+    "blue_win": 1,
+    "date": "2023-08-26",
+    "duration_seconds": 1060,
+    "game_id": "liquipedia-scrape:PLN ICONNET MLBB Championship 2023:2023-08-26:5:2:Madura Prime Esports:Satu Esports",
+    "game_number": 2,
+    "map_name": "",
+    "page": "PLN ICONNET MLBB Championship 2023",
+    "red_bans": [
+      "Fredrinn",
+      "Claude",
+      "Brody",
+      "Karrie"
+    ],
+    "red_heroes": [
+      "Terizla",
+      "Thamuz",
+      "Yve",
+      "Irithel",
+      "Angela"
+    ],
+    "red_team": "Satu Esports",
+    "series_id": "PLN ICONNET MLBB Championship 2023:2023-08-26:madura prime esports|satu esports",
+    "source": "liquipedia-scrape",
+    "source_url": "https://liquipedia.net/mobilelegends/PLN_ICONNET_MLBB_Championship_2023",
+    "tier": "B/C-Tier",
+    "tournament": "PLN ICONNET MLBB Championship 2023"
+  },
+  {
+    "best_of": null,
+    "blue_bans": [],
+    "blue_heroes": [
+      "Edith",
+      "Hayabusa",
+      "Lunox",
+      "Claude",
+      "Kaja"
+    ],
+    "blue_team": "Jaksel Pride",
+    "blue_win": 1,
+    "date": "2023-08-26",
+    "duration_seconds": 1852,
+    "game_id": "liquipedia-scrape:PLN ICONNET MLBB Championship 2023:2023-08-26:6:1:Jaksel Pride:Mammoth Esports",
+    "game_number": 1,
+    "map_name": "",
+    "page": "PLN ICONNET MLBB Championship 2023",
+    "red_bans": [],
+    "red_heroes": [
+      "X.Borg",
+      "Fredrinn",
+      "Yve",
+      "Irithel",
+      "Novaria"
+    ],
+    "red_team": "Mammoth Esports",
+    "series_id": "PLN ICONNET MLBB Championship 2023:2023-08-26:jaksel pride|mammoth esports",
+    "source": "liquipedia-scrape",
+    "source_url": "https://liquipedia.net/mobilelegends/PLN_ICONNET_MLBB_Championship_2023",
+    "tier": "B/C-Tier",
+    "tournament": "PLN ICONNET MLBB Championship 2023"
+  },
+  {
+    "best_of": null,
+    "blue_bans": [
+      "Fanny",
+      "Floryn",
+      "Diggie",
+      "Terizla",
+      "Martis"
+    ],
+    "blue_heroes": [
+      "Grock",
+      "Fredrinn",
+      "Yve",
+      "Brody",
+      "Chou"
+    ],
+    "blue_team": "Mammoth Esports",
+    "blue_win": 0,
+    "date": "2023-08-26",
+    "duration_seconds": 1199,
+    "game_id": "liquipedia-scrape:PLN ICONNET MLBB Championship 2023:2023-08-26:6:2:Mammoth Esports:Jaksel Pride",
+    "game_number": 2,
+    "map_name": "",
+    "page": "PLN ICONNET MLBB Championship 2023",
+    "red_bans": [
+      "Valentina",
+      "Kadita",
+      "Edith",
+      "Khufra",
+      "Franco"
+    ],
+    "red_heroes": [
+      "Gloo",
+      "Lancelot",
+      "Pharsa",
+      "Claude",
+      "Kaja"
+    ],
+    "red_team": "Jaksel Pride",
+    "series_id": "PLN ICONNET MLBB Championship 2023:2023-08-26:jaksel pride|mammoth esports",
+    "source": "liquipedia-scrape",
+    "source_url": "https://liquipedia.net/mobilelegends/PLN_ICONNET_MLBB_Championship_2023",
+    "tier": "B/C-Tier",
+    "tournament": "PLN ICONNET MLBB Championship 2023"
+  },
+  {
+    "best_of": null,
+    "blue_bans": [
+      "Fanny",
+      "Lancelot",
+      "Diggie",
+      "Gloo",
+      "Joy"
+    ],
+    "blue_heroes": [
+      "Terizla",
+      "Fredrinn",
+      "Faramis",
+      "Irithel",
+      "Khufra"
+    ],
+    "blue_team": "Madura prime Esports",
+    "blue_win": 1,
+    "date": "2023-08-26",
+    "duration_seconds": 1328,
+    "game_id": "liquipedia-scrape:PLN ICONNET MLBB Championship 2023:2023-08-26:7:1:Madura prime Esports:Jaksel Pride",
+    "game_number": 1,
+    "map_name": "",
+    "page": "PLN ICONNET MLBB Championship 2023",
+    "red_bans": [
+      "Edith",
+      "Valentina",
+      "Yve",
+      "Beatrix",
+      "Floryn"
+    ],
+    "red_heroes": [
+      "Uranus",
+      "Bane",
+      "Kadita",
+      "Brody",
+      "Kaja"
+    ],
+    "red_team": "Jaksel Pride",
+    "series_id": "PLN ICONNET MLBB Championship 2023:2023-08-26:jaksel pride|madura prime esports",
+    "source": "liquipedia-scrape",
+    "source_url": "https://liquipedia.net/mobilelegends/PLN_ICONNET_MLBB_Championship_2023",
+    "tier": "B/C-Tier",
+    "tournament": "PLN ICONNET MLBB Championship 2023"
+  },
+  {
+    "best_of": null,
+    "blue_bans": [
+      "Khufra",
+      "Terizla",
+      "Valentina",
+      "Faramis",
+      "Novaria"
+    ],
+    "blue_heroes": [
+      "Paquito",
+      "Fredrinn",
+      "Yve",
+      "Brody",
+      "Kadita"
+    ],
+    "blue_team": "Jaksel Pride",
+    "blue_win": 0,
+    "date": "2023-08-26",
+    "duration_seconds": 980,
+    "game_id": "liquipedia-scrape:PLN ICONNET MLBB Championship 2023:2023-08-26:7:2:Jaksel Pride:Madura prime Esports",
+    "game_number": 2,
+    "map_name": "",
+    "page": "PLN ICONNET MLBB Championship 2023",
+    "red_bans": [
+      "Fanny",
+      "Lancelot",
+      "Edith",
+      "Gloo",
+      "Joy"
+    ],
+    "red_heroes": [
+      "Uranus",
+      "Martis",
+      "Pharsa",
+      "Claude",
+      "Kaja"
+    ],
+    "red_team": "Madura prime Esports",
+    "series_id": "PLN ICONNET MLBB Championship 2023:2023-08-26:jaksel pride|madura prime esports",
+    "source": "liquipedia-scrape",
+    "source_url": "https://liquipedia.net/mobilelegends/PLN_ICONNET_MLBB_Championship_2023",
+    "tier": "B/C-Tier",
+    "tournament": "PLN ICONNET MLBB Championship 2023"
+  },
+  {
+    "best_of": null,
+    "blue_bans": [
+      "Kadita",
+      "Yve",
+      "Paquito",
+      "Kaja",
+      "Angela"
+    ],
+    "blue_heroes": [
+      "Edith",
+      "Fredrinn",
+      "Novaria",
+      "Claude",
+      "Valir"
+    ],
+    "blue_team": "Satu Esports",
+    "blue_win": 1,
+    "date": "2023-08-26",
+    "duration_seconds": 910,
+    "game_id": "liquipedia-scrape:PLN ICONNET MLBB Championship 2023:2023-08-26:8:1:Satu Esports:Mammoth Esports",
+    "game_number": 1,
+    "map_name": "",
+    "page": "PLN ICONNET MLBB Championship 2023",
+    "red_bans": [
+      "Floryn",
+      "Valentina",
+      "Fanny",
+      "X.Borg",
+      "Faramis"
+    ],
+    "red_heroes": [
+      "Uranus",
+      "Martis",
+      "Terizla",
+      "Irithel",
+      "Diggie"
+    ],
+    "red_team": "Mammoth Esports",
+    "series_id": "PLN ICONNET MLBB Championship 2023:2023-08-26:mammoth esports|satu esports",
+    "source": "liquipedia-scrape",
+    "source_url": "https://liquipedia.net/mobilelegends/PLN_ICONNET_MLBB_Championship_2023",
+    "tier": "B/C-Tier",
+    "tournament": "PLN ICONNET MLBB Championship 2023"
+  },
+  {
+    "best_of": null,
+    "blue_bans": [
+      "Claude",
+      "Fanny",
+      "Diggie",
+      "Martis",
+      "Floryn"
+    ],
+    "blue_heroes": [
+      "Yu Zhong",
+      "Lancelot",
+      "Valentina",
+      "Irithel",
+      "Edith"
+    ],
+    "blue_team": "Mammoth Esports",
+    "blue_win": 1,
+    "date": "2023-08-26",
+    "duration_seconds": 800,
+    "game_id": "liquipedia-scrape:PLN ICONNET MLBB Championship 2023:2023-08-26:8:2:Mammoth Esports:Satu Esports",
+    "game_number": 2,
+    "map_name": "",
+    "page": "PLN ICONNET MLBB Championship 2023",
+    "red_bans": [
+      "Kadita",
+      "Joy",
+      "Fredrinn",
+      "Angela",
+      "Kaja"
+    ],
+    "red_heroes": [
+      "Paquito",
+      "Baxia",
+      "Yve",
+      "Brody",
+      "Khufra"
+    ],
+    "red_team": "Satu Esports",
+    "series_id": "PLN ICONNET MLBB Championship 2023:2023-08-26:mammoth esports|satu esports",
+    "source": "liquipedia-scrape",
+    "source_url": "https://liquipedia.net/mobilelegends/PLN_ICONNET_MLBB_Championship_2023",
+    "tier": "B/C-Tier",
+    "tournament": "PLN ICONNET MLBB Championship 2023"
+  },
+  {
+    "best_of": null,
+    "blue_bans": [
+      "Kadita",
+      "Irithel",
+      "Khufra",
+      "Terizla",
+      "Yu Zhong"
+    ],
+    "blue_heroes": [
+      "Paquito",
+      "Fredrinn",
+      "Gord",
+      "Beatrix",
+      "Franco"
+    ],
+    "blue_team": "Satu Esports",
+    "blue_win": 1,
+    "date": "2023-08-26",
+    "duration_seconds": 803,
+    "game_id": "liquipedia-scrape:PLN ICONNET MLBB Championship 2023:2023-08-26:8:3:Satu Esports:Mammoth Esports",
+    "game_number": 3,
+    "map_name": "",
+    "page": "PLN ICONNET MLBB Championship 2023",
+    "red_bans": [
+      "Claude",
+      "Edith",
+      "Diggie",
+      "Yve",
+      "Kaja"
+    ],
+    "red_heroes": [
+      "Masha",
+      "Lancelot",
+      "Valentina",
+      "Brody",
+      "Floryn"
+    ],
+    "red_team": "Mammoth Esports",
+    "series_id": "PLN ICONNET MLBB Championship 2023:2023-08-26:mammoth esports|satu esports",
+    "source": "liquipedia-scrape",
+    "source_url": "https://liquipedia.net/mobilelegends/PLN_ICONNET_MLBB_Championship_2023",
+    "tier": "B/C-Tier",
+    "tournament": "PLN ICONNET MLBB Championship 2023"
+  }
+]

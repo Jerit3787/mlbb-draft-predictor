@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -416,6 +417,18 @@ def build_liquipedia_tournament_coverage(external_dir):
         }
         for item in catalog.get("tournaments", [])
     }
+    catalog_titles = [item["title"] for item in catalog.get("tournaments", [])]
+
+    def resolve_catalog_title(title):
+        if title in tournaments and tournaments[title].get("tier") != "unknown":
+            return title
+        if "?" in title:
+            pattern = re.compile("^" + re.escape(title).replace(r"\?", ".") + "$")
+            matches = [candidate for candidate in catalog_titles if pattern.match(candidate)]
+            if len(matches) == 1:
+                return matches[0]
+        return title
+
     sources = []
     for summary_path in sorted(external_dir.glob("liquipedia_*_summary.json")):
         prefix = summary_path.name[: -len("_summary.json")]
@@ -431,10 +444,11 @@ def build_liquipedia_tournament_coverage(external_dir):
             if item.get("tournament")
         }
         for title in titles:
+            canonical_title = resolve_catalog_title(title)
             entry = tournaments.setdefault(
-                title,
+                canonical_title,
                 {
-                    "title": title,
+                    "title": canonical_title,
                     "tier": "unknown",
                     "scraped": False,
                     "gameRows": 0,

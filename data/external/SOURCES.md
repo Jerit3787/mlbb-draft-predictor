@@ -142,6 +142,24 @@
 - **Coverage:** 67 selected A-tier regional league/season titles: MLBB Super League Myanmar S1-S4 and Thailand S1-S2, Liga Latam, ML Masters, MPL Cambodia S6-S8/2023 Autumn, MPL MYSG, MPL Myanmar S3-S5, MPL MENA 2022-2023, MSL Myanmar/Thailand, MTC Turkiye Championship S1-S8, Southeast Asian Games 2019-2023, MPLI 4 Nation Cup and BetBoom Rise of Legends S10. After exact game-id de-duplication, **2,986 valid games / 1,315 series / 27 deduplicated tournaments**, 2020-07-03 to 2026-11-30; 1 source row skipped for pick/ban conflict; 807 canonical overlaps with historical data and 2,179 unique additions.
 - **Validation:** 0 unresolved picks/bans after flexible month/day/year and `Sept` parsing (`Apr 21 2026`, `Sept 15,2023`, `19 October 2023`). Processed artifacts: `liquipedia_a_tier_regional_games.json`, `liquipedia_a_tier_regional_hero_stats.json`, `liquipedia_a_tier_regional_summary.json`.
 
+## `liquipedia_a_tier_remaining_games.csv` / summary (remaining A-Tier pages)
+
+- **Source:** Liquipedia Mobile Legends `https://liquipedia.net/mobilelegends`, MediaWiki API wikitext only (serialized requests, >=3 second gap).
+- **License:** CC BY-SA 3.0. **Retrieved:** 2026-12-15.
+- **Coverage:** final 104 A-tier catalog titles (ESL Snapdragon regional finals, IESF 2023/2024 qualifiers and country pages, MPL PH/ID/MY/KH/LATAM qualifiers, V-Code Road to MSL, Phygital Games, SEA Games qualifiers, etc.). **819 valid games / 359 series / 31 tournaments with drafts**, 2018-07-06 to 2026-08-23; 0 skipped rows and 0 unresolved picks/bans; 92 historical + 4 current draft overlaps, 723 unique additions. Completes **306/306** catalog A-tier titles attempted (186 with drafts, 120 without).
+
+## `liquipedia_bc_tier_cached_games.csv` / summary (older B/C-Tier cached batch)
+
+- **Source:** Liquipedia Mobile Legends `https://liquipedia.net/mobilelegends`, MediaWiki API wikitext only.
+- **License:** CC BY-SA 3.0. **Retrieved:** 2026-12-15.
+- **Coverage:** 115 older B/C-tier titles whose main pages were cached by the resumable prior sweep (2023-2024 IESF 2023/2024, Liga Esports Nasional 2023/2024, MESL Pro Series, ESN National Championship, Asian Esports Games, Arena Esports, GG Gaming Festival, Gameverse Mission, AURA/POCO, ASEAN Para Games, etc.). **1,704 valid games / 812 series / 34 tournaments with drafts**, 2023-02-08 to 2025-01-05; 0 skipped/unresolved after scrape alias `hc -> Helcurt`; 416 historical overlaps, 1,288 unique additions.
+
+## `liquipedia_bc_tier_older_games.csv` / summary (older B/C-Tier main events)
+
+- **Source:** Liquipedia Mobile Legends `https://liquipedia.net/mobilelegends`, MediaWiki API wikitext only.
+- **License:** CC BY-SA 3.0. **Retrieved:** 2026-12-15.
+- **Coverage:** 12 explicit older B/C 2023-2024 titles; **18 valid games / 8 series / 1 tournament** (PLN ICONNET MLBB Championship 2023, 2023-08-13 to 2023-08-26), 0 skipped/unresolved. All 18 are already present in the cached B/C batch (no net new unique games).
+
 ## `liquipedia_tournament_catalog.json` (complete tournament index)
 
 - **Source:** Liquipedia Mobile Legends MediaWiki API categories: S-Tier, A-Tier, B-Tier, C-Tier.

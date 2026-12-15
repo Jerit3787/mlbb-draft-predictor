@@ -439,6 +439,7 @@ def _json_array(value):
 SCRAPE_HERO_ALIASES = {
     "bal": "Balmond",
     "chang": "Chang'e",
+    "hc": "Helcurt",
     "js": "Johnson",
     "matilda": "Mathilda",
     "pove": "Phoveus",

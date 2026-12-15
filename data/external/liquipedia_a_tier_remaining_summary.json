@@ -1,0 +1,742 @@
+{
+  "games": 819,
+  "generatedAt": "2026-12-15T17:55:05Z",
+  "license": "CC BY-SA 3.0",
+  "scope": "all 104 remaining A-tier catalog titles (qualifiers, regional pages and remaining events)",
+  "series": 359,
+  "source": "https://liquipedia.net/mobilelegends",
+  "summaries": [
+    {
+      "error": null,
+      "games": 4,
+      "tier": "A-Tier",
+      "tournament": "ADT/North/Season 1/Relegation"
+    },
+    {
+      "error": null,
+      "games": 2,
+      "tier": "A-Tier",
+      "tournament": "ADT/South/Season 1/Relegation"
+    },
+    {
+      "error": null,
+      "games": 4,
+      "tier": "A-Tier",
+      "tournament": "ADT/South/Season 2/Relegation"
+    },
+    {
+      "error": null,
+      "games": 92,
+      "tier": "A-Tier",
+      "tournament": "ESL/Snapdragon Pro Series/Season 3/SEA/Challenge Finals"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "ESL/Snapdragon Pro Series/Season 3/SEA/Open Finals"
+    },
+    {
+      "error": null,
+      "games": 98,
+      "tier": "A-Tier",
+      "tournament": "ESL/Snapdragon Pro Series/Season 5/APAC/Challenge Finals"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "ESL/Snapdragon Pro Series/Season 5/APAC/Open Finals"
+    },
+    {
+      "error": null,
+      "games": 95,
+      "tier": "A-Tier",
+      "tournament": "ESL/Snapdragon Pro Series/Season 6/APAC/Challenge Finals"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "ESL/Snapdragon Pro Series/Season 6/APAC/Open Finals"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "IESF/World Esports Championships/2023/Bangladesh Qualifiers"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "IESF/World Esports Championships/2023/Nepal Qualifiers"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "IESF/World Esports Championships/2023/Uzbekistan Qualifiers"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Armenia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Asia/Central Asia/Tajikistan"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Austria"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Azerbaijan"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Bangladesh"
+    },
+    {
+      "error": null,
+      "games": 3,
+      "tier": "A-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Brazil/Mixed"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Brazil/Women"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Europe/Belarus"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Europe/Bulgaria"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Europe/France"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Europe/Georgia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Europe/Hungary"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Europe/Serbia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "IESF/World Esports Championships/2024/Europe/Ukraine"
+    },
+    {
+      "error": null,
+      "games": 9,
+      "tier": "A-Tier",
+      "tournament": "Jaguh All Star Hotlink/2024"
+    },
+    {
+      "error": null,
+      "games": 3,
+      "tier": "A-Tier",
+      "tournament": "Kaleas Challenge"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MLBB China Masters/Season 2/Closed Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MLBB China Masters/Season 3/Closed Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL Cambodia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL Indonesia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL Invitational"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL LATAM"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL MENA"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL MYSG"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL Malaysia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL Myanmar"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL Philippines"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL Singapore"
+    },
+    {
+      "error": null,
+      "games": 15,
+      "tier": "A-Tier",
+      "tournament": "MPL/Cambodia/Season 10/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 20,
+      "tier": "A-Tier",
+      "tournament": "MPL/Cambodia/Season 11/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 59,
+      "tier": "A-Tier",
+      "tournament": "MPL/Cambodia/Season 6/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 14,
+      "tier": "A-Tier",
+      "tournament": "MPL/Cambodia/Season 8/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 15,
+      "tier": "A-Tier",
+      "tournament": "MPL/Cambodia/Season 9/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Indonesia/Season 1/Qualifier 1"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Indonesia/Season 1/Qualifier 2"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Indonesia/Season 1/Qualifier 3"
+    },
+    {
+      "error": null,
+      "games": 13,
+      "tier": "A-Tier",
+      "tournament": "MPL/Indonesia/Season 2/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 45,
+      "tier": "A-Tier",
+      "tournament": "MPL/Indonesia/Season 3/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/LATAM/Season 1/Closed Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/LATAM/Season 3/Closed Qualifier"
+    },
+    {
+      "error": null,
+      "games": 4,
+      "tier": "A-Tier",
+      "tournament": "MPL/LATAM/Season 4/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MENA/2022/Fall/Qualifier/Egypt Server"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MENA/2022/Fall/Qualifier/European Server"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MENA/2022/Fall/Qualifier/Gulf Server"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MENA/2023/Fall/Qualifier/Egypt Server"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MENA/2023/Fall/Qualifier/Gulf Server"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MENA/2023/Fall/Qualifier/KSA Server"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MENA/2023/Spring/Qualifier/Egypt Server"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MENA/2023/Spring/Qualifier/Gulf Server"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Malaysia/Season 10/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Malaysia/Season 11/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Malaysia/Season 12/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 4,
+      "tier": "A-Tier",
+      "tournament": "MPL/Malaysia/Season 13/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 5,
+      "tier": "A-Tier",
+      "tournament": "MPL/Malaysia/Season 14/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 3,
+      "tier": "A-Tier",
+      "tournament": "MPL/Malaysia/Season 15/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 4,
+      "tier": "A-Tier",
+      "tournament": "MPL/Malaysia/Season 16/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Malaysia/Season 7/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Malaysia/Season 8/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Malaysia/Season 9/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Myanmar/Season 3/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Myanmar/Season 4/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 1/Qualifier 1"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 1/Qualifier 2"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 1/Qualifier 3"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 2/Qualifier 1"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 2/Qualifier 2"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 2/Qualifier 3"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 3/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 4/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 16,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 5/Main Qualifier 1"
+    },
+    {
+      "error": null,
+      "games": 14,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 5/Main Qualifier 2"
+    },
+    {
+      "error": null,
+      "games": 14,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 6/Main Qualifier 1"
+    },
+    {
+      "error": null,
+      "games": 11,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 6/Main Qualifier 2"
+    },
+    {
+      "error": null,
+      "games": 30,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 7/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Singapore/Season 1/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Singapore/Season 4/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Singapore/Season 5/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Singapore/Season 6/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Singapore/Season 7/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "Malaysian Esports Selection/2022"
+    },
+    {
+      "error": null,
+      "games": 67,
+      "tier": "A-Tier",
+      "tournament": "Phygital Games/10"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "Road To SEAGames 32nd/National Esports Qualifiers/Men"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "Road To SEAGames 32nd/National Esports Qualifiers/Women"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "SIBOL 2024 National Team Selection/16th IESF/Men"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "Southeast Asian Games/2021/Laos Qualifier"
+    },
+    {
+      "error": null,
+      "games": 11,
+      "tier": "A-Tier",
+      "tournament": "Southeast Asian Games/2021/Vietnam Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "Southeast Asian Games/2023/Men/Vietnam Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "Southeast Asian Games/2023/Women/Vietnam Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "The Regional/Road to Cambodia 2023"
+    },
+    {
+      "error": null,
+      "games": 69,
+      "tier": "A-Tier",
+      "tournament": "V-Code/Road To MSL/Season 3"
+    },
+    {
+      "error": null,
+      "games": 68,
+      "tier": "A-Tier",
+      "tournament": "V-Code/Road To MSL/Season 4"
+    },
+    {
+      "error": null,
+      "games": 8,
+      "tier": "A-Tier",
+      "tournament": "World Championship Challenge"
+    }
+  ],
+  "tier": "A-Tier",
+  "titles": [
+    "ADT/North/Season 1/Relegation",
+    "ADT/South/Season 1/Relegation",
+    "ADT/South/Season 2/Relegation",
+    "ESL/Snapdragon Pro Series/Season 3/SEA/Challenge Finals",
+    "ESL/Snapdragon Pro Series/Season 3/SEA/Open Finals",
+    "ESL/Snapdragon Pro Series/Season 5/APAC/Challenge Finals",
+    "ESL/Snapdragon Pro Series/Season 5/APAC/Open Finals",
+    "ESL/Snapdragon Pro Series/Season 6/APAC/Challenge Finals",
+    "ESL/Snapdragon Pro Series/Season 6/APAC/Open Finals",
+    "IESF/World Esports Championships/2023/Bangladesh Qualifiers",
+    "IESF/World Esports Championships/2023/Nepal Qualifiers",
+    "IESF/World Esports Championships/2023/Uzbekistan Qualifiers",
+    "IESF/World Esports Championships/2024/Armenia",
+    "IESF/World Esports Championships/2024/Asia/Central Asia/Tajikistan",
+    "IESF/World Esports Championships/2024/Austria",
+    "IESF/World Esports Championships/2024/Azerbaijan",
+    "IESF/World Esports Championships/2024/Bangladesh",
+    "IESF/World Esports Championships/2024/Brazil/Mixed",
+    "IESF/World Esports Championships/2024/Brazil/Women",
+    "IESF/World Esports Championships/2024/Europe/Belarus",
+    "IESF/World Esports Championships/2024/Europe/Bulgaria",
+    "IESF/World Esports Championships/2024/Europe/France",
+    "IESF/World Esports Championships/2024/Europe/Georgia",
+    "IESF/World Esports Championships/2024/Europe/Hungary",
+    "IESF/World Esports Championships/2024/Europe/Serbia",
+    "IESF/World Esports Championships/2024/Europe/Ukraine",
+    "Jaguh All Star Hotlink/2024",
+    "Kaleas Challenge",
+    "MLBB China Masters/Season 2/Closed Qualifier",
+    "MLBB China Masters/Season 3/Closed Qualifier",
+    "MPL Cambodia",
+    "MPL Indonesia",
+    "MPL Invitational",
+    "MPL LATAM",
+    "MPL MENA",
+    "MPL MYSG",
+    "MPL Malaysia",
+    "MPL Myanmar",
+    "MPL Philippines",
+    "MPL Singapore",
+    "MPL/Cambodia/Season 10/Qualifier",
+    "MPL/Cambodia/Season 11/Qualifier",
+    "MPL/Cambodia/Season 6/Qualifier",
+    "MPL/Cambodia/Season 8/Qualifier",
+    "MPL/Cambodia/Season 9/Qualifier",
+    "MPL/Indonesia/Season 1/Qualifier 1",
+    "MPL/Indonesia/Season 1/Qualifier 2",
+    "MPL/Indonesia/Season 1/Qualifier 3",
+    "MPL/Indonesia/Season 2/Qualifier",
+    "MPL/Indonesia/Season 3/Qualifier",
+    "MPL/LATAM/Season 1/Closed Qualifier",
+    "MPL/LATAM/Season 3/Closed Qualifier",
+    "MPL/LATAM/Season 4/Qualifier",
+    "MPL/MENA/2022/Fall/Qualifier/Egypt Server",
+    "MPL/MENA/2022/Fall/Qualifier/European Server",
+    "MPL/MENA/2022/Fall/Qualifier/Gulf Server",
+    "MPL/MENA/2023/Fall/Qualifier/Egypt Server",
+    "MPL/MENA/2023/Fall/Qualifier/Gulf Server",
+    "MPL/MENA/2023/Fall/Qualifier/KSA Server",
+    "MPL/MENA/2023/Spring/Qualifier/Egypt Server",
+    "MPL/MENA/2023/Spring/Qualifier/Gulf Server",
+    "MPL/Malaysia/Season 10/Qualifier",
+    "MPL/Malaysia/Season 11/Qualifier",
+    "MPL/Malaysia/Season 12/Qualifier",
+    "MPL/Malaysia/Season 13/Qualifier",
+    "MPL/Malaysia/Season 14/Qualifier",
+    "MPL/Malaysia/Season 15/Qualifier",
+    "MPL/Malaysia/Season 16/Qualifier",
+    "MPL/Malaysia/Season 7/Qualifier",
+    "MPL/Malaysia/Season 8/Qualifier",
+    "MPL/Malaysia/Season 9/Qualifier",
+    "MPL/Myanmar/Season 3/Qualifier",
+    "MPL/Myanmar/Season 4/Qualifier",
+    "MPL/Philippines/Season 1/Qualifier 1",
+    "MPL/Philippines/Season 1/Qualifier 2",
+    "MPL/Philippines/Season 1/Qualifier 3",
+    "MPL/Philippines/Season 2/Qualifier 1",
+    "MPL/Philippines/Season 2/Qualifier 2",
+    "MPL/Philippines/Season 2/Qualifier 3",
+    "MPL/Philippines/Season 3/Qualifier",
+    "MPL/Philippines/Season 4/Qualifier",
+    "MPL/Philippines/Season 5/Main Qualifier 1",
+    "MPL/Philippines/Season 5/Main Qualifier 2",
+    "MPL/Philippines/Season 6/Main Qualifier 1",
+    "MPL/Philippines/Season 6/Main Qualifier 2",
+    "MPL/Philippines/Season 7/Qualifier",
+    "MPL/Singapore/Season 1/Qualifier",
+    "MPL/Singapore/Season 4/Qualifier",
+    "MPL/Singapore/Season 5/Qualifier",
+    "MPL/Singapore/Season 6/Qualifier",
+    "MPL/Singapore/Season 7/Qualifier",
+    "Malaysian Esports Selection/2022",
+    "Phygital Games/10",
+    "Road To SEAGames 32nd/National Esports Qualifiers/Men",
+    "Road To SEAGames 32nd/National Esports Qualifiers/Women",
+    "SIBOL 2024 National Team Selection/16th IESF/Men",
+    "Southeast Asian Games/2021/Laos Qualifier",
+    "Southeast Asian Games/2021/Vietnam Qualifier",
+    "Southeast Asian Games/2023/Men/Vietnam Qualifier",
+    "Southeast Asian Games/2023/Women/Vietnam Qualifier",
+    "The Regional/Road to Cambodia 2023",
+    "V-Code/Road To MSL/Season 3",
+    "V-Code/Road To MSL/Season 4",
+    "World Championship Challenge"
+  ],
+  "tournaments": 31
+}

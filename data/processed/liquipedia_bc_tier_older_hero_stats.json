@@ -1,0 +1,1199 @@
+{
+  "1": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "10": {
+    "banRate": 0.3333333333333333,
+    "bans": 6,
+    "pickRate": 0.1111111111111111,
+    "picks": 2,
+    "presence": 0.4444444444444444,
+    "winRate": 1.0,
+    "wins": 2
+  },
+  "100": {
+    "banRate": 0.16666666666666666,
+    "bans": 3,
+    "pickRate": 0.4444444444444444,
+    "picks": 8,
+    "presence": 0.611111111111111,
+    "winRate": 0.375,
+    "wins": 3
+  },
+  "101": {
+    "banRate": 0.3888888888888889,
+    "bans": 7,
+    "pickRate": 0.6111111111111112,
+    "picks": 11,
+    "presence": 1.0,
+    "winRate": 0.2727272727272727,
+    "wins": 3
+  },
+  "102": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "103": {
+    "banRate": 0.3888888888888889,
+    "bans": 7,
+    "pickRate": 0.2777777777777778,
+    "picks": 5,
+    "presence": 0.6666666666666667,
+    "winRate": 0.4,
+    "wins": 2
+  },
+  "104": {
+    "banRate": 0.1111111111111111,
+    "bans": 2,
+    "pickRate": 0.16666666666666666,
+    "picks": 3,
+    "presence": 0.2777777777777778,
+    "winRate": 1.0,
+    "wins": 3
+  },
+  "105": {
+    "banRate": 0.2222222222222222,
+    "bans": 4,
+    "pickRate": 0.4444444444444444,
+    "picks": 8,
+    "presence": 0.6666666666666666,
+    "winRate": 0.375,
+    "wins": 3
+  },
+  "106": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "107": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "108": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "109": {
+    "banRate": 0.1111111111111111,
+    "bans": 2,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.1111111111111111,
+    "winRate": null,
+    "wins": 0
+  },
+  "11": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.1111111111111111,
+    "picks": 2,
+    "presence": 0.1111111111111111,
+    "winRate": 0.0,
+    "wins": 0
+  },
+  "110": {
+    "banRate": 0.5,
+    "bans": 9,
+    "pickRate": 0.3888888888888889,
+    "picks": 7,
+    "presence": 0.8888888888888888,
+    "winRate": 0.42857142857142855,
+    "wins": 3
+  },
+  "111": {
+    "banRate": 0.4444444444444444,
+    "bans": 8,
+    "pickRate": 0.3888888888888889,
+    "picks": 7,
+    "presence": 0.8333333333333333,
+    "winRate": 0.8571428571428571,
+    "wins": 6
+  },
+  "112": {
+    "banRate": 0.3333333333333333,
+    "bans": 6,
+    "pickRate": 0.1111111111111111,
+    "picks": 2,
+    "presence": 0.4444444444444444,
+    "winRate": 0.5,
+    "wins": 1
+  },
+  "113": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "114": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.05555555555555555,
+    "picks": 1,
+    "presence": 0.05555555555555555,
+    "winRate": 0.0,
+    "wins": 0
+  },
+  "115": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.05555555555555555,
+    "picks": 1,
+    "presence": 0.05555555555555555,
+    "winRate": 0.0,
+    "wins": 0
+  },
+  "116": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "117": {
+    "banRate": 0.2777777777777778,
+    "bans": 5,
+    "pickRate": 0.6666666666666666,
+    "picks": 12,
+    "presence": 0.9444444444444444,
+    "winRate": 0.5,
+    "wins": 6
+  },
+  "118": {
+    "banRate": 0.4444444444444444,
+    "bans": 8,
+    "pickRate": 0.05555555555555555,
+    "picks": 1,
+    "presence": 0.5,
+    "winRate": 0.0,
+    "wins": 0
+  },
+  "119": {
+    "banRate": 0.1111111111111111,
+    "bans": 2,
+    "pickRate": 0.2777777777777778,
+    "picks": 5,
+    "presence": 0.3888888888888889,
+    "winRate": 0.6,
+    "wins": 3
+  },
+  "12": {
+    "banRate": 0.1111111111111111,
+    "bans": 2,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.1111111111111111,
+    "winRate": null,
+    "wins": 0
+  },
+  "120": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "121": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "122": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "123": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "124": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "125": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "126": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "127": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "128": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "129": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "13": {
+    "banRate": 0.05555555555555555,
+    "bans": 1,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.05555555555555555,
+    "winRate": null,
+    "wins": 0
+  },
+  "130": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "131": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "132": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "133": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "14": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "15": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "16": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "17": {
+    "banRate": 0.7222222222222222,
+    "bans": 13,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.7222222222222222,
+    "winRate": null,
+    "wins": 0
+  },
+  "18": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "19": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.1111111111111111,
+    "picks": 2,
+    "presence": 0.1111111111111111,
+    "winRate": 0.0,
+    "wins": 0
+  },
+  "2": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "20": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.05555555555555555,
+    "picks": 1,
+    "presence": 0.05555555555555555,
+    "winRate": 0.0,
+    "wins": 0
+  },
+  "21": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.1111111111111111,
+    "picks": 2,
+    "presence": 0.1111111111111111,
+    "winRate": 1.0,
+    "wins": 2
+  },
+  "22": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "23": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.05555555555555555,
+    "picks": 1,
+    "presence": 0.05555555555555555,
+    "winRate": 1.0,
+    "wins": 1
+  },
+  "24": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "25": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "26": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.1111111111111111,
+    "picks": 2,
+    "presence": 0.1111111111111111,
+    "winRate": 0.5,
+    "wins": 1
+  },
+  "27": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "28": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.05555555555555555,
+    "picks": 1,
+    "presence": 0.05555555555555555,
+    "winRate": 1.0,
+    "wins": 1
+  },
+  "29": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "3": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "30": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "31": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "32": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "33": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "34": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "35": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "36": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "37": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.1111111111111111,
+    "picks": 2,
+    "presence": 0.1111111111111111,
+    "winRate": 0.0,
+    "wins": 0
+  },
+  "38": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "39": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "4": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "40": {
+    "banRate": 0.1111111111111111,
+    "bans": 2,
+    "pickRate": 0.1111111111111111,
+    "picks": 2,
+    "presence": 0.2222222222222222,
+    "winRate": 0.0,
+    "wins": 0
+  },
+  "41": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "42": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "43": {
+    "banRate": 0.16666666666666666,
+    "bans": 3,
+    "pickRate": 0.3888888888888889,
+    "picks": 7,
+    "presence": 0.5555555555555556,
+    "winRate": 0.5714285714285714,
+    "wins": 4
+  },
+  "44": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.2222222222222222,
+    "picks": 4,
+    "presence": 0.2222222222222222,
+    "winRate": 0.75,
+    "wins": 3
+  },
+  "45": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "46": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "47": {
+    "banRate": 0.1111111111111111,
+    "bans": 2,
+    "pickRate": 0.2777777777777778,
+    "picks": 5,
+    "presence": 0.3888888888888889,
+    "winRate": 0.6,
+    "wins": 3
+  },
+  "48": {
+    "banRate": 0.3333333333333333,
+    "bans": 6,
+    "pickRate": 0.2222222222222222,
+    "picks": 4,
+    "presence": 0.5555555555555556,
+    "winRate": 0.25,
+    "wins": 1
+  },
+  "49": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "5": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "50": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "51": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.05555555555555555,
+    "picks": 1,
+    "presence": 0.05555555555555555,
+    "winRate": 1.0,
+    "wins": 1
+  },
+  "52": {
+    "banRate": 0.05555555555555555,
+    "bans": 1,
+    "pickRate": 0.2777777777777778,
+    "picks": 5,
+    "presence": 0.33333333333333337,
+    "winRate": 0.6,
+    "wins": 3
+  },
+  "53": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "54": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "55": {
+    "banRate": 0.2222222222222222,
+    "bans": 4,
+    "pickRate": 0.1111111111111111,
+    "picks": 2,
+    "presence": 0.3333333333333333,
+    "winRate": 0.0,
+    "wins": 0
+  },
+  "56": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "57": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.05555555555555555,
+    "picks": 1,
+    "presence": 0.05555555555555555,
+    "winRate": 1.0,
+    "wins": 1
+  },
+  "58": {
+    "banRate": 0.3333333333333333,
+    "bans": 6,
+    "pickRate": 0.3333333333333333,
+    "picks": 6,
+    "presence": 0.6666666666666666,
+    "winRate": 0.6666666666666666,
+    "wins": 4
+  },
+  "59": {
+    "banRate": 0.1111111111111111,
+    "bans": 2,
+    "pickRate": 0.3333333333333333,
+    "picks": 6,
+    "presence": 0.4444444444444444,
+    "winRate": 0.16666666666666666,
+    "wins": 1
+  },
+  "6": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "60": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "61": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "62": {
+    "banRate": 0.3333333333333333,
+    "bans": 6,
+    "pickRate": 0.4444444444444444,
+    "picks": 8,
+    "presence": 0.7777777777777777,
+    "winRate": 0.625,
+    "wins": 5
+  },
+  "63": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "64": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "65": {
+    "banRate": 0.5555555555555556,
+    "bans": 10,
+    "pickRate": 0.3888888888888889,
+    "picks": 7,
+    "presence": 0.9444444444444444,
+    "winRate": 0.8571428571428571,
+    "wins": 6
+  },
+  "66": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "67": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "68": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.05555555555555555,
+    "picks": 1,
+    "presence": 0.05555555555555555,
+    "winRate": 1.0,
+    "wins": 1
+  },
+  "69": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "7": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "70": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "71": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "72": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.05555555555555555,
+    "picks": 1,
+    "presence": 0.05555555555555555,
+    "winRate": 0.0,
+    "wins": 0
+  },
+  "73": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "74": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "75": {
+    "banRate": 0.6111111111111112,
+    "bans": 11,
+    "pickRate": 0.2777777777777778,
+    "picks": 5,
+    "presence": 0.888888888888889,
+    "winRate": 0.6,
+    "wins": 3
+  },
+  "76": {
+    "banRate": 0.4444444444444444,
+    "bans": 8,
+    "pickRate": 0.1111111111111111,
+    "picks": 2,
+    "presence": 0.5555555555555556,
+    "winRate": 1.0,
+    "wins": 2
+  },
+  "77": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "78": {
+    "banRate": 0.3888888888888889,
+    "bans": 7,
+    "pickRate": 0.3333333333333333,
+    "picks": 6,
+    "presence": 0.7222222222222222,
+    "winRate": 0.5,
+    "wins": 3
+  },
+  "79": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "8": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "80": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "81": {
+    "banRate": 0.05555555555555555,
+    "bans": 1,
+    "pickRate": 0.05555555555555555,
+    "picks": 1,
+    "presence": 0.1111111111111111,
+    "winRate": 0.0,
+    "wins": 0
+  },
+  "82": {
+    "banRate": 0.16666666666666666,
+    "bans": 3,
+    "pickRate": 0.3888888888888889,
+    "picks": 7,
+    "presence": 0.5555555555555556,
+    "winRate": 0.5714285714285714,
+    "wins": 4
+  },
+  "83": {
+    "banRate": 0.1111111111111111,
+    "bans": 2,
+    "pickRate": 0.16666666666666666,
+    "picks": 3,
+    "presence": 0.2777777777777778,
+    "winRate": 0.0,
+    "wins": 0
+  },
+  "84": {
+    "banRate": 0.2777777777777778,
+    "bans": 5,
+    "pickRate": 0.05555555555555555,
+    "picks": 1,
+    "presence": 0.33333333333333337,
+    "winRate": 1.0,
+    "wins": 1
+  },
+  "85": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "86": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "87": {
+    "banRate": 0.2222222222222222,
+    "bans": 4,
+    "pickRate": 0.16666666666666666,
+    "picks": 3,
+    "presence": 0.38888888888888884,
+    "winRate": 0.0,
+    "wins": 0
+  },
+  "88": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.05555555555555555,
+    "picks": 1,
+    "presence": 0.05555555555555555,
+    "winRate": 0.0,
+    "wins": 0
+  },
+  "89": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.1111111111111111,
+    "picks": 2,
+    "presence": 0.1111111111111111,
+    "winRate": 0.5,
+    "wins": 1
+  },
+  "9": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "90": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "91": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "92": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "93": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "94": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.05555555555555555,
+    "picks": 1,
+    "presence": 0.05555555555555555,
+    "winRate": 1.0,
+    "wins": 1
+  },
+  "95": {
+    "banRate": 0.05555555555555555,
+    "bans": 1,
+    "pickRate": 0.05555555555555555,
+    "picks": 1,
+    "presence": 0.1111111111111111,
+    "winRate": 1.0,
+    "wins": 1
+  },
+  "96": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "97": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.05555555555555555,
+    "picks": 1,
+    "presence": 0.05555555555555555,
+    "winRate": 1.0,
+    "wins": 1
+  },
+  "98": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
+  "99": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  }
+}
