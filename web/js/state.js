@@ -405,6 +405,12 @@ export function restoreBoard(state, snapshot) {
     enemyFlex: [...(snapshot?.enemyFlex ?? [])],
     ourBans: [...(snapshot?.ourBans ?? [])],
     enemyBans: [...(snapshot?.enemyBans ?? [])],
+    // Ordinary snapshots never carry side or lens, so undoing a pick never reverts them.
+    // A snapshot taken before loading a shared link does, so that load is fully undoable.
+    ...(snapshot?.ourSide === "blue" || snapshot?.ourSide === "red"
+      ? { ourSide: snapshot.ourSide }
+      : {}),
+    ...(MODEL_LENSES.includes(snapshot?.modelLens) ? { modelLens: snapshot.modelLens } : {}),
     selected: null,
   };
 }

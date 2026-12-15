@@ -55,7 +55,13 @@ import {
 import { draftPrediction } from "./prediction.js";
 import { orderPickerHeroes } from "./heroSearch.js";
 import { parseCommand, commandRows, applyCommand, shouldOpenCommandBar } from "./command.js";
-import { encodeBoard, decodeBoard, applySharedBoard, shareTextFromHash } from "./share.js";
+import {
+  encodeBoard,
+  decodeBoard,
+  applySharedBoard,
+  shareTextFromHash,
+  shareUndoSnapshot,
+} from "./share.js";
 import {
   RESULTS_STORAGE_KEY,
   MIN_GAMES_TO_JUDGE,
@@ -65,8 +71,8 @@ import {
   removeResult,
   summarizeResults,
   resultsToCsv,
-  serializeResults,
   deserializeResults,
+  updateStoredResults,
 } from "./results.js";
 import { recommendPicks, recommendBans } from "./engine.js";
 import {
@@ -272,12 +278,21 @@ function loadResults() {
   }
 }
 
-function persistResults() {
+function changeResults(mutate) {
+  let storage = null;
   try {
-    window.localStorage.setItem(RESULTS_STORAGE_KEY, serializeResults(app.results));
+    storage = window.localStorage;
   } catch {
-    // Ignore quota/security errors: the log still works for this session.
+    storage = null;
   }
+  app.results = storage ? updateStoredResults(storage, mutate, app.results) : mutate(app.results);
+}
+
+function handleStorage(event) {
+  if (event.key !== RESULTS_STORAGE_KEY) return;
+  app.results = loadResults();
+  renderPredictionBar();
+  if (app.resultsOpen) renderResultsBody();
 }
 
 function poolTierCount(pool) {
@@ -3283,7 +3298,10 @@ function loadSharedFromHash() {
     showToast("This draft link could not be read.");
     return;
   }
-  commit(applySharedBoard(app.draft, decoded.board), { pushHistory: true, allowAutoTab: true });
+  // Undo must bring back the side and lens too, not only picks and bans.
+  app.history.push(shareUndoSnapshot(app.draft));
+  if (app.history.length > MAX_HISTORY) app.history.shift();
+  commit(applySharedBoard(app.draft, decoded.board), { allowAutoTab: true });
   const skipped =
     decoded.dropped > 0
       ? ` ${decoded.dropped} unknown hero${decoded.dropped === 1 ? "" : "es"} skipped.`
@@ -3346,18 +3364,16 @@ function handleClick(event) {
         break;
       case "log-result": {
         if (!boardReadyToLog()) break;
-        app.results = logResult(app.results, app.draft, {
-          result: target.dataset.result,
-          probability: app.prediction?.ok ? app.prediction.probability : null,
-          lens: app.draft.modelLens,
-        });
-        persistResults();
+        const result = target.dataset.result;
+        const probability = app.prediction?.ok ? app.prediction.probability : null;
+        changeResults((current) =>
+          logResult(current, app.draft, { result, probability, lens: app.draft.modelLens })
+        );
         renderPredictionBar();
         break;
       }
       case "delete-result":
-        app.results = removeResult(app.results, target.dataset.id);
-        persistResults();
+        changeResults((current) => removeResult(current, target.dataset.id));
         renderResultsBody();
         renderPredictionBar();
         break;
@@ -3368,8 +3384,7 @@ function handleClick(event) {
         const count = app.results.entries.length;
         if (count === 0) break;
         if (!window.confirm(`Delete all ${count} logged games? This cannot be undone.`)) break;
-        app.results = createEmptyResults();
-        persistResults();
+        changeResults(() => createEmptyResults());
         renderResultsBody();
         renderPredictionBar();
         break;
@@ -3670,6 +3685,7 @@ function handleKeydown(event) {
     metaKey: event.metaKey,
     altKey: event.altKey,
     targetTag: target?.tagName ?? "",
+    targetType: target?.getAttribute?.("type") ?? "",
     targetEditable: Boolean(target?.isContentEditable),
     modalOpen: anyModalOpen(),
     barOpen: false,
@@ -3692,6 +3708,7 @@ function attachEvents() {
   document.addEventListener("input", handleInput);
   document.addEventListener("keydown", handleKeydown);
   window.addEventListener("hashchange", loadSharedFromHash);
+  window.addEventListener("storage", handleStorage);
 }
 
 /* Startup */

@@ -166,6 +166,26 @@ export function resultsToCsv(results, bundle) {
   return `${[header, ...rows].map((row) => row.map(csvField).join(",")).join("\n")}\n`;
 }
 
+/**
+ * Apply a change to the results currently in storage (not a stale in-memory copy), so two
+ * open tabs never erase each other's games. Falls back to `fallback` when storage fails.
+ */
+export function updateStoredResults(storage, mutate, fallback = createEmptyResults()) {
+  let current = fallback;
+  try {
+    current = deserializeResults(storage.getItem(RESULTS_STORAGE_KEY));
+  } catch {
+    current = fallback;
+  }
+  const next = mutate(current);
+  try {
+    storage.setItem(RESULTS_STORAGE_KEY, serializeResults(next));
+  } catch {
+    // Quota or private mode: keep the change for this session.
+  }
+  return next;
+}
+
 export function serializeResults(results) {
   return JSON.stringify({ version: 1, entries: results?.entries ?? [] });
 }

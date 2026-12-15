@@ -5,11 +5,13 @@
  * flex and bans are base-36 ids joined by "_" (empty when none).
  */
 
-import { canAssignFlex, MAX_BANS, MODEL_LENSES } from "./state.js";
+import { boardSnapshot, canAssignFlex, MAX_BANS, MODEL_LENSES } from "./state.js";
 
 export const SHARE_VERSION = "1";
 
 const SECTION_COUNT = 8;
+// Chat apps often drop trailing dots from links; those can only be empty list sections.
+const MIN_SECTION_COUNT = 5;
 const ID_PATTERN = /^[0-9a-z]+$/;
 
 const encodeId = (id) => Number(id).toString(36);
@@ -46,7 +48,9 @@ function parseTokens(section) {
 export function decodeBoard(text, bundle) {
   if (typeof text !== "string" || !text) return null;
   const sections = text.split(".");
-  if (sections.length !== SECTION_COUNT || sections[0] !== SHARE_VERSION) return null;
+  if (sections.length < MIN_SECTION_COUNT || sections.length > SECTION_COUNT) return null;
+  if (sections[0] !== SHARE_VERSION) return null;
+  while (sections.length < SECTION_COUNT) sections.push("");
   const [, sideCode, lensCode, ourSection, enemySection, flexSection, ourBanSection, enemyBanSection] =
     sections;
   if (sideCode !== "b" && sideCode !== "r") return null;
@@ -144,6 +148,11 @@ export function applySharedBoard(state, board) {
     modelLens: board.modelLens ?? state.modelLens,
     selected: null,
   };
+}
+
+/** Undo snapshot taken before loading a link: the board plus the side and lens it replaces. */
+export function shareUndoSnapshot(state) {
+  return { ...boardSnapshot(state), ourSide: state.ourSide, modelLens: state.modelLens };
 }
 
 export function shareTextFromHash(hash) {

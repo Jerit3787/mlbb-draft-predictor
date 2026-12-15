@@ -1,13 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { makeBundle } from "./helpers.mjs";
-import { createEmptyDraft } from "../js/state.js";
+import { createEmptyDraft, undoDraft } from "../js/state.js";
 import {
   SHARE_VERSION,
   encodeBoard,
   decodeBoard,
   applySharedBoard,
   shareTextFromHash,
+  shareUndoSnapshot,
 } from "../js/share.js";
 
 const bundle = makeBundle({ heroCount: 40 });
@@ -145,4 +146,31 @@ test("hash parsing", () => {
   assert.equal(shareTextFromHash(""), null);
   assert.equal(shareTextFromHash("#d="), null);
   assert.equal(shareTextFromHash("#d=%E0%A4%A"), null);
+});
+
+test("undo after loading a shared link restores side and lens too", () => {
+  const mine = draftWith({ ourSide: "blue", modelLens: "ranked", ourBans: [20] });
+  const { board } = decodeBoard(`1.r.pro.1_-_-_-_-.${EMPTY}...`, bundle);
+  const loaded = applySharedBoard(mine, board);
+  assert.equal(loaded.ourSide, "red");
+  assert.equal(loaded.modelLens, "pro");
+  const undone = undoDraft(loaded, shareUndoSnapshot(mine), false);
+  assert.equal(undone.ourSide, "blue");
+  assert.equal(undone.modelLens, "ranked");
+  assert.deepEqual(undone.ourBans, [20]);
+  assert.equal(undone.ourPicks.roam, null);
+});
+
+test("trailing empty sections may be cut off by chat apps", () => {
+  const full = `1.b.ranked.1_-_-_-_-.${EMPTY}...`;
+  for (const cut of [full.slice(0, -1), full.slice(0, -2), full.slice(0, -3)]) {
+    const decoded = decodeBoard(cut, bundle);
+    assert.ok(decoded, cut);
+    assert.equal(decoded.board.ourPicks.roam, 1);
+    assert.deepEqual(decoded.board.enemyBans, []);
+  }
+  const withBans = decodeBoard(`1.b.ranked.${EMPTY}.${EMPTY}..c`, bundle);
+  assert.deepEqual(withBans.board.ourBans, [12]);
+  assert.deepEqual(withBans.board.enemyBans, []);
+  assert.equal(decodeBoard(`1.b.ranked.${EMPTY}`, bundle), null);
 });

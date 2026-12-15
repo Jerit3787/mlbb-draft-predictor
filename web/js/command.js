@@ -101,6 +101,16 @@ export function commandRows(bundle, draft, parsed, { limit = 5 } = {}) {
 }
 
 const TYPING_TAGS = new Set(["INPUT", "SELECT", "TEXTAREA"]);
+// Inputs that take no typed text: focus left on them after a click must not swallow keys.
+const NON_TEXT_INPUT_TYPES = new Set([
+  "checkbox",
+  "radio",
+  "button",
+  "submit",
+  "reset",
+  "range",
+  "color",
+]);
 
 /**
  * Decide what a page-level keydown does: open quick entry with a letter, open it empty
@@ -113,12 +123,15 @@ export function shouldOpenCommandBar({
   metaKey = false,
   altKey = false,
   targetTag = "",
+  targetType = "",
   targetEditable = false,
   modalOpen = false,
   barOpen = false,
 } = {}) {
   if (barOpen || modalOpen || targetEditable) return null;
-  if (TYPING_TAGS.has(String(targetTag).toUpperCase())) return null;
+  const tag = String(targetTag).toUpperCase();
+  const nonTextInput = tag === "INPUT" && NON_TEXT_INPUT_TYPES.has(String(targetType).toLowerCase());
+  if (TYPING_TAGS.has(tag) && !nonTextInput) return null;
   const k = String(key ?? "");
   if (!altKey && ctrlKey !== metaKey && k.toLowerCase() === "z") return "undo";
   if (ctrlKey || metaKey || altKey) return null;

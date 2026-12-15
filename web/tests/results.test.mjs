@@ -15,6 +15,7 @@ import {
   resultsToCsv,
   serializeResults,
   deserializeResults,
+  updateStoredResults,
 } from "../js/results.js";
 
 const LANES = ["roam", "jungle", "mid", "gold", "exp"];
@@ -188,4 +189,36 @@ test("serialize round trip and sanitising", () => {
     deserializeResults(bad).entries.map((e) => e.id),
     [results.entries[0].id]
   );
+});
+
+test("two tabs logging games keep each other's entries", () => {
+  const data = new Map();
+  const storage = {
+    getItem: (key) => (data.has(key) ? data.get(key) : null),
+    setItem: (key, value) => data.set(key, String(value)),
+  };
+  const tabA = updateStoredResults(storage, (r) => log(r, board([1]), "won"));
+  const tabB = updateStoredResults(storage, (r) => log(r, board([2]), "lost"));
+  assert.equal(tabA.entries.length, 1);
+  assert.equal(tabB.entries.length, 2);
+  const stored = deserializeResults(data.get(RESULTS_STORAGE_KEY));
+  assert.deepEqual(stored.entries.map((e) => e.ourPicks.roam), [1, 2]);
+  const afterDelete = updateStoredResults(storage, (r) => removeResult(r, stored.entries[0].id));
+  assert.deepEqual(afterDelete.entries.map((e) => e.ourPicks.roam), [2]);
+});
+
+test("updateStoredResults survives broken storage", () => {
+  const broken = {
+    getItem: () => {
+      throw new Error("denied");
+    },
+    setItem: () => {
+      throw new Error("quota");
+    },
+  };
+  const result = updateStoredResults(broken, (r) => log(r, board([3]), "won"), createEmptyResults());
+  assert.equal(result.entries.length, 1);
+  const fallback = log(createEmptyResults(), board([4]), "won");
+  const kept = updateStoredResults(broken, (r) => log(r, board([5]), "won"), fallback);
+  assert.deepEqual(kept.entries.map((e) => e.ourPicks.roam), [4, 5]);
 });

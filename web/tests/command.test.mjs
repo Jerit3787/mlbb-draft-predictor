@@ -189,3 +189,16 @@ test("which keys open the command bar or undo", () => {
   assert.equal(shouldOpenCommandBar(key({ key: "1" })), null);
   assert.equal(shouldOpenCommandBar(key({ key: "Shift" })), null);
 });
+
+test("clicked checkboxes and buttons do not swallow typing", () => {
+  assert.equal(shouldOpenCommandBar(key({ targetTag: "INPUT", targetType: "checkbox" })), "letter");
+  assert.equal(shouldOpenCommandBar(key({ targetTag: "INPUT", targetType: "radio" })), "letter");
+  assert.equal(shouldOpenCommandBar(key({ targetTag: "INPUT", targetType: "text" })), null);
+  assert.equal(shouldOpenCommandBar(key({ targetTag: "INPUT", targetType: "search" })), null);
+  assert.equal(shouldOpenCommandBar(key({ targetTag: "INPUT" })), null);
+  assert.equal(shouldOpenCommandBar(key({ targetTag: "BUTTON" })), "letter");
+  assert.equal(
+    shouldOpenCommandBar(key({ key: "z", ctrlKey: true, targetTag: "INPUT", targetType: "checkbox" })),
+    "undo"
+  );
+});

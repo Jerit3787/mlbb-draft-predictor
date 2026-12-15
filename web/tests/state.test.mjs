@@ -889,3 +889,21 @@ test("enemyFlex add/assign/remove, backtracking constraints, v4 deserialization 
   assert.deepEqual(parsed.enemyFlex, [1, 2]);
   assert.equal(parsed.modelLens, "pro");
 });
+
+test("restoreBoard changes side and lens only when the snapshot carries them", () => {
+  const bundle = makeBundle();
+  const state = { ...createEmptyDraft(bundle), ourSide: "red", modelLens: "pro" };
+  const plain = restoreBoard(state, boardSnapshot(createEmptyDraft(bundle)));
+  assert.equal(plain.ourSide, "red");
+  assert.equal(plain.modelLens, "pro");
+  const withView = restoreBoard(state, {
+    ...boardSnapshot(createEmptyDraft(bundle)),
+    ourSide: "blue",
+    modelLens: "ranked",
+  });
+  assert.equal(withView.ourSide, "blue");
+  assert.equal(withView.modelLens, "ranked");
+  const badLens = restoreBoard(state, { ...boardSnapshot(state), modelLens: "zzz", ourSide: "x" });
+  assert.equal(badLens.modelLens, "pro");
+  assert.equal(badLens.ourSide, "red");
+});
