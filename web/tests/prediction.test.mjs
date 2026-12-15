@@ -158,3 +158,47 @@ test("draftPrediction handles shared bans and unfillable boards", () => {
   assert.equal(unfillable.probability, null);
   assert.match(unfillable.error, /cannot complete draft/i);
 });
+
+test("draftPrediction forwards draft.modelLens to valueForUs", () => {
+  const base = makeBundle({ heroCount: 20 });
+  const n = base.heroes.length;
+  const model = {
+    ...base.model,
+    defaultLens: "ranked",
+    lenses: {
+      ranked: {
+        heroWeights: Array(n).fill(0),
+        otherWeights: [1.0, 1.5, 2.0, 0, 0, 0, 0, 0, 0],
+        otherScales: Array(9).fill(1),
+        temperature: 1.0,
+      },
+      pro: {
+        heroWeights: Array.from({ length: n }, (_, i) => (i < 5 ? 0.4 : -0.4)),
+        otherWeights: Array(9).fill(0),
+        otherScales: Array(9).fill(1),
+        temperature: 1.0,
+      },
+    },
+  };
+  const bundle = { ...base, model };
+  const ourPicks = emptyPicks();
+  ourPicks.roam = findHeroForLane(bundle, "roam");
+  const enemyPicks = emptyPicks();
+  const rankedPred = draftPrediction(bundle, {
+    ourPicks,
+    enemyPicks,
+    ourBans: [],
+    enemyBans: [],
+    modelLens: "ranked",
+  });
+  const proPred = draftPrediction(bundle, {
+    ourPicks,
+    enemyPicks,
+    ourBans: [],
+    enemyBans: [],
+    modelLens: "pro",
+  });
+  assert.equal(rankedPred.lens, "ranked");
+  assert.equal(proPred.lens, "pro");
+  assert.notEqual(rankedPred.probability, proPred.probability);
+});

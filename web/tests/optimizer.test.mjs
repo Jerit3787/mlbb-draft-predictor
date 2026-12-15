@@ -479,3 +479,38 @@ test("duplicate-banned hero is unavailable once and matches a single ban", () =>
     singleBans.rows.map((row) => [row.heroId, row.banValuePp])
   );
 });
+
+test("recommendPicks and recommendBans forward model lens option", () => {
+  const base = makeBundle({ heroCount: 16 });
+  const n = base.heroes.length;
+  const model = {
+    ...base.model,
+    defaultLens: "ranked",
+    lenses: {
+      ranked: {
+        heroWeights: Array(n).fill(0),
+        otherWeights: [1.0, 2.0, 3.0, 0, 0, 0, 0, 0, 0],
+        otherScales: Array(9).fill(1),
+        temperature: 1.0,
+      },
+      pro: {
+        heroWeights: base.model.heroWeights.map((w, i) => (i % 2 === 0 ? 0.2 : -0.2)),
+        otherWeights: Array(9).fill(0),
+        otherScales: Array(9).fill(1),
+        temperature: 1.0,
+      },
+    },
+  };
+  const bundle = { ...base, model };
+  const state = makeState(bundle);
+  const picksRanked = recommendPicks(bundle, state, { k: 4, lens: "ranked" });
+  const picksPro = recommendPicks(bundle, state, { k: 4, lens: "pro" });
+  assert.notEqual(picksRanked.rows[0].probability, picksPro.rows[0].probability);
+
+  const bansRanked = recommendBans(bundle, state, { k: 4, lens: "ranked" });
+  const bansPro = recommendBans(bundle, state, { k: 4, lens: "pro" });
+  assert.notEqual(
+    bansRanked.baseline.enemyProbability,
+    bansPro.baseline.enemyProbability
+  );
+});

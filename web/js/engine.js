@@ -186,10 +186,10 @@ export function neutralComplete(bundle, ourPicks, enemyPicks, bannedIds = []) {
   return { ours, theirs };
 }
 
-function completedProbability(bundle, ctx, completed) {
+function completedProbability(bundle, ctx, completed, lens = null) {
   const teamA = ctx.lanes.map((lane) => completed.ours[lane]);
   const teamB = ctx.lanes.map((lane) => completed.theirs[lane]);
-  return evaluateBoard(bundle, teamA, teamB, { detailed: false }).probability;
+  return evaluateBoard(bundle, teamA, teamB, { detailed: false, lens }).probability;
 }
 
 /**
@@ -202,13 +202,13 @@ function completedProbability(bundle, ctx, completed) {
  *   0.5 * (p(us wins | us-first) + 1 - p(enemy wins | enemy-first)).
  * This makes value(A, B) = 1 - value(B, A) for every state and an empty board 50%.
  */
-export function valueForUs(bundle, ourPicks, enemyPicks, bannedIds = []) {
+export function valueForUs(bundle, ourPicks, enemyPicks, bannedIds = [], { lens = null } = {}) {
   const ctx = compileBundle(bundle);
   const first = neutralComplete(bundle, ourPicks, enemyPicks, bannedIds);
-  const pFirst = completedProbability(bundle, ctx, first);
+  const pFirst = completedProbability(bundle, ctx, first, lens);
 
   const mirrored = neutralComplete(bundle, enemyPicks, ourPicks, bannedIds);
-  const pMirroredFirstSide = completedProbability(bundle, ctx, mirrored);
+  const pMirroredFirstSide = completedProbability(bundle, ctx, mirrored, lens);
 
   return 0.5 * (pFirst + (1 - pMirroredFirstSide));
 }
@@ -236,12 +236,12 @@ function isCompletionError(error) {
   return error instanceof Error && error.message === "Cannot complete draft";
 }
 
-function leafTerms(bundle, ourPicks, enemyPicks, bans) {
+function leafTerms(bundle, ourPicks, enemyPicks, bans, lens = null) {
   const ctx = compileBundle(bundle);
   const termsFor = (completed) => {
     const teamA = ctx.lanes.map((lane) => completed.ours[lane]);
     const teamB = ctx.lanes.map((lane) => completed.theirs[lane]);
-    return evaluateBoard(bundle, teamA, teamB, { detailed: true }).terms;
+    return evaluateBoard(bundle, teamA, teamB, { detailed: true, lens }).terms;
   };
   // Average component terms across both starting orders, from our perspective.
   const first = termsFor(neutralComplete(bundle, ourPicks, enemyPicks, bans));
@@ -257,7 +257,7 @@ function leafTerms(bundle, ourPicks, enemyPicks, bans) {
  * Legal opponent pick actions ranked by their quick win probability after neutral
  * completion (1 - valueForUs(after the pick)). Ties: hero ID ascending, then lane order.
  */
-export function topEnemyReplies(bundle, state, k = 12) {
+export function topEnemyReplies(bundle, state, k = 12, { lens = null } = {}) {
   const ctx = compileBundle(bundle);
   const { lanes } = ctx;
   const our = normalizePicks(state.ourPicks, lanes);
@@ -283,7 +283,7 @@ export function topEnemyReplies(bundle, state, k = 12) {
       const enemyAfter = { ...enemy, [lane]: hero.id };
       let quickScore;
       try {
-        quickScore = 1 - valueForUs(bundle, our, enemyAfter, bans);
+        quickScore = 1 - valueForUs(bundle, our, enemyAfter, bans, { lens });
       } catch (error) {
         // In a degenerate hero pool an action can make the remaining draft
         // unfillable; such an action is not a legal reply (e.g. banning the last
@@ -320,14 +320,15 @@ function rowBeats(a, b, laneIndex) {
  * are evaluated. The candidate's probability is the worst (minimum) of those replies;
  * when the enemy has no open pick slot it is the neutral-completion value.
  */
-export function recommendPicks(bundle, state, { k = 12, laneFocus = "all" } = {}) {
+export function recommendPicks(bundle, state, { k = 12, laneFocus = "all", lens = null } = {}) {
   const ctx = compileBundle(bundle);
   const { lanes } = ctx;
   const our = normalizePicks(state.ourPicks, lanes);
   const enemy = normalizePicks(state.enemyPicks, lanes);
   const bans = banListOf(state);
   const blocked = blockedSetOf(our, enemy, lanes, bans);
-  const baseline = valueForUs(bundle, our, enemy, bans);
+  const activeLens = lens ?? state?.modelLens ?? null;
+  const baseline = valueForUs(bundle, our, enemy, bans, { lens: activeLens });
 
   if (laneFocus !== "all" && !ctx.laneIndex.has(laneFocus)) {
     return { baseline, rows: [] };
@@ -349,8 +350,8 @@ export function recommendPicks(bundle, state, { k = 12, laneFocus = "all" } = {}
         enemyBans: state.enemyBans ?? [],
       };
       try {
-        const replies = topEnemyReplies(bundle, stateAfter, k);
-        const preReplyProbability = valueForUs(bundle, ourAfter, enemy, bans);
+        const replies = topEnemyReplies(bundle, stateAfter, k, { lens: activeLens });
+        const preReplyProbability = valueForUs(bundle, ourAfter, enemy, bans, { lens: activeLens });
 
         let probability = preReplyProbability;
         let worstReply = null;
@@ -371,7 +372,7 @@ export function recommendPicks(bundle, state, { k = 12, laneFocus = "all" } = {}
           preReplyProbability,
           swingPp: (probability - baseline) * 100,
           worstReply,
-          breakdown: leafTerms(bundle, ourAfter, leafEnemy, bans),
+          breakdown: leafTerms(bundle, ourAfter, leafEnemy, bans, activeLens),
         };
         const existing = bestByHero.get(hero.id);
         if (!existing || rowBeats(row, existing, ctx.laneIndex)) {
@@ -396,11 +397,12 @@ export function recommendPicks(bundle, state, { k = 12, laneFocus = "all" } = {}
   return { baseline, rows };
 }
 
-function enemyBestFor(ctx, bundle, our, enemy, ourBans, enemyBans, bans, k) {
+function enemyBestFor(ctx, bundle, our, enemy, ourBans, enemyBans, bans, k, lens = null) {
   const replies = topEnemyReplies(
     bundle,
     { ourPicks: our, enemyPicks: enemy, ourBans, enemyBans },
-    k
+    k,
+    { lens }
   );
   if (replies.length === 0) return null;
   const top = replies[0];
@@ -411,7 +413,7 @@ function enemyBestFor(ctx, bundle, our, enemy, ourBans, enemyBans, bans, k) {
     ourProbability,
     enemyProbability,
     enemyReply: { heroId: top.heroId, lane: top.lane },
-    breakdown: leafTerms(bundle, our, enemyAfter, bans),
+    breakdown: leafTerms(bundle, our, enemyAfter, bans, lens),
   };
 }
 
@@ -420,13 +422,14 @@ function enemyBestFor(ctx, bundle, our, enemy, ourBans, enemyBans, bans, k) {
  * Each candidate ban is valued by how much it reduces the opponent's best achievable
  * pick value (their best reply over the top-k shortlist, then neutral completion).
  */
-export function recommendBans(bundle, state, { k = 12 } = {}) {
+export function recommendBans(bundle, state, { k = 12, lens = null } = {}) {
   const ctx = compileBundle(bundle);
   const { lanes } = ctx;
   const our = normalizePicks(state.ourPicks, lanes);
   const enemy = normalizePicks(state.enemyPicks, lanes);
   const ourBans = (state.ourBans ?? []).map(Number).filter(Number.isFinite);
   const enemyBans = (state.enemyBans ?? []).map(Number).filter(Number.isFinite);
+  const activeLens = lens ?? state?.modelLens ?? null;
 
   if (ourBans.length >= 5) {
     return { available: false, reason: "Your five ban slots are full.", rows: [] };
@@ -437,7 +440,7 @@ export function recommendBans(bundle, state, { k = 12 } = {}) {
 
   const baseBans = [...ourBans, ...enemyBans];
   const blocked = blockedSetOf(our, enemy, lanes, baseBans);
-  const noBan = enemyBestFor(ctx, bundle, our, enemy, ourBans, enemyBans, baseBans, k);
+  const noBan = enemyBestFor(ctx, bundle, our, enemy, ourBans, enemyBans, baseBans, k, activeLens);
   if (noBan === null) {
     return { available: false, reason: "No legal enemy pick is available to deny.", rows: [] };
   }
@@ -453,7 +456,17 @@ export function recommendBans(bundle, state, { k = 12 } = {}) {
     if (blocked.has(hero.id)) continue;
     const nextOurBans = [...ourBans, hero.id];
     const nextBans = [...baseBans, hero.id];
-    const after = enemyBestFor(ctx, bundle, our, enemy, nextOurBans, enemyBans, nextBans, k);
+    const after = enemyBestFor(
+      ctx,
+      bundle,
+      our,
+      enemy,
+      nextOurBans,
+      enemyBans,
+      nextBans,
+      k,
+      activeLens
+    );
 
     if (after === null) {
       rows.push({

@@ -152,3 +152,73 @@ test("dead features contribute exactly zero", async () => {
   assert.notEqual(result.terms.hero, 0);
   close(result.logit, result.terms.hero + result.terms.meta, 1e-12);
 });
+
+test("evaluateBoard supports dual lenses and v3 nonlinear composition features", async () => {
+  const { evaluateBoard } = await import("../js/model.js");
+  const base = makeBundle({ heroCount: 10 });
+  const zeros = () => Array.from({ length: 10 }, () => Array(10).fill(0));
+  const allyMatrix = zeros();
+  const counterMatrix = zeros();
+  allyMatrix[0][1] = allyMatrix[1][0] = 0.02;
+  counterMatrix[0][5] = 0.04;
+  counterMatrix[5][0] = -0.04;
+
+  const model = {
+    ...base.model,
+    heroPrior: [0.05, 0.04, 0.03, 0.02, 0.01, -0.01, -0.02, -0.03, -0.04, -0.05],
+    heroFrontline: [1, 1, 1, 0, 0, 1, 0, 0, 0, 0], // A has 3 -> capped at 2; B has 1 -> diff = +1
+    heroHardCc: [2, 1, 0, 0, 0, 1, 0, 0, 0, 0], // A sum 3 -> log(4); B sum 1 -> log(2)
+    heroEarlyWr: [0.52, 0.51, 0.5, 0.5, 0.5, 0.49, 0.5, 0.5, 0.5, 0.5],
+    heroLateWr: [0.48, 0.49, 0.5, 0.5, 0.5, 0.51, 0.5, 0.5, 0.5, 0.5],
+    heroWeights: [0.05, 0.04, 0.03, 0.02, 0.01, -0.01, -0.02, -0.03, -0.04, -0.05],
+    allyMatrix,
+    counterMatrix,
+    otherNames: ["meta", "ally_synergy", "counter_edge", "frontline", "hard_cc", "early_wr", "late_wr"],
+    otherScales: [1, 1, 1, 1, 1, 1, 1],
+    otherWeights: [0, 0, 0, 0, 0, 0, 0],
+    temperature: 0.5,
+    defaultLens: "ranked",
+    lenses: {
+      ranked: {
+        label: "Ranked (Mythic)",
+        heroWeights: Array(10).fill(0),
+        otherWeights: [0.6, 1.8, 2.2, 0.06, 0.04, 0.0, 0.0],
+        otherScales: [1, 1, 1, 1, 1, 1, 1],
+        temperature: 1.0,
+      },
+      pro: {
+        label: "Pro (MPL)",
+        heroWeights: [0.05, 0.04, 0.03, 0.02, 0.01, -0.01, -0.02, -0.03, -0.04, -0.05],
+        otherWeights: [0, 0, 0, 0, 0, 0, 0],
+        otherScales: [1, 1, 1, 1, 1, 1, 1],
+        temperature: 0.5,
+      },
+    },
+  };
+  const bundle = { ...base, model };
+  const a = [1, 2, 3, 4, 5];
+  const b = [6, 7, 8, 9, 10];
+
+  const ranked = evaluateBoard(bundle, a, b, { lens: "ranked" });
+  const rankedSwap = evaluateBoard(bundle, b, a, { lens: "ranked" });
+  const pro = evaluateBoard(bundle, a, b, { lens: "pro" });
+  const proSwap = evaluateBoard(bundle, b, a, { lens: "pro" });
+
+  close(ranked.terms.hero, 0, 1e-12);
+  close(ranked.terms.meta, 0.6 * 0.3, 1e-12);
+  close(ranked.terms.ally, 1.8 * 0.02, 1e-12);
+  close(ranked.terms.counter, 2.2 * 0.04, 1e-12);
+  const expectedComp = 0.06 * 1.0 + 0.04 * (Math.log(4) - Math.log(2));
+  close(ranked.terms.composition, expectedComp, 1e-12);
+  close(ranked.probability + rankedSwap.probability, 1, 1e-12);
+
+  close(pro.terms.hero, 0.3, 1e-12);
+  close(pro.terms.counter, 0, 1e-12);
+  close(pro.probability, sigmoid(0.3 / 0.5), 1e-12);
+  close(pro.probability + proSwap.probability, 1, 1e-12);
+  assert.notEqual(ranked.probability, pro.probability);
+
+  // Omitting lens defaults to bundle.model.defaultLens ("ranked").
+  const defaulted = evaluateBoard(bundle, a, b);
+  close(defaulted.probability, ranked.probability, 1e-12);
+});

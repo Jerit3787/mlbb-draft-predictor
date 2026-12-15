@@ -48,7 +48,7 @@ function countPicks(picksMap) {
   ).length;
 }
 
-export function draftPrediction(bundle, draft) {
+export function draftPrediction(bundle, draft, { lens = null } = {}) {
   const ourPicks = draft?.ourPicks ?? {};
   const enemyPicks = draft?.enemyPicks ?? {};
   const ourPickCount = countPicks(ourPicks);
@@ -56,11 +56,13 @@ export function draftPrediction(bundle, draft) {
   const banned = [...(draft?.ourBans ?? []), ...(draft?.enemyBans ?? [])]
     .map(Number)
     .filter(Number.isFinite);
+  const activeLens = lens ?? draft?.modelLens ?? bundle?.model?.defaultLens ?? null;
   const base = {
     ourPicks: ourPickCount,
     enemyPicks: enemyPickCount,
     complete: ourPickCount === 5 && enemyPickCount === 5,
     empty: ourPickCount === 0 && enemyPickCount === 0 && banned.length === 0,
+    lens: activeLens,
     error: null,
   };
 
@@ -77,7 +79,7 @@ export function draftPrediction(bundle, draft) {
   }
 
   try {
-    const probability = valueForUs(bundle, ourPicks, enemyPicks, banned);
+    const probability = valueForUs(bundle, ourPicks, enemyPicks, banned, { lens: activeLens });
     const classified = classifyDraftPrediction(probability);
     if (!classified) {
       return {
