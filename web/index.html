@@ -24,6 +24,18 @@
         <div class="topbar-right">
           <span id="meta-chip" class="chip">Mythic · snapshot …</span>
           <div class="topbar-actions">
+            <button id="meta-btn" class="btn btn-ghost" type="button" data-action="open-meta">
+              Meta &amp; pool
+            </button>
+            <button
+              id="sound-btn"
+              class="btn btn-ghost"
+              type="button"
+              data-action="toggle-sounds"
+              aria-pressed="true"
+            >
+              Sounds: On
+            </button>
             <button id="how-btn" class="btn btn-ghost" type="button" data-action="open-how">
               How it works
             </button>
@@ -56,6 +68,20 @@
               </button>
             </div>
           </div>
+          <div class="controls-toggles" role="group" aria-label="Draft preferences">
+            <label class="toggle-field" for="pref-prioritize-ban">
+              <input type="checkbox" id="pref-prioritize-ban" data-pref="prioritizeBan" />
+              <span>Prioritise ban</span>
+            </label>
+            <label class="toggle-field" for="pref-prefer-pool">
+              <input type="checkbox" id="pref-prefer-pool" data-pref="preferPool" />
+              <span>Prefer my pool</span>
+            </label>
+            <label class="toggle-field" for="pref-pool-only">
+              <input type="checkbox" id="pref-pool-only" data-pref="poolOnly" />
+              <span>Pool only</span>
+            </label>
+          </div>
           <p class="controls-note">
             Your side only changes which column is yours. The model treats both teams symmetrically.
           </p>
@@ -86,6 +112,8 @@
           </article>
         </section>
 
+        <div id="duplicate-ban-note" class="duplicate-ban-note hidden" role="status"></div>
+
         <section class="workspace-grid">
           <section id="recommendations" class="card recommendations" aria-label="Recommendations">
             <div class="rec-head">
@@ -112,6 +140,17 @@
                 >
                   Ban for me
                 </button>
+                <button
+                  type="button"
+                  class="tab-btn"
+                  id="tab-strategy"
+                  data-action="set-tab"
+                  data-tab="strategy"
+                  role="tab"
+                  aria-selected="false"
+                >
+                  Draft strategy
+                </button>
               </div>
               <p class="rec-sub" id="rec-sub">Model estimate · bounded enemy reply</p>
             </div>
@@ -131,9 +170,18 @@
       </main>
 
       <footer class="footer">
-        <span id="attribution"
-          >Data from Rone Arena API (https://arena.rone.dev). Game data © Moonton.</span
-        >
+        <div class="footer-left">
+          <span id="attribution"
+            >Data from Rone Arena API (https://arena.rone.dev). Game data © Moonton.</span
+          >
+          <span id="pro-attribution"
+            >Pro draft data from Liquipedia Mobile Legends (https://liquipedia.net/mobilelegends), CC
+            BY-SA 3.0.</span
+          >
+          <span id="pro-mirror" class="footer-credit"
+            >CSV mirror: RynLarps/mlbb-draft-predictor (GitHub).</span
+          >
+        </div>
         <span class="footer-right">
           <span>Not affiliated with Moonton.</span>
           <span id="footer-snapshot"></span>
@@ -177,6 +225,36 @@
         </div>
         <p id="picker-context" class="picker-context"></p>
         <div id="picker-grid" class="hero-grid"></div>
+      </div>
+    </div>
+
+    <div
+      id="meta-modal"
+      class="modal hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="meta-title"
+    >
+      <div class="modal-backdrop" data-action="close-modal" data-modal="meta"></div>
+      <div class="modal-card meta-card">
+        <header class="modal-head">
+          <div>
+            <p class="eyebrow">Mythic + pro</p>
+            <h2 id="meta-title">Meta &amp; pool</h2>
+          </div>
+          <button
+            type="button"
+            class="icon-btn"
+            data-action="close-modal"
+            data-modal="meta"
+            aria-label="Close Meta &amp; pool"
+          >
+            ×
+          </button>
+        </header>
+        <div id="meta-body" class="meta-body">
+          <p class="placeholder">Meta &amp; pool is loading…</p>
+        </div>
       </div>
     </div>
 

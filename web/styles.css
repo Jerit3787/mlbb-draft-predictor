@@ -1735,3 +1735,88 @@ body.modal-open {
     scroll-behavior: auto !important;
   }
 }
+
+/* v2 controls, duplicate bans, footer and meta modal */
+
+.controls-toggles {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-bottom: 2px;
+}
+
+.toggle-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #cbd8ea;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle-field input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--teal);
+  cursor: pointer;
+}
+
+.btn.active {
+  border-color: rgba(45, 212, 191, 0.42);
+  background: rgba(45, 212, 191, 0.12);
+  color: #ccfbf1;
+}
+
+.ban-chip.duplicate {
+  border-color: rgba(251, 191, 36, 0.5);
+  background: rgba(251, 191, 36, 0.13);
+  color: #fde68a;
+}
+
+.ban-dup-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.18);
+  color: #fde68a;
+  font-size: 0.55rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.duplicate-ban-note {
+  padding: 9px 13px;
+  border-radius: 12px;
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  background: rgba(251, 191, 36, 0.07);
+  color: #f8e3ad;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.footer-left {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.footer-credit {
+  color: #5f7594;
+}
+
+.meta-card {
+  width: min(1280px, 100%);
+}
+
+.meta-body {
+  padding: 14px 20px 20px;
+  overflow-y: auto;
+  color: #d6e1f0;
+  font-size: 0.86rem;
+}

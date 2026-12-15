@@ -6,12 +6,17 @@ import {
   removeBan,
   setLaneFocus,
   setTab,
+  setPreference,
   setOurSide,
   selectCandidate,
   resetBoard,
+  desiredTab,
+  boardSnapshot,
+  restoreBoard,
   serializeDraft,
   deserializeDraft,
 } from "./state.js";
+import { soundForAction, createSoundPlayer } from "./sounds.js";
 import { recommendPicks, recommendBans, staticLaneScore } from "./engine.js";
 import {
   formatPercent,
@@ -23,14 +28,29 @@ import {
 
 const STORAGE_KEY = "mlbb-draft-assistant:v1";
 const MAX_HISTORY = 50;
+const PRO_ATTRIBUTION =
+  "Pro draft data from Liquipedia Mobile Legends (https://liquipedia.net/mobilelegends), CC BY-SA 3.0.";
+const PRO_MIRROR_CREDIT = "CSV mirror: RynLarps/mlbb-draft-predictor (GitHub).";
 
 const app = {
   bundle: null,
   heroById: new Map(),
   draft: null,
   history: [],
-  recs: { mode: null, rows: [], baseline: null, available: true, reason: null, error: null },
+  autoTab: true,
+  sounds: null,
+  recs: {
+    mode: null,
+    rows: [],
+    baseline: null,
+    available: true,
+    reason: null,
+    error: null,
+    strategy: null,
+  },
   picker: { open: false, purpose: "pick", side: "our", lane: null, search: "" },
+  metaOpen: false,
+  meta: { search: "", lane: "all", role: "all", sortKey: "presence", sortDir: "desc" },
   howOpen: false,
   toastTimer: null,
   lastFocus: null,
@@ -126,11 +146,13 @@ function blockedSet() {
 function loadDraft() {
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved) return deserializeDraft(saved, app.bundle);
+    if (saved) {
+      return { draft: deserializeDraft(saved, app.bundle), restored: true };
+    }
   } catch {
     // Storage can be unavailable (private mode, file origins); fall back to an empty draft.
   }
-  return createEmptyDraft(app.bundle);
+  return { draft: createEmptyDraft(app.bundle), restored: false };
 }
 
 function persistDraft() {
@@ -141,13 +163,37 @@ function persistDraft() {
   }
 }
 
-function commit(next, { pushHistory = true } = {}) {
+function hasAnyPick(state) {
+  for (const lane of Object.keys(state?.ourPicks ?? {})) {
+    if (state.ourPicks[lane] !== null && state.ourPicks[lane] !== undefined) return true;
+    if (state.enemyPicks?.[lane] !== null && state.enemyPicks?.[lane] !== undefined) return true;
+  }
+  return false;
+}
+
+function duplicateBanIds(state) {
+  const ourBans = (state?.ourBans ?? []).map(Number).filter(Number.isFinite);
+  const enemySet = new Set((state?.enemyBans ?? []).map(Number).filter(Number.isFinite));
+  return [...new Set(ourBans.filter((id) => enemySet.has(id)))];
+}
+
+function syncSounds() {
+  if (app.sounds) app.sounds.setEnabled(app.draft?.soundsEnabled !== false);
+}
+
+function commit(next, { pushHistory = false, allowAutoTab = false } = {}) {
   if (!next) return;
   if (pushHistory) {
-    app.history.push(app.draft);
+    app.history.push(boardSnapshot(app.draft));
     if (app.history.length > MAX_HISTORY) app.history.shift();
   }
-  app.draft = next;
+  let final = next;
+  if (allowAutoTab && app.autoTab && final.prioritizeBan) {
+    const tab = desiredTab(hasAnyPick(final), true);
+    if (tab && tab !== final.tab) final = { ...final, tab, selected: null };
+  }
+  app.draft = final;
+  syncSounds();
   persistDraft();
   render();
 }
@@ -170,8 +216,30 @@ function renderHeader() {
   $("attribution").textContent =
     meta.attribution ??
     "Data from Rone Arena API (https://arena.rone.dev). Game data © Moonton.";
+  const proAttr = $("pro-attribution");
+  if (proAttr) proAttr.textContent = meta.proData?.attribution ?? PRO_ATTRIBUTION;
+  const proMirror = $("pro-mirror");
+  if (proMirror) proMirror.textContent = PRO_MIRROR_CREDIT;
   $("footer-snapshot").textContent = meta.snapshotDate ? `Snapshot ${meta.snapshotDate}` : "";
+  const soundEnabled = app.draft.soundsEnabled !== false;
+  const soundBtn = $("sound-btn");
+  if (soundBtn) {
+    soundBtn.textContent = `Sounds: ${soundEnabled ? "On" : "Off"}`;
+    soundBtn.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
+    soundBtn.classList.toggle("active", soundEnabled);
+  }
+  syncSounds();
   $("undo-btn").disabled = app.history.length === 0;
+}
+
+function renderTabOrder() {
+  const tabs = document.querySelector(".tabs");
+  if (!tabs) return;
+  const order = app.draft.prioritizeBan ? ["ban", "pick", "strategy"] : ["pick", "ban", "strategy"];
+  for (const name of order) {
+    const button = tabs.querySelector(`[data-tab="${name}"]`);
+    if (button) tabs.appendChild(button);
+  }
 }
 
 function renderControls() {
@@ -188,6 +256,10 @@ function renderControls() {
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", active ? "true" : "false");
   }
+  for (const input of document.querySelectorAll("input[data-pref]")) {
+    input.checked = Boolean(app.draft[input.dataset.pref]);
+  }
+  renderTabOrder();
 }
 
 function laneBadge(lane) {
@@ -262,23 +334,28 @@ function renderBans(side) {
   const field = side === "our" ? "ourBans" : "enemyBans";
   const bans = app.draft[field];
   const nodes = [];
+  const duplicates = new Set(duplicateBanIds(app.draft));
   for (const rawId of bans) {
     const id = Number(rawId);
     const hero = app.heroById.get(id);
     const name = hero?.name ?? `Hero ${id}`;
+    const duplicate = duplicates.has(id);
     const wrap = h("span", { class: "ban-chip-wrap" });
     wrap.appendChild(
       h(
         "button",
         {
           type: "button",
-          class: "ban-chip",
+          class: `ban-chip${duplicate ? " duplicate" : ""}`,
           dataset: { action: "ban-chip", side, heroId: String(id) },
           title: name,
-          "aria-label": `View ${name} ban details`,
+          "aria-label": duplicate
+            ? `${name} banned by both teams — wasted ban. View ban details`
+            : `View ${name} ban details`,
         },
         portraitEl(hero ?? { name, portrait: "" }, "small"),
-        h("span", { class: "ban-name", text: name })
+        h("span", { class: "ban-name", text: name }),
+        duplicate ? h("span", { class: "ban-dup-badge", text: "WASTED" }) : null
       )
     );
     wrap.appendChild(
@@ -326,6 +403,18 @@ function renderBoard() {
   renderPicks("enemy");
   renderBans("our");
   renderBans("enemy");
+
+  const duplicateNote = $("duplicate-ban-note");
+  if (duplicateNote) {
+    const names = duplicateBanIds(app.draft).map((id) => heroName(id));
+    if (names.length > 0) {
+      duplicateNote.textContent = `Wasted bans: ${names.join(", ")} (banned by both teams)`;
+      duplicateNote.classList.remove("hidden");
+    } else {
+      duplicateNote.textContent = "";
+      duplicateNote.classList.add("hidden");
+    }
+  }
 }
 
 /* Recommendations and model details */
@@ -350,6 +439,11 @@ function reconcileSelection() {
   if (!app.draft) return;
   const recs = app.recs;
   const current = app.draft.selected;
+  if (recs.mode === "strategy") {
+    const keep = current && app.heroById.has(Number(current.heroId)) ? current : null;
+    app.draft = { ...app.draft, selected: keep };
+    return;
+  }
   let next = null;
   if (current && !recs.error && current.tab === recs.mode) {
     const existing = recs.rows.find((row) =>
@@ -373,6 +467,19 @@ function reconcileSelection() {
 function computeRecommendations() {
   const tab = app.draft.tab;
   try {
+    if (tab === "strategy") {
+      app.recs = {
+        mode: "strategy",
+        rows: [],
+        baseline: null,
+        available: true,
+        reason: null,
+        error: null,
+        strategy: null,
+      };
+      reconcileSelection();
+      return;
+    }
     if (tab === "pick") {
       const result = recommendPicks(app.bundle, app.draft, {
         k: 12,
@@ -525,7 +632,9 @@ function renderRecommendations() {
       ? app.draft.laneFocus === "all"
         ? "Model estimate · worst-case enemy reply"
         : `${laneLabel(app.draft.laneFocus)} focus · model estimate · worst-case enemy reply`
-      : "Model estimate · reduction in the enemy's best pick";
+      : tab === "strategy"
+        ? "Heuristic team read · not a match simulation"
+        : "Model estimate · reduction in the enemy's best pick";
 
   const body = $("rec-body");
   const recs = app.recs;
@@ -534,6 +643,16 @@ function renderRecommendations() {
       h("p", {
         class: "placeholder rec-empty rec-error",
         text: `Could not compute recommendations. ${recs.error}`,
+      })
+    );
+    return;
+  }
+
+  if (tab === "strategy") {
+    body.replaceChildren(
+      h("p", {
+        class: "placeholder rec-empty",
+        text: "Draft strategy comparison is loading once picks are logged.",
       })
     );
     return;
@@ -1083,7 +1202,10 @@ function renderHowBody() {
 /* Modals */
 
 function syncModalClass() {
-  document.body.classList.toggle("modal-open", app.picker.open || app.howOpen);
+  document.body.classList.toggle(
+    "modal-open",
+    app.picker.open || app.howOpen || app.metaOpen
+  );
 }
 
 function pickerContext() {
@@ -1185,6 +1307,39 @@ function closePicker() {
   }
 }
 
+function renderMetaBody() {
+  const body = $("meta-body");
+  if (!body) return;
+  body.replaceChildren(
+    h("p", {
+      class: "placeholder",
+      text: "Meta & pool table is loading once this step is wired.",
+    })
+  );
+}
+
+function openMeta() {
+  app.lastFocus = document.activeElement;
+  app.metaOpen = true;
+  renderMetaBody();
+  $("meta-modal").classList.remove("hidden");
+  syncModalClass();
+  const closeBtn = $("meta-modal").querySelector(".icon-btn");
+  if (closeBtn) closeBtn.focus();
+}
+
+function closeMeta() {
+  if (!app.metaOpen) return;
+  app.metaOpen = false;
+  $("meta-modal").classList.add("hidden");
+  syncModalClass();
+  const target = app.lastFocus;
+  app.lastFocus = null;
+  if (target && typeof target.focus === "function" && document.contains(target)) {
+    target.focus();
+  }
+}
+
 function openHow() {
   app.lastFocus = document.activeElement;
   app.howOpen = true;
@@ -1227,27 +1382,57 @@ function handleClick(event) {
       case "open-how":
         openHow();
         break;
+      case "open-meta":
+        openMeta();
+        break;
+      case "toggle-sounds": {
+        const nextEnabled = !(app.draft.soundsEnabled !== false);
+        const next = setPreference(app.draft, "soundsEnabled", nextEnabled);
+        commit(next, { pushHistory: false, allowAutoTab: false });
+        if (nextEnabled) app.sounds?.play("pick");
+        break;
+      }
       case "close-modal":
         if (target.dataset.modal === "picker") closePicker();
         else if (target.dataset.modal === "how") closeHow();
+        else if (target.dataset.modal === "meta") closeMeta();
         break;
       case "undo": {
         if (app.history.length === 0) break;
-        app.draft = app.history.pop();
+        const snapshot = app.history.pop();
+        let next = restoreBoard(app.draft, snapshot);
+        if (app.autoTab && next.prioritizeBan) {
+          const tab = desiredTab(hasAnyPick(next), true);
+          if (tab) next = { ...next, tab };
+        }
+        app.draft = next;
+        syncSounds();
         persistDraft();
         render();
+        app.sounds?.play("undo");
         break;
       }
       case "reset": {
-        const next = resetBoard(app.draft, app.bundle);
-        commit(next, { pushHistory: true });
+        const before = app.draft;
+        const cue = soundForAction(before, "reset");
+        const next = resetBoard(before, app.bundle);
+        app.autoTab = true;
+        commit(next, { pushHistory: true, allowAutoTab: true });
+        if (cue) app.sounds?.play(cue);
         break;
       }
       case "set-side":
-        commit(setOurSide(app.draft, target.dataset.side), { pushHistory: false });
+        commit(setOurSide(app.draft, target.dataset.side), {
+          pushHistory: false,
+          allowAutoTab: false,
+        });
         break;
       case "set-tab":
-        commit(setTab(app.draft, target.dataset.tab), { pushHistory: false });
+        app.autoTab = false;
+        commit(setTab(app.draft, target.dataset.tab), {
+          pushHistory: false,
+          allowAutoTab: false,
+        });
         break;
       case "pick-slot": {
         const side = target.dataset.side;
@@ -1268,7 +1453,10 @@ function handleClick(event) {
         break;
       }
       case "remove-pick":
-        commit(removePick(app.draft, target.dataset.side, target.dataset.lane));
+        commit(removePick(app.draft, target.dataset.side, target.dataset.lane), {
+          pushHistory: true,
+          allowAutoTab: true,
+        });
         break;
       case "add-ban":
         openPicker("ban", target.dataset.side, null);
@@ -1283,7 +1471,10 @@ function handleClick(event) {
         renderDetail();
         break;
       case "remove-ban":
-        commit(removeBan(app.draft, target.dataset.side, Number(target.dataset.heroId)));
+        commit(removeBan(app.draft, target.dataset.side, Number(target.dataset.heroId)), {
+          pushHistory: true,
+          allowAutoTab: true,
+        });
         break;
       case "rec-row": {
         if (!app.recs.mode) break;
@@ -1306,15 +1497,22 @@ function handleClick(event) {
         if (!app.picker.open) break;
         const heroId = Number(target.dataset.heroId);
         const { purpose, side, lane } = app.picker;
+        const before = app.draft;
         const next =
           purpose === "ban"
-            ? addBan(app.draft, app.bundle, side, heroId)
-            : addPick(app.draft, app.bundle, side, heroId, lane);
+            ? addBan(before, app.bundle, side, heroId)
+            : addPick(before, app.bundle, side, heroId, lane);
+        const cue = soundForAction(before, purpose === "ban" ? "addBan" : "addPick", {
+          side,
+          heroId,
+          lane,
+        });
         app.picker = { ...app.picker, open: false, search: "" };
         app.lastFocus = null;
         $("picker-modal").classList.add("hidden");
         syncModalClass();
-        commit(next, { pushHistory: true });
+        commit(next, { pushHistory: true, allowAutoTab: true });
+        if (cue) app.sounds?.play(cue);
         break;
       }
       default:
@@ -1327,9 +1525,34 @@ function handleClick(event) {
 
 function handleChange(event) {
   if (!app.draft) return;
-  if (event.target && event.target.id === "lane-focus") {
+  const target = event.target;
+  if (target && target.id === "lane-focus") {
     try {
-      commit(setLaneFocus(app.draft, event.target.value), { pushHistory: false });
+      commit(setLaneFocus(app.draft, target.value), {
+        pushHistory: false,
+        allowAutoTab: false,
+      });
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : String(error));
+      renderControls();
+    }
+    return;
+  }
+  if (target && target.dataset && target.dataset.pref) {
+    const key = target.dataset.pref;
+    const value = Boolean(target.checked);
+    try {
+      let next = setPreference(app.draft, key, value);
+      if (key === "prioritizeBan") {
+        if (value) {
+          app.autoTab = true;
+          const tab = desiredTab(hasAnyPick(next), true);
+          if (tab) next = setTab(next, tab);
+        } else {
+          app.autoTab = false;
+        }
+      }
+      commit(next, { pushHistory: false, allowAutoTab: false });
     } catch (error) {
       showToast(error instanceof Error ? error.message : String(error));
       renderControls();
@@ -1347,6 +1570,7 @@ function handleInput(event) {
 function handleKeydown(event) {
   if (event.key !== "Escape") return;
   if (app.picker.open) closePicker();
+  else if (app.metaOpen) closeMeta();
   else if (app.howOpen) closeHow();
 }
 
@@ -1370,8 +1594,11 @@ async function init() {
     }
     app.bundle = bundle;
     app.heroById = new Map(bundle.heroes.map((hero) => [Number(hero.id), hero]));
-    app.draft = loadDraft();
+    const loaded = loadDraft();
+    app.draft = loaded.draft;
+    app.autoTab = !loaded.restored;
     app.history = [];
+    app.sounds = createSoundPlayer({ enabled: app.draft.soundsEnabled !== false });
     $("fatal").classList.add("hidden");
     $("main").hidden = false;
     render();
