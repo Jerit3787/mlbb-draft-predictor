@@ -9,6 +9,8 @@ import {
   topEnemyReplies,
   recommendPicks,
   recommendBans,
+  threatPoolScore,
+  BAN_THREAT_MAX_M,
 } from "../js/engine.js";
 
 const close = (actual, expected, eps = 1e-12, msg = "") =>
@@ -180,7 +182,17 @@ test("pick rows exclude unavailable heroes and filled lanes", () => {
   }
   assert.deepEqual(
     Object.keys(rows[0]).sort(),
-    ["breakdown", "heroId", "lane", "preReplyProbability", "probability", "swingPp", "worstReply"]
+    [
+      "breakdown",
+      "counterAware",
+      "counterDropPp",
+      "heroId",
+      "lane",
+      "preReplyProbability",
+      "probability",
+      "swingPp",
+      "worstReply",
+    ]
   );
 });
 
@@ -306,10 +318,10 @@ test("pick recommendations are pure and deterministic", () => {
   assert.deepEqual(first, second);
 });
 
-test("ban rows rank the reductions in the enemy's best pick", () => {
+test("ban rows rank threat-pool reductions and collapse to exact max_1 at 1 open slot", () => {
   const bundle = makeBundle({ heroCount: 20 });
   const state = makeState(bundle);
-  const k = 1000; // covers every enemy action and every recomputed shortlist
+  const k = 1000;
   const result = recommendBans(bundle, state, { k });
   assert.equal(result.available, true);
   assert.ok(result.rows.length > 0);
@@ -318,24 +330,32 @@ test("ban rows rank the reductions in the enemy's best pick", () => {
   close(result.baseline.ourProbability, noBan.ourProbability, 1e-12);
   assert.deepEqual(result.baseline.enemyBestReply, noBan.reply);
 
+  const openEnemyLanes = bundle.lanes.filter((l) => state.enemyPicks[l] === null).length;
+  const mCap = openEnemyLanes === 1 ? 1 : Math.min(BAN_THREAT_MAX_M, openEnemyLanes * 2);
+  const seen = new Set();
+  const basePool = [];
+  for (const r of topEnemyReplies(bundle, state, k)) {
+    if (seen.has(r.heroId)) continue;
+    seen.add(r.heroId);
+    basePool.push(r);
+  }
+  const mSlots = Math.min(mCap, basePool.length);
+  close(result.baseline.enemyThreat, threatPoolScore(basePool, mSlots), 1e-12);
+
   const blockedBefore = blockedIds(state);
   for (let i = 0; i < result.rows.length; i += 1) {
     const row = result.rows[i];
     assert.ok(!blockedBefore.has(row.heroId));
     assert.equal(row.enemyProbabilityAfter, 1 - row.ourProbabilityAfter);
-    const after = manualEnemyBest(
-      bundle,
-      { ...state, ourBans: [...state.ourBans, row.heroId] },
-      k
-    );
-    close(row.enemyProbabilityAfter, after.enemyProbability, 1e-12, `row ${row.heroId} enemy after`);
+    const filtered = basePool.filter((r) => r.heroId !== row.heroId);
+    const expectedThreatAfter = threatPoolScore(filtered, mSlots);
+    close(row.enemyThreatAfter, expectedThreatAfter, 1e-12);
     close(
       row.banValuePp,
-      (result.baseline.enemyProbability - after.enemyProbability) * 100,
+      Math.max(0, (result.baseline.enemyThreat - expectedThreatAfter) * 100),
       1e-9,
       `row ${row.heroId} ban value`
     );
-    close(row.ourProbabilityAfter, after.ourProbability, 1e-12);
     if (i > 0) {
       const prev = result.rows[i - 1];
       assert.ok(
@@ -344,10 +364,35 @@ test("ban rows rank the reductions in the enemy's best pick", () => {
       );
     }
   }
-  assert.ok(result.rows[0].enemyProbabilityAfter <= result.baseline.enemyProbability + 1e-12);
   assert.deepEqual(
     Object.keys(result.rows[0]).sort(),
-    ["banValuePp", "breakdown", "enemyBestReply", "enemyProbabilityAfter", "heroId", "ourProbabilityAfter"]
+    [
+      "banValuePp",
+      "breakdown",
+      "enemyBestReply",
+      "enemyProbabilityAfter",
+      "enemyThreatAfter",
+      "heroId",
+      "ourProbabilityAfter",
+    ]
+  );
+
+  // When only 1 enemy slot remains, threat-pool denial equals exact max_1 drop.
+  const fourFilled = emptyPicks(bundle.lanes);
+  const used = new Set();
+  for (const lane of ["roam", "jungle", "mid", "gold"]) {
+    const id = findHeroForLane(bundle, lane, used);
+    fourFilled[lane] = id;
+    used.add(id);
+  }
+  const oneSlotState = makeState(bundle, { enemyPicks: fourFilled });
+  const oneSlotBans = recommendBans(bundle, oneSlotState, { k: 100 });
+  close(oneSlotBans.baseline.enemyThreat, oneSlotBans.baseline.enemyProbability, 1e-12);
+  const topRow = oneSlotBans.rows[0];
+  close(
+    topRow.banValuePp,
+    (oneSlotBans.baseline.enemyProbability - topRow.enemyThreatAfter) * 100,
+    1e-9
   );
 });
 
@@ -424,7 +469,7 @@ test("ban leaving the enemy unable to fill a lane reports full denial instead of
   assert.equal(row.ourProbabilityAfter, 1);
   assert.equal(row.enemyProbabilityAfter, 0);
   assert.equal(row.enemyBestReply, null);
-  close(row.banValuePp, result.baseline.enemyProbability * 100, 1e-9);
+  close(row.banValuePp, result.baseline.enemyThreat * 100, 1e-9);
   assert.deepEqual(
     Object.keys(row.breakdown).sort(),
     ["ally", "composition", "counter", "hero", "meta"]
@@ -564,4 +609,72 @@ test("real exported bundle reacts to Mythic counters under ranked lens (Diggie v
     diggieVsAtlas.probability > diggieEmpty.probability,
     `Expected Diggie win probability to rise vs Atlas (${diggieVsAtlas.probability} vs ${diggieEmpty.probability})`
   );
+});
+
+test("real exported bundle: lens/counter shortlist catches Claude (pro) and Diggie vs Atlas (ranked), and empty-board bans are positive & monotonic", (t) => {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const bundlePath = path.resolve(here, "..", "data", "draft-data.json");
+  if (!fs.existsSync(bundlePath)) {
+    t.skip("exported bundle not present");
+    return;
+  }
+  const bundle = JSON.parse(fs.readFileSync(bundlePath, "utf8"));
+  const byName = new Map(bundle.heroes.map((h) => [h.name, h]));
+  const claude = byName.get("Claude");
+  const atlas = byName.get("Atlas");
+  const diggie = byName.get("Diggie");
+  if (!claude || !atlas || !diggie) {
+    t.skip("expected heroes missing");
+    return;
+  }
+
+  const emptyBoard = {
+    ourPicks: emptyPicks(),
+    enemyPicks: emptyPicks(),
+    ourBans: [],
+    enemyBans: [],
+  };
+  // 1. Pro lens empty board top enemy reply finds Claude at k=12 (not Melissa).
+  const proReplies = topEnemyReplies(bundle, emptyBoard, 12, { lens: "pro" });
+  assert.equal(proReplies[0].heroId, claude.id, "Pro topEnemyReplies(k=12) should find Claude #1");
+
+  // 2. Ranked lens when we pick Atlas and enemy has Roam open: Diggie (#16 static Roam)
+  // must enter topEnemyReplies(k=12) via direct counter shortlist.
+  const enemyNonRoam = emptyPicks();
+  const usedIds = new Set([atlas.id, diggie.id]);
+  for (const lane of ["jungle", "mid", "gold", "exp"]) {
+    const id = findHeroForLane(bundle, lane, usedIds);
+    enemyNonRoam[lane] = id;
+    usedIds.add(id);
+  }
+  const wePickedAtlas = {
+    ourPicks: { ...emptyPicks(), roam: atlas.id },
+    enemyPicks: enemyNonRoam,
+    ourBans: [],
+    enemyBans: [],
+  };
+  const vsOurAtlasReplies = topEnemyReplies(bundle, wePickedAtlas, 12, { lens: "ranked" });
+  assert.ok(
+    vsOurAtlasReplies.some((r) => r.heroId === diggie.id),
+    "Diggie must be included in counter-aware topEnemyReplies(k=12) when we pick Atlas"
+  );
+
+  // 3. Ranked empty-board recommendBans has strictly positive, monotonic top 5 threats (no negative Valir).
+  const bans = recommendBans(bundle, emptyBoard, { k: 12, lens: "ranked" });
+  assert.equal(bans.available, true);
+  assert.ok(bans.rows.length >= 10);
+  for (let i = 0; i < 5; i += 1) {
+    assert.ok(bans.rows[i].banValuePp > 0, `top ban #${i + 1} should have positive banValuePp`);
+    if (i > 0) assert.ok(bans.rows[i - 1].banValuePp >= bans.rows[i].banValuePp);
+  }
+  for (const row of bans.rows) {
+    assert.ok(row.banValuePp >= -1e-9, `banValuePp should not be negative (${row.heroId}: ${row.banValuePp})`);
+  }
+
+  // 4. counterAware is true under ranked and false under hero_only pro lens.
+  const pickRanked = recommendPicks(bundle, emptyBoard, { k: 12, laneFocus: "roam", lens: "ranked" });
+  const pickPro = recommendPicks(bundle, emptyBoard, { k: 12, laneFocus: "roam", lens: "pro" });
+  assert.equal(pickRanked.rows[0].counterAware, true);
+  assert.ok(typeof pickRanked.rows[0].counterDropPp === "number" && pickRanked.rows[0].counterDropPp >= 0);
+  assert.equal(pickPro.rows[0].counterAware, false);
 });

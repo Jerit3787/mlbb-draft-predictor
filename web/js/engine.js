@@ -8,6 +8,10 @@ import { evaluateBoard, evaluateIndicesFast, getCompiledModel } from "./model.js
 export const LANES = ["roam", "jungle", "mid", "gold", "exp"];
 export const META_PICK_SHRINK = 0.002;
 export const LANE_FIT_CLAMP = 0.03;
+export const BAN_THREAT_DECAY = 0.65;
+export const BAN_THREAT_MAX_M = 10;
+const COUNTER_BONUS_CAP = 6;
+const SYNERGY_BONUS_CAP = 4;
 
 const contextCache = new WeakMap();
 
@@ -73,6 +77,31 @@ function compileBundle(bundle) {
     laneScoreLists.push(Float64Array.from(list.map((h) => h.staticScores.get(lane))));
   }
 
+  const lensHeroesByLane = new Map();
+  if (model.lenses && typeof model.lenses === "object") {
+    for (const [lensKey, rawLens] of Object.entries(model.lenses)) {
+      if (lensKey === "ranked") {
+        lensHeroesByLane.set(lensKey, heroesByLane);
+        continue;
+      }
+      const hw = rawLens?.heroWeights;
+      if (!Array.isArray(hw)) {
+        lensHeroesByLane.set(lensKey, heroesByLane);
+        continue;
+      }
+      const byLane = new Map();
+      for (const lane of lanes) {
+        const sorted = [...heroesByLane.get(lane)].sort((a, b) => {
+          const wa = a.modelIdx >= 0 ? Number(hw[a.modelIdx] ?? 0) : 0;
+          const wb = b.modelIdx >= 0 ? Number(hw[b.modelIdx] ?? 0) : 0;
+          return wb - wa || b.staticScores.get(lane) - a.staticScores.get(lane) || a.id - b.id;
+        });
+        byLane.set(lane, sorted);
+      }
+      lensHeroesByLane.set(lensKey, byLane);
+    }
+  }
+
   const heroCount = heroIds.length;
   const ctx = {
     bundle,
@@ -83,6 +112,7 @@ function compileBundle(bundle) {
     heroes: compiledHeroes,
     heroById,
     heroesByLane,
+    lensHeroesByLane,
     laneHeroLists,
     laneScoreLists,
     // Reusable scratch buffers for zero-allocation neutralCompleteIndices (single-threaded JS).
@@ -355,6 +385,66 @@ function leafTerms(bundle, ourPicks, enemyPicks, bans, lens = null) {
   return averaged;
 }
 
+function laneCandidatesFor(ctx, lane, activeLens, blocked, perLaneCap, compiled, lensParams, ourLockedIdx, enemyLockedIdx) {
+  const effectiveLens = activeLens ?? ctx.bundle.model?.defaultLens ?? null;
+  const byLane = (effectiveLens && ctx.lensHeroesByLane.get(effectiveLens)) || ctx.heroesByLane;
+  const baseList = byLane.get(lane) ?? [];
+
+  const chosen = [];
+  const chosenIds = new Set();
+  for (let i = 0; i < baseList.length && chosen.length < perLaneCap; i += 1) {
+    const hero = baseList[i];
+    if (blocked.has(hero.id)) continue;
+    chosen.push(hero);
+    chosenIds.add(hero.id);
+  }
+
+  const H = compiled.heroCount;
+  if (ourLockedIdx.length > 0 && Math.abs(lensParams.counterScaleW) > 1e-12 && H > 0) {
+    const cf = compiled.counterFlat;
+    const extras = [];
+    for (let i = 0; i < baseList.length; i += 1) {
+      const hero = baseList[i];
+      if (blocked.has(hero.id) || chosenIds.has(hero.id) || hero.modelIdx < 0) continue;
+      const rowOff = hero.modelIdx * H;
+      let score = 0;
+      for (let j = 0; j < ourLockedIdx.length; j += 1) score += cf[rowOff + ourLockedIdx[j]];
+      if (score > 0) extras.push({ hero, score });
+    }
+    if (extras.length > 0) {
+      extras.sort((a, b) => b.score - a.score || a.hero.id - b.hero.id);
+      const cap = Math.min(COUNTER_BONUS_CAP, extras.length);
+      for (let i = 0; i < cap; i += 1) {
+        chosen.push(extras[i].hero);
+        chosenIds.add(extras[i].hero.id);
+      }
+    }
+  }
+
+  if (enemyLockedIdx.length > 0 && Math.abs(lensParams.allyScaleW) > 1e-12 && H > 0) {
+    const af = compiled.allyFlat;
+    const extras = [];
+    for (let i = 0; i < baseList.length; i += 1) {
+      const hero = baseList[i];
+      if (blocked.has(hero.id) || chosenIds.has(hero.id) || hero.modelIdx < 0) continue;
+      const rowOff = hero.modelIdx * H;
+      let score = 0;
+      for (let j = 0; j < enemyLockedIdx.length; j += 1) score += af[rowOff + enemyLockedIdx[j]];
+      if (score > 0) extras.push({ hero, score });
+    }
+    if (extras.length > 0) {
+      extras.sort((a, b) => b.score - a.score || a.hero.id - b.hero.id);
+      const cap = Math.min(SYNERGY_BONUS_CAP, extras.length);
+      for (let i = 0; i < cap; i += 1) {
+        chosen.push(extras[i].hero);
+        chosenIds.add(extras[i].hero.id);
+      }
+    }
+  }
+
+  return chosen;
+}
+
 /**
  * Legal opponent pick actions ranked by their quick win probability after neutral
  * completion (1 - valueForUs(after the pick)). Ties: hero ID ascending, then lane order.
@@ -370,27 +460,42 @@ export function topEnemyReplies(bundle, state, k = 12, { lens = null } = {}) {
   const limit = Math.max(0, Math.floor(Number(k)));
   if (limit === 0) return [];
 
-  // Only the top static heroes per open lane are scored for the shortlist. The cap is
-  // at least `limit` so a sufficiently large k still sees every legal action; with the
-  // default k=12 this keeps the opponent lookahead bounded (<= 12 heroes per open lane,
-  // then the best k replies kept).
+  const compiled = getCompiledModel(bundle);
+  const lensParams = compiled.getLensParams(activeLens);
+  const ourLockedIdx = [];
+  const enemyLockedIdx = [];
+  for (const lane of lanes) {
+    if (our[lane] !== null) {
+      const idx = ctx.modelIndex.get(our[lane]);
+      if (idx !== undefined) ourLockedIdx.push(idx);
+    }
+    if (enemy[lane] !== null) {
+      const idx = ctx.modelIndex.get(enemy[lane]);
+      if (idx !== undefined) enemyLockedIdx.push(idx);
+    }
+  }
+
   const perLaneCap = Math.max(limit, 12);
   const actions = [];
   for (const lane of lanes) {
     if (enemy[lane] !== null) continue;
-    let taken = 0;
-    for (const hero of ctx.heroesByLane.get(lane) ?? []) {
-      if (blocked.has(hero.id)) continue;
-      if (taken >= perLaneCap) break;
-      taken += 1;
+    const candidates = laneCandidatesFor(
+      ctx,
+      lane,
+      activeLens,
+      blocked,
+      perLaneCap,
+      compiled,
+      lensParams,
+      ourLockedIdx,
+      enemyLockedIdx
+    );
+    for (const hero of candidates) {
       const enemyAfter = { ...enemy, [lane]: hero.id };
       let quickScore;
       try {
         quickScore = 1 - valueForUs(bundle, our, enemyAfter, bans, { lens: activeLens });
       } catch (error) {
-        // In a degenerate hero pool an action can make the remaining draft
-        // unfillable; such an action is not a legal reply (e.g. banning the last
-        // hero eligible for an open enemy lane).
         if (isCompletionError(error)) continue;
         throw error;
       }
@@ -431,6 +536,8 @@ export function recommendPicks(bundle, state, { k = 12, laneFocus = "all", lens 
   const bans = banListOf(state);
   const blocked = blockedSetOf(our, enemy, lanes, bans);
   const activeLens = lens ?? state?.modelLens ?? null;
+  const compiled = getCompiledModel(bundle);
+  const counterAware = Math.abs(compiled.getLensParams(activeLens).counterScaleW) > 1e-12;
   const baseline = valueForUs(bundle, our, enemy, bans, { lens: activeLens });
 
   if (laneFocus !== "all" && !ctx.laneIndex.has(laneFocus)) {
@@ -474,6 +581,8 @@ export function recommendPicks(bundle, state, { k = 12, laneFocus = "all", lens 
           probability,
           preReplyProbability,
           swingPp: (probability - baseline) * 100,
+          counterDropPp: worstReply ? Math.max(0, (preReplyProbability - probability) * 100) : 0,
+          counterAware,
           worstReply,
           breakdown: leafTerms(bundle, ourAfter, leafEnemy, bans, activeLens),
         };
@@ -500,30 +609,42 @@ export function recommendPicks(bundle, state, { k = 12, laneFocus = "all", lens 
   return { baseline, rows };
 }
 
-function enemyBestFor(ctx, bundle, our, enemy, ourBans, enemyBans, bans, k, lens = null) {
-  const replies = topEnemyReplies(
-    bundle,
-    { ourPicks: our, enemyPicks: enemy, ourBans, enemyBans },
-    k,
-    { lens }
-  );
-  if (replies.length === 0) return null;
-  const top = replies[0];
-  const ourProbability = 1 - top.quickScore;
-  const enemyProbability = 1 - ourProbability;
-  const enemyAfter = { ...enemy, [top.lane]: top.heroId };
-  return {
-    ourProbability,
-    enemyProbability,
-    enemyReply: { heroId: top.heroId, lane: top.lane },
-    breakdown: leafTerms(bundle, our, enemyAfter, bans, lens),
-  };
+/**
+ * Geometric-decay weighted threat score over up to `mSlots` distinct-hero replies.
+ * Fixing `mSlots` from the baseline pool guarantees banning a top threat strictly
+ * lowers the threat score even in tiny pools.
+ */
+export function threatPoolScore(distinctReplies, mSlots) {
+  const m = Math.max(1, Math.floor(Number(mSlots) || 1));
+  let num = 0;
+  let denom = 0;
+  let weight = 1;
+  for (let r = 0; r < m; r += 1) {
+    if (r < distinctReplies.length) {
+      num += weight * distinctReplies[r].quickScore;
+    }
+    denom += weight;
+    weight *= BAN_THREAT_DECAY;
+  }
+  return denom > 0 ? num / denom : 0;
+}
+
+function dedupeRepliesByHero(replies) {
+  const seen = new Set();
+  const distinct = [];
+  for (const reply of replies) {
+    if (seen.has(reply.heroId)) continue;
+    seen.add(reply.heroId);
+    distinct.push(reply);
+  }
+  return distinct;
 }
 
 /**
  * Ban recommendations for our side while we still have an open ban slot.
- * Each candidate ban is valued by how much it reduces the opponent's best achievable
- * pick value (their best reply over the top-k shortlist, then neutral completion).
+ * Scores each candidate ban by how much it lowers the enemy's top-M threat-pool
+ * score (collapsing to exact max_1 when 1 enemy slot remains), while preserving
+ * full denial detection when banning a hero leaves an enemy lane unfillable.
  */
 export function recommendBans(bundle, state, { k = 12, lens = null } = {}) {
   const ctx = compileBundle(bundle);
@@ -537,62 +658,122 @@ export function recommendBans(bundle, state, { k = 12, lens = null } = {}) {
   if (ourBans.length >= 5) {
     return { available: false, reason: "Your five ban slots are full.", rows: [] };
   }
-  if (lanes.every((lane) => enemy[lane] !== null)) {
+  const openEnemyLanes = lanes.filter((lane) => enemy[lane] === null);
+  if (openEnemyLanes.length === 0) {
     return { available: false, reason: "Enemy team is full — nothing left to deny.", rows: [] };
   }
 
   const baseBans = [...ourBans, ...enemyBans];
   const blocked = blockedSetOf(our, enemy, lanes, baseBans);
-  const noBan = enemyBestFor(ctx, bundle, our, enemy, ourBans, enemyBans, baseBans, k, activeLens);
-  if (noBan === null) {
+  const mCap =
+    openEnemyLanes.length === 1 ? 1 : Math.min(BAN_THREAT_MAX_M, openEnemyLanes.length * 2);
+  const poolLimit = Math.max(Number(k) || 12, mCap * 3 + 4, 30);
+  const baseReplies = topEnemyReplies(
+    bundle,
+    { ourPicks: our, enemyPicks: enemy, ourBans, enemyBans },
+    poolLimit,
+    { lens: activeLens }
+  );
+  const baselinePool = dedupeRepliesByHero(baseReplies);
+  if (baselinePool.length === 0) {
     return { available: false, reason: "No legal enemy pick is available to deny.", rows: [] };
   }
 
+  const mSlots = Math.min(mCap, baselinePool.length);
+  const noBanThreat = threatPoolScore(baselinePool, mSlots);
+  const top0 = baselinePool[0];
+  const noBanOurProb = 1 - top0.quickScore;
+  const noBanEnemyProb = 1 - noBanOurProb;
+  const noBanBreakdown = leafTerms(
+    bundle,
+    our,
+    { ...enemy, [top0.lane]: top0.heroId },
+    baseBans,
+    activeLens
+  );
+
   const baseline = {
-    ourProbability: noBan.ourProbability,
-    enemyBestReply: noBan.enemyReply,
-    enemyProbability: noBan.enemyProbability,
+    ourProbability: noBanOurProb,
+    enemyBestReply: { heroId: top0.heroId, lane: top0.lane },
+    enemyProbability: noBanEnemyProb,
+    enemyThreat: noBanThreat,
   };
+
+  // Heroes belonging to any scarce open enemy lane (count <= openEnemyLanes.length + 1)
+  // are verified for exact unfillable-lane denial when banned.
+  const scarceLaneHeroes = new Set();
+  for (const lane of openEnemyLanes) {
+    const avail = (ctx.heroesByLane.get(lane) ?? []).filter((h) => !blocked.has(h.id));
+    if (avail.length <= openEnemyLanes.length + 1) {
+      for (const h of avail) scarceLaneHeroes.add(h.id);
+    }
+  }
 
   const rows = [];
   for (const hero of ctx.heroes) {
     if (blocked.has(hero.id)) continue;
-    const nextOurBans = [...ourBans, hero.id];
     const nextBans = [...baseBans, hero.id];
-    const after = enemyBestFor(
-      ctx,
-      bundle,
-      our,
-      enemy,
-      nextOurBans,
-      enemyBans,
-      nextBans,
-      k,
-      activeLens
-    );
+    const filteredPool = baselinePool.filter((r) => r.heroId !== hero.id);
 
-    if (after === null) {
+    let unfillable = filteredPool.length === 0;
+    if (!unfillable && scarceLaneHeroes.has(hero.id)) {
+      const check = topEnemyReplies(
+        bundle,
+        { ourPicks: our, enemyPicks: enemy, ourBans: [...ourBans, hero.id], enemyBans },
+        1,
+        { lens: activeLens }
+      );
+      if (check.length === 0) unfillable = true;
+    }
+
+    if (unfillable) {
       rows.push({
         heroId: hero.id,
-        banValuePp: noBan.enemyProbability * 100,
+        banValuePp: noBanThreat * 100,
         ourProbabilityAfter: 1,
         enemyProbabilityAfter: 0,
+        enemyThreatAfter: 0,
         enemyBestReply: null,
-        // The post-ban board cannot be completed (no legal reply exists), so reuse the
-        // pre-ban leaf breakdown rather than attempting an impossible completion.
-        breakdown: noBan.breakdown,
+        breakdown: noBanBreakdown,
       });
       continue;
     }
 
+    const afterThreat = threatPoolScore(filteredPool, mSlots);
+    const nextTop = filteredPool[0];
+    const enemyAfterTop = { ...enemy, [nextTop.lane]: nextTop.heroId };
+    let ourProbAfter;
+    try {
+      ourProbAfter = valueForUs(bundle, our, enemyAfterTop, nextBans, { lens: activeLens });
+    } catch (error) {
+      if (isCompletionError(error)) {
+        rows.push({
+          heroId: hero.id,
+          banValuePp: noBanThreat * 100,
+          ourProbabilityAfter: 1,
+          enemyProbabilityAfter: 0,
+          enemyThreatAfter: 0,
+          enemyBestReply: null,
+          breakdown: noBanBreakdown,
+        });
+        continue;
+      }
+      throw error;
+    }
+
+    const breakdown =
+      nextTop.heroId === top0.heroId
+        ? noBanBreakdown
+        : leafTerms(bundle, our, enemyAfterTop, nextBans, activeLens);
+
     rows.push({
       heroId: hero.id,
-      banValuePp: (noBan.enemyProbability - after.enemyProbability) * 100,
-      ourProbabilityAfter: after.ourProbability,
-      // Recompute from ourProbabilityAfter so the pair sums to exactly 1 in floating point.
-      enemyProbabilityAfter: 1 - after.ourProbability,
-      enemyBestReply: after.enemyReply,
-      breakdown: after.breakdown,
+      banValuePp: Math.max(0, (noBanThreat - afterThreat) * 100),
+      ourProbabilityAfter: ourProbAfter,
+      enemyProbabilityAfter: 1 - ourProbAfter,
+      enemyThreatAfter: afterThreat,
+      enemyBestReply: { heroId: nextTop.heroId, lane: nextTop.lane },
+      breakdown,
     });
   }
 
