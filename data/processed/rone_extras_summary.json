@@ -1,7 +1,10 @@
 {
-  "builtAt": "2026-12-15T10:24:31Z",
+  "builtAt": "2026-12-15T16:18:03Z",
   "counts": {
     "esportsLeagues": 4,
+    "esportsMatchDetails": 200,
+    "esportsPlayerDetails": 96,
+    "esportsTeamDetails": 35,
     "globalEndpoints": 35,
     "heroes": 133
   },
@@ -11,39 +14,55 @@
         "playoffs": true,
         "schedule": true,
         "standings": true,
+        "statistics_hero_pools": true,
         "statistics_heroes": true,
+        "statistics_mvp": true,
+        "statistics_player_pools": true,
         "statistics_players": true,
         "statistics_teams": true,
         "teams": true
       },
       "matchDetails": 80,
-      "teamDetails": 9
+      "playerDetails": 0,
+      "playerDetailsSupported": false,
+      "teamDetails": 9,
+      "unresolvedMatchIds": 0
     },
     "kh": {
       "cachedEndpoints": {
-        "playoffs": false,
-        "schedule": false,
-        "standings": false,
-        "statistics_heroes": false,
-        "statistics_players": false,
-        "statistics_teams": false,
-        "teams": false
+        "playoffs": true,
+        "schedule": true,
+        "standings": true,
+        "statistics_hero_pools": true,
+        "statistics_heroes": true,
+        "statistics_mvp": true,
+        "statistics_player_pools": true,
+        "statistics_players": true,
+        "statistics_teams": true,
+        "teams": true
       },
       "matchDetails": 0,
-      "teamDetails": 0
+      "playerDetails": 96,
+      "playerDetailsSupported": true,
+      "teamDetails": 10,
+      "unresolvedMatchIds": 45
     },
     "my": {
       "cachedEndpoints": {
-        "playoffs": false,
-        "schedule": false,
-        "standings": false,
-        "statistics_heroes": false,
-        "statistics_players": false,
-        "statistics_teams": false,
-        "teams": false
+        "playoffs": true,
+        "schedule": true,
+        "standings": true,
+        "statistics_heroes": true,
+        "statistics_players": true,
+        "statistics_savage_maniac": true,
+        "statistics_teams": true,
+        "teams": true
       },
-      "matchDetails": 0,
-      "teamDetails": 0
+      "matchDetails": 56,
+      "playerDetails": 0,
+      "playerDetailsSupported": false,
+      "teamDetails": 8,
+      "unresolvedMatchIds": 8
     },
     "ph": {
       "cachedEndpoints": {
@@ -55,8 +74,11 @@
         "statistics_teams": true,
         "teams": true
       },
-      "matchDetails": 52,
-      "teamDetails": 0
+      "matchDetails": 64,
+      "playerDetails": 0,
+      "playerDetailsSupported": false,
+      "teamDetails": 8,
+      "unresolvedMatchIds": 0
     }
   },
   "global": {

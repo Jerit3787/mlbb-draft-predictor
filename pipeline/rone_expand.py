@@ -6,6 +6,7 @@ Everything is cached under data/raw/ and compact summaries are written to data/p
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 from pathlib import Path
@@ -70,6 +71,7 @@ ESPORTS_OPTIONAL = {
     "id": [
         ("/esports/id/statistics/hero-pools", None, "statistics_hero_pools"),
         ("/esports/id/statistics/player-pools", None, "statistics_player_pools"),
+        ("/esports/id/statistics/mvp", None, "statistics_mvp"),
     ],
     "ph": [],
     "my": [("/esports/my/statistics/savage-maniac", None, "statistics_savage_maniac")],
@@ -79,6 +81,8 @@ ESPORTS_OPTIONAL = {
         ("/esports/kh/statistics/mvp", None, "statistics_mvp"),
     ],
 }
+ESPORTS_LEAGUES = ("id", "ph", "my", "kh")
+ESPORTS_PLAYER_DETAIL_LEAGUES = {"kh"}
 
 
 def _walk_ids(value: Any, keys: set[str], found: set[str]) -> None:
@@ -122,12 +126,32 @@ def _default_client(raw_dir: Path) -> RoneClient:
     )
 
 
-def _cached_getter(raw_dir: Path, client, force: bool, counts: dict, errors: list):
+def _cached_getter(
+    raw_dir: Path,
+    client,
+    force: bool,
+    counts: dict,
+    errors: list,
+    *,
+    max_fetches: int | None = None,
+    deferred: list | None = None,
+    progress=None,
+):
     """A cache-first ``get(path, params, cache_name)`` that never raises."""
 
     def get(path, params, cache_name):
         counts["planned"] += 1
         existed = raw_exists(raw_dir, cache_name)
+        if (
+            not existed
+            and not force
+            and max_fetches is not None
+            and counts["fetched"] >= max_fetches
+        ):
+            counts["deferred"] = counts.get("deferred", 0) + 1
+            if deferred is not None:
+                deferred.append({"path": path, "cacheName": cache_name})
+            return None
         try:
             body = client.get_json(path, params=params, cache_name=cache_name, force=force)
         except Exception as exc:  # noqa: BLE001 - one unavailable endpoint must not stop the catalog
@@ -146,6 +170,8 @@ def _cached_getter(raw_dir: Path, client, force: bool, counts: dict, errors: lis
             counts["cached"] += 1
         else:
             counts["fetched"] += 1
+            if progress is not None:
+                progress(cache_name, counts)
         return body
 
     return get
@@ -195,69 +221,131 @@ def fetch_item_sources(raw_dir=config.DATA_RAW, client=None, force=False) -> dic
     return {"fetched": counts["fetched"], "cached": counts["cached"], "requests": counts["requests"], "failed": counts["failed"]}
 
 
-def fetch_expanded(raw_dir=config.DATA_RAW, client=None, force=False):
+def fetch_expanded(
+    raw_dir=config.DATA_RAW,
+    client=None,
+    force=False,
+    *,
+    scope="all",
+    league_filter=None,
+    max_fetches=None,
+    progress=None,
+):
+    if scope not in ("all", "global", "heroes", "esports"):
+        raise ValueError(f"Unknown fetch scope: {scope}")
+    if league_filter is not None and league_filter not in ESPORTS_LEAGUES:
+        raise ValueError(f"Unknown esports league: {league_filter}")
     raw_dir = Path(raw_dir)
     client = client or _default_client(raw_dir)
-    counts = {"planned": 0, "requests": 0, "cached": 0, "fetched": 0, "failed": 0}
+    counts = {"planned": 0, "requests": 0, "cached": 0, "fetched": 0, "failed": 0, "deferred": 0}
     errors = []
-    get = _cached_getter(raw_dir, client, force, counts, errors)
+    deferred = []
+    get = _cached_getter(
+        raw_dir,
+        client,
+        force,
+        counts,
+        errors,
+        max_fetches=max_fetches,
+        deferred=deferred,
+        progress=progress,
+    )
 
-    for path, params, suffix in EXTRA_GLOBAL:
-        get(path, params, f"extra_global_{suffix}")
+    if scope in ("all", "global"):
+        for path, params, suffix in EXTRA_GLOBAL:
+            get(path, params, f"extra_global_{suffix}")
 
-    heroes = json.loads((config.DATA_PROCESSED / "heroes.json").read_text(encoding="utf-8"))
-    for hero in heroes:
-        hero_id = int(hero["id"])
-        code = f"{hero_id:03d}"
-        for template, params, suffix in EXTRA_HERO:
-            get(
-                template.format(id=hero_id),
-                params,
-                f"extra_hero_{code}_{suffix}",
-            )
+    if scope in ("all", "heroes"):
+        heroes = json.loads((config.DATA_PROCESSED / "heroes.json").read_text(encoding="utf-8"))
+        for hero in heroes:
+            hero_id = int(hero["id"])
+            code = f"{hero_id:03d}"
+            for template, params, suffix in EXTRA_HERO:
+                get(
+                    template.format(id=hero_id),
+                    params,
+                    f"extra_hero_{code}_{suffix}",
+                )
 
-    for league in ("id", "ph", "my", "kh"):
-        schedule_body = None
-        playoffs_body = None
-        teams_body = None
-        for template, params, suffix in ESPORTS_BASE:
-            body = get(
-                template.format(league=league),
-                params,
-                f"extra_esports_{league}_{suffix}",
-            )
-            if suffix == "schedule":
-                schedule_body = body
-            elif suffix == "playoffs":
-                playoffs_body = body
-            elif suffix == "teams":
-                teams_body = body
-        for template, params, suffix in ESPORTS_OPTIONAL.get(league, []):
-            get(template, params, f"extra_esports_{league}_{suffix}")
+    if scope in ("all", "esports"):
+        leagues = (league_filter,) if league_filter else ESPORTS_LEAGUES
+        for league in leagues:
+            schedule_body = None
+            playoffs_body = None
+            teams_body = None
+            stats_players_body = None
+            for template, params, suffix in ESPORTS_BASE:
+                body = get(
+                    template.format(league=league),
+                    params,
+                    f"extra_esports_{league}_{suffix}",
+                )
+                if suffix == "schedule":
+                    schedule_body = body
+                elif suffix == "playoffs":
+                    playoffs_body = body
+                elif suffix == "teams":
+                    teams_body = body
+                elif suffix == "statistics_players":
+                    stats_players_body = body
+            for template, params, suffix in ESPORTS_OPTIONAL.get(league, []):
+                body = get(template, params, f"extra_esports_{league}_{suffix}")
+                if league == "kh" and suffix == "statistics_players":
+                    stats_players_body = body
 
-        match_ids: set[str] = set()
-        _played_match_ids(schedule_body, match_ids)
-        _played_match_ids(playoffs_body, match_ids)
-        for match_id in sorted(match_ids):
-            get(
-                f"/esports/{league}/matches/{match_id}",
-                None,
-                f"extra_esports_{league}_match_{_safe(match_id)}",
-            )
+            match_ids: set[str] = set()
+            _played_match_ids(schedule_body, match_ids)
+            _played_match_ids(playoffs_body, match_ids)
+            match_bodies = []
+            for match_id in sorted(match_ids):
+                body = get(
+                    f"/esports/{league}/matches/{match_id}",
+                    None,
+                    f"extra_esports_{league}_match_{_safe(match_id)}",
+                )
+                if body is not None:
+                    match_bodies.append(body)
 
-        team_ids: set[str] = set()
-        if isinstance(teams_body, dict):
-            for team in teams_body.get("teams") or []:
-                if isinstance(team, dict) and team.get("team_id") not in (None, ""):
-                    team_ids.add(str(team["team_id"]))
-        for team_id in sorted(team_ids):
-            get(
-                f"/esports/{league}/teams/{team_id}",
-                None,
-                f"extra_esports_{league}_team_{_safe(team_id)}",
-            )
+            team_ids: set[str] = set()
+            if isinstance(teams_body, dict):
+                for team in teams_body.get("teams") or []:
+                    if isinstance(team, dict) and team.get("team_id") not in (None, ""):
+                        team_ids.add(str(team["team_id"]))
+            team_bodies = []
+            for team_id in sorted(team_ids):
+                body = get(
+                    f"/esports/{league}/teams/{team_id}",
+                    None,
+                    f"extra_esports_{league}_team_{_safe(team_id)}",
+                )
+                if body is not None:
+                    team_bodies.append(body)
 
-    summary = {"counts": counts, "errors": errors, "rawDir": str(raw_dir)}
+            if league in ESPORTS_PLAYER_DETAIL_LEAGUES:
+                player_ids: set[str] = set()
+                _walk_ids(stats_players_body, {"player_id", "playerId"}, player_ids)
+                for body in team_bodies:
+                    _walk_ids(body, {"player_id", "playerId"}, player_ids)
+                for body in match_bodies:
+                    _walk_ids(body, {"player_id", "playerId"}, player_ids)
+                player_ids.discard("None")
+                for player_id in sorted(player_ids):
+                    get(
+                        f"/esports/{league}/players/{player_id}",
+                        None,
+                        f"extra_esports_{league}_player_{_safe(player_id)}",
+                    )
+
+    summary = {
+        "counts": counts,
+        "errors": errors,
+        "deferred": deferred,
+        "rawDir": str(raw_dir),
+        "scope": scope,
+        "league": league_filter,
+        "maxFetches": max_fetches,
+        "fetchedAt": _now(),
+    }
     target = config.DATA_PROCESSED / "rone_extra_fetch_summary.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -367,17 +455,44 @@ def summarize_expanded(raw_dir=config.DATA_RAW, output_dir=config.DATA_PROCESSED
             globals_summary[suffix] = {"path": path, "params": params, "available": False}
 
     esports_summary = {}
-    for league in ("id", "ph", "my", "kh"):
+    player_details_total = 0
+    team_details_total = 0
+    match_details_total = 0
+    for league in ESPORTS_LEAGUES:
         matches = len(list(raw_dir.glob(f"extra_esports_{league}_match_*.json")))
         teams = len(list(raw_dir.glob(f"extra_esports_{league}_team_*.json")))
+        players = len(list(raw_dir.glob(f"extra_esports_{league}_player_*.json")))
+        match_details_total += matches
+        team_details_total += teams
+        player_details_total += players
         leagues = {}
         for template, params, suffix in ESPORTS_BASE:
             cache = f"extra_esports_{league}_{suffix}"
             leagues[suffix] = raw_exists(raw_dir, cache)
+        for template, params, suffix in ESPORTS_OPTIONAL.get(league, []):
+            cache = f"extra_esports_{league}_{suffix}"
+            leagues[suffix] = raw_exists(raw_dir, cache)
+        unresolved_match_ids = 0
+        for suffix in ("schedule", "playoffs"):
+            cache = f"extra_esports_{league}_{suffix}"
+            if raw_exists(raw_dir, cache):
+                body = load_raw(raw_dir, cache)
+                stack = [body]
+                while stack:
+                    value = stack.pop()
+                    if isinstance(value, dict):
+                        if "match_id" in value and value.get("match_id") in (None, ""):
+                            unresolved_match_ids += 1
+                        stack.extend(v for v in value.values() if isinstance(v, (dict, list)))
+                    elif isinstance(value, list):
+                        stack.extend(v for v in value if isinstance(v, (dict, list)))
         esports_summary[league] = {
             "cachedEndpoints": leagues,
             "matchDetails": matches,
             "teamDetails": teams,
+            "playerDetails": players,
+            "playerDetailsSupported": league in ESPORTS_PLAYER_DETAIL_LEAGUES,
+            "unresolvedMatchIds": unresolved_match_ids,
         }
 
     summary = {
@@ -389,6 +504,9 @@ def summarize_expanded(raw_dir=config.DATA_RAW, output_dir=config.DATA_PROCESSED
             "heroes": len(hero_summaries),
             "globalEndpoints": len(globals_summary),
             "esportsLeagues": len(esports_summary),
+            "esportsMatchDetails": match_details_total,
+            "esportsTeamDetails": team_details_total,
+            "esportsPlayerDetails": player_details_total,
         },
     }
     (output_dir / "rone_extras_summary.json").write_text(
@@ -403,18 +521,50 @@ def _now():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def main() -> None:
-    fetch = fetch_expanded()
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--scope",
+        choices=("all", "global", "heroes", "esports"),
+        default="all",
+        help="Limit the fetch to one endpoint family (cache-first either way).",
+    )
+    parser.add_argument(
+        "--league",
+        choices=ESPORTS_LEAGUES,
+        default=None,
+        help="With --scope esports, fetch only one league.",
+    )
+    parser.add_argument(
+        "--max-fetches",
+        type=int,
+        default=None,
+        help="Stop after this many new HTTP responses; later missing caches are deferred.",
+    )
+    args = parser.parse_args(argv)
+
+    def progress(cache_name, counts):
+        if counts["fetched"] % 10 == 0:
+            print(f"  fetched {counts['fetched']}: {cache_name}", flush=True)
+
+    fetch = fetch_expanded(
+        scope=args.scope,
+        league_filter=args.league,
+        max_fetches=args.max_fetches,
+        progress=progress,
+    )
     summary = summarize_expanded()
     counts = fetch["counts"]
     print(
-        f"Rone expanded data: planned {counts['planned']} endpoints, "
-        f"fetched {counts['fetched']}, cached {counts['cached']}, failed {counts['failed']}; "
+        f"Rone expanded data ({fetch['scope']}"
+        f"{'/' + fetch['league'] if fetch['league'] else ''}): planned {counts['planned']} endpoints, "
+        f"fetched {counts['fetched']}, cached {counts['cached']}, "
+        f"deferred {counts['deferred']}, failed {counts['failed']}; "
         f"summarized {summary['counts']['heroes']} heroes, "
         f"{summary['counts']['esportsLeagues']} esports leagues."
     )
     if fetch["errors"]:
-        for error in fetch["errors"][:10]:
+        for error in fetch["errors"][:20]:
             print(f"  unavailable: {error['path']} ({error['error'][:120]})")
 
 

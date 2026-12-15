@@ -1,0 +1,421 @@
+"""Collect a dated weekly snapshot of live MLBB meta data.
+
+The ranked meta shifts every week, while ``pipeline.rone_expand`` is a
+cache-first backfill that deliberately keeps its original raw responses.  This
+module writes fresh, date-stamped snapshots instead:
+
+* raw API responses are cached per UTC date under ``data/raw/meta_weekly/<date>/``
+* a compact snapshot is committed to ``data/external/rone_weekly_meta/<date>.json``
+* a long-format ``history.csv`` is rewritten from all committed snapshots
+* ``data/processed/rone_weekly_meta_summary.json`` records counts + week-over-week movers
+
+The collector only uses public Rone Arena endpoints and does not touch the
+shipped app bundle or model.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from . import config
+from .fetch import RoneClient
+
+META_RANKS = ("epic", "legend", "mythic", "honor", "glory")
+META_WINDOWS = (1, 3, 7, 15, 30)
+META_SOURCE_URL = "https://arena.rone.dev/api"
+META_LICENSE = "Rone Arena public API; game data (c) Moonton"
+
+SNAPSHOT_DIR_NAME = "rone_weekly_meta"
+HISTORY_FIELDS = (
+    "snapshotDate",
+    "rank",
+    "days",
+    "heroId",
+    "name",
+    "winRate",
+    "pickRate",
+    "banRate",
+)
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _utc_date() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
+def _first_records(body: Any) -> list:
+    if not isinstance(body, dict):
+        return []
+    data = body.get("data")
+    if not isinstance(data, dict):
+        return []
+    records = data.get("records")
+    return records if isinstance(records, list) else []
+
+
+def _compact_rank_rows(body: Any) -> list[dict]:
+    rows = []
+    for record in _first_records(body):
+        if not isinstance(record, dict):
+            continue
+        data = record.get("data")
+        if not isinstance(data, dict):
+            continue
+        hero_id = data.get("main_heroid")
+        if hero_id is None:
+            continue
+        name = ((data.get("main_hero") or {}).get("data") or {}).get("name")
+        rows.append(
+            {
+                "heroId": hero_id,
+                "name": name,
+                "winRate": data.get("main_hero_win_rate"),
+                "pickRate": data.get("main_hero_appearance_rate"),
+                "banRate": data.get("main_hero_ban_rate"),
+            }
+        )
+    return rows
+
+
+def collect_meta_snapshot(
+    *,
+    snapshot_date: str | None = None,
+    raw_root: str | Path | None = None,
+    external_dir: str | Path | None = None,
+    processed_dir: str | Path | None = None,
+    client: Any | None = None,
+    force: bool = False,
+) -> dict:
+    """Fetch (cache-first per day) and write one dated meta snapshot."""
+
+    snapshot_date = snapshot_date or _utc_date()
+    raw_root = Path(raw_root or (config.DATA_RAW / "meta_weekly"))
+    external_dir = Path(external_dir or config.EXTERNAL_DIR)
+    processed_dir = Path(processed_dir or config.DATA_PROCESSED)
+    day_raw = raw_root / snapshot_date
+    client = client or RoneClient(
+        raw_dir=day_raw,
+        min_interval=config.MIN_REQUEST_INTERVAL,
+        max_retries=2,
+        timeout=15.0,
+        upstream_backoff=1.0,
+    )
+
+    errors: list[dict] = []
+    versions_body = None
+    try:
+        versions_body = client.get_json(
+            "/academy/meta/version",
+            params={"size": 50, "order": "desc"},
+            cache_name="meta_version",
+            force=force,
+        )
+    except Exception as exc:  # noqa: BLE001 - keep partial meta snapshots
+        errors.append({"path": "/academy/meta/version", "error": f"{type(exc).__name__}: {exc}"})
+
+    versions = [
+        (record.get("data") or {}).get("game_version")
+        for record in _first_records(versions_body)
+        if isinstance(record, dict)
+    ]
+    versions = [v for v in versions if v]
+
+    rank_snapshots: dict[str, dict] = {}
+    for rank in META_RANKS:
+        for days in META_WINDOWS:
+            key = f"{rank}_{days}"
+            params = {
+                "days": days,
+                "rank": rank,
+                "sort_field": "win_rate",
+                "sort_order": "desc",
+                "size": 300,
+            }
+            try:
+                body = client.get_json(
+                    "/heroes/rank",
+                    params=params,
+                    cache_name=f"rank_{key}",
+                    force=force,
+                )
+            except Exception as exc:  # noqa: BLE001 - one ladder/window may be down
+                errors.append(
+                    {
+                        "path": "/heroes/rank",
+                        "params": params,
+                        "error": f"{type(exc).__name__}: {exc}",
+                    }
+                )
+                continue
+            rows = _compact_rank_rows(body)
+            if rows:
+                rank_snapshots[key] = {
+                    "rank": rank,
+                    "days": days,
+                    "heroes": rows,
+                }
+
+    if not rank_snapshots:
+        raise RuntimeError(f"No rank snapshots could be collected for {snapshot_date}")
+
+    snapshot = {
+        "snapshotDate": snapshot_date,
+        "capturedAt": _utc_now(),
+        "source": META_SOURCE_URL,
+        "license": META_LICENSE,
+        "metaVersions": versions,
+        "latestVersion": versions[0] if versions else None,
+        "rankSnapshots": rank_snapshots,
+        "counts": {
+            "rankWindows": len(rank_snapshots),
+            "heroRows": sum(len(v["heroes"]) for v in rank_snapshots.values()),
+            "heroes": len(
+                {
+                    row["heroId"]
+                    for v in rank_snapshots.values()
+                    for row in v["heroes"]
+                }
+            ),
+            "metaVersions": len(versions),
+            "errors": len(errors),
+        },
+        "errors": errors,
+    }
+
+    snapshot_dir = external_dir / SNAPSHOT_DIR_NAME
+    snapshot_dir.mkdir(parents=True, exist_ok=True)
+    snapshot_path = snapshot_dir / f"{snapshot_date}.json"
+    snapshot_path.write_text(
+        json.dumps(snapshot, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n",
+        encoding="utf-8",
+    )
+    _upsert_manifest_entry(
+        external_dir,
+        f"{SNAPSHOT_DIR_NAME}/{snapshot_path.name}",
+        url=f"{META_SOURCE_URL}/academy/meta/version + /heroes/rank",
+    )
+
+    history_path = snapshot_dir / "history.csv"
+    _write_history(snapshot_dir, history_path)
+    _upsert_manifest_entry(
+        external_dir,
+        f"{SNAPSHOT_DIR_NAME}/{history_path.name}",
+        url=f"{META_SOURCE_URL}/academy/meta/version + /heroes/rank",
+    )
+
+    summary = build_meta_summary(snapshot_dir, processed_dir)
+    return {"snapshotPath": str(snapshot_path), "snapshot": snapshot, "summary": summary}
+
+
+def _write_history(snapshot_dir: Path, history_path: Path) -> None:
+    rows: list[dict] = []
+    for path in sorted(snapshot_dir.glob("*.json")):
+        try:
+            snapshot = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        snapshot_date = snapshot.get("snapshotDate") or path.stem
+        for key, window in sorted((snapshot.get("rankSnapshots") or {}).items()):
+            rank = window.get("rank")
+            days = window.get("days")
+            for hero in window.get("heroes") or []:
+                rows.append(
+                    {
+                        "snapshotDate": snapshot_date,
+                        "rank": rank,
+                        "days": days,
+                        "heroId": hero.get("heroId"),
+                        "name": hero.get("name"),
+                        "winRate": hero.get("winRate"),
+                        "pickRate": hero.get("pickRate"),
+                        "banRate": hero.get("banRate"),
+                    }
+                )
+    with history_path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=HISTORY_FIELDS)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def _snapshot_files(snapshot_dir: Path) -> list[tuple[str, dict]]:
+    items = []
+    for path in sorted(snapshot_dir.glob("*.json")):
+        try:
+            snapshot = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        date = snapshot.get("snapshotDate") or path.stem
+        items.append((str(date), snapshot))
+    items.sort(key=lambda item: item[0])
+    return items
+
+
+def _window_index(snapshot: dict) -> dict[tuple, dict]:
+    index: dict[tuple, dict] = {}
+    for key, window in (snapshot.get("rankSnapshots") or {}).items():
+        rank = window.get("rank")
+        days = window.get("days")
+        for hero in window.get("heroes") or []:
+            index[(str(rank), int(days), str(hero.get("heroId")))] = hero
+    return index
+
+
+def _diff_snapshots(previous: dict, current: dict, rank="mythic", days=7) -> dict:
+    prev_index = _window_index(previous)
+    curr_index = _window_index(current)
+    keys = sorted(set(prev_index) & set(curr_index))
+    movers = []
+    for rank_key, day_key, hero_id in keys:
+        if rank_key != rank or day_key != int(days):
+            continue
+        before = prev_index[(rank_key, day_key, hero_id)]
+        after = curr_index[(rank_key, day_key, hero_id)]
+        entry = {
+            "heroId": after.get("heroId"),
+            "name": after.get("name") or before.get("name"),
+            "winRateBefore": before.get("winRate"),
+            "winRateAfter": after.get("winRate"),
+            "pickRateBefore": before.get("pickRate"),
+            "pickRateAfter": after.get("pickRate"),
+            "banRateBefore": before.get("banRate"),
+            "banRateAfter": after.get("banRate"),
+        }
+        for field in ("winRate", "pickRate", "banRate"):
+            b = before.get(field)
+            a = after.get(field)
+            entry[f"delta_{field}"] = round(a - b, 6) if isinstance(a, (int, float)) and isinstance(b, (int, float)) else None
+        movers.append(entry)
+
+    def top(field: str, reverse: bool) -> list[dict]:
+        valid = [m for m in movers if isinstance(m.get(field), (int, float))]
+        valid.sort(key=lambda m: m[field], reverse=reverse)
+        return [
+            {
+                "heroId": m["heroId"],
+                "name": m["name"],
+                "deltaWinRate": m["delta_winRate"],
+                "deltaPickRate": m["delta_pickRate"],
+                "deltaBanRate": m["delta_banRate"],
+            }
+            for m in valid[:5]
+        ]
+
+    return {
+        "previousDate": previous.get("snapshotDate"),
+        "currentDate": current.get("snapshotDate"),
+        "rank": rank,
+        "days": int(days),
+        "comparedHeroes": len(movers),
+        "winRateRisers": top("delta_winRate", True),
+        "winRateFallers": top("delta_winRate", False),
+        "pickRateRisers": top("delta_pickRate", True),
+        "pickRateFallers": top("delta_pickRate", False),
+    }
+
+
+def _top_mythic_7(snapshot: dict) -> list[dict]:
+    window = (snapshot.get("rankSnapshots") or {}).get("mythic_7") or {}
+    rows = list(window.get("heroes") or [])
+
+    def presence(row: dict) -> float:
+        pick = row.get("pickRate") or 0
+        ban = row.get("banRate") or 0
+        return pick + ban
+
+    rows.sort(key=presence, reverse=True)
+    return [
+        {
+            "heroId": row.get("heroId"),
+            "name": row.get("name"),
+            "winRate": row.get("winRate"),
+            "pickRate": row.get("pickRate"),
+            "banRate": row.get("banRate"),
+        }
+        for row in rows[:10]
+    ]
+
+
+def build_meta_summary(snapshot_dir: str | Path, processed_dir: str | Path) -> dict:
+    snapshot_dir = Path(snapshot_dir)
+    processed_dir = Path(processed_dir)
+    processed_dir.mkdir(parents=True, exist_ok=True)
+    items = _snapshot_files(snapshot_dir)
+    if not items:
+        raise ValueError(f"No weekly meta snapshots found in {snapshot_dir}")
+
+    latest_date, latest = items[-1]
+    previous_date, previous = items[-2] if len(items) > 1 else (None, None)
+    changes = _diff_snapshots(previous, latest) if previous else None
+    summary = {
+        "builtAt": _utc_now(),
+        "source": META_SOURCE_URL,
+        "license": META_LICENSE,
+        "snapshotDates": [date for date, _ in items],
+        "latest": {
+            "snapshotDate": latest_date,
+            "capturedAt": latest.get("capturedAt"),
+            "latestVersion": latest.get("latestVersion"),
+            "metaVersions": latest.get("metaVersions", []),
+            "counts": latest.get("counts", {}),
+            "topMythic7": _top_mythic_7(latest),
+            "errors": latest.get("errors", []),
+        },
+        "changesVsPrevious": changes,
+        "historyCsv": str(snapshot_dir / "history.csv"),
+    }
+    target = processed_dir / "rone_weekly_meta_summary.json"
+    target.write_text(json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return summary
+
+
+def _upsert_manifest_entry(external_dir: Path, rel_path: str, *, url: str) -> None:
+    manifest_path = external_dir / "source_files.json"
+    if not manifest_path.is_file():
+        return
+    path = external_dir / rel_path
+    if not path.is_file():
+        return
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    data = path.read_bytes()
+    entry = {
+        "path": rel_path,
+        "url": url,
+        "bytes": len(data),
+        "sha256": hashlib.sha256(data).hexdigest(),
+    }
+    sources = [s for s in manifest.get("sources", []) if s.get("path") != rel_path]
+    sources.append(entry)
+    sources.sort(key=lambda s: str(s.get("path")))
+    manifest["sources"] = sources
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", default=None, help="UTC snapshot date (YYYY-MM-DD); defaults to today.")
+    parser.add_argument("--force", action="store_true", help="Ignore the same-day raw cache and refetch.")
+    args = parser.parse_args(argv)
+    result = collect_meta_snapshot(snapshot_date=args.date, force=args.force)
+    snapshot = result["snapshot"]
+    counts = snapshot["counts"]
+    print(
+        f"Weekly meta snapshot {snapshot['snapshotDate']}: "
+        f"{counts['rankWindows']} rank windows, {counts['heroRows']} hero rows, "
+        f"{counts['heroes']} heroes, version {snapshot['latestVersion']}, "
+        f"errors {counts['errors']} -> {result['snapshotPath']}"
+    )
+    for error in snapshot["errors"][:10]:
+        print(f"  unavailable: {error.get('path')} ({error.get('error', '')[:120]})")
+
+
+if __name__ == "__main__":
+    main()

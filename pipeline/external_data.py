@@ -123,6 +123,103 @@ def build_rone_catalog(spec_path):
     }
 
 
+def _path_matches(path: str, pattern: str) -> bool:
+    left = path.strip("/").split("/")
+    right = pattern.strip("/").split("/")
+    if len(left) != len(right):
+        return False
+    return all(expected == "*" or expected == actual for actual, expected in zip(left, right))
+
+
+def build_rone_endpoint_coverage(catalog):
+    """Classify every Rone operation against the app, expanded collector, and gaps."""
+
+    from .rone_expand import (
+        ESPORTS_BASE,
+        ESPORTS_LEAGUES,
+        ESPORTS_OPTIONAL,
+        ESPORTS_PLAYER_DETAIL_LEAGUES,
+        EXTRA_GLOBAL,
+        EXTRA_HERO,
+    )
+
+    expanded_patterns = [path for path, _, _ in EXTRA_GLOBAL]
+    expanded_patterns += [path.replace("{id}", "*") for path, _, _ in EXTRA_HERO]
+    for league in ESPORTS_LEAGUES:
+        for path, _, _ in list(ESPORTS_BASE) + list(ESPORTS_OPTIONAL.get(league, [])):
+            expanded_patterns.append(path.replace("{league}", league))
+    expanded_patterns += ["/esports/*/matches/*", "/esports/*/teams/*"]
+    for league in sorted(ESPORTS_PLAYER_DETAIL_LEAGUES):
+        expanded_patterns.append(f"/esports/{league}/players/*")
+
+    unavailable = {
+        "/api/academy/heroes/ratings/{subject}": "upstream code 10407: endpoint offline",
+    }
+    mirrors = {
+        "/api/academy/ranks/{rank_id}": "detail mirrors /academy/ranks list record",
+        "/api/academy/recommended/{recommended_id}": "detail mirrors /academy/recommended list record",
+    }
+    utility = {
+        "/api/addon/win-rate-calculator": "deterministic win-rate calculator, no analytical dataset",
+    }
+
+    operations = []
+    counts: dict[str, int] = {}
+    for op in catalog["operations"]:
+        path = op["path"]
+        relative = path.removeprefix("/api")
+        expanded = any(_path_matches(relative, pattern) for pattern in expanded_patterns)
+        if op["usedByApp"]:
+            status = "app"
+        elif not op["public"]:
+            status = "requires-auth"
+        elif op["method"] != "GET":
+            status = "non-get"
+        elif expanded:
+            status = "expanded"
+        elif path in unavailable:
+            status = "upstream-unavailable"
+        elif path in mirrors:
+            status = "mirror-not-fetched"
+        elif path in utility:
+            status = "utility-not-fetched"
+        else:
+            status = "gap"
+        counts[status] = counts.get(status, 0) + 1
+        operations.append(
+            {
+                **op,
+                "expandedCollector": expanded,
+                "coverageStatus": status,
+                "coverageNote": unavailable.get(path) or mirrors.get(path) or utility.get(path),
+            }
+        )
+    public_get = [op for op in operations if op["public"] and op["method"] == "GET"]
+    return {
+        "summary": {
+            "operations": len(operations),
+            "publicGet": len(public_get),
+            "publicGetApp": sum(1 for op in public_get if op["usedByApp"]),
+            "publicGetExpandedOnly": sum(
+                1 for op in public_get if not op["usedByApp"] and op["expandedCollector"]
+            ),
+            "publicGetExpandedAny": sum(1 for op in public_get if op["expandedCollector"]),
+            "publicGetUpstreamUnavailable": sum(
+                1 for op in public_get if op["coverageStatus"] == "upstream-unavailable"
+            ),
+            "publicGetMirrorNotFetched": sum(
+                1 for op in public_get if op["coverageStatus"] == "mirror-not-fetched"
+            ),
+            "publicGetUtilityNotFetched": sum(
+                1 for op in public_get if op["coverageStatus"] == "utility-not-fetched"
+            ),
+            "publicGetGaps": sum(1 for op in public_get if op["coverageStatus"] == "gap"),
+            "byStatus": dict(sorted(counts.items())),
+        },
+        "operations": operations,
+    }
+
+
 def build_mpl_summary(directory):
     directory = Path(directory)
     manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
@@ -303,6 +400,121 @@ def build_mlbb_api_summary(directory):
     }
 
 
+def build_liquipedia_tournament_coverage(external_dir):
+    """Per-tournament coverage report against the full Liquipedia catalog."""
+
+    external_dir = Path(external_dir)
+    catalog_path = external_dir / "liquipedia_tournament_catalog.json"
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8")) if catalog_path.is_file() else {}
+    tournaments = {
+        item["title"]: {
+            "title": item["title"],
+            "tier": item["tier"],
+            "scraped": False,
+            "gameRows": 0,
+            "sources": [],
+        }
+        for item in catalog.get("tournaments", [])
+    }
+    sources = []
+    for name, prefix in (
+        ("s-tier-2024-2026", "liquipedia_s_tier_2025_2026"),
+        ("a-tier-2025-2026", "liquipedia_a_tier_2025_2026"),
+    ):
+        summary_path = external_dir / f"{prefix}_summary.json"
+        games_path = external_dir / f"{prefix}_games.csv"
+        if not summary_path.is_file() or not games_path.is_file():
+            continue
+        summary = json.loads(summary_path.read_text(encoding="utf-8"))
+        titles = summary.get("titles") or []
+        per_title = {
+            item.get("tournament"): item.get("games") or 0
+            for item in summary.get("summaries", [])
+            if item.get("tournament")
+        }
+        for title in titles:
+            entry = tournaments.setdefault(
+                title,
+                {
+                    "title": title,
+                    "tier": "unknown",
+                    "scraped": False,
+                    "gameRows": 0,
+                    "sources": [],
+                },
+            )
+            if name not in entry["sources"]:
+                entry["sources"].append(name)
+            entry["scraped"] = True
+            entry["gameRows"] += int(per_title.get(title) or 0)
+        sources.append(
+            {
+                "name": name,
+                "summary": str(summary_path.relative_to(external_dir)).replace("\\", "/"),
+                "gamesCsv": str(games_path.relative_to(external_dir)).replace("\\", "/"),
+                "titlesAttempted": len(titles),
+                "games": summary.get("games"),
+                "series": summary.get("series"),
+                "license": summary.get("license"),
+            }
+        )
+
+    by_tier: dict[str, dict] = {}
+    for item in tournaments.values():
+        tier = item.get("tier") or "unknown"
+        bucket = by_tier.setdefault(
+            tier,
+            {
+                "catalogTitles": 0,
+                "scrapedTitles": 0,
+                "titlesWithGames": 0,
+                "titlesWithoutGames": 0,
+                "unscrapedTitles": 0,
+                "gameRows": 0,
+            },
+        )
+        catalog_entry = item.get("tier") != "unknown" and item["title"] in {
+            t["title"] for t in catalog.get("tournaments", [])
+        }
+        if catalog_entry:
+            bucket["catalogTitles"] += 1
+        if item["scraped"]:
+            bucket["scrapedTitles"] += 1
+            if item["gameRows"] > 0:
+                bucket["titlesWithGames"] += 1
+            else:
+                bucket["titlesWithoutGames"] += 1
+            bucket["gameRows"] += item["gameRows"]
+        elif catalog_entry:
+            bucket["unscrapedTitles"] += 1
+
+    scraped_titles = [item["title"] for item in tournaments.values() if item["scraped"]]
+    unscraped_titles = [
+        item["title"]
+        for item in tournaments.values()
+        if not item["scraped"] and item["tier"] != "unknown"
+    ]
+    summary = {
+        "catalogTotal": catalog.get("total", 0),
+        "catalogByTier": catalog.get("categories", {}),
+        "sources": sources,
+        "scrapedTitles": len(scraped_titles),
+        "scrapedTitlesWithGames": sum(
+            1 for item in tournaments.values() if item["scraped"] and item["gameRows"] > 0
+        ),
+        "scrapedTitlesWithoutGames": sum(
+            1 for item in tournaments.values() if item["scraped"] and item["gameRows"] == 0
+        ),
+        "unscrapedTitles": len(unscraped_titles),
+        "byTier": dict(sorted(by_tier.items())),
+    }
+    return {
+        "summary": summary,
+        "tournaments": sorted(tournaments.values(), key=lambda item: (str(item["tier"]), item["title"])),
+        "unscrapedTitles": sorted(unscraped_titles),
+    }
+
+
 def build_external_data(
     external_dir=config.EXTERNAL_DIR,
     processed_dir=config.DATA_PROCESSED,
@@ -339,11 +551,23 @@ def build_external_data(
         _write_json(output_dir / "liquipedia_scraped_games.json", scraped_result["games"])
         _write_json(output_dir / "liquipedia_scraped_hero_stats.json", scraped_stats)
         _write_json(output_dir / "liquipedia_scraped_summary.json", scraped)
+    a_tier = None
+    a_tier_stats = None
+    a_tier_path = external_dir / "liquipedia_a_tier_2025_2026_games.csv"
+    if a_tier_path.is_file():
+        a_tier_result = load_scraped_games(a_tier_path, heroes)
+        a_tier = a_tier_result["summary"]
+        a_tier_stats = compute_historical_hero_stats(a_tier_result["games"], heroes)
+        _write_json(output_dir / "liquipedia_a_tier_games.json", a_tier_result["games"])
+        _write_json(output_dir / "liquipedia_a_tier_hero_stats.json", a_tier_stats)
+        _write_json(output_dir / "liquipedia_a_tier_summary.json", a_tier)
+    tournament_coverage = build_liquipedia_tournament_coverage(external_dir)
     mpl = build_mpl_summary(external_dir / "mpl_id_s18")
     mpl_my = build_mpl_my_summary(external_dir / "mpl_my")
     historical_catalogs = build_historical_catalogs(external_dir / "liquipedia_historical")
     static_api = build_mlbb_api_summary(external_dir / "mlbb_api")
     rone = build_rone_catalog(external_dir / "rone_openapi.json")
+    rone_coverage = build_rone_endpoint_coverage(rone)
 
     _write_json(output_dir / "historical_games.json", historical["games"])
     _write_json(output_dir / "historical_hero_stats.json", historical_stats)
@@ -355,6 +579,8 @@ def build_external_data(
     _write_json(output_dir / "mpl_my_summary.json", mpl_my)
     _write_json(output_dir / "mlbb_api_summary.json", static_api)
     _write_json(output_dir / "rone_endpoint_catalog.json", rone)
+    _write_json(output_dir / "rone_endpoint_coverage.json", rone_coverage)
+    _write_json(output_dir / "liquipedia_tournament_coverage.json", tournament_coverage)
 
     current_summary = {}
     current_path = processed_dir / "dataset_summary.json"
@@ -373,9 +599,15 @@ def build_external_data(
         if rone_extra_path.is_file()
         else None
     )
+    meta_weekly_path = processed_dir / "rone_weekly_meta_summary.json"
+    meta_weekly = (
+        json.loads(meta_weekly_path.read_text(encoding="utf-8"))
+        if meta_weekly_path.is_file()
+        else None
+    )
 
     coverage = {
-        "externalDatasets": 4 + (1 if scraped else 0),
+        "externalDatasets": 4 + (1 if scraped else 0) + (1 if a_tier else 0) + (1 if meta_weekly else 0),
         "sourceFiles": len(sources),
         "sourceBytes": sum(item["actualBytes"] for item in sources),
         "historicalGames": historical["summary"]["games"],
@@ -394,10 +626,16 @@ def build_external_data(
         "scrapedTournaments": scraped["tournaments"] if scraped else 0,
         "scrapedSeries": scraped["series"] if scraped else 0,
         "scrapedDateRange": scraped["dateRange"] if scraped else None,
+        "aTierScrapedGames": a_tier["games"] if a_tier else 0,
+        "aTierScrapedTournaments": a_tier["tournaments"] if a_tier else 0,
+        "aTierScrapedSeries": a_tier["series"] if a_tier else 0,
+        "aTierScrapedDateRange": a_tier["dateRange"] if a_tier else None,
+        "liquipediaTournamentCoverage": tournament_coverage["summary"],
         "combinedProGames": (
             (current_summary.get("proGameCount") or 0)
             + historical["summary"]["games"]
             + (scraped["games"] if scraped else 0)
+            + (a_tier["games"] if a_tier else 0)
             # Tier-1 scraped games are already inside proGameCount.
             - ((current_pro.get("supplement") or {}).get("games") or 0)
         ),
@@ -405,6 +643,7 @@ def build_external_data(
             "current-mpl-s16-s18",
             "historical-liquipedia-2017-2024",
             *(["liquipedia-s-tier-2024-2026"] if scraped else []),
+            *(["liquipedia-a-tier-2025-2026"] if a_tier else []),
         ],
         "currentProGames": current_summary.get("proGameCount"),
         "currentProSeries": current_summary.get("proSeriesCount"),
@@ -439,9 +678,32 @@ def build_external_data(
             if rone_extra
             else 0
         ),
+        "roneEsportsMatchDetails": (
+            rone_extra.get("counts", {}).get("esportsMatchDetails") if rone_extra else 0
+        ),
+        "roneEsportsTeamDetails": (
+            rone_extra.get("counts", {}).get("esportsTeamDetails") if rone_extra else 0
+        ),
+        "roneEsportsPlayerDetails": (
+            rone_extra.get("counts", {}).get("esportsPlayerDetails") if rone_extra else 0
+        ),
+        "roneWeeklyMetaSnapshots": len(meta_weekly.get("snapshotDates", [])) if meta_weekly else 0,
+        "roneWeeklyMetaLatestDate": (
+            meta_weekly.get("latest", {}).get("snapshotDate") if meta_weekly else None
+        ),
+        "roneWeeklyMetaLatestVersion": (
+            meta_weekly.get("latest", {}).get("latestVersion") if meta_weekly else None
+        ),
+        "roneWeeklyMetaRankWindows": (
+            meta_weekly.get("latest", {}).get("counts", {}).get("rankWindows") if meta_weekly else 0
+        ),
+        "roneEndpointCoverage": rone_coverage["summary"],
         "unavailableNow": [
             "Official Moonton live telemetry or in-game match history",
             "Rone authenticated user endpoints (/api/user/*) without an account token",
+            "Rone /esports/id/statistics/mvp (upstream HTTP 500)",
+            "Rone /academy/heroes/ratings (upstream code 10407: endpoint offline)",
+            "Rone Cambodia match details (schedule exposes match_id=null for all 45 matches)",
             "Paid/authenticated Kaggle or Apify downloads",
             "Real-time professional match feed beyond public wiki pages",
         ],
@@ -454,11 +716,15 @@ def build_external_data(
         "historicalCatalogs": historical_catalogs,
         "liquipediaTournamentCatalog": tournament_catalog,
         "liquipediaScraped": scraped,
+        "liquipediaATierScraped": a_tier,
+        "liquipediaTournamentCoverage": tournament_coverage,
         "mplIdS18": mpl,
         "mplMy": mpl_my,
         "mlbbApi": static_api,
         "roneApi": rone["summary"],
+        "roneEndpointCoverage": rone_coverage,
         "roneExtras": rone_extra,
+        "roneWeeklyMeta": meta_weekly,
         "coverage": coverage,
     }
     _write_json(output_dir / "external_data_summary.json", summary)

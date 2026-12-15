@@ -1,0 +1,102 @@
+{
+  "builtAt": "2026-12-15T16:14:37Z",
+  "changesVsPrevious": null,
+  "historyCsv": "E:\\repo\\mlbb-draft-predictor\\data\\external\\rone_weekly_meta\\history.csv",
+  "latest": {
+    "capturedAt": "2026-12-15T16:14:37Z",
+    "counts": {
+      "errors": 0,
+      "heroRows": 3325,
+      "heroes": 133,
+      "metaVersions": 5,
+      "rankWindows": 25
+    },
+    "errors": [],
+    "latestVersion": "2.1.18",
+    "metaVersions": [
+      "2.1.18",
+      "1.9.90",
+      "1.9.64",
+      "1.9.42",
+      "1.9.21"
+    ],
+    "snapshotDate": "2026-12-15",
+    "topMythic7": [
+      {
+        "banRate": 0.701338,
+        "heroId": 34,
+        "name": "Estes",
+        "pickRate": 0.005093,
+        "winRate": 0.532607
+      },
+      {
+        "banRate": 0.601294,
+        "heroId": 70,
+        "name": "Belerick",
+        "pickRate": 0.013768,
+        "winRate": 0.543762
+      },
+      {
+        "banRate": 0.491038,
+        "heroId": 15,
+        "name": "Eudora",
+        "pickRate": 0.017856,
+        "winRate": 0.510561
+      },
+      {
+        "banRate": 0.484879,
+        "heroId": 27,
+        "name": "Sun",
+        "pickRate": 0.019559,
+        "winRate": 0.55461
+      },
+      {
+        "banRate": 0.485892,
+        "heroId": 130,
+        "name": "Obsidia",
+        "pickRate": 0.015508,
+        "winRate": 0.535177
+      },
+      {
+        "banRate": 0.48807,
+        "heroId": 3,
+        "name": "Saber",
+        "pickRate": 0.012816,
+        "winRate": 0.51024
+      },
+      {
+        "banRate": 0.476389,
+        "heroId": 133,
+        "name": "Hirara",
+        "pickRate": 0.004372,
+        "winRate": 0.500707
+      },
+      {
+        "banRate": 0.428555,
+        "heroId": 104,
+        "name": "Gloo",
+        "pickRate": 0.005431,
+        "winRate": 0.547252
+      },
+      {
+        "banRate": 0.384207,
+        "heroId": 35,
+        "name": "Hilda",
+        "pickRate": 0.007423,
+        "winRate": 0.538958
+      },
+      {
+        "banRate": 0.293173,
+        "heroId": 122,
+        "name": "Nolan",
+        "pickRate": 0.014621,
+        "winRate": 0.489053
+      }
+    ]
+  },
+  "license": "Rone Arena public API; game data (c) Moonton",
+  "snapshotDates": [
+    "2026-12-15"
+  ],
+  "source": "https://arena.rone.dev/api"
+}

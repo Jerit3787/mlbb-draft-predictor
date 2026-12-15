@@ -1,0 +1,1528 @@
+{
+  "operations": [
+    {
+      "coverageNote": null,
+      "coverageStatus": "app",
+      "expandedCollector": false,
+      "method": "GET",
+      "operationId": "api_academy_emblems_api_academy_emblems_get",
+      "path": "/api/academy/emblems",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Emblems",
+      "tags": [
+        "academy"
+      ],
+      "usedByApp": true,
+      "usedFor": "Reference-build talents/emblems"
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "app",
+      "expandedCollector": false,
+      "method": "GET",
+      "operationId": "api_academy_equipment_api_academy_equipment_get",
+      "path": "/api/academy/equipment",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Items",
+      "tags": [
+        "academy"
+      ],
+      "usedByApp": true,
+      "usedFor": "Reference-build item names/icons"
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_academy_equipment_expanded_api_academy_equipment_expanded_get",
+      "path": "/api/academy/equipment/expanded",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Items, expanded",
+      "tags": [
+        "academy"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_academy_heroes_api_academy_heroes_get",
+      "path": "/api/academy/heroes",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Hero filters",
+      "tags": [
+        "academy"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_academy_heroes_catalog_api_academy_heroes_catalog_get",
+      "path": "/api/academy/heroes/catalog",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Hero catalog",
+      "tags": [
+        "academy"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_academy_heroes_ratings_api_academy_heroes_ratings_get",
+      "path": "/api/academy/heroes/ratings",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Hero ratings index",
+      "tags": [
+        "academy"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": "upstream code 10407: endpoint offline",
+      "coverageStatus": "upstream-unavailable",
+      "expandedCollector": false,
+      "method": "GET",
+      "operationId": "api_academy_heroes_ratings_subject_api_academy_heroes_ratings__subject__get",
+      "path": "/api/academy/heroes/ratings/{subject}",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Hero ratings by subject",
+      "tags": [
+        "academy"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "app",
+      "expandedCollector": false,
+      "method": "GET",
+      "operationId": "api_academy_heroes_builds_api_academy_heroes__hero_identifier__builds_get",
+      "path": "/api/academy/heroes/{hero_identifier}/builds",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Hero recommended builds",
+      "tags": [
+        "academy"
+      ],
+      "usedByApp": true,
+      "usedFor": "Reference builds"
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "app",
+      "expandedCollector": false,
+      "method": "GET",
+      "operationId": "api_academy_heroes_counters_api_academy_heroes__hero_identifier__counters_get",
+      "path": "/api/academy/heroes/{hero_identifier}/counters",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Hero counters",
+      "tags": [
+        "academy"
+      ],
+      "usedByApp": true,
+      "usedFor": "Counter matrix"
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "app",
+      "expandedCollector": false,
+      "method": "GET",
+      "operationId": "api_academy_heroes_lane_api_academy_heroes__hero_identifier__lane_get",
+      "path": "/api/academy/heroes/{hero_identifier}/lane",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Hero lane distribution",
+      "tags": [
+        "academy"
+      ],
+      "usedByApp": true,
+      "usedFor": "Lane eligibility fallback"
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_academy_heroes_recommended_api_academy_heroes__hero_identifier__recommended_get",
+      "path": "/api/academy/heroes/{hero_identifier}/recommended",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Hero recommended content",
+      "tags": [
+        "academy"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_academy_heroes_stats_api_academy_heroes__hero_identifier__stats_get",
+      "path": "/api/academy/heroes/{hero_identifier}/stats",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Hero statistics",
+      "tags": [
+        "academy"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "app",
+      "expandedCollector": false,
+      "method": "GET",
+      "operationId": "api_academy_heroes_teammates_api_academy_heroes__hero_identifier__teammates_get",
+      "path": "/api/academy/heroes/{hero_identifier}/teammates",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Hero teammates",
+      "tags": [
+        "academy"
+      ],
+      "usedByApp": true,
+      "usedFor": "Ally synergy matrix"
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_academy_heroes_trends_api_academy_heroes__hero_identifier__trends_get",
+      "path": "/api/academy/heroes/{hero_identifier}/trends",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Hero performance trends",
+      "tags": [
+        "academy"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "app",
+      "expandedCollector": false,
+      "method": "GET",
+      "operationId": "api_academy_heroes_time_win_rate_api_academy_heroes__hero_identifier__win_rate_timeline_get",
+      "path": "/api/academy/heroes/{hero_identifier}/win-rate/timeline",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Hero win rate over match time",
+      "tags": [
+        "academy"
+      ],
+      "usedByApp": true,
+      "usedFor": "Lane curves and game-length timing"
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_academy_meta_version_api_academy_meta_version_get",
+      "path": "/api/academy/meta/version",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Game version",
+      "tags": [
+        "academy"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_academy_ranks_api_academy_ranks_get",
+      "path": "/api/academy/ranks",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Ranks",
+      "tags": [
+        "academy"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": "detail mirrors /academy/ranks list record",
+      "coverageStatus": "mirror-not-fetched",
+      "expandedCollector": false,
+      "method": "GET",
+      "operationId": "api_academy_ranks_details_api_academy_ranks__rank_id__get",
+      "path": "/api/academy/ranks/{rank_id}",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Rank detail",
+      "tags": [
+        "academy"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_academy_recommended_api_academy_recommended_get",
+      "path": "/api/academy/recommended",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Recommended content",
+      "tags": [
+        "academy"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": "detail mirrors /academy/recommended list record",
+      "coverageStatus": "mirror-not-fetched",
+      "expandedCollector": false,
+      "method": "GET",
+      "operationId": "api_academy_recommended_detail_api_academy_recommended__recommended_id__get",
+      "path": "/api/academy/recommended/{recommended_id}",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Recommended post",
+      "tags": [
+        "academy"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_academy_roles_api_academy_roles_get",
+      "path": "/api/academy/roles",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Roles",
+      "tags": [
+        "academy"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "app",
+      "expandedCollector": false,
+      "method": "GET",
+      "operationId": "api_academy_spells_api_academy_spells_get",
+      "path": "/api/academy/spells",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Battle spells",
+      "tags": [
+        "academy"
+      ],
+      "usedByApp": true,
+      "usedFor": "Reference-build spell names/icons"
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_addon_ip_location_api_addon_ip_get",
+      "path": "/api/addon/ip",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Look up your IP location",
+      "tags": [
+        "addon"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": "deterministic win-rate calculator, no analytical dataset",
+      "coverageStatus": "utility-not-fetched",
+      "expandedCollector": false,
+      "method": "GET",
+      "operationId": "api_addon_win_rate_calculator_api_addon_win_rate_calculator_get",
+      "path": "/api/addon/win-rate-calculator",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Wins needed for a target win rate",
+      "tags": [
+        "addon"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_id_match_api_esports_id_matches__match_id__get",
+      "path": "/api/esports/id/matches/{match_id}",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Indonesia match details",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_id_playoffs_api_esports_id_playoffs_get",
+      "path": "/api/esports/id/playoffs",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Indonesia playoffs",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_id_schedule_api_esports_id_schedule_get",
+      "path": "/api/esports/id/schedule",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Indonesia regular season schedule",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_id_standings_api_esports_id_standings_get",
+      "path": "/api/esports/id/standings",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Indonesia regular season standings",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_id_hero_pools_api_esports_id_statistics_hero_pools_get",
+      "path": "/api/esports/id/statistics/hero-pools",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Indonesia hero pools",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_id_hero_statistics_api_esports_id_statistics_heroes_get",
+      "path": "/api/esports/id/statistics/heroes",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Indonesia hero statistics",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_id_mvp_standings_api_esports_id_statistics_mvp_get",
+      "path": "/api/esports/id/statistics/mvp",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Indonesia MVP standings",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_id_player_pools_api_esports_id_statistics_player_pools_get",
+      "path": "/api/esports/id/statistics/player-pools",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Indonesia player pools",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_id_player_statistics_api_esports_id_statistics_players_get",
+      "path": "/api/esports/id/statistics/players",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Indonesia player statistics",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_id_team_statistics_api_esports_id_statistics_teams_get",
+      "path": "/api/esports/id/statistics/teams",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Indonesia team statistics",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_id_teams_api_esports_id_teams_get",
+      "path": "/api/esports/id/teams",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Indonesia teams",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_id_team_api_esports_id_teams__team_id__get",
+      "path": "/api/esports/id/teams/{team_id}",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Indonesia team details",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_kh_player_api_esports_kh_players__player_id__get",
+      "path": "/api/esports/kh/players/{player_id}",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Cambodia player details",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_kh_playoffs_api_esports_kh_playoffs_get",
+      "path": "/api/esports/kh/playoffs",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Cambodia playoffs",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_kh_schedule_api_esports_kh_schedule_get",
+      "path": "/api/esports/kh/schedule",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Cambodia regular season schedule",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_kh_standings_api_esports_kh_standings_get",
+      "path": "/api/esports/kh/standings",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Cambodia regular season standings",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_kh_hero_pools_api_esports_kh_statistics_hero_pools_get",
+      "path": "/api/esports/kh/statistics/hero-pools",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Cambodia hero pools",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_kh_hero_statistics_api_esports_kh_statistics_heroes_get",
+      "path": "/api/esports/kh/statistics/heroes",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Cambodia hero statistics",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_kh_mvp_standings_api_esports_kh_statistics_mvp_get",
+      "path": "/api/esports/kh/statistics/mvp",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Cambodia MVP standings",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_kh_player_pools_api_esports_kh_statistics_player_pools_get",
+      "path": "/api/esports/kh/statistics/player-pools",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Cambodia player pools",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_kh_player_statistics_api_esports_kh_statistics_players_get",
+      "path": "/api/esports/kh/statistics/players",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Cambodia player statistics",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_kh_team_statistics_api_esports_kh_statistics_teams_get",
+      "path": "/api/esports/kh/statistics/teams",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Cambodia team statistics",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_kh_teams_api_esports_kh_teams_get",
+      "path": "/api/esports/kh/teams",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Cambodia teams",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_kh_team_api_esports_kh_teams__team_id__get",
+      "path": "/api/esports/kh/teams/{team_id}",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Cambodia team details",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_my_match_api_esports_my_matches__match_id__get",
+      "path": "/api/esports/my/matches/{match_id}",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Malaysia match details",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_my_playoffs_api_esports_my_playoffs_get",
+      "path": "/api/esports/my/playoffs",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Malaysia playoffs",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_my_schedule_api_esports_my_schedule_get",
+      "path": "/api/esports/my/schedule",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Malaysia regular season schedule",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_my_standings_api_esports_my_standings_get",
+      "path": "/api/esports/my/standings",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Malaysia regular season standings",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_my_hero_statistics_api_esports_my_statistics_heroes_get",
+      "path": "/api/esports/my/statistics/heroes",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Malaysia hero statistics",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_my_player_statistics_api_esports_my_statistics_players_get",
+      "path": "/api/esports/my/statistics/players",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Malaysia player statistics",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_my_savage_maniac_api_esports_my_statistics_savage_maniac_get",
+      "path": "/api/esports/my/statistics/savage-maniac",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Malaysia savage and maniac",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_my_team_statistics_api_esports_my_statistics_teams_get",
+      "path": "/api/esports/my/statistics/teams",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Malaysia team statistics",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_my_teams_api_esports_my_teams_get",
+      "path": "/api/esports/my/teams",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Malaysia teams",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_my_team_api_esports_my_teams__team_id__get",
+      "path": "/api/esports/my/teams/{team_id}",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Malaysia team details",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_ph_match_api_esports_ph_matches__match_slug__get",
+      "path": "/api/esports/ph/matches/{match_slug}",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Philippines match details",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_ph_playoffs_api_esports_ph_playoffs_get",
+      "path": "/api/esports/ph/playoffs",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Philippines playoffs",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_ph_schedule_api_esports_ph_schedule_get",
+      "path": "/api/esports/ph/schedule",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Philippines regular season schedule",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_ph_standings_api_esports_ph_standings_get",
+      "path": "/api/esports/ph/standings",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Philippines regular season standings",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_ph_hero_statistics_api_esports_ph_statistics_heroes_get",
+      "path": "/api/esports/ph/statistics/heroes",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Philippines hero statistics",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_ph_player_statistics_api_esports_ph_statistics_players_get",
+      "path": "/api/esports/ph/statistics/players",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Philippines player statistics",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_ph_team_statistics_api_esports_ph_statistics_teams_get",
+      "path": "/api/esports/ph/statistics/teams",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Philippines team statistics",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_ph_teams_api_esports_ph_teams_get",
+      "path": "/api/esports/ph/teams",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Philippines teams",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_esports_ph_team_api_esports_ph_teams__team_id__get",
+      "path": "/api/esports/ph/teams/{team_id}",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Philippines team details",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "non-get",
+      "expandedCollector": false,
+      "method": "POST",
+      "operationId": "api_esports_calculate_standings_api_esports_standings_calculate_post",
+      "path": "/api/esports/standings/calculate",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Calculate custom league standings",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "non-get",
+      "expandedCollector": false,
+      "method": "POST",
+      "operationId": "api_esports_simulate_standings_api_esports__league__standings_simulate_post",
+      "path": "/api/esports/{league}/standings/simulate",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Simulate league standings",
+      "tags": [
+        "esports"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "app",
+      "expandedCollector": false,
+      "method": "GET",
+      "operationId": "api_heroes_hero_list_api_heroes_get",
+      "path": "/api/heroes",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "List heroes",
+      "tags": [
+        "heroes"
+      ],
+      "usedByApp": true,
+      "usedFor": "Hero list"
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "app",
+      "expandedCollector": false,
+      "method": "GET",
+      "operationId": "api_heroes_hero_position_api_heroes_positions_get",
+      "path": "/api/heroes/positions",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Heroes by role and lane",
+      "tags": [
+        "heroes"
+      ],
+      "usedByApp": true,
+      "usedFor": "Roles and lane eligibility"
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "app",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_heroes_hero_rank_api_heroes_rank_get",
+      "path": "/api/heroes/rank",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Hero rank statistics",
+      "tags": [
+        "heroes"
+      ],
+      "usedByApp": true,
+      "usedFor": "Mythic aggregate rates"
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_heroes_wallpapers_api_heroes_wallpapers_get",
+      "path": "/api/heroes/wallpapers",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Wallpaper gallery",
+      "tags": [
+        "heroes"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "app",
+      "expandedCollector": false,
+      "method": "GET",
+      "operationId": "api_heroes_hero_detail_api_heroes__hero_identifier__get",
+      "path": "/api/heroes/{hero_identifier}",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Hero detail",
+      "tags": [
+        "heroes"
+      ],
+      "usedByApp": true,
+      "usedFor": "Hero detail, skills, CC traits"
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_heroes_hero_compatibility_api_heroes__hero_identifier__compatibility_get",
+      "path": "/api/heroes/{hero_identifier}/compatibility",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Hero compatibility",
+      "tags": [
+        "heroes"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_heroes_hero_counter_api_heroes__hero_identifier__counters_get",
+      "path": "/api/heroes/{hero_identifier}/counters",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Hero counters",
+      "tags": [
+        "heroes"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_heroes_hero_relation_api_heroes__hero_identifier__relations_get",
+      "path": "/api/heroes/{hero_identifier}/relations",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Hero relations",
+      "tags": [
+        "heroes"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_heroes_hero_skill_combo_api_heroes__hero_identifier__skill_combos_get",
+      "path": "/api/heroes/{hero_identifier}/skill-combos",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Hero skill combos",
+      "tags": [
+        "heroes"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_heroes_hero_detail_stats_api_heroes__hero_identifier__stats_get",
+      "path": "/api/heroes/{hero_identifier}/stats",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Hero statistics",
+      "tags": [
+        "heroes"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_heroes_hero_rate_api_heroes__hero_identifier__trends_get",
+      "path": "/api/heroes/{hero_identifier}/trends",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Hero performance trends",
+      "tags": [
+        "heroes"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "expanded",
+      "expandedCollector": true,
+      "method": "GET",
+      "operationId": "api_heroes_hero_wallpapers_api_heroes__hero_identifier__wallpapers_get",
+      "path": "/api/heroes/{hero_identifier}/wallpapers",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Hero wallpapers",
+      "tags": [
+        "heroes"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "non-get",
+      "expandedCollector": false,
+      "method": "POST",
+      "operationId": "api_user_login_api_user_auth_login_post",
+      "path": "/api/user/auth/login",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Sign in with the code",
+      "tags": [
+        "user"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "requires-auth",
+      "expandedCollector": false,
+      "method": "POST",
+      "operationId": "api_user_logout_api_user_auth_logout_post",
+      "path": "/api/user/auth/logout",
+      "public": false,
+      "requiresAuth": true,
+      "summary": "Sign out",
+      "tags": [
+        "user"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "non-get",
+      "expandedCollector": false,
+      "method": "POST",
+      "operationId": "api_user_send_verification_code_api_user_auth_send_vc_post",
+      "path": "/api/user/auth/send-vc",
+      "public": true,
+      "requiresAuth": false,
+      "summary": "Send a sign-in code",
+      "tags": [
+        "user"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "requires-auth",
+      "expandedCollector": false,
+      "method": "GET",
+      "operationId": "api_user_friends_api_user_friends_get",
+      "path": "/api/user/friends",
+      "public": false,
+      "requiresAuth": true,
+      "summary": "Your friends",
+      "tags": [
+        "user"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "requires-auth",
+      "expandedCollector": false,
+      "method": "GET",
+      "operationId": "api_user_frequent_heroes_api_user_heroes_frequent_get",
+      "path": "/api/user/heroes/frequent",
+      "public": false,
+      "requiresAuth": true,
+      "summary": "Your frequent heroes",
+      "tags": [
+        "user"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "requires-auth",
+      "expandedCollector": false,
+      "method": "GET",
+      "operationId": "api_user_info_api_user_info_get",
+      "path": "/api/user/info",
+      "public": false,
+      "requiresAuth": true,
+      "summary": "Your profile",
+      "tags": [
+        "user"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "requires-auth",
+      "expandedCollector": false,
+      "method": "GET",
+      "operationId": "api_user_matches_api_user_matches_get",
+      "path": "/api/user/matches",
+      "public": false,
+      "requiresAuth": true,
+      "summary": "Your matches",
+      "tags": [
+        "user"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "requires-auth",
+      "expandedCollector": false,
+      "method": "GET",
+      "operationId": "api_user_matches_by_hero_api_user_matches_hero__hero_identifier__get",
+      "path": "/api/user/matches/hero/{hero_identifier}",
+      "public": false,
+      "requiresAuth": true,
+      "summary": "Your matches by hero",
+      "tags": [
+        "user"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "requires-auth",
+      "expandedCollector": false,
+      "method": "GET",
+      "operationId": "api_user_match_details_api_user_matches__match_id__get",
+      "path": "/api/user/matches/{match_id}",
+      "public": false,
+      "requiresAuth": true,
+      "summary": "Your match details",
+      "tags": [
+        "user"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "requires-auth",
+      "expandedCollector": false,
+      "method": "GET",
+      "operationId": "api_user_privacy_settings_api_user_privacy_settings_get",
+      "path": "/api/user/privacy/settings",
+      "public": false,
+      "requiresAuth": true,
+      "summary": "Your privacy settings",
+      "tags": [
+        "user"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "requires-auth",
+      "expandedCollector": false,
+      "method": "POST",
+      "operationId": "api_user_update_privacy_settings_api_user_privacy_settings_post",
+      "path": "/api/user/privacy/settings",
+      "public": false,
+      "requiresAuth": true,
+      "summary": "Update your privacy settings",
+      "tags": [
+        "user"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "requires-auth",
+      "expandedCollector": false,
+      "method": "GET",
+      "operationId": "api_user_season_api_user_season_get",
+      "path": "/api/user/season",
+      "public": false,
+      "requiresAuth": true,
+      "summary": "Your season list",
+      "tags": [
+        "user"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    },
+    {
+      "coverageNote": null,
+      "coverageStatus": "requires-auth",
+      "expandedCollector": false,
+      "method": "GET",
+      "operationId": "api_user_stats_api_user_stats_get",
+      "path": "/api/user/stats",
+      "public": false,
+      "requiresAuth": true,
+      "summary": "Your statistics",
+      "tags": [
+        "user"
+      ],
+      "usedByApp": false,
+      "usedFor": null
+    }
+  ],
+  "summary": {
+    "byStatus": {
+      "app": 12,
+      "expanded": 63,
+      "mirror-not-fetched": 2,
+      "non-get": 4,
+      "requires-auth": 11,
+      "upstream-unavailable": 1,
+      "utility-not-fetched": 1
+    },
+    "operations": 94,
+    "publicGet": 79,
+    "publicGetApp": 12,
+    "publicGetExpandedAny": 64,
+    "publicGetExpandedOnly": 63,
+    "publicGetGaps": 0,
+    "publicGetMirrorNotFetched": 2,
+    "publicGetUpstreamUnavailable": 1,
+    "publicGetUtilityNotFetched": 1
+  }
+}

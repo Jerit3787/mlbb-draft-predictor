@@ -41,6 +41,30 @@ class ExternalCatalogTests(unittest.TestCase):
         ]
         self.assertIn("/api/heroes/{hero_identifier}/stats", unused_public)
 
+    def test_rone_endpoint_coverage_classifies_every_public_get(self):
+        from pipeline.external_data import build_rone_catalog, build_rone_endpoint_coverage
+
+        catalog = build_rone_catalog(ROOT / "data" / "external" / "rone_openapi.json")
+        coverage = build_rone_endpoint_coverage(catalog)
+        summary = coverage["summary"]
+        self.assertEqual(summary["operations"], 94)
+        self.assertEqual(summary["publicGet"], 79)
+        self.assertEqual(summary["publicGetGaps"], 0)
+        self.assertEqual(
+            summary["publicGetApp"]
+            + summary["publicGetExpandedOnly"]
+            + summary["publicGetUpstreamUnavailable"]
+            + summary["publicGetMirrorNotFetched"]
+            + summary["publicGetUtilityNotFetched"],
+            79,
+        )
+        by_path = {op["path"]: op for op in coverage["operations"]}
+        self.assertEqual(
+            by_path["/api/academy/heroes/ratings/{subject}"]["coverageStatus"],
+            "upstream-unavailable",
+        )
+        self.assertTrue(by_path["/api/esports/kh/players/{player_id}"]["expandedCollector"])
+
     def test_mpl_id_s18_tables_are_complete(self):
         from pipeline.external_data import build_mpl_summary
 
@@ -100,6 +124,7 @@ class ExternalCatalogTests(unittest.TestCase):
                 "historical_summary.json",
                 "external_data_summary.json",
                 "rone_endpoint_catalog.json",
+                "rone_endpoint_coverage.json",
                 "mpl_id_s18_summary.json",
                 "mlbb_api_summary.json",
                 "mpl_my_summary.json",

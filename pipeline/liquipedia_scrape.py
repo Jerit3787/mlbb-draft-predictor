@@ -134,7 +134,7 @@ def _hero_list(params, prefix):
     heroes = []
     for index in range(1, 6):
         value = str(params.get(f"{prefix}{index}", "")).strip().lower()
-        if not value or value in {"tbd", "transparent", "nohero", "none", "default", "nan", "?"}:
+        if not value or value in {"tbd", "transparent", "nohero", "none", "default", "nan", "unknown", "?"}:
             return None
         heroes.append(value)
     return heroes
@@ -144,7 +144,7 @@ def _ban_list(params, prefix):
     bans = []
     for index in range(1, 8):
         value = str(params.get(f"{prefix}{index}", "")).strip().lower()
-        if not value or value in {"tbd", "transparent", "nohero", "none", "default", "nan", "?"}:
+        if not value or value in {"tbd", "transparent", "nohero", "none", "default", "nan", "unknown", "?"}:
             continue
         bans.append(value)
     return bans
@@ -409,18 +409,20 @@ def scrape_tournament(client, title, tier="S-Tier", force=False):
     return list(deduped.values())
 
 
-def scrape_tournaments(titles, raw_dir=RAW_DIR, force=False):
+def scrape_tournaments(titles, raw_dir=RAW_DIR, force=False, tier="S-Tier"):
     client = LiquipediaClient(raw_dir=raw_dir)
     games = []
     summaries = []
     for title in titles:
         try:
-            found = scrape_tournament(client, title, force=force)
+            found = scrape_tournament(client, title, tier=tier, force=force)
         except Exception as exc:  # noqa: BLE001 - report per tournament
-            summaries.append({"tournament": title, "games": 0, "error": f"{type(exc).__name__}: {exc}"})
+            summaries.append(
+                {"tournament": title, "tier": tier, "games": 0, "error": f"{type(exc).__name__}: {exc}"}
+            )
             continue
         games.extend(found)
-        summaries.append({"tournament": title, "games": len(found), "error": None})
+        summaries.append({"tournament": title, "tier": tier, "games": len(found), "error": None})
     return games, summaries
 
 
@@ -718,18 +720,20 @@ def main(argv=None):
     parser.add_argument("--output", default=str(config.EXTERNAL_DIR / "liquipedia_s_tier_2025_2026_games.csv"))
     parser.add_argument("--summary", default=str(config.EXTERNAL_DIR / "liquipedia_s_tier_2025_2026_summary.json"))
     parser.add_argument("--force", action="store_true")
+    parser.add_argument("--tier", default="S-Tier", help="Tier label stored on parsed games (e.g. S-Tier or A-Tier).")
     args = parser.parse_args(argv)
     titles = args.titles
     if args.all_s_tier:
         client = LiquipediaClient()
         titles = client.category_members("S-Tier_Tournaments")
     titles = titles or DEFAULT_TOURNAMENTS
-    games, summaries = scrape_tournaments(titles, force=args.force)
+    games, summaries = scrape_tournaments(titles, force=args.force, tier=args.tier)
     write_games_csv(games, args.output)
     summary = {
         "generatedAt": _utc_now(),
         "source": "https://liquipedia.net/mobilelegends",
         "license": "CC BY-SA 3.0",
+        "tier": args.tier,
         "titles": titles,
         "games": len(games),
         "tournaments": len({game["tournament"] for game in games}),

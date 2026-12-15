@@ -86,6 +86,52 @@ class RoneExpandParsingTests(unittest.TestCase):
             )
             self.assertTrue((root / "out" / "rone_extras_summary.json").is_file())
 
+    def test_scoped_league_fetch_and_budget_defer(self):
+        from pipeline.rone_expand import fetch_expanded
+
+        class FakeClient:
+            def __init__(self):
+                self.paths = []
+
+            def get_json(self, path, params=None, *, cache_name, force=False):
+                self.paths.append(path)
+                if path.endswith("/schedule"):
+                    return {"weeks": [{"days": [{"matches": [
+                        {"match_id": None, "status": "finished"},
+                        {"match_id": "m1", "status": "finished"},
+                        {"match_id": "m2", "status": "scheduled"},
+                    ]}]}]}
+                if path.endswith("/teams"):
+                    return {"teams": [{"team_id": "t1"}]}
+                if path.endswith("/teams/t1"):
+                    return {"players": [{"player_id": "p1"}]}
+                if path.endswith("/matches/m1"):
+                    return {"match_id": "m1", "games": []}
+                return {}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            processed = root / "processed"
+            processed.mkdir()
+            original_processed = config.DATA_PROCESSED
+            config.DATA_PROCESSED = processed
+            try:
+                client = FakeClient()
+                summary = fetch_expanded(
+                    raw_dir=root / "raw",
+                    client=client,
+                    scope="esports",
+                    league_filter="kh",
+                    max_fetches=4,
+                )
+            finally:
+                config.DATA_PROCESSED = original_processed
+            self.assertTrue(all(path.startswith("/esports/kh/") for path in client.paths))
+            self.assertNotIn("/esports/kh/matches/m2", client.paths)
+            self.assertEqual(summary["counts"]["fetched"], 4)
+            self.assertEqual(summary["counts"]["deferred"], summary["counts"]["planned"] - 4)
+            self.assertTrue((processed / "rone_extra_fetch_summary.json").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

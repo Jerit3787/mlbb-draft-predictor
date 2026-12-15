@@ -1,0 +1,17 @@
+{
+  "counts": {
+    "cached": 1730,
+    "deferred": 0,
+    "failed": 0,
+    "fetched": 1,
+    "planned": 1731,
+    "requests": 1731
+  },
+  "deferred": [],
+  "errors": [],
+  "fetchedAt": "2026-12-15T16:18:02Z",
+  "league": null,
+  "maxFetches": null,
+  "rawDir": "E:\\repo\\mlbb-draft-predictor\\data\\raw",
+  "scope": "all"
+}

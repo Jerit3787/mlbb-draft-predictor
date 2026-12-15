@@ -12,7 +12,7 @@ from pipeline.names import normalize_name
 
 PICK_COLS = [f"{side}_h{i}" for side in ("blue", "red") for i in range(1, 6)]
 BAN_COLS = [f"{side}_b{i}" for side in ("blue", "red") for i in range(1, 6)]
-_DATE_RE = re.compile(r"([A-Za-z]+)\s+(\d{1,2})\s*,\s*(\d{4})")
+_DATE_RE = re.compile(r"([A-Za-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?\s*,\s*(\d{4})")
 _ORDINAL_DATE_RE = re.compile(r"(\d{1,2})(?:st|nd|rd|th)\s+([A-Za-z]+)\s+(\d{4})")
 _ISO_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})")
 _DURATION_RE = re.compile(r"^(\d{1,3}):(\d{2})$")

@@ -1,0 +1,258 @@
+{
+  "games": 1051,
+  "generatedAt": "2026-12-15T16:25:23Z",
+  "license": "CC BY-SA 3.0",
+  "series": 373,
+  "source": "https://liquipedia.net/mobilelegends",
+  "summaries": [
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "Asian Games/2026/Qualifier/Central Asia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "Asian Games/2026/Qualifier/East Asia and South Asia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "Asian Games/2026/Qualifier/Last Chance"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "Asian Games/2026/Qualifier/Southeast Asia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "Asian Games/2026/Qualifier/West Asia"
+    },
+    {
+      "error": null,
+      "games": 40,
+      "tier": "A-Tier",
+      "tournament": "CBDEL Campeonato Brasileiro de Esports/2025"
+    },
+    {
+      "error": null,
+      "games": 85,
+      "tier": "A-Tier",
+      "tournament": "ESL/Snapdragon Pro Series/2025/Masters"
+    },
+    {
+      "error": null,
+      "games": 67,
+      "tier": "A-Tier",
+      "tournament": "Games of the Future/2025"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "IESF/World Esports Championships/2025/Europe/France"
+    },
+    {
+      "error": null,
+      "games": 188,
+      "tier": "A-Tier",
+      "tournament": "MCT/2026/Americas/Split 1"
+    },
+    {
+      "error": null,
+      "games": 163,
+      "tier": "A-Tier",
+      "tournament": "MCT/2026/Americas/Split 2"
+    },
+    {
+      "error": null,
+      "games": 39,
+      "tier": "A-Tier",
+      "tournament": "MCT/2026/East Asia/Split 1"
+    },
+    {
+      "error": null,
+      "games": 15,
+      "tier": "A-Tier",
+      "tournament": "MCT/2026/East Asia/Split 1/Japan"
+    },
+    {
+      "error": null,
+      "games": 15,
+      "tier": "A-Tier",
+      "tournament": "MCT/2026/East Asia/Split 1/South Korea"
+    },
+    {
+      "error": null,
+      "games": 50,
+      "tier": "A-Tier",
+      "tournament": "MCT/2026/East Asia/Split 2"
+    },
+    {
+      "error": null,
+      "games": 10,
+      "tier": "A-Tier",
+      "tournament": "MCT/2026/East Asia/Split 2/Japan"
+    },
+    {
+      "error": null,
+      "games": 18,
+      "tier": "A-Tier",
+      "tournament": "MCT/2026/East Asia/Split 2/South Korea"
+    },
+    {
+      "error": null,
+      "games": 47,
+      "tier": "A-Tier",
+      "tournament": "MCT/2026/Southeast Asia"
+    },
+    {
+      "error": null,
+      "games": 8,
+      "tier": "A-Tier",
+      "tournament": "MCT/2026/Southeast Asia/Laos"
+    },
+    {
+      "error": null,
+      "games": 38,
+      "tier": "A-Tier",
+      "tournament": "MLBB China Masters/2025/Season 1"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MLBB China Masters/2025/Season 1/Closed Qualifier"
+    },
+    {
+      "error": null,
+      "games": 28,
+      "tier": "A-Tier",
+      "tournament": "MLBB Super Cup Invitational/2025"
+    },
+    {
+      "error": null,
+      "games": 29,
+      "tier": "A-Tier",
+      "tournament": "MLBB Super Cup Invitational/2025/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MWI/2025/LATAM/Brazil"
+    },
+    {
+      "error": null,
+      "games": 10,
+      "tier": "A-Tier",
+      "tournament": "SIBOL 2025 National Team Selection/17th IESF/Men"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "SIBOL 2025 National Team Selection/17th IESF/Women"
+    },
+    {
+      "error": null,
+      "games": 21,
+      "tier": "A-Tier",
+      "tournament": "SIBOL National Team Selection/Asian Games 2026"
+    },
+    {
+      "error": null,
+      "games": 21,
+      "tier": "A-Tier",
+      "tournament": "SIBOL National Team Selection/Asian Games 2026/2025 Qualifiers"
+    },
+    {
+      "error": null,
+      "games": 14,
+      "tier": "A-Tier",
+      "tournament": "SIBOL National Team Selection/Esports Nations Cup/2026"
+    },
+    {
+      "error": null,
+      "games": 18,
+      "tier": "A-Tier",
+      "tournament": "SIBOL National Team Selection/SEA Games 2025/Men"
+    },
+    {
+      "error": null,
+      "games": 8,
+      "tier": "A-Tier",
+      "tournament": "SIBOL National Team Selection/SEA Games 2025/Women"
+    },
+    {
+      "error": null,
+      "games": 51,
+      "tier": "A-Tier",
+      "tournament": "Southeast Asian Games/2025/Men"
+    },
+    {
+      "error": null,
+      "games": 48,
+      "tier": "A-Tier",
+      "tournament": "Southeast Asian Games/2025/Women"
+    },
+    {
+      "error": null,
+      "games": 10,
+      "tier": "A-Tier",
+      "tournament": "Vietnam National Team Selection/Asian Games 2026/Men"
+    },
+    {
+      "error": null,
+      "games": 10,
+      "tier": "A-Tier",
+      "tournament": "Vietnam National Team Selection/Asian Games 2026/Women"
+    }
+  ],
+  "tier": "A-Tier",
+  "titles": [
+    "Asian Games/2026/Qualifier/Central Asia",
+    "Asian Games/2026/Qualifier/East Asia and South Asia",
+    "Asian Games/2026/Qualifier/Last Chance",
+    "Asian Games/2026/Qualifier/Southeast Asia",
+    "Asian Games/2026/Qualifier/West Asia",
+    "CBDEL Campeonato Brasileiro de Esports/2025",
+    "ESL/Snapdragon Pro Series/2025/Masters",
+    "Games of the Future/2025",
+    "IESF/World Esports Championships/2025/Europe/France",
+    "MCT/2026/Americas/Split 1",
+    "MCT/2026/Americas/Split 2",
+    "MCT/2026/East Asia/Split 1",
+    "MCT/2026/East Asia/Split 1/Japan",
+    "MCT/2026/East Asia/Split 1/South Korea",
+    "MCT/2026/East Asia/Split 2",
+    "MCT/2026/East Asia/Split 2/Japan",
+    "MCT/2026/East Asia/Split 2/South Korea",
+    "MCT/2026/Southeast Asia",
+    "MCT/2026/Southeast Asia/Laos",
+    "MLBB China Masters/2025/Season 1",
+    "MLBB China Masters/2025/Season 1/Closed Qualifier",
+    "MLBB Super Cup Invitational/2025",
+    "MLBB Super Cup Invitational/2025/Qualifier",
+    "MWI/2025/LATAM/Brazil",
+    "SIBOL 2025 National Team Selection/17th IESF/Men",
+    "SIBOL 2025 National Team Selection/17th IESF/Women",
+    "SIBOL National Team Selection/Asian Games 2026",
+    "SIBOL National Team Selection/Asian Games 2026/2025 Qualifiers",
+    "SIBOL National Team Selection/Esports Nations Cup/2026",
+    "SIBOL National Team Selection/SEA Games 2025/Men",
+    "SIBOL National Team Selection/SEA Games 2025/Women",
+    "Southeast Asian Games/2025/Men",
+    "Southeast Asian Games/2025/Women",
+    "Vietnam National Team Selection/Asian Games 2026/Men",
+    "Vietnam National Team Selection/Asian Games 2026/Women"
+  ],
+  "tournaments": 26
+}

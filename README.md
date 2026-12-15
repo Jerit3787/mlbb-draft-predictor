@@ -59,9 +59,9 @@ Open <http://127.0.0.1:5173> in a desktop browser while MLBB is open on your pho
 Optional checks:
 
 ```powershell
-npm test            # 102 JS unit tests (model, neutral completion, optimizer, prediction, state, pool, strategy, meta, sounds, explanations, server)
+npm test            # 133 JS unit tests (model, neutral completion, optimizer, prediction, state, pool, strategy, meta, sounds, explanations, server)
 npm run benchmark   # real-bundle optimizer latency check (includes the empty-board strategy scenario)
-.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 85 Python tests
+.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 116 Python tests
 ```
 
 ### How to use it during a draft
@@ -94,7 +94,8 @@ npm run benchmark   # real-bundle optimizer latency check (includes the empty-bo
 | `npm test` | Node's built-in test runner over `web/tests/*.test.mjs`. |
 | `npm run benchmark` | Times optimizer calls (and the empty-board strategy path) on the real bundle and checks the 300 ms median budget. |
 | `npm run data:build` | Validates the external source manifest, parses the historical Liquipedia dataset and the MPL ID S18 tables, catalogs the Rone OpenAPI surface, and writes `data/processed/external_data_summary.json` plus the historical/scraped datasets. |
-| `npm run data:rones` | Fetches unused public Rone Arena hero/academy/esports endpoints into `data/raw/` (cached; no app bundle change) and writes a compact `rone_extras_summary.json`. |
+| `npm run data:rones` | Fetches unused public Rone Arena hero/academy/esports endpoints into `data/raw/` (cached; no app bundle change) and writes a compact `rone_extras_summary.json`. Supports `--scope all|global|heroes|esports`, `--league id|ph|my|kh` and `--max-fetches N` for smaller cache-first batches. |
+| `npm run data:meta` | Collects a fresh dated weekly meta snapshot (25 rank windows across epic/legend/mythic/honor/glory ? 1/3/7/15/30 days + patch version) into `data/external/rone_weekly_meta/`, rewrites `history.csv` and updates `data/processed/rone_weekly_meta_summary.json` with week-over-week movers. Run weekly; use `--force` to refetch the same UTC date. |
 | `npm run data:tournaments` | Indexes all Liquipedia S/A/B/C tournament pages through the MediaWiki API into `data/external/liquipedia_tournament_catalog.json` (does not scrape every page's drafts). |
 | `npm run data:train-history` | Reproduces the combined historical+current model experiment (not the shipped app model) and writes `data/processed/model_historical_experiment.json`. |
 | `npm run data:liquipedia` | Scrapes current S-Tier tournament stage wikitext through the Liquipedia MediaWiki API (serialized, ≥3 second gap) into `data/external/liquipedia_s_tier_2025_2026_games.csv`; rerun `data:build` afterwards. |
@@ -143,7 +144,7 @@ Rone esports ingestion is **retired** in v2: `pipeline/pro.py` and its tests wer
 
 The app's model still trains on the current MPL S16–S18 CSV, while the following extra sources are validated, processed and kept available for analysis/model experiments. All files are hashed in `data/external/source_files.json` and documented in `data/external/SOURCES.md`.
 
-Combined pro-draft coverage is **18,727 games** (1,607 current MPL + 13,611 historical + 3,509 current S-Tier), kept as separate sources until overlap/era effects are evaluated.
+Combined pro-draft coverage is **19,778 games** (1,607 current MPL + 13,611 historical + 3,509 current S-Tier scrape + 1,051 A-Tier 2025-2026 scrape), kept as separate sources until overlap/era effects are evaluated.
 
 | Dataset | Source / license | Scale / use |
 | --- | --- | --- |
@@ -151,10 +152,12 @@ Combined pro-draft coverage is **18,727 games** (1,607 current MPL + 13,611 hist
 | MPL Indonesia S18 relational tables | [strng-fer/MPLAnalisis](https://github.com/strng-fer/MPLAnalisis), data CC BY 4.0 from id-mpl.com | **21 tables / 12,858 rows**: 215 games, 2,150 player-game box scores, draft rows, hero matchups/synergy, head-to-head, team form, standings |
 | MPL Malaysia player/match detail | [Izzat2712/mpl-my-stats](https://github.com/Izzat2712/mpl-my-stats), AGPL-3.0 repository/data | **181 series / 438 games / 4,380 player-game rows / 15 teams** for MPL MY S16?S18; bans, hero picks, K/D/A, items/emblems/runes, rosters, transfers |
 | MLBB static attributes | [p3hndrx/MLBB-API](https://github.com/p3hndrx/MLBB-API), MIT | **134 heroes, 89 items, 7 emblems, 26 talents** with base stats/growth/skill metadata and item/emblem modifiers |
-| Rone expanded live analytics | Rone Arena public endpoints | 133 heroes with stats/trends/relations/skill combos/compatibility/recommended; **35 global endpoints** including 25 rank snapshots (epic/legend/mythic/honor/glory ? 1/3/7/15/30 days); 4 esports leagues with schedules/standings/teams/statistics |
+| Rone expanded live analytics | Rone Arena public endpoints | 133 heroes with stats/trends/relations/skill combos/compatibility/recommended; **35 global endpoints** including 25 rank snapshots (epic/legend/mythic/honor/glory ? 1/3/7/15/30 days); 4 esports leagues with **200 match details, 35 team details and 96 Cambodia player details** |
+| Rone weekly meta snapshots | Rone Arena public `/heroes/rank` + `/academy/meta/version` | Dated snapshots in `data/external/rone_weekly_meta/` with **25 rank windows / 3,325 hero rows per week**, patch version list, long-format `history.csv` and week-over-week movers in `data/processed/rone_weekly_meta_summary.json`; scheduled weekly via `npm run data:meta` |
 | Rone Arena OpenAPI catalog | [arena.rone.dev/api/openapi.json](https://arena.rone.dev/api/openapi.json) | **93 paths / 94 operations** (88 GET, 6 POST; 79 public GET, 12 currently consumed by the app); auth endpoints flagged |
 | Liquipedia tournament index | Liquipedia MediaWiki API, CC BY-SA 3.0 | **1,504 tournament pages** (S 53, A 306, B 617, C 528) |
 | Current S-Tier Liquipedia scrape | Liquipedia MediaWiki API, CC BY-SA 3.0 | **3,509 valid games / 1,360 series / 27 tournaments**, 2024-03-08 to 2026-11-15: M6/M7, MSC 2024-2026, MPL PH/ID/MY S13?S15, MPL SG S10?S12, MPL KH S9?S11, Games of the Future, Women's Invitational/International, NACT, Copa da Freya, SILAB; pick/ban/winner per map |
+| A-Tier 2025-2026 Liquipedia scrape | Liquipedia MediaWiki API, CC BY-SA 3.0 | **1,051 valid games / 373 series / 26 tournaments**, 2025-03-04 to 2026-12-13: MCT 2026 Americas/East Asia/SEA/Laos, CBDEL 2025, ESL Snapdragon 2025 Masters, Games of the Future 2025, MLBB China Masters 2025 S1, MLBB Super Cup Invitational 2025, SIBOL/SEA Games/Asian Games/Vietnam selections; pick/ban/winner per map |
 
 Generated coverage files (see also [docs/data-coverage.md](docs/data-coverage.md)):
 
@@ -165,8 +168,12 @@ Generated coverage files (see also [docs/data-coverage.md](docs/data-coverage.md
 - `data/processed/rone_endpoint_catalog.json` — every Rone operation with auth/used status.
 - `data/processed/external_data_summary.json` — counts, source hashes, coverage and known-unavailable sources.
 - `data/processed/rone_extras_summary.json` - compact summary of the expanded Rone hero/academy/esports fetch (when `npm run data:rones` has run).
+- `data/processed/rone_endpoint_coverage.json` - per-operation Rone coverage classification (79 public GETs: 0 unclassified gaps; 1 upstream-offline, 2 list-mirror details, 1 utility).
+- `data/processed/liquipedia_tournament_coverage.json` - per-tournament Liquipedia coverage across all 1,504 catalog pages: 64 attempted, 53 with parsed drafts, 1,440 remaining (S 39 / A 256 / B 617 / C 528).
+- `data/processed/liquipedia_a_tier_games.json` / `_hero_stats.json` / `_summary.json` - A-Tier 2025-2026 scraped drafts, kept separate from the S-Tier training supplement.
+- `data/external/rone_weekly_meta/` - dated weekly meta snapshots plus `history.csv`; summary in `data/processed/rone_weekly_meta_summary.json`.
 
-**Known unavailable data:** official Moonton live telemetry/in-game match history; authenticated Rone `/api/user/*` endpoints without a bearer token; authenticated/paid Kaggle/Apify downloads; and a real-time professional match feed beyond public wiki pages.
+**Known unavailable data:** official Moonton live telemetry/in-game match history; authenticated Rone `/api/user/*` endpoints without a bearer token; Rone `/academy/heroes/ratings/{subject}` (upstream code 10407: endpoint offline; cached index carries the error); Rone Cambodia match details (the public schedule returns `match_id: null` for all 45 matches); authenticated/paid Kaggle/Apify downloads; and a real-time professional match feed beyond public wiki pages. Liquipedia catalog pages not yet scraped (1,440, mostly B/C-tier and older events) are enumerated in `data/processed/liquipedia_tournament_coverage.json`; the MediaWiki API remains available for future targeted batches.
 
 **Snapshot date vs. generation time:** `snapshotDate` is the calendar date of the **oldest raw Rone response used** to assemble the bundle (its `fetchedAt`, including hero detail files). `generatedAt` is when the bundle was built. How it works also shows the oldest → latest fetch timestamps. Rebuilding from cached raw responses (a normal `npm run refresh -- --no-fetch`) updates `generatedAt` but does not advance the snapshot date; use `--force` to refetch Rone upstream data. The pro-data date range, CSV retrieval date and SHA-256 are shown separately under `meta.proData`.
 
@@ -379,13 +386,14 @@ pipeline/                  Python data + model pipeline
   liquipedia_scrape.py     MediaWiki API scraper/parser for current S-Tier match drafts
   historical.py            historical Liquipedia-derived tournament game loader + stats
   external_data.py         source manifest, historical/MPL/static/Rone catalog builder
-  rone_expand.py           caches unused public Rone hero/academy/esports endpoints
+  rone_expand.py           caches unused public Rone hero/academy/esports endpoints (scoped batches)
+  meta_weekly.py           dated weekly meta snapshots + history + week-over-week movers
   hero_insights.py         CC/hard-CC traits, damage type, skill tags + lane timing curves
   item_insights.py         item catalogue + counter tags, hero item affinity, pro counter-item evidence
   build_dataset.py         assembles data/processed/* from Rone cache + Liquipedia CSV
   train_model.py           features, variant selection, grouped CV, calibration, metrics, CLI
   export_app.py            bundle builder + atomic directory export
-  tests/                   85 unittest tests (fixtures mirror real API/Liquipedia shapes; includes dual-language parity)
+  tests/                   116 unittest tests (fixtures mirror real API/Liquipedia shapes; includes dual-language parity)
 data/
   raw/                     git-ignored raw Rone/Liquipedia caches
   external/                committed Liquipedia CSV + historical/MPL/static sources + SOURCES.md/source_files.json
