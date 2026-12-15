@@ -1,0 +1,491 @@
+import json
+import math
+import tempfile
+import unittest
+from itertools import combinations
+from pathlib import Path
+
+import numpy as np
+
+
+def tiny_world():
+    hero_count = 12
+    rng = np.random.default_rng(3)
+    prior = np.linspace(-0.08, 0.08, hero_count)
+    raw = rng.normal(0, 0.01, (hero_count, hero_count))
+    ally = (raw + raw.T) / 2
+    np.fill_diagonal(ally, 0.0)
+    rawc = rng.normal(0, 0.01, (hero_count, hero_count))
+    counter = (rawc - rawc.T) / 2
+    np.fill_diagonal(counter, 0.0)
+    roles = [[0], [1], [2], [3], [4], [0], [0], [2], [3], [4], [5], [5]]
+    return hero_count, prior, ally, counter, roles
+
+
+def sigmoid_array(z):
+    z = np.asarray(z, dtype=float)
+    return 1.0 / (1.0 + np.exp(-z))
+
+
+def mean_logloss(z, y):
+    return float(np.mean(np.logaddexp(0.0, z) - y * z))
+
+
+class FeatureTests(unittest.TestCase):
+    def test_matchup_features_antisymmetric(self):
+        from pipeline.train_model import matchup_features
+
+        hero_count, prior, ally, counter, roles = tiny_world()
+        team_a = [0, 1, 2, 3, 4]
+        team_b = [5, 6, 7, 8, 9]
+        kwargs = dict(
+            hero_count=hero_count,
+            hero_prior=prior,
+            ally_matrix=ally,
+            counter_matrix=counter,
+            roles_by_idx=roles,
+        )
+        f_ab = matchup_features(team_a, team_b, **kwargs)
+        f_ba = matchup_features(team_b, team_a, **kwargs)
+        self.assertEqual(f_ab.shape, (hero_count + 9,))
+        self.assertTrue(np.array_equal(f_ab, -f_ba))
+
+        # Hero indicators.
+        self.assertEqual(list(f_ab[:4]), [1.0, 1.0, 1.0, 1.0])
+        self.assertEqual(list(f_ab[4:12]), [1.0, -1.0, -1.0, -1.0, -1.0, -1.0, 0.0, 0.0])
+
+        expected_meta = sum(prior[i] for i in team_a) - sum(prior[i] for i in team_b)
+        expected_ally = sum(ally[i, j] for i, j in combinations(team_a, 2)) - sum(
+            ally[i, j] for i, j in combinations(team_b, 2)
+        )
+        expected_counter = sum(counter[a, b] for a in team_a for b in team_b)
+        self.assertAlmostEqual(f_ab[12], expected_meta, places=12)
+        self.assertAlmostEqual(f_ab[13], expected_ally, places=12)
+        self.assertAlmostEqual(f_ab[14], expected_counter, places=12)
+        # Team A: tank, fighter, assassin, mage, marksman. Team B: tank, tank, assassin, mage, marksman.
+        self.assertEqual(list(f_ab[15:21]), [-1.0, 1.0, 0.0, 0.0, 0.0, 0.0])
+
+        # Random disjoint lineups stay exactly antisymmetric.
+        rng = np.random.default_rng(11)
+        for _ in range(20):
+            perm = rng.permutation(hero_count)
+            a = list(perm[:5])
+            b = list(perm[5:10])
+            self.assertTrue(
+                np.array_equal(
+                    matchup_features(a, b, **kwargs),
+                    -matchup_features(b, a, **kwargs),
+                )
+            )
+
+    def test_matchup_features_rejects_bad_lineups(self):
+        from pipeline.train_model import matchup_features
+
+        hero_count, prior, ally, counter, roles = tiny_world()
+        kwargs = dict(
+            hero_count=hero_count,
+            hero_prior=prior,
+            ally_matrix=ally,
+            counter_matrix=counter,
+            roles_by_idx=roles,
+        )
+        with self.assertRaises(ValueError):
+            matchup_features([0, 1, 2, 3], [4, 5, 6, 7, 8], **kwargs)
+        with self.assertRaises(ValueError):
+            matchup_features([0, 1, 2, 3, 4], [3, 5, 6, 7, 8], **kwargs)
+
+
+class BuildTrainingDataTests(unittest.TestCase):
+    def make_heroes(self):
+        names = [
+            "Miya",
+            "Estes",
+            "Tigreal",
+            "Ling",
+            "Lylia",
+            "Claude",
+            "Mathilda",
+            "Atlas",
+            "Nolan",
+            "Novaria",
+            "Chang'e",
+            "Sora",
+        ]
+        roles = ["marksman", "support", "tank", "assassin", "mage", "marksman", "support", "tank", "assassin", "mage", "mage", "fighter"]
+        heroes = []
+        for idx, (name, role) in enumerate(zip(names, roles), start=1):
+            heroes.append(
+                {
+                    "id": idx,
+                    "name": name,
+                    "roles": [role],
+                    "lanes": ["gold"],
+                    "laneWinRates": {},
+                    "portrait": "",
+                    "winRate": 0.45 + idx * 0.01,
+                    "pickRate": 0.01 * idx,
+                    "banRate": 0.01,
+                }
+            )
+        return heroes
+
+    def make_meta(self):
+        h = 12
+        return {
+            "heroIds": list(range(1, h + 1)),
+            "allyMatrix": [[0.0] * h for _ in range(h)],
+            "counterMatrix": [[0.0] * h for _ in range(h)],
+        }
+
+    def test_build_training_data_skips_bad_games(self):
+        from pipeline.train_model import build_training_data
+
+        heroes = self.make_heroes()
+        meta = self.make_meta()
+        valid_a = ["Miya", "Estes", "Tigreal", "Ling", "Lylia"]
+        valid_b = ["Claude", "Mathilda", "Atlas", "NoLaN", "chang e"]
+        games = [
+            {
+                "game_id": "g1",
+                "series_id": "s1",
+                "date": "2026-08-01",
+                "team1_heroes": valid_a,
+                "team2_heroes": valid_b,
+                "winner_side": 1,
+            },
+            {
+                "game_id": "bad_len",
+                "series_id": "s1",
+                "team1_heroes": valid_a[:4],
+                "team2_heroes": valid_b,
+                "winner_side": 1,
+            },
+            {
+                "game_id": "bad_dup",
+                "series_id": "s1",
+                "team1_heroes": [*valid_a[:4], "Miya"],
+                "team2_heroes": valid_b,
+                "winner_side": 1,
+            },
+            {
+                "game_id": "bad_overlap",
+                "series_id": "s1",
+                "team1_heroes": valid_a,
+                "team2_heroes": ["Miya", *valid_b[1:]],
+                "winner_side": 1,
+            },
+            {
+                "game_id": "bad_unknown",
+                "series_id": "s1",
+                "team1_heroes": [*valid_a[:4], "Mystery Man"],
+                "team2_heroes": valid_b,
+                "winner_side": 0,
+            },
+            {
+                "game_id": "bad_winner",
+                "series_id": "s1",
+                "team1_heroes": valid_a,
+                "team2_heroes": valid_b,
+                "winner_side": None,
+            },
+        ]
+        data = build_training_data(heroes, meta, games)
+        self.assertEqual(data["heroIds"], list(range(1, 13)))
+        self.assertEqual(data["gameIds"], ["g1"])
+        self.assertEqual(data["seriesIds"], ["s1"])
+        self.assertEqual(data["dates"], ["2026-08-01"])
+        self.assertEqual(list(data["y"]), [1.0])
+        self.assertEqual(data["skipped"], 5)
+        self.assertEqual(data["unresolved"], ["Mystery Man"])
+        self.assertEqual(data["X"].shape, (1, 12 + 9))
+        # Hero diff: heroes 1-5 on team1; team2 is Claude(6), Mathilda(7), Atlas(8),
+        # Nolan(9) and Chang'e(11), matched case/punctuation-insensitively; 10 and 12 absent.
+        self.assertEqual(
+            list(data["X"][0, :12]),
+            [1, 1, 1, 1, 1, -1, -1, -1, -1, 0, -1, 0],
+        )
+
+    def test_build_training_data_empty_games(self):
+        from pipeline.train_model import build_training_data
+
+        data = build_training_data(self.make_heroes(), self.make_meta(), [])
+        self.assertEqual(data["X"].shape, (0, 21))
+        self.assertEqual(data["skipped"], 0)
+        self.assertEqual(len(data["gameIds"]), 0)
+
+
+class FoldTests(unittest.TestCase):
+    def test_group_folds_keep_series_together_and_balanced(self):
+        from pipeline.train_model import make_group_folds
+
+        series_ids = []
+        for s in range(20):
+            series_ids.extend([f"s{s}"] * (1 + (s % 3)))
+        folds = make_group_folds(series_ids, n_folds=5, seed=17)
+        self.assertEqual(folds.shape, (len(series_ids),))
+        # Each series lives in exactly one fold.
+        for s in range(20):
+            self.assertEqual(len(set(folds[[i for i, x in enumerate(series_ids) if x == f"s{s}"]].tolist())), 1)
+        self.assertEqual(set(folds.tolist()), {0, 1, 2, 3, 4})
+        counts = [int((folds == f).sum()) for f in range(5)]
+        self.assertLessEqual(max(counts) - min(counts), 3)
+        folds_again = make_group_folds(series_ids, n_folds=5, seed=17)
+        self.assertTrue(np.array_equal(folds, folds_again))
+
+
+class FitTests(unittest.TestCase):
+    def test_fit_model_learns_separable_synthetic(self):
+        from pipeline.train_model import fit_model, predict_logit
+
+        rng = np.random.default_rng(5)
+        hero_count = 4
+        other_count = 9
+        n = 400
+        X = rng.normal(0, 1, (n, hero_count + other_count))
+        true_theta = rng.normal(0, 1, hero_count + other_count)
+        z_true = X @ true_theta
+        y = (z_true > 0).astype(float)
+        prior = np.zeros(hero_count)
+        fitted = fit_model(
+            X, y, prior, hero_count=hero_count, gamma=0.0, l2_hero=0.01, l2_other=0.01
+        )
+        self.assertEqual(set(fitted.keys()), {"wHero", "wOther", "scales"})
+        self.assertNotIn("intercept", fitted)
+        self.assertEqual(len(fitted["wHero"]), hero_count)
+        self.assertEqual(len(fitted["wOther"]), other_count)
+        self.assertTrue(np.all(np.isfinite(fitted["wHero"])))
+        self.assertTrue(np.all(np.isfinite(fitted["wOther"])))
+        z = predict_logit(fitted, X, hero_count)
+        logloss = mean_logloss(z, y)
+        self.assertLess(logloss, math.log(2.0))
+        accuracy = float(np.mean((z > 0) == y))
+        self.assertGreater(accuracy, 0.8)
+
+    def test_predict_logit_antisymmetric(self):
+        from pipeline.train_model import fit_model, matchup_features, predict_logit
+
+        hero_count, prior, ally, counter, roles = tiny_world()
+        kwargs = dict(
+            hero_count=hero_count,
+            hero_prior=prior,
+            ally_matrix=ally,
+            counter_matrix=counter,
+            roles_by_idx=roles,
+        )
+        rng = np.random.default_rng(8)
+        rows = []
+        labels = []
+        for _ in range(120):
+            perm = rng.permutation(hero_count)
+            a, b = list(perm[:5]), list(perm[5:10])
+            row = matchup_features(a, b, **kwargs)
+            rows.append(row)
+            labels.append(1.0 if row[12] + rng.normal(0, 0.05) > 0 else 0.0)
+        X = np.asarray(rows)
+        y = np.asarray(labels)
+        fitted = fit_model(X, y, prior, hero_count=hero_count, gamma=1.0, l2_hero=1.0, l2_other=5.0)
+        f_ab = rows[0]
+        f_ba = -f_ab
+        z_ab = float(predict_logit(fitted, f_ab, hero_count)[0])
+        z_ba = float(predict_logit(fitted, f_ba, hero_count)[0])
+        self.assertAlmostEqual(z_ab, -z_ba, places=12)
+        temperature = 1.7
+        p_ab = float(sigmoid_array(z_ab / temperature))
+        p_ba = float(sigmoid_array(z_ba / temperature))
+        self.assertAlmostEqual(p_ab + p_ba, 1.0, places=12)
+
+
+class TemperatureAndMetricTests(unittest.TestCase):
+    def test_temperature_positive_and_improves_or_preserves_calibration(self):
+        from scipy.special import expit
+
+        from pipeline.train_model import fit_temperature
+
+        rng = np.random.default_rng(21)
+        z_true = rng.normal(0, 1.5, 3000)
+        y = rng.binomial(1, expit(z_true)).astype(float)
+        overconfident = 4.0 * np.sign(z_true)
+        temperature = fit_temperature(overconfident, y)
+        self.assertGreater(temperature, 1.0)
+        self.assertGreaterEqual(temperature, 0.05)
+        self.assertLessEqual(temperature, 20.0)
+        loss_calibrated = mean_logloss(overconfident / temperature, y)
+        loss_raw = mean_logloss(overconfident, y)
+        self.assertLessEqual(loss_calibrated, loss_raw + 1e-9)
+
+    def test_metrics_and_bins(self):
+        from pipeline.train_model import calibration_bins, metrics_from_probs
+
+        y = np.array([1.0, 0.0, 1.0, 0.0])
+        p = np.array([0.95, 0.85, 0.15, 0.05])
+        metrics = metrics_from_probs(y, p)
+        expected_ll = -(math.log(0.95) + math.log(0.15)) / 2
+        self.assertAlmostEqual(metrics["logLoss"], expected_ll, places=12)
+        self.assertAlmostEqual(metrics["brier"], 0.3625, places=12)
+        self.assertAlmostEqual(metrics["accuracy"], 0.5, places=12)
+        self.assertEqual(metrics["n"], 4)
+
+        bins = calibration_bins(y, p, bins=2)
+        self.assertEqual(len(bins), 2)
+        low, high = bins
+        self.assertEqual((low["lo"], low["hi"], low["n"]), (0.0, 0.5, 2))
+        self.assertAlmostEqual(low["predicted"], 0.10)
+        self.assertAlmostEqual(low["observed"], 0.5)
+        self.assertEqual((high["lo"], high["hi"], high["n"]), (0.5, 1.0, 2))
+        self.assertAlmostEqual(high["predicted"], 0.90)
+        self.assertAlmostEqual(high["observed"], 0.5)
+
+    def test_empty_probs(self):
+        from pipeline.train_model import calibration_bins, metrics_from_probs
+
+        metrics = metrics_from_probs(np.array([]), np.array([]))
+        self.assertEqual(metrics["n"], 0)
+        self.assertEqual(calibration_bins(np.array([]), np.array([])), [])
+
+
+class EndToEndTrainingTests(unittest.TestCase):
+    def _write_fixture(self, processed: Path, n_games: int = 60, n_series: int = 12):
+        heroes = BuildTrainingDataTests().make_heroes()
+        meta = {
+            "heroIds": [h["id"] for h in heroes],
+            "allyMatrix": [[0.0] * 12 for _ in range(12)],
+            "counterMatrix": [[0.0] * 12 for _ in range(12)],
+        }
+        # Small antisymmetric counter matrix so the feature block is non-degenerate.
+        for i in range(12):
+            for j in range(i + 1, 12):
+                value = 0.002 * ((i + j) % 3 - 1)
+                meta["counterMatrix"][i][j] = value
+                meta["counterMatrix"][j][i] = -value
+        rng = np.random.default_rng(31)
+        strengths = rng.normal(0, 0.9, 12)
+        games = []
+        per_series = n_games // n_series
+        for s in range(n_series):
+            for g in range(per_series):
+                perm = rng.permutation(12)
+                a_idx, b_idx = list(perm[:5]), list(perm[5:10])
+                latent = strengths[a_idx].sum() - strengths[b_idx].sum() + rng.normal(0, 0.6)
+                winner = 1 if latent > 0 else 0
+                games.append(
+                    {
+                        "game_id": f"ph:s{s:02d}:{g + 1}",
+                        "series_id": f"ph:s{s:02d}",
+                        "date": f"2026-{1 + s // 4:02d}-{1 + (s % 4) * 7:02d}",
+                        "team1_heroes": [heroes[i]["name"] for i in a_idx],
+                        "team2_heroes": [heroes[i]["name"] for i in b_idx],
+                        "winner_side": winner,
+                    }
+                )
+        processed.mkdir(parents=True, exist_ok=True)
+        (processed / "heroes.json").write_text(json.dumps(heroes), encoding="utf-8")
+        (processed / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
+        (processed / "pro_games.json").write_text(json.dumps(games), encoding="utf-8")
+        return heroes, meta, games
+
+    def test_train_and_validate_end_to_end_fixture(self):
+        from pipeline.train_model import train_and_validate
+
+        with tempfile.TemporaryDirectory() as tmp:
+            processed = Path(tmp) / "processed"
+            out = Path(tmp) / "out"
+            heroes, meta, games = self._write_fixture(processed)
+            metrics = train_and_validate(processed, out)
+            self.assertTrue((out / "model.json").exists())
+            self.assertTrue((out / "model_metrics.json").exists())
+            on_disk_metrics = json.loads((out / "model_metrics.json").read_text(encoding="utf-8"))
+            model = json.loads((out / "model.json").read_text(encoding="utf-8"))
+            self.assertEqual(on_disk_metrics["nGames"], 60)
+            self.assertEqual(on_disk_metrics["nSeries"], 12)
+            for key in ("cv", "baselines", "chronological", "calibration", "selected", "temperature", "heroCoverage"):
+                self.assertIn(key, on_disk_metrics)
+            self.assertEqual(set(on_disk_metrics["baselines"]), {"constant50", "metaOnly", "heroOnly"})
+            for name, block in on_disk_metrics["baselines"].items():
+                self.assertEqual(set(block), {"logLoss", "brier", "accuracy", "n"})
+                self.assertEqual(block["n"], 60)
+            chrono = on_disk_metrics["chronological"]
+            self.assertIn("logLoss", chrono)
+            self.assertIn("brier", chrono)
+            self.assertIn("accuracy", chrono)
+            self.assertGreater(chrono["nTrain"], 0)
+            self.assertGreater(chrono["nTest"], 0)
+            self.assertEqual(chrono["nTrain"] + chrono["nTest"], 60)
+            self.assertEqual(on_disk_metrics["cv"]["n"], 60)
+            self.assertGreater(on_disk_metrics["temperature"], 0)
+            self.assertEqual(set(on_disk_metrics["selected"]), {"gamma", "l2Hero", "l2Other"})
+            self.assertIsInstance(on_disk_metrics["calibration"], list)
+
+            expected_model_keys = {
+                "heroIds",
+                "heroPrior",
+                "heroWeights",
+                "allyMatrix",
+                "counterMatrix",
+                "otherNames",
+                "otherScales",
+                "otherWeights",
+                "temperature",
+                "training",
+            }
+            self.assertEqual(set(model), expected_model_keys)
+            self.assertEqual(model["heroIds"], list(range(1, 13)))
+            self.assertEqual(len(model["heroWeights"]), 12)
+            self.assertEqual(len(model["heroPrior"]), 12)
+            self.assertEqual(len(model["otherWeights"]), 9)
+            self.assertEqual(len(model["otherScales"]), 9)
+            self.assertEqual(model["otherNames"][:3], ["meta", "ally_synergy", "counter_edge"])
+            self.assertTrue(np.all(np.isfinite(model["heroWeights"])))
+            self.assertTrue(np.all(np.isfinite(model["otherWeights"])))
+            self.assertTrue(np.all(np.isfinite(model["otherScales"])))
+            self.assertEqual(len(model["allyMatrix"]), 12)
+            self.assertEqual(len(model["counterMatrix"][0]), 12)
+            self.assertEqual(model["training"]["nGames"], 60)
+            self.assertEqual(model["training"]["nSeries"], 12)
+            self.assertEqual(model["training"]["gamma"], on_disk_metrics["selected"]["gamma"])
+            self.assertAlmostEqual(model["temperature"], on_disk_metrics["temperature"], places=8)
+
+            # Swap symmetry using the exported artifact values.
+            from pipeline.train_model import matchup_features, predict_logit
+
+            a = [0, 1, 2, 3, 4]
+            b = [5, 6, 7, 8, 9]
+            roles_by_idx = [
+                [["tank", "fighter", "assassin", "mage", "marksman", "support"].index(role)]
+                for hero in heroes
+                for role in hero["roles"][:1]
+            ]
+            prior = np.asarray(model["heroPrior"], dtype=float)
+            ally = np.asarray(model["allyMatrix"], dtype=float)
+            counter = np.asarray(model["counterMatrix"], dtype=float)
+            kwargs = dict(
+                hero_count=12,
+                hero_prior=prior,
+                ally_matrix=ally,
+                counter_matrix=counter,
+                roles_by_idx=roles_by_idx,
+            )
+            f_ab = matchup_features(a, b, **kwargs)
+            f_ba = matchup_features(b, a, **kwargs)
+            fitted = {
+                "wHero": np.asarray(model["heroWeights"], dtype=float),
+                "wOther": np.asarray(model["otherWeights"], dtype=float),
+                "scales": np.asarray(model["otherScales"], dtype=float),
+            }
+            z_ab = float(predict_logit(fitted, f_ab, 12)[0])
+            z_ba = float(predict_logit(fitted, f_ba, 12)[0])
+            self.assertAlmostEqual(z_ab, -z_ba, places=5)
+
+    def test_train_and_validate_rejects_empty_games(self):
+        from pipeline.train_model import train_and_validate
+
+        with tempfile.TemporaryDirectory() as tmp:
+            processed = Path(tmp) / "processed"
+            out = Path(tmp) / "out"
+            self._write_fixture(processed)
+            (processed / "pro_games.json").write_text("[]", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                train_and_validate(processed, out)
+
+
+if __name__ == "__main__":
+    unittest.main()
