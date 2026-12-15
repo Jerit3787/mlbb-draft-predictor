@@ -16,6 +16,13 @@ from .fantasy import (
 )
 from .fetch import load_raw_envelope, raw_exists
 from .hero_insights import parse_hero_traits, parse_lane_curves
+from .item_insights import (
+    base_item_map,
+    load_pro_item_rows,
+    parse_counter_evidence,
+    parse_hero_item_affinity,
+    parse_items,
+)
 from .liquipedia import compute_pro_hero_stats, load_liquipedia_games
 from .names import normalize_name
 
@@ -30,6 +37,47 @@ def _write_json(path: Path, payload: Any) -> None:
 
 def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _item_body(raw_dir: Path, cache_name: str) -> Any:
+    """Item-source payloads are read without touching the snapshot timestamps."""
+    if not raw_exists(raw_dir, cache_name):
+        return {}
+    return load_raw_envelope(raw_dir, cache_name).get("body", {})
+
+
+def _build_item_data(raw_dir: Path, heroes: list[dict]) -> dict:
+    """Item catalogue, per-hero item affinity (set on ``heroes``) and pro evidence.
+
+    Needs each hero's ``traits`` already set: the evidence reads ``damageType``.
+    """
+    expanded = _item_body(raw_dir, "extra_global_academy_equipment_expanded")
+    items = parse_items(expanded)
+    base_map = base_item_map(expanded)
+    pro = load_pro_item_rows(raw_dir, heroes, items, base_map)
+    rows_by_hero: dict[int, list[dict]] = {}
+    for row in pro["rows"]:
+        rows_by_hero.setdefault(row["heroId"], []).append(row)
+    guide_builds = 0
+    for hero in heroes:
+        hero_id = int(hero["id"])
+        hero_rows = rows_by_hero.get(hero_id, [])
+        guides = _item_body(raw_dir, f"extra_hero_{hero_id:03d}_academy_recommended")
+        affinity = parse_hero_item_affinity(guides, hero_rows, items, base_map)
+        hero["itemAffinity"] = affinity
+        guide_builds += affinity["builds"] - len(hero_rows)
+    summary = {
+        "items": len(items),
+        "guideBuilds": guide_builds,
+        "proGames": pro["summary"]["games"],
+        "proGamesWithWinner": pro["summary"]["gamesWithWinner"],
+        "unmatchedHeroRows": pro["summary"]["unmatchedHeroRows"],
+    }
+    return {
+        "items": items,
+        "evidence": parse_counter_evidence(pro["rows"], heroes, items),
+        "summary": summary,
+    }
 
 
 def build_all(
@@ -132,6 +180,8 @@ def build_all(
         hero["laneCurves"] = curves
         hero["pro"] = pro_stats[str(hero_id)]
 
+    item_data = _build_item_data(raw_dir, heroes)
+
     built_at = _utc_now()
     if fetched_times:
         ordered_fetches = sorted(fetched_times)
@@ -172,6 +222,7 @@ def build_all(
         "proData": pro_data,
         "skippedGames": liq_summary["skippedRows"],
         "unresolvedHeroes": liq_summary["unresolvedPicks"],
+        "itemData": item_data["summary"],
     }
 
     _write_json(processed_dir / "heroes.json", heroes)
@@ -186,5 +237,7 @@ def build_all(
     _write_json(processed_dir / "builds.json", builds)
     _write_json(processed_dir / "pro_games.json", pro_games)
     _write_json(processed_dir / "pro_hero_stats.json", pro_stats)
+    _write_json(processed_dir / "items.json", item_data["items"])
+    _write_json(processed_dir / "counter_evidence.json", item_data["evidence"])
     _write_json(processed_dir / "dataset_summary.json", summary)
     return summary

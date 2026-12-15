@@ -1,0 +1,136 @@
+{
+  "antiHeal": {
+    "holderCounts": {
+      "0": 15,
+      "1": 274,
+      "2": 310,
+      "3": 119,
+      "4": 54,
+      "5": 2
+    },
+    "teamShare": 0.9806
+  },
+  "counterTag": {
+    "magic": "magicDefense",
+    "marksman": "antiAttackSpeed",
+    "twoMarksmen": "antiCrit"
+  },
+  "games": 387,
+  "gamesWithWinner": 232,
+  "threats": {
+    "magic": {
+      "assassin": {
+        "nWith": 193,
+        "nWithout": 434,
+        "with": 0.0,
+        "without": 0.0046
+      },
+      "fighter": {
+        "nWith": 226,
+        "nWithout": 570,
+        "with": 0.2035,
+        "without": 0.1509
+      },
+      "mage": {
+        "nWith": 181,
+        "nWithout": 382,
+        "with": 0.0166,
+        "without": 0.0
+      },
+      "marksman": {
+        "nWith": 182,
+        "nWithout": 414,
+        "with": 0.0055,
+        "without": 0.0048
+      },
+      "support": {
+        "nWith": 116,
+        "nWithout": 265,
+        "with": 0.4138,
+        "without": 0.4679
+      },
+      "tank": {
+        "nWith": 272,
+        "nWithout": 635,
+        "with": 0.7574,
+        "without": 0.6803
+      }
+    },
+    "marksman": {
+      "assassin": {
+        "nWith": 499,
+        "nWithout": 128,
+        "with": 0.002,
+        "without": 0.0
+      },
+      "fighter": {
+        "nWith": 513,
+        "nWithout": 283,
+        "with": 0.2047,
+        "without": 0.1131
+      },
+      "mage": {
+        "nWith": 427,
+        "nWithout": 136,
+        "with": 0.0281,
+        "without": 0.0368
+      },
+      "marksman": {
+        "nWith": 501,
+        "nWithout": 95,
+        "with": 0.0,
+        "without": 0.0
+      },
+      "support": {
+        "nWith": 297,
+        "nWithout": 84,
+        "with": 0.3098,
+        "without": 0.1548
+      },
+      "tank": {
+        "nWith": 708,
+        "nWithout": 199,
+        "with": 0.5763,
+        "without": 0.2965
+      }
+    },
+    "twoMarksmen": {
+      "assassin": {
+        "nWith": 26,
+        "nWithout": 601,
+        "with": 0.0,
+        "without": 0.0
+      },
+      "fighter": {
+        "nWith": 24,
+        "nWithout": 772,
+        "with": 0.0417,
+        "without": 0.0078
+      },
+      "mage": {
+        "nWith": 33,
+        "nWithout": 530,
+        "with": 0.0,
+        "without": 0.0
+      },
+      "marksman": {
+        "nWith": 29,
+        "nWithout": 567,
+        "with": 0.0,
+        "without": 0.0018
+      },
+      "support": {
+        "nWith": 21,
+        "nWithout": 360,
+        "with": 0.0476,
+        "without": 0.0194
+      },
+      "tank": {
+        "nWith": 42,
+        "nWithout": 865,
+        "with": 0.2381,
+        "without": 0.0601
+      }
+    }
+  }
+}

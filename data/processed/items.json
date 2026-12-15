@@ -1,0 +1,733 @@
+{
+  "1010": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_aa2765439c7d586e70c0bf3b95ea550c.png",
+    "id": 1010,
+    "name": "Power Potion",
+    "stats": [],
+    "tags": [],
+    "type": "Attack"
+  },
+  "1110": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_060c3a7800b7c775150ebe9038c3b184.png",
+    "id": 1110,
+    "name": "Magic Potion",
+    "stats": [],
+    "tags": [],
+    "type": "Magic"
+  },
+  "1111": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_d34e83a9464f5b41dacb1303d0695131.png",
+    "id": 1111,
+    "name": "Throw Forbidden",
+    "stats": [],
+    "tags": [],
+    "type": "Magic"
+  },
+  "1112": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2065ecef30dd543a96370712845869dd.png",
+    "id": 1112,
+    "name": "Broken Heart",
+    "stats": [],
+    "tags": [],
+    "type": "Magic"
+  },
+  "1113": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_eda1c999c32df52d41a9834aacb4b179.png",
+    "id": 1113,
+    "name": "Allow Throw",
+    "stats": [],
+    "tags": [],
+    "type": "Magic"
+  },
+  "1114": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_64d023ade80bbca8f2e719af6aeab214.png",
+    "id": 1114,
+    "name": "Resonating Heart",
+    "stats": [],
+    "tags": [],
+    "type": "Magic"
+  },
+  "1210": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_10cdddc4944c86dd798192858af51302.png",
+    "id": 1210,
+    "name": "Rock Potion",
+    "stats": [],
+    "tags": [],
+    "type": "Defense"
+  },
+  "2006": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_4f63658b2ae982d7684b74fca8163014.png",
+    "id": 2006,
+    "name": "Demon Hunter Sword",
+    "stats": [
+      "+35 Extra Physical Attack",
+      "+20% Extra Attack Speed"
+    ],
+    "tags": [],
+    "type": "Attack"
+  },
+  "2008": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_486be2a89fc7fba69cd82c71d80395af.png",
+    "id": 2008,
+    "name": "Corrosion Scythe",
+    "stats": [
+      "+30 Extra Physical Attack",
+      "+5% Movement Speed",
+      "+30% Extra Attack Speed"
+    ],
+    "tags": [],
+    "type": "Attack"
+  },
+  "2009": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_98d1154b4f017c7b68a4071e3c5e9364.png",
+    "id": 2009,
+    "name": "Golden Staff",
+    "stats": [
+      "+55 Extra Physical Attack",
+      "+15% Extra Attack Speed"
+    ],
+    "tags": [],
+    "type": "Attack"
+  },
+  "2011": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae8965c4fc07454431c6b1f129c7d1ae.png",
+    "id": 2011,
+    "name": "Wind of Nature",
+    "stats": [
+      "+30 Extra Physical Attack",
+      "+20% Extra Attack Speed",
+      "+10% Lifesteal"
+    ],
+    "tags": [],
+    "type": "Attack"
+  },
+  "2013": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage_2_1_60_2%2F100_fa1f5745cf88227722a9ff22c95c0bc4.png",
+    "id": 2013,
+    "name": "War Axe",
+    "stats": [
+      "+35 Extra Physical Attack",
+      "+400 Extra Max HP",
+      "+10% Cooldown Reduction",
+      "+8% Hybrid Lifesteal"
+    ],
+    "tags": [],
+    "type": "Attack"
+  },
+  "2014": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage_92%2F100_a80160d168038deb13d7d93ec41c8401.png",
+    "id": 2014,
+    "name": "Sky Piercer",
+    "stats": [
+      "+60 Adaptive Attack",
+      "+15 Movement Speed"
+    ],
+    "tags": [],
+    "type": "Attack"
+  },
+  "2106": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_6f55284f79c40b01eec5b151ff791094.png",
+    "id": 2106,
+    "name": "Enchanted Talisman",
+    "stats": [
+      "+75 Magic Power",
+      "+300 Extra Max HP",
+      "+15% Cooldown Reduction"
+    ],
+    "tags": [],
+    "type": "Magic"
+  },
+  "2107": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_6b2cad377dc9b185f6e4e79f14bcaed9.png",
+    "id": 2107,
+    "name": "Winter Crown",
+    "stats": [
+      "+45 Adaptive Attack",
+      "+400 Extra Max HP",
+      "+5% Cooldown Reduction"
+    ],
+    "tags": [],
+    "type": "Magic"
+  },
+  "2108": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_e3c784601c1f2addd276194bf0b27ebe.png",
+    "id": 2108,
+    "name": "Feather of Heaven",
+    "stats": [
+      "+60 Magic Power",
+      "+20% Extra Attack Speed",
+      "+10% Lifesteal",
+      "+5% Cooldown Reduction"
+    ],
+    "tags": [],
+    "type": "Magic"
+  },
+  "2112": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage_92%2F100_6fda020574d0e7ad461b12c88d2730e5.png",
+    "id": 2112,
+    "name": "Wishing Lantern",
+    "stats": [
+      "+75 Magic Power",
+      "+400 Mana",
+      "+10% Cooldown Reduction"
+    ],
+    "tags": [],
+    "type": "Magic"
+  },
+  "2207": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_29d321d8fe1089a93f0e3f3c5a838ebd.png",
+    "id": 2207,
+    "name": "Blade Armor",
+    "stats": [
+      "+20% Crit Damage Reduction",
+      "+80 Extra Physical Defense"
+    ],
+    "tags": [
+      "antiCrit",
+      "physicalDefense"
+    ],
+    "type": "Defense"
+  },
+  "2208": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_f6bab0819a3203e65eb28da7ef1c4478.png",
+    "id": 2208,
+    "name": "Queen's Wings",
+    "stats": [
+      "+750 Extra Max HP",
+      "+30 Adaptive Attack",
+      "+10% Cooldown Reduction",
+      "+10% Spell Vamp"
+    ],
+    "tags": [],
+    "type": "Defense"
+  },
+  "2212": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_efae63dc9b3da2bb48dbea60de7c79bc.png",
+    "id": 2212,
+    "name": "Thunder Belt",
+    "stats": [
+      "+600 Extra Max HP",
+      "+15 Extra Physical Defense",
+      "+15 Extra Magic Defense",
+      "+20 Movement Speed"
+    ],
+    "tags": [],
+    "type": "Defense"
+  },
+  "2301": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_1b75a49ef76b0d85c774041463892a29.png",
+    "id": 2301,
+    "name": "Warrior Boots",
+    "stats": [
+      "+40 Movement Speed",
+      "+18 Extra Physical Defense"
+    ],
+    "tags": [],
+    "type": "Movement"
+  },
+  "2302": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_e7045efd7cf5bcb488594a7eac3ab4e2.png",
+    "id": 2302,
+    "name": "Tough Boots",
+    "stats": [
+      "+40 Movement Speed",
+      "+18 Extra Magic Defense"
+    ],
+    "tags": [],
+    "type": "Movement"
+  },
+  "2303": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_80a7900e7afd6a7f63384c781b043d33.png",
+    "id": 2303,
+    "name": "Magic Boots",
+    "stats": [
+      "+40 Movement Speed",
+      "+10% Cooldown Reduction",
+      "+150 Extra Max HP"
+    ],
+    "tags": [],
+    "type": "Movement"
+  },
+  "2304": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_1a0d5709c23c25849cca889cb1303ecb.png",
+    "id": 2304,
+    "name": "Arcane Boots",
+    "stats": [
+      "+40 Movement Speed",
+      "+15 Magic Power",
+      "+10 Magic Penetration"
+    ],
+    "tags": [],
+    "type": "Movement"
+  },
+  "2305": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_b31a355cc85682eed8d9e0dc163fd756.png",
+    "id": 2305,
+    "name": "Swift Boots",
+    "stats": [
+      "+40 Movement Speed",
+      "+15% Extra Attack Speed"
+    ],
+    "tags": [],
+    "type": "Movement"
+  },
+  "2306": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_d68aaf3f8586be360a0b4058d15d2775.png",
+    "id": 2306,
+    "name": "Rapid Boots",
+    "stats": [
+      "+65 Movement Speed",
+      "+35% Slow Reduction",
+      "+12 HP Regen"
+    ],
+    "tags": [],
+    "type": "Movement"
+  },
+  "2308": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_825a1ccf8f7568572ae2ac62c4d48173.png",
+    "id": 2308,
+    "name": "Demon Boots",
+    "stats": [
+      "+40 Movement Speed",
+      "+10 Mana Regen"
+    ],
+    "tags": [],
+    "type": "Movement"
+  },
+  "3001": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_282edd3dffb41e1b95b08592707ba88f.png",
+    "id": 3001,
+    "name": "Malefic Roar",
+    "stats": [
+      "+60 Extra Physical Attack"
+    ],
+    "tags": [
+      "physicalPenetration"
+    ],
+    "type": "Attack"
+  },
+  "3002": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_139190ae1087ea51233fdbefb1bbbf5b.png",
+    "id": 3002,
+    "name": "Haas' Claws",
+    "stats": [
+      "+20% Lifesteal",
+      "+40 Extra Physical Attack",
+      "+15% Extra Attack Speed",
+      "+20% Crit Chance"
+    ],
+    "tags": [],
+    "type": "Attack"
+  },
+  "3003": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_020f531307fa505083b791e6f3093eb4.png",
+    "id": 3003,
+    "name": "Berserker's Fury",
+    "stats": [
+      "+40% Crit Damage",
+      "+65 Extra Physical Attack",
+      "+25% Crit Chance"
+    ],
+    "tags": [],
+    "type": "Attack"
+  },
+  "3004": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_94d8c6e27b6f01274bec5156474f4d2c.png",
+    "id": 3004,
+    "name": "Endless Battle",
+    "stats": [
+      "+60 Extra Physical Attack",
+      "+250 Extra Max HP",
+      "+10% Cooldown Reduction",
+      "+5% Movement Speed",
+      "+5 Mana Regen"
+    ],
+    "tags": [],
+    "type": "Attack"
+  },
+  "3005": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_9c06b97bb75d8a81e28a87df1ab92193.png",
+    "id": 3005,
+    "name": "Windtalker",
+    "stats": [
+      "+35% Extra Attack Speed",
+      "+20% Crit Chance",
+      "+20 Movement Speed"
+    ],
+    "tags": [],
+    "type": "Attack"
+  },
+  "3007": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_b79e4ea658ca0ff70c98c3d82e582348.png",
+    "id": 3007,
+    "name": "Blade of the Heptaseas",
+    "stats": [
+      "+15Physical Penetration",
+      "+70 Extra Physical Attack",
+      "+250 Extra Max HP"
+    ],
+    "tags": [
+      "physicalPenetration"
+    ],
+    "type": "Attack"
+  },
+  "3008": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_f9fa31f80ff0aa02216bc85efe81ea1f.png",
+    "id": 3008,
+    "name": "Blade of Despair",
+    "stats": [
+      "+160 Extra Physical Attack",
+      "+5% Movement Speed"
+    ],
+    "tags": [],
+    "type": "Attack"
+  },
+  "3009": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_f523b2a5fb397bd5f37475b5f0b4fbd1.png",
+    "id": 3009,
+    "name": "Hunter Strike",
+    "stats": [
+      "+15Physical Penetration",
+      "+80 Extra Physical Attack",
+      "+10% Cooldown Reduction"
+    ],
+    "tags": [
+      "physicalPenetration"
+    ],
+    "type": "Attack"
+  },
+  "3012": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_da94005b9d67024c8f189889ba6368cb.png",
+    "id": 3012,
+    "name": "Rose Gold Meteor",
+    "stats": [
+      "+30 Extra Physical Attack",
+      "+20% Extra Attack Speed",
+      "+10% Lifesteal"
+    ],
+    "tags": [
+      "lastStand"
+    ],
+    "type": "Attack"
+  },
+  "3013": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_d78fb27df8def66bd1460e851bfbf7a9.png",
+    "id": 3013,
+    "name": "Sea Halberd",
+    "stats": [
+      "+80 Extra Physical Attack",
+      "+20% Extra Attack Speed"
+    ],
+    "tags": [
+      "antiHeal"
+    ],
+    "type": "Attack"
+  },
+  "3014": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_f6453844f4f326287d4ec7920d2f1044.png",
+    "id": 3014,
+    "name": "Great Dragon Spear",
+    "stats": [
+      "+70 Extra Physical Attack",
+      "+10% Cooldown Reduction",
+      "+20% Crit Chance"
+    ],
+    "tags": [],
+    "type": "Attack"
+  },
+  "3015": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage_92%2F100_05092a6a401a83fd4c6dea577ffd6ed4.png",
+    "id": 3015,
+    "name": "Malefic Gun",
+    "stats": [
+      "+40 Extra Physical Attack",
+      "+20% Extra Attack Speed"
+    ],
+    "tags": [
+      "physicalPenetration"
+    ],
+    "type": "Attack"
+  },
+  "3101": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ef0ab8d629f06ebd67cf2b65e144f803.png",
+    "id": 3101,
+    "name": "Divine Glaive",
+    "stats": [
+      "+40% Magic Penetration",
+      "+60 Magic Power"
+    ],
+    "tags": [
+      "magicPenetration"
+    ],
+    "type": "Magic"
+  },
+  "3102": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_25c17fb08406548b8476673ce7fc3078.png",
+    "id": 3102,
+    "name": "Holy Crystal",
+    "stats": [
+      "+165 Magic Power"
+    ],
+    "tags": [],
+    "type": "Magic"
+  },
+  "3103": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_0bf7aa2a2ab3f03a2f8ac3b9f37dd2d1.png",
+    "id": 3103,
+    "name": "Concentrated Energy",
+    "stats": [
+      "+20% Hybrid Lifesteal",
+      "+75 Magic Power",
+      "+400 Extra Max HP"
+    ],
+    "tags": [],
+    "type": "Magic"
+  },
+  "3104": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_d1a51e6386475e91d2cb913020d24ab9.png",
+    "id": 3104,
+    "name": "Ice Queen Wand",
+    "stats": [
+      "+60 Magic Power",
+      "+10% Spell Vamp",
+      "+300 Extra Max HP",
+      "+7% Movement Speed"
+    ],
+    "tags": [],
+    "type": "Magic"
+  },
+  "3105": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage_92%2F100_df12c0f80844640a7b40cf64798be915.png",
+    "id": 3105,
+    "name": "Glowing Wand",
+    "stats": [
+      "+60 Magic Power",
+      "+300 Extra Max HP",
+      "+5% Movement Speed"
+    ],
+    "tags": [
+      "antiHeal"
+    ],
+    "type": "Magic"
+  },
+  "3106": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_d63b065df23070a6b69328482efc6efa.png",
+    "id": 3106,
+    "name": "Starlium Scythe",
+    "stats": [
+      "+75 Magic Power",
+      "+10% Cooldown Reduction",
+      "+8% Hybrid Lifesteal",
+      "+6 Mana Regen"
+    ],
+    "tags": [],
+    "type": "Magic"
+  },
+  "3108": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_8635fde5353c9c68778e2aa59b931844.png",
+    "id": 3108,
+    "name": "Blood Wings",
+    "stats": [
+      "+90 Magic Power"
+    ],
+    "tags": [],
+    "type": "Magic"
+  },
+  "3109": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage_2_1_60_2%2F100_1bc2929321c6797f3fd039342cbcbd28.png",
+    "id": 3109,
+    "name": "Fleeting Time",
+    "stats": [
+      "+30 Adaptive Attack",
+      "+600 Extra Max HP",
+      "+15% Cooldown Reduction"
+    ],
+    "tags": [],
+    "type": "Magic"
+  },
+  "3110": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ff18dc8e5abef3934886191fe6c161a0.png",
+    "id": 3110,
+    "name": "Lightning Truncheon",
+    "stats": [
+      "+75 Magic Power",
+      "+400 Mana",
+      "+10% Cooldown Reduction"
+    ],
+    "tags": [],
+    "type": "Magic"
+  },
+  "3111": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_5f615aa7cb949d4e43d24561b12ff0e1.png",
+    "id": 3111,
+    "name": "Genius Wand",
+    "stats": [
+      "+10Magic Penetration",
+      "+75 Magic Power",
+      "+5% Movement Speed"
+    ],
+    "tags": [
+      "magicPenetration"
+    ],
+    "type": "Magic"
+  },
+  "3112": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_bd4250e426ca1cf5e7f8a7b0861ad4b1.png",
+    "id": 3112,
+    "name": "Flask of the Oasis",
+    "stats": [
+      "+12% Healing Effect",
+      "+60 Magic Power",
+      "+300 Extra Max HP",
+      "+10% Cooldown Reduction"
+    ],
+    "tags": [],
+    "type": "Magic"
+  },
+  "3113": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_623986dee375d8a04101d626c02f6d36.png",
+    "id": 3113,
+    "name": "Clock of Destiny",
+    "stats": [
+      "+45 Magic Power",
+      "+400 Extra Max HP",
+      "+400 Mana",
+      "+10% Cooldown Reduction"
+    ],
+    "tags": [],
+    "type": "Magic"
+  },
+  "3201": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_f10a5ab8cc0a4df1b9fddcc7566dad0e.png",
+    "id": 3201,
+    "name": "Cursed Helmet",
+    "stats": [
+      "+1200 Extra Max HP",
+      "+20 Extra Magic Defense"
+    ],
+    "tags": [],
+    "type": "Defense"
+  },
+  "3202": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_fc3154808d5848c4b3d28ea921ee58b9.png",
+    "id": 3202,
+    "name": "Guardian Helmet",
+    "stats": [
+      "+1800 Extra Max HP",
+      "+20 HP Regen"
+    ],
+    "tags": [],
+    "type": "Defense"
+  },
+  "3203": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_f20c5fef57268ccb59a1b818c0b0c769.png",
+    "id": 3203,
+    "name": "Antique Cuirass",
+    "stats": [
+      "+920 Extra Max HP",
+      "+40 Extra Physical Defense",
+      "+4 HP Regen"
+    ],
+    "tags": [
+      "physicalDefense"
+    ],
+    "type": "Defense"
+  },
+  "3204": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_bc24b55abbbec6da408eb0ea5c37cad4.png",
+    "id": 3204,
+    "name": "Oracle",
+    "stats": [
+      "+850 Extra Max HP",
+      "+20 Extra Physical Defense",
+      "+20 Extra Magic Defense",
+      "+10% Cooldown Reduction"
+    ],
+    "tags": [],
+    "type": "Defense"
+  },
+  "3205": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_d9bb48a8df64ae5065d370adca6a5153.png",
+    "id": 3205,
+    "name": "Athena's Shield",
+    "stats": [
+      "+900 Extra Max HP",
+      "+48 Extra Magic Defense",
+      "+2 HP Regen"
+    ],
+    "tags": [
+      "magicDefense"
+    ],
+    "type": "Defense"
+  },
+  "3206": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_1b1672399a7836284effcc60aaddd7de.png",
+    "id": 3206,
+    "name": "Dominance Ice",
+    "stats": [
+      "+40 Extra Physical Defense",
+      "+40 Extra Magic Defense",
+      "+5% Movement Speed"
+    ],
+    "tags": [
+      "antiHeal",
+      "magicDefense",
+      "physicalDefense"
+    ],
+    "type": "Defense"
+  },
+  "3207": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_cc8a7730e6d539ac10d2e0ed91bf2785.png",
+    "id": 3207,
+    "name": "Immortality",
+    "stats": [
+      "+850 Extra Max HP",
+      "+15 Extra Physical Defense"
+    ],
+    "tags": [
+      "lastStand"
+    ],
+    "type": "Defense"
+  },
+  "3208": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_b830fbf0e825c3c46010bf5fbf814767.png",
+    "id": 3208,
+    "name": "Brute Force Breastplate",
+    "stats": [
+      "+800 Extra Max HP",
+      "+20 Extra Physical Defense",
+      "+10% Cooldown Reduction"
+    ],
+    "tags": [],
+    "type": "Defense"
+  },
+  "3210": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2235566ea07c98eeece80a2cb56c296f.png",
+    "id": 3210,
+    "name": "Radiant Armor",
+    "stats": [
+      "+950 Extra Max HP",
+      "+40 Extra Magic Defense",
+      "+12 HP Regen"
+    ],
+    "tags": [
+      "magicDefense"
+    ],
+    "type": "Defense"
+  },
+  "3212": {
+    "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage_2_1_18_2%2F100_b8ee29e065b82634a0453f1178b3c06f.png",
+    "id": 3212,
+    "name": "Chastise Pauldron",
+    "stats": [
+      "+900 Extra Max HP",
+      "+40 Extra Physical Defense"
+    ],
+    "tags": [
+      "antiAttackSpeed",
+      "lastStand",
+      "physicalDefense"
+    ],
+    "type": "Defense"
+  }
+}

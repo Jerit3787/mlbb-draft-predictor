@@ -129,7 +129,10 @@ RANKED_LENS_WEIGHTS = {
 }
 
 SOURCE_NAME = "Rone Arena API (https://arena.rone.dev)"
-ATTRIBUTION = "Data from Rone Arena API (https://arena.rone.dev). Game data © Moonton."
+ATTRIBUTION = (
+    "Data from Rone Arena API (https://arena.rone.dev). Game data © Moonton. "
+    "Item guides and esports match data from Rone Arena."
+)
 NON_AFFILIATION = "Not affiliated with Moonton."
 
 # Vendored Liquipedia-derived pro draft dataset (see data/external/SOURCES.md).
