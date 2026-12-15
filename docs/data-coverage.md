@@ -14,7 +14,7 @@ Last updated: 2026-12-15.
 | Lane curves and game-length timing | Rone Arena timeline | 163 hero-lane curves, 10–12 … 20+ buckets | app bundle `heroes[].laneCurves` |
 | Pair synergy/counters | Rone Arena | ally/counter matrices for 133 heroes | app bundle `meta.json` |
 | Builds, items, spells, emblems, talents | Rone Arena + MLBB-API | 133 hero build entries / 163 hero-lane builds; 89 static items, 7 emblems, 26 talents | app bundle + `data/external/mlbb_api/` |
-| Hero stats/trends/relations/skill combos/compatibility/recommended | Rone Arena expanded endpoints | per-hero payloads cached under `data/raw`; compact summary in `rone_extras_summary.json` | `data/processed/rone_extras_summary.json` |
+| Hero stats/trends/relations/skill combos/compatibility/recommended | Rone Arena expanded endpoints | 133 heroes; 35 global endpoints including **25 rank snapshots** (epic/legend/mythic/honor/glory ? 1/3/7/15/30 days) and 4 esports leagues | `data/processed/rone_extras_summary.json` / `data/raw/extra_*` |
 | Pro draft outcomes, current MPL S16–S18 | Liquipedia mirror CSV | 1,607 valid games / 614 series; 52.46% blue win rate | app bundle + `pro_games.json` |
 | Historical pro tournament drafts | Liquipedia-derived consolidation | 13,611 valid games / 178 tournaments, 2017-09-01 → 2024-04-21 | `data/processed/historical_games.json` / `historical_hero_stats.json` |
 | Liquipedia tournament index | Liquipedia MediaWiki API | 1,504 tournament pages (S 53, A 306, B 617, C 528) | `data/external/liquipedia_tournament_catalog.json` |
@@ -25,7 +25,7 @@ Last updated: 2026-12-15.
 
 ## Endpoint coverage details
 
-`data/processed/rone_endpoint_catalog.json` contains every operation with method, path, tags, public/auth status and whether the app consumes it. Current tag counts: heroes 12, academy 22, esports 45, user 13, addon 2. The app consumes 12 operations; the expanded collector targets unused public analytical endpoints, while image-wallpaper/detail-derived endpoints and authenticated `/api/user/*` endpoints are catalogued but not fetched.
+`data/processed/rone_endpoint_catalog.json` contains every operation with method, path, tags, public/auth status and whether the app consumes it. Current tag counts: heroes 12, academy 22, esports 45, user 13, addon 2. The app consumes 12 operations; the expanded collector targets unused public analytical endpoints and has cached 133 heroes / 35 global extras / 4 esports league surfaces, while authenticated `/api/user/*` endpoints are catalogued but not fetched.
 
 ## Deliberate gaps / blockers
 

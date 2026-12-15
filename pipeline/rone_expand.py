@@ -102,8 +102,9 @@ def fetch_expanded(raw_dir=config.DATA_RAW, client=None, force=False):
     client = client or RoneClient(
         raw_dir=raw_dir,
         min_interval=config.MIN_REQUEST_INTERVAL,
-        max_retries=1,
-        upstream_backoff=1.0,
+        max_retries=0,
+        upstream_backoff=0.25,
+        timeout=15.0,
     )
     counts = {"planned": 0, "requests": 0, "cached": 0, "fetched": 0, "failed": 0}
     errors = []
@@ -273,6 +274,22 @@ def summarize_expanded(raw_dir=config.DATA_RAW, output_dir=config.DATA_PROCESSED
             if suffix == "academy_meta_version":
                 globals_summary[suffix]["versions"] = [
                     (record.get("data") or {}).get("game_version")
+                    for record in records
+                    if isinstance(record, dict)
+                ]
+            if suffix.startswith("rank_"):
+                globals_summary[suffix]["heroes"] = [
+                    {
+                        "heroId": (record.get("data") or {}).get("main_heroid"),
+                        "name": (
+                            ((record.get("data") or {}).get("main_hero") or {})
+                            .get("data", {})
+                            .get("name")
+                        ),
+                        "winRate": (record.get("data") or {}).get("main_hero_win_rate"),
+                        "pickRate": (record.get("data") or {}).get("main_hero_appearance_rate"),
+                        "banRate": (record.get("data") or {}).get("main_hero_ban_rate"),
+                    }
                     for record in records
                     if isinstance(record, dict)
                 ]
