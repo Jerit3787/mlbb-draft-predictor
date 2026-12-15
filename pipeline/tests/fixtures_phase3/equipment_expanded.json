@@ -1,0 +1,350 @@
+{
+ "code": 0,
+ "data": {
+  "records": [
+   {
+    "data": {
+     "equipicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ca2a5c2be6010eb0ecff954a27bf05db.png",
+     "equipid": 3573,
+     "equipname": "Demon Boots - Favor",
+     "equipskill1": "\nPassive - Favor: ",
+     "equipskill2": "\n: ",
+     "equipskill3": "\nMysticism: Getting a kill or assist on an enemy Minion will restore 4% Mana. (An assist occurs when a Minion dies within 2s after taking damage from the hero.)",
+     "equipskill4": "\n<font color=\"FFD700\">Devotion</font>: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+     "equipskill5": "\n<font color=\"FFD700\">Thriving</font>: <font color=\"7f62fe\">Unique in Team</font>: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+     "equipskill6": "\n<font color=\"FFD700\">Blessing</font>: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\n<font color=\"A4AAC7\">During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted.</font>",
+     "equipskill7": "\n: ",
+     "equipskilldesc": "\nPassive - Favor: \nMysticism: Getting a kill or assist on an enemy Minion will restore 4% Mana. (An assist occurs when a Minion dies within 2s after taking damage from the hero.)\n<font color=\"FFD700\">Devotion</font>: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).\n<font color=\"FFD700\">Thriving</font>: <font color=\"7f62fe\">Unique in Team</font>: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).\n<font color=\"FFD700\">Blessing</font>: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\n<font color=\"A4AAC7\">During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted.</font>",
+     "equiptips": "+40 Movement Speed<br>+10 Mana Regen<br>",
+     "equiptype": "5",
+     "equiptypename": "Roam",
+     "targetequipid": ""
+    }
+   },
+   {
+    "data": {
+     "equipicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_8db29d866ea977468d370d3ac1f3311f.png",
+     "equipid": 3422,
+     "equipname": "Flame Hunter's Tough Boots",
+     "equipskill1": "\nFortitude: CC and Slow Duration reduced by 25%",
+     "equipskill2": "\nHunter: After dealing damage to a Creep, deal 40(+3*Hero Level) + (+0.01 Total HP) True Damage to the target over 3s (damage is increased by 100% for non-Marksmen heroes).",
+     "equipskill3": "\n: ",
+     "equipskill4": "\n: ",
+     "equipskill5": "\n: ",
+     "equipskill6": "\n: ",
+     "equipskill7": "\n: ",
+     "equipskilldesc": "\nFortitude: CC and Slow Duration reduced by 25%\nHunter: After dealing damage to a Creep, deal 40(+3*Hero Level) + (+0.01 Total HP) True Damage to the target over 3s (damage is increased by 100% for non-Marksmen heroes).",
+     "equiptips": "+40 Movement Speed<br>+18 Extra Magic Defense<br>",
+     "equiptype": "4",
+     "equiptypename": "Jungle",
+     "targetequipid": ""
+    }
+   },
+   {
+    "data": {
+     "equipicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage_2_1_18_2%2F100_b8ee29e065b82634a0453f1178b3c06f.png",
+     "equipid": 3212,
+     "equipname": "Chastise Pauldron",
+     "equipskill1": "\nChastise: Taking damage will reduce the Attack Speed and Attack Speed cap of the attacker to 75% of normal for 2s.",
+     "equipskill2": "\nRedemption: When incoming damage reduces HP below 30%, recover 20% Max HP over the next 2s. This effect has a 60s cooldown.",
+     "equipskill3": "\n: ",
+     "equipskill4": "\n: ",
+     "equipskill5": "\n: ",
+     "equipskill6": "\n: ",
+     "equipskill7": "\n: ",
+     "equipskilldesc": "\nChastise: Taking damage will reduce the Attack Speed and Attack Speed cap of the attacker to 75% of normal for 2s.\nRedemption: When incoming damage reduces HP below 30%, recover 20% Max HP over the next 2s. This effect has a 60s cooldown.",
+     "equiptips": "+900 Extra Max HP<br>+40 Extra Physical Defense<br>",
+     "equiptype": "2",
+     "equiptypename": "Defense",
+     "targetequipid": ""
+    }
+   },
+   {
+    "data": {
+     "equipicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_1b1672399a7836284effcc60aaddd7de.png",
+     "equipid": 3206,
+     "equipname": "Dominance Ice",
+     "equipskill1": "\nFortress Shield: For each enemy hero within 5 units, Physical & Magic Defense is increased by 8, up to 40.",
+     "equipskill2": "\nLifebane: Reduces shield and HP Regen of nearby enemies within 5 units to 60% of normal for 1s.",
+     "equipskill3": "\n: ",
+     "equipskill4": "\n: ",
+     "equipskill5": "\n: ",
+     "equipskill6": "\n: ",
+     "equipskill7": "\n: ",
+     "equipskilldesc": "\nFortress Shield: For each enemy hero within 5 units, Physical & Magic Defense is increased by 8, up to 40.\nLifebane: Reduces shield and HP Regen of nearby enemies within 5 units to 60% of normal for 1s.",
+     "equiptips": "+40 Extra Physical Defense<br>+40 Extra Magic Defense<br>+5% Movement Speed<br>",
+     "equiptype": "2",
+     "equiptypename": "Defense",
+     "targetequipid": ""
+    }
+   },
+   {
+    "data": {
+     "equipicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2235566ea07c98eeece80a2cb56c296f.png",
+     "equipid": 3210,
+     "equipname": "Radiant Armor",
+     "equipskill1": "\nHoly Blessing: Taking Magic Damage grants 5(+1*Hero Level) Magic Defense for 5s, up to 6 stacks (can only gain 1 stack(s) every 0.4s).",
+     "equipskill2": "\n: ",
+     "equipskill3": "\n: ",
+     "equipskill4": "\n: ",
+     "equipskill5": "\n: ",
+     "equipskill6": "\n: ",
+     "equipskill7": "\n: ",
+     "equipskilldesc": "\nHoly Blessing: Taking Magic Damage grants 5(+1*Hero Level) Magic Defense for 5s, up to 6 stacks (can only gain 1 stack(s) every 0.4s).",
+     "equiptips": "+950 Extra Max HP<br>+40 Extra Magic Defense<br>+12 HP Regen<br>",
+     "equiptype": "2",
+     "equiptypename": "Defense",
+     "targetequipid": ""
+    }
+   },
+   {
+    "data": {
+     "equipicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_d9bb48a8df64ae5065d370adca6a5153.png",
+     "equipid": 3205,
+     "equipname": "Athena's Shield",
+     "equipskill1": "\nShield: Upon taking Magic Damage from enemy hero skills or Basic Attacks, reduces Magic Damage taken by 25% for 3s (including the damage that triggers the effect). Regains this effect 5s after leaving combat.",
+     "equipskill2": "\n: ",
+     "equipskill3": "\n: ",
+     "equipskill4": "\n: ",
+     "equipskill5": "\n: ",
+     "equipskill6": "\n: ",
+     "equipskill7": "\n: ",
+     "equipskilldesc": "\nShield: Upon taking Magic Damage from enemy hero skills or Basic Attacks, reduces Magic Damage taken by 25% for 3s (including the damage that triggers the effect). Regains this effect 5s after leaving combat.",
+     "equiptips": "+900 Extra Max HP<br>+48 Extra Magic Defense<br>+2 HP Regen<br>",
+     "equiptype": "2",
+     "equiptypename": "Defense",
+     "targetequipid": ""
+    }
+   },
+   {
+    "data": {
+     "equipicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_f20c5fef57268ccb59a1b818c0b0c769.png",
+     "equipid": 3203,
+     "equipname": "Antique Cuirass",
+     "equipskill1": "\nDeter: When hit by a skill, reduces the attacker's Physical Damage by 6% for 2s (this effect stacks up to 3 times).",
+     "equipskill2": "\n: ",
+     "equipskill3": "\n: ",
+     "equipskill4": "\n: ",
+     "equipskill5": "\n: ",
+     "equipskill6": "\n: ",
+     "equipskill7": "\n: ",
+     "equipskilldesc": "\nDeter: When hit by a skill, reduces the attacker's Physical Damage by 6% for 2s (this effect stacks up to 3 times).",
+     "equiptips": "+920 Extra Max HP<br>+40 Extra Physical Defense<br>+4 HP Regen<br>",
+     "equiptype": "2",
+     "equiptypename": "Defense",
+     "targetequipid": ""
+    }
+   },
+   {
+    "data": {
+     "equipicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_5f615aa7cb949d4e43d24561b12ff0e1.png",
+     "equipid": 3111,
+     "equipname": "Genius Wand",
+     "equipskill1": "\nMagic: Dealing Magic Damage to enemy heroes will reduce their Magic Defense by 2.5(+0.5*Hero Level) for 2s. Stacks up to 3 times.",
+     "equipskill2": "\n: ",
+     "equipskill3": "\n: ",
+     "equipskill4": "\n: ",
+     "equipskill5": "\n: ",
+     "equipskill6": "\n: ",
+     "equipskill7": "\n: ",
+     "equipskilldesc": "\nMagic: Dealing Magic Damage to enemy heroes will reduce their Magic Defense by 2.5(+0.5*Hero Level) for 2s. Stacks up to 3 times.",
+     "equiptips": "+10Magic Penetration<br>+75 Magic Power<br>+5% Movement Speed<br>",
+     "equiptype": "1",
+     "equiptypename": "Magic",
+     "targetequipid": ""
+    }
+   },
+   {
+    "data": {
+     "equipicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage_92%2F100_df12c0f80844640a7b40cf64798be915.png",
+     "equipid": 3105,
+     "equipname": "Glowing Wand",
+     "equipskill1": "\nScorch: Dealing Magic Damage burns the targets for 3s, also dealing extra Magic Damage equal to 1% of the target's Max HP per second.",
+     "equipskill2": "\nLifebane: Dealing damage to a target will reduce the Shield and HP Regen effects on them to 60% of normal for 3s.",
+     "equipskill3": "\n: ",
+     "equipskill4": "\n: ",
+     "equipskill5": "\n: ",
+     "equipskill6": "\n: ",
+     "equipskill7": "\n: ",
+     "equipskilldesc": "\nScorch: Dealing Magic Damage burns the targets for 3s, also dealing extra Magic Damage equal to 1% of the target's Max HP per second.\nLifebane: Dealing damage to a target will reduce the Shield and HP Regen effects on them to 60% of normal for 3s.",
+     "equiptips": "+60 Magic Power<br>+300 Extra Max HP<br>+5% Movement Speed<br>",
+     "equiptype": "1",
+     "equiptypename": "Magic",
+     "targetequipid": ""
+    }
+   },
+   {
+    "data": {
+     "equipicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_d78fb27df8def66bd1460e851bfbf7a9.png",
+     "equipid": 3013,
+     "equipname": "Sea Halberd",
+     "equipskill1": "\nLifebane: Dealing damage to a target will reduce the Shield and HP Regen effects on them to 60% of normal for 3s.",
+     "equipskill2": "\nPunish: Increase damage by 8% against enemy heroes with higher extra HP.",
+     "equipskill3": "\n: ",
+     "equipskill4": "\n: ",
+     "equipskill5": "\n: ",
+     "equipskill6": "\n: ",
+     "equipskill7": "\n: ",
+     "equipskilldesc": "\nLifebane: Dealing damage to a target will reduce the Shield and HP Regen effects on them to 60% of normal for 3s.\nPunish: Increase damage by 8% against enemy heroes with higher extra HP.",
+     "equiptips": "+80 Extra Physical Attack<br>+20% Extra Attack Speed<br>",
+     "equiptype": "0",
+     "equiptypename": "Attack",
+     "targetequipid": ""
+    }
+   },
+   {
+    "data": {
+     "equipicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_9c06b97bb75d8a81e28a87df1ab92193.png",
+     "equipid": 3005,
+     "equipname": "Windtalker",
+     "equipskill1": "\nTyphoon: Every 5-2s (reduced by 0.2s for each Basic Attack), the next Basic Attack will hit up to 3 enemy units for 150-362 Magic Damage. (This attack can Crit and the damage increases to 200% against Minions.)",
+     "equipskill2": "\n: ",
+     "equipskill3": "\n: ",
+     "equipskill4": "\n: ",
+     "equipskill5": "\n: ",
+     "equipskill6": "\n: ",
+     "equipskill7": "\n: ",
+     "equipskilldesc": "\nTyphoon: Every 5-2s (reduced by 0.2s for each Basic Attack), the next Basic Attack will hit up to 3 enemy units for 150-362 Magic Damage. (This attack can Crit and the damage increases to 200% against Minions.)",
+     "equiptips": "+35% Extra Attack Speed<br>+20% Crit Chance<br>+20 Movement Speed<br>",
+     "equiptype": "0",
+     "equiptypename": "Attack",
+     "targetequipid": ""
+    }
+   },
+   {
+    "data": {
+     "equipicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_825a1ccf8f7568572ae2ac62c4d48173.png",
+     "equipid": 2308,
+     "equipname": "Demon Boots",
+     "equipskill1": "\nMysticism: Getting a kill or assist on an enemy Minion will restore 4% Mana. (An assist occurs when a Minion dies within 2s after taking damage from the hero.)",
+     "equipskill2": "\n: ",
+     "equipskill3": "\n: ",
+     "equipskill4": "\n: ",
+     "equipskill5": "\n: ",
+     "equipskill6": "\n: ",
+     "equipskill7": "\n: ",
+     "equipskilldesc": "\nMysticism: Getting a kill or assist on an enemy Minion will restore 4% Mana. (An assist occurs when a Minion dies within 2s after taking damage from the hero.)",
+     "equiptips": "+40 Movement Speed<br>+10 Mana Regen<br>",
+     "equiptype": "3",
+     "equiptypename": "Movement",
+     "targetequipid": ""
+    }
+   },
+   {
+    "data": {
+     "equipicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_282edd3dffb41e1b95b08592707ba88f.png",
+     "equipid": 3001,
+     "equipname": "Malefic Roar",
+     "equipskill1": "\nArmor Buster: Increase Physical Penetration by 30%.",
+     "equipskill2": "\nBreaker: When attacking an enemy, gains 0.1% extra Physical Penetration for each point of the enemy's Physical Defense, capped at 30%.",
+     "equipskill3": "\n: ",
+     "equipskill4": "\n: ",
+     "equipskill5": "\n: ",
+     "equipskill6": "\n: ",
+     "equipskill7": "\n: ",
+     "equipskilldesc": "\nArmor Buster: Increase Physical Penetration by 30%.\nBreaker: When attacking an enemy, gains 0.1% extra Physical Penetration for each point of the enemy's Physical Defense, capped at 30%.",
+     "equiptips": "+60 Extra Physical Attack<br>",
+     "equiptype": "0",
+     "equiptypename": "Attack",
+     "targetequipid": ""
+    }
+   },
+   {
+    "data": {
+     "equipicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_e7045efd7cf5bcb488594a7eac3ab4e2.png",
+     "equipid": 2302,
+     "equipname": "Tough Boots",
+     "equipskill1": "\nFortitude: CC and Slow Duration reduced by 25%",
+     "equipskill2": "\n: ",
+     "equipskill3": "\n: ",
+     "equipskill4": "\n: ",
+     "equipskill5": "\n: ",
+     "equipskill6": "\n: ",
+     "equipskill7": "\n: ",
+     "equipskilldesc": "\nFortitude: CC and Slow Duration reduced by 25%",
+     "equiptips": "+40 Movement Speed<br>+18 Extra Magic Defense<br>",
+     "equiptype": "3",
+     "equiptypename": "Movement",
+     "targetequipid": ""
+    }
+   },
+   {
+    "data": {
+     "equipicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_efae63dc9b3da2bb48dbea60de7c79bc.png",
+     "equipid": 2212,
+     "equipname": "Thunder Belt",
+     "equipskill1": "\nThunderbolt: Every 4s, the next Basic Attack deals 50<font color=\"26e407\"> (+1 Extra Physical Defense)</font> <font color=\"62f8fe\">(+1 Extra Magic Defense)</font> extra True Damage to the target and enemies around them, and briefly slows them by 99%. Hybrid Defense permanently increases by 1 each time the attack hits an enemy hero.\n<font color=\"A4AAC7\">This effect is reduced to 50% for Marksmen and Mages.</font>",
+     "equipskill2": "\n: ",
+     "equipskill3": "\n: ",
+     "equipskill4": "\n: ",
+     "equipskill5": "\n: ",
+     "equipskill6": "\n: ",
+     "equipskill7": "\n: ",
+     "equipskilldesc": "\nThunderbolt: Every 4s, the next Basic Attack deals 50<font color=\"26e407\"> (+1 Extra Physical Defense)</font> <font color=\"62f8fe\">(+1 Extra Magic Defense)</font> extra True Damage to the target and enemies around them, and briefly slows them by 99%. Hybrid Defense permanently increases by 1 each time the attack hits an enemy hero.\n<font color=\"A4AAC7\">This effect is reduced to 50% for Marksmen and Mages.</font>",
+     "equiptips": "+600 Extra Max HP<br>+15 Extra Physical Defense<br>+15 Extra Magic Defense<br>+20 Movement Speed<br>",
+     "equiptype": "2",
+     "equiptypename": "Defense",
+     "targetequipid": ""
+    }
+   },
+   {
+    "data": {
+     "equipicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_29d321d8fe1089a93f0e3f3c5a838ebd.png",
+     "equipid": 2207,
+     "equipname": "Blade Armor",
+     "equipskill1": "\nBladed Armor: When struck by a Basic Attack, deals Physical Damage equal to 30<font color=\"26e407\"> (+0.02 Total Physical Defense)</font>% of the incoming damage (calculated before Damage Reduction) to the attacker and slows them by 15% for 1s.",
+     "equipskill2": "\n: ",
+     "equipskill3": "\n: ",
+     "equipskill4": "\n: ",
+     "equipskill5": "\n: ",
+     "equipskill6": "\n: ",
+     "equipskill7": "\n: ",
+     "equipskilldesc": "\nBladed Armor: When struck by a Basic Attack, deals Physical Damage equal to 30<font color=\"26e407\"> (+0.02 Total Physical Defense)</font>% of the incoming damage (calculated before Damage Reduction) to the attacker and slows them by 15% for 1s.",
+     "equiptips": "+20% Crit Damage Reduction<br>+80 Extra Physical Defense<br>",
+     "equiptype": "2",
+     "equiptypename": "Defense",
+     "targetequipid": ""
+    }
+   },
+   {
+    "data": {
+     "equipicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_34a3cd6c5e2927a0ee8357487bf57a58.png",
+     "equipid": 2206,
+     "equipname": "Steel Legplates",
+     "equipskill1": "\n: ",
+     "equipskill2": "\n: ",
+     "equipskill3": "\n: ",
+     "equipskill4": "\n: ",
+     "equipskill5": "\n: ",
+     "equipskill6": "\n: ",
+     "equipskill7": "\n: ",
+     "equipskilldesc": "",
+     "equiptips": "+35 Extra Physical Defense<br>",
+     "equiptype": "2",
+     "equiptypename": "Defense",
+     "targetequipid": "2207;3212"
+    }
+   },
+   {
+    "data": {
+     "equipicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_6f6fff2d249bb97e6654db5deab3821b.png",
+     "equipid": 1301,
+     "equipname": "Boots",
+     "equipskill1": "\n: ",
+     "equipskill2": "\n: ",
+     "equipskill3": "\n: ",
+     "equipskill4": "\n: ",
+     "equipskill5": "\n: ",
+     "equipskill6": "\n: ",
+     "equipskill7": "\n: ",
+     "equipskilldesc": "",
+     "equiptips": "+20 Movement Speed<br>",
+     "equiptype": "3",
+     "equiptypename": "Movement",
+     "targetequipid": "2301;2302;2303;2304;2305;2306;2308"
+    }
+   }
+  ],
+  "total": 18
+ }
+}
