@@ -40,6 +40,28 @@ HERO_NAME_ALIASES = {
     "wuzetian": "zetian",
 }
 
+# Hero-detail skill descriptions are matched case-insensitively after HTML tags
+# are stripped. A skill counts as hard CC only when Moonton tags it "CC" and one
+# of these patterns matches. Patterns include negation guards where descriptions
+# mention a CC type without applying it (e.g. "interrupted by Suppression").
+HARD_CC_PATTERNS = {
+    "stun": r"\bstun(?:s|ned|ning)?\b",
+    "airborne": (
+        r"\bairborne\b|\bknock(?:s|ed|ing)?\s+(?:\w+\s+){0,2}(?:up|into the air)\b"
+        r"|\bknocked into the air\b|\bfling(?:s|ing)?\s+(?:\w+\s+){0,2}(?:up|into the air)\b"
+    ),
+    "knockback": r"\bknock(?:s|ing|ed)?\s+(?:\w+\s+){0,2}back\b|\bknockback\b",
+    "pull": r"\b(?:pull|pulls|pulled|pulling|drag|drags|dragged|dragging)\b",
+    "taunt": r"\btaunt(?:s|ed|ing)?\b",
+    "fear": r"\bfear(?:s|ed|ing)?\b",
+    "charm": r"\bcharm(?:s|ed|ing)?\b",
+    "petrify": r"\bpetrif(?:y|ies|ied|ying|ication)\b",
+    "freeze": r"\bfreez(?:e|es|ing|ed)\b",
+    "immobilize": r"\bimmobiliz(?:e|es|ed|ing|ation)\b|\bimmobilis(?:e|es|ed|ing)\b|\broot(?:s|ed|ing)?\b",
+    "suppress": r"(?<!interrupted by )\bsuppress(?:es|ed|ing|ion)?\b",
+    "sleep": r"\bsleep(?:s|ing)?\b|\bput(?:s|ting)?\s+(?:\w+\s+)?to sleep\b",
+}
+
 META_PICK_SHRINK = 0.02
 LANE_FIT_CLAMP = 0.03
 K_REPLIES = 12
