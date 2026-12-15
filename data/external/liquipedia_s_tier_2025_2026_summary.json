@@ -1,8 +1,8 @@
 {
-  "games": 1373,
-  "generatedAt": "2026-12-15T10:11:46Z",
+  "games": 3509,
+  "generatedAt": "2026-12-15T10:21:22Z",
   "license": "CC BY-SA 3.0",
-  "series": 550,
+  "series": 1360,
   "source": "https://liquipedia.net/mobilelegends",
   "summaries": [
     {
@@ -74,6 +74,81 @@
       "error": null,
       "games": 7,
       "tournament": "SILAB: Road to MWI"
+    },
+    {
+      "error": null,
+      "games": 159,
+      "tournament": "MPL/Philippines/Season 13"
+    },
+    {
+      "error": null,
+      "games": 168,
+      "tournament": "MPL/Philippines/Season 14"
+    },
+    {
+      "error": null,
+      "games": 174,
+      "tournament": "MPL/Philippines/Season 15"
+    },
+    {
+      "error": null,
+      "games": 214,
+      "tournament": "MPL/Indonesia/Season 13"
+    },
+    {
+      "error": null,
+      "games": 211,
+      "tournament": "MPL/Indonesia/Season 14"
+    },
+    {
+      "error": null,
+      "games": 216,
+      "tournament": "MPL/Indonesia/Season 15"
+    },
+    {
+      "error": null,
+      "games": 141,
+      "tournament": "MPL/Malaysia/Season 13"
+    },
+    {
+      "error": null,
+      "games": 136,
+      "tournament": "MPL/Malaysia/Season 14"
+    },
+    {
+      "error": null,
+      "games": 133,
+      "tournament": "MPL/Malaysia/Season 15"
+    },
+    {
+      "error": null,
+      "games": 81,
+      "tournament": "MPL/Singapore/Season 10"
+    },
+    {
+      "error": null,
+      "games": 83,
+      "tournament": "MPL/Singapore/Season 11"
+    },
+    {
+      "error": null,
+      "games": 42,
+      "tournament": "MPL/Singapore/Season 12"
+    },
+    {
+      "error": null,
+      "games": 99,
+      "tournament": "MPL/Cambodia/Season 9"
+    },
+    {
+      "error": null,
+      "games": 137,
+      "tournament": "MPL/Cambodia/Season 10"
+    },
+    {
+      "error": null,
+      "games": 142,
+      "tournament": "MPL/Cambodia/Season 11"
     }
   ],
   "titles": [
@@ -90,7 +165,22 @@
     "MLBB Women's International/2026",
     "NACT/2025/Spring",
     "Copa da Freya",
-    "SILAB: Road to MWI"
+    "SILAB: Road to MWI",
+    "MPL/Philippines/Season 13",
+    "MPL/Philippines/Season 14",
+    "MPL/Philippines/Season 15",
+    "MPL/Indonesia/Season 13",
+    "MPL/Indonesia/Season 14",
+    "MPL/Indonesia/Season 15",
+    "MPL/Malaysia/Season 13",
+    "MPL/Malaysia/Season 14",
+    "MPL/Malaysia/Season 15",
+    "MPL/Singapore/Season 10",
+    "MPL/Singapore/Season 11",
+    "MPL/Singapore/Season 12",
+    "MPL/Cambodia/Season 9",
+    "MPL/Cambodia/Season 10",
+    "MPL/Cambodia/Season 11"
   ],
-  "tournaments": 12
+  "tournaments": 27
 }

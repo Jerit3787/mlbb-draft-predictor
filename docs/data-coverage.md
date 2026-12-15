@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-15.
 
-**Combined pro coverage:** 1,607 current MPL games + 13,611 historical Liquipedia-derived games + 1,373 current S-Tier scraped games = **16,591 pro games** across 2017-09-01 ? 2026-08-09 (sources kept separate; overlaps/era effects still to be evaluated). Reproduce with `npm run data:build`, `npm run data:rones`, `npm run data:liquipedia` and `npm run data:tournaments`. Checksums and per-file URLs are in `data/external/source_files.json`; detailed provenance/licensing is in `data/external/SOURCES.md`. The generated machine-readable report is `data/processed/external_data_summary.json`.
+**Combined pro coverage:** 1,607 current MPL games + 13,611 historical Liquipedia-derived games + 3,509 current S-Tier scraped games = **18,727 pro games** across 2017-09-01 ? 2026-11-15 (sources kept separate; overlaps/era effects still to be evaluated). Reproduce with `npm run data:build`, `npm run data:rones`, `npm run data:liquipedia` and `npm run data:tournaments`. Checksums and per-file URLs are in `data/external/source_files.json`; detailed provenance/licensing is in `data/external/SOURCES.md`. The generated machine-readable report is `data/processed/external_data_summary.json`.
 
 ## Coverage by family
 
@@ -34,7 +34,7 @@ Last updated: 2026-12-15.
 - Kaggle/Apify datasets that require login or payment are not used; only public GitHub mirrors and the public Liquipedia MediaWiki API are ingested.
 - The MLBB Almanac historical archive has useful patch/balance tables but no explicit data license in its repository; it is referenced as a discovery lead, not vendored without a clear license.
 - Liquipedia wikitext varies by event. Unfinished maps, incomplete drafts and ambiguous sides are skipped; the supplemental scrape is intentionally separate from the main MPL training CSV until overlap/era effects are evaluated.
-- Historical tournament data contains older patches and formats; it is stored as a separate dataset, not silently mixed into the current app training file. A combined historical+current training experiment (13,611 historical + 1,607 current = 15,218 games, 6,477 series) is recorded in `data/processed/model_historical_experiment.json`: calibrated CV log loss 0.6888 for draft-only and 0.6393 for Elo+draft; it is evidence for future model work, not the shipped model.
+- Historical tournament data contains older patches and formats; it is stored as a separate dataset, not silently mixed into the current app training file. A combined historical+current training experiment (13,611 historical + 1,607 current + an earlier 1,373-game scrape = 16,591 games, 7,027 series) is recorded in `data/processed/model_historical_experiment.json`: calibrated CV log loss 0.6892 for draft-only and 0.6423 for Elo+draft; it is evidence for future model work, not the shipped model.
 
 ## Verification
 

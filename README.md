@@ -61,7 +61,7 @@ Optional checks:
 ```powershell
 npm test            # 102 JS unit tests (model, neutral completion, optimizer, prediction, state, pool, strategy, meta, sounds, explanations, server)
 npm run benchmark   # real-bundle optimizer latency check (includes the empty-board strategy scenario)
-.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 82 Python tests
+.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 84 Python tests
 ```
 
 ### How to use it during a draft
@@ -143,7 +143,7 @@ Rone esports ingestion is **retired** in v2: `pipeline/pro.py` and its tests wer
 
 The app's model still trains on the current MPL S16–S18 CSV, while the following extra sources are validated, processed and kept available for analysis/model experiments. All files are hashed in `data/external/source_files.json` and documented in `data/external/SOURCES.md`.
 
-Combined pro-draft coverage is **16,591 games** (1,607 current MPL + 13,611 historical + 1,373 current S-Tier), kept as separate sources until overlap/era effects are evaluated.
+Combined pro-draft coverage is **18,727 games** (1,607 current MPL + 13,611 historical + 3,509 current S-Tier), kept as separate sources until overlap/era effects are evaluated.
 
 | Dataset | Source / license | Scale / use |
 | --- | --- | --- |
@@ -152,7 +152,7 @@ Combined pro-draft coverage is **16,591 games** (1,607 current MPL + 13,611 hist
 | MLBB static attributes | [p3hndrx/MLBB-API](https://github.com/p3hndrx/MLBB-API), MIT | **134 heroes, 89 items, 7 emblems, 26 talents** with base stats/growth/skill metadata and item/emblem modifiers |
 | Rone Arena OpenAPI catalog | [arena.rone.dev/api/openapi.json](https://arena.rone.dev/api/openapi.json) | **93 paths / 94 operations** (88 GET, 6 POST; 79 public GET, 12 currently consumed by the app); auth endpoints flagged |
 | Liquipedia tournament index | Liquipedia MediaWiki API, CC BY-SA 3.0 | **1,504 tournament pages** (S 53, A 306, B 617, C 528) |
-| Current S-Tier Liquipedia scrape | Liquipedia MediaWiki API, CC BY-SA 3.0 | **1,373 valid games / 550 series / 12 tournaments**, 2024-05-09 to 2026-08-09: M6/M7, MSC 2024-2026, Games of the Future, Women's Invitational/International, NACT, Copa da Freya, SILAB; pick/ban/winner per map |
+| Current S-Tier Liquipedia scrape | Liquipedia MediaWiki API, CC BY-SA 3.0 | **3,509 valid games / 1,360 series / 27 tournaments**, 2024-03-08 to 2026-11-15: M6/M7, MSC 2024-2026, MPL PH/ID/MY S13?S15, MPL SG S10?S12, MPL KH S9?S11, Games of the Future, Women's Invitational/International, NACT, Copa da Freya, SILAB; pick/ban/winner per map |
 
 Generated coverage files (see also [docs/data-coverage.md](docs/data-coverage.md)):
 
@@ -372,7 +372,7 @@ pipeline/                  Python data + model pipeline
   build_dataset.py         assembles data/processed/* from Rone cache + Liquipedia CSV
   train_model.py           features, variant selection, grouped CV, calibration, metrics, CLI
   export_app.py            bundle builder + atomic directory export
-  tests/                   82 unittest tests (fixtures mirror real API/Liquipedia shapes; includes dual-language parity)
+  tests/                   84 unittest tests (fixtures mirror real API/Liquipedia shapes; includes dual-language parity)
 data/
   raw/                     git-ignored raw Rone/Liquipedia caches
   external/                committed Liquipedia CSV + historical/MPL/static sources + SOURCES.md/source_files.json

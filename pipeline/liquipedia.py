@@ -13,6 +13,7 @@ from pipeline.names import normalize_name
 PICK_COLS = [f"{side}_h{i}" for side in ("blue", "red") for i in range(1, 6)]
 BAN_COLS = [f"{side}_b{i}" for side in ("blue", "red") for i in range(1, 6)]
 _DATE_RE = re.compile(r"([A-Za-z]+)\s+(\d{1,2})\s*,\s*(\d{4})")
+_ORDINAL_DATE_RE = re.compile(r"(\d{1,2})(?:st|nd|rd|th)\s+([A-Za-z]+)\s+(\d{4})")
 _ISO_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})")
 _DURATION_RE = re.compile(r"^(\d{1,3}):(\d{2})$")
 
@@ -24,6 +25,14 @@ def parse_liquipedia_date(raw):
     iso = _ISO_RE.match(text)
     if iso:
         return iso.group(1)
+    ordinal = _ORDINAL_DATE_RE.search(text)
+    if ordinal:
+        day, month, year = ordinal.groups()
+        for fmt in ("%d %B %Y", "%d %b %Y"):
+            try:
+                return datetime.strptime(f"{day} {month} {year}", fmt).strftime("%Y-%m-%d")
+            except ValueError:
+                continue
     match = _DATE_RE.search(text)
     if match:
         month, day, year = match.groups()
