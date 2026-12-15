@@ -113,3 +113,28 @@ test("buildCardFor resolves lane builds and falls back to the best eligible lane
   withoutBuild.builds[String(hero.id)] = { [bestLane]: { items: [], emblem: { name: "Test", attrs: "", icon: "" }, spell: { id: "1", name: "Inspire", icon: "" }, runes: [], pickRate: 0.1, winRate: 0.52 } };
   assert.deepEqual(buildCardFor(withoutBuild, hero.id, null), withoutBuild.builds[String(hero.id)][bestLane]);
 });
+
+test("blindSafetyInfo classifies counterDropPp and returns null when not counterAware or no worstReply", async () => {
+  const { blindSafetyInfo, BLIND_SAFE_MAX_PP, BLIND_RISKY_MIN_PP } = await import("../js/explain.js");
+  assert.equal(BLIND_SAFE_MAX_PP, 1.0);
+  assert.equal(BLIND_RISKY_MIN_PP, 2.5);
+
+  assert.equal(blindSafetyInfo(null), null);
+  assert.equal(blindSafetyInfo({ worstReply: null, counterAware: true, counterDropPp: 0.2 }), null);
+  assert.equal(
+    blindSafetyInfo({ worstReply: { heroId: 2, lane: "roam" }, counterAware: false, counterDropPp: 6.0 }),
+    null
+  );
+  assert.deepEqual(
+    blindSafetyInfo({ worstReply: { heroId: 2, lane: "roam" }, counterAware: true, counterDropPp: 0.8 }),
+    { level: "safe", label: "Safe blind" }
+  );
+  assert.deepEqual(
+    blindSafetyInfo({ worstReply: { heroId: 2, lane: "roam" }, counterAware: true, counterDropPp: 1.7 }),
+    { level: "moderate", label: "Moderate risk" }
+  );
+  assert.deepEqual(
+    blindSafetyInfo({ worstReply: { heroId: 2, lane: "roam" }, counterAware: true, counterDropPp: 2.5 }),
+    { level: "risky", label: "Counterable" }
+  );
+});

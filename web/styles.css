@@ -2533,3 +2533,218 @@ body.modal-open {
     flex-basis: 100%;
   }
 }
+
+/* Phase 2: Flex lane swaps, Enemy Flex tray, and blind-pick safety badges */
+
+.slot-swap-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.slot-swap-btn {
+  padding: 4px 7px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 29, 54, 0.72);
+  color: #cbd5e1;
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.slot-swap-btn:hover,
+.slot-swap-btn:focus-visible {
+  border-color: rgba(45, 212, 191, 0.65);
+  background: rgba(45, 212, 191, 0.14);
+  color: #eafffb;
+}
+
+.flex-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.flex-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.flex-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px 3px 5px;
+  border-radius: 10px;
+  border: 1px solid rgba(244, 114, 182, 0.32);
+  background: rgba(30, 18, 42, 0.7);
+  max-width: 100%;
+}
+
+.flex-chip-hero {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.flex-chip-hero:hover .flex-chip-name {
+  color: #eafffb;
+}
+
+.flex-chip-name {
+  white-space: nowrap;
+}
+
+.flex-assign-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+
+.flex-assign-btn {
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(14, 116, 144, 0.22);
+  color: #bae6fd;
+  font-size: 0.64rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.flex-assign-btn:hover,
+.flex-assign-btn:focus-visible {
+  border-color: rgba(56, 189, 248, 0.75);
+  background: rgba(56, 189, 248, 0.25);
+  color: #f0f9ff;
+}
+
+.flex-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.flex-remove:hover,
+.flex-remove:focus-visible {
+  background: rgba(251, 113, 133, 0.18);
+  color: #fda4af;
+}
+
+.btn-add-flex {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px dashed rgba(244, 114, 182, 0.45);
+  background: rgba(244, 114, 182, 0.08);
+  color: #fbcfe8;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-add-flex:hover,
+.btn-add-flex:focus-visible {
+  border-color: rgba(244, 114, 182, 0.8);
+  background: rgba(244, 114, 182, 0.18);
+  color: #fdf2f8;
+}
+
+.blind-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.blind-badge.safe {
+  color: #86efac;
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  background: rgba(52, 211, 153, 0.12);
+}
+
+.blind-badge.risky {
+  color: #fda4af;
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  background: rgba(251, 113, 133, 0.14);
+}
+
+.blind-badge.moderate {
+  color: #fde68a;
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  background: rgba(251, 191, 36, 0.12);
+}
+
+.detail-blind {
+  margin-top: -2px;
+  font-weight: 600;
+}
+
+.detail-blind.safe {
+  color: #86efac;
+}
+
+.detail-blind.risky {
+  color: #fda4af;
+}
+
+.detail-blind.moderate {
+  color: #fde68a;
+}
+
+/* Off-lane picks (heroes logged in a lane they are not usually played in) */
+
+.off-lane-badge {
+  padding: 1px 5px;
+  border-radius: 6px;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.12);
+  color: #fcd34d;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.hero-option.off-lane {
+  border-style: dashed;
+}
+
+#picker-any-lane-field[hidden] {
+  display: none;
+}

@@ -72,7 +72,7 @@ function emptyRoleCounts() {
   return Object.fromEntries(ROLE_KEYS.map((role) => [role, 0]));
 }
 
-export function teamProfile(bundle, picksMap) {
+export function teamProfile(bundle, picksMap, extraFlexIds = []) {
   const heroMap = new Map((bundle?.heroes ?? []).map((hero) => [Number(hero.id), hero]));
   const roleCounts = emptyRoleCounts();
   const earlyValues = [];
@@ -84,11 +84,7 @@ export function teamProfile(bundle, picksMap) {
   const hardCcTypes = new Set();
   let timingHeroes = 0;
 
-  for (const lane of bundle?.lanes ?? []) {
-    const rawId = picksMap?.[lane];
-    if (rawId === null || rawId === undefined) continue;
-    const hero = heroMap.get(Number(rawId));
-    if (!hero) continue;
+  const addHero = (hero, lane) => {
     pickedCount += 1;
     for (const role of hero.roles ?? []) {
       if (Object.prototype.hasOwnProperty.call(roleCounts, role)) roleCounts[role] += 1;
@@ -98,7 +94,10 @@ export function teamProfile(bundle, picksMap) {
     hardCcSkills += Number(hero.traits?.hardCcSkills) || 0;
     for (const type of hero.traits?.hardCcTypes ?? []) hardCcTypes.add(type);
 
-    const timing = timingSummary(curveForHeroLane(hero, lane));
+    // Off-lane picks have no curve for that lane, so use the hero's usual lane instead.
+    const effectiveLane =
+      lane && (hero.lanes ?? []).includes(lane) ? lane : bestLaneForHero(bundle, hero.id);
+    const timing = effectiveLane ? timingSummary(curveForHeroLane(hero, effectiveLane)) : { earlyWinRate: null, lateWinRate: null };
     let contributes = false;
     if (timing.earlyWinRate !== null) {
       earlyValues.push(timing.earlyWinRate);
@@ -109,6 +108,20 @@ export function teamProfile(bundle, picksMap) {
       contributes = true;
     }
     if (contributes) timingHeroes += 1;
+  };
+
+  for (const lane of bundle?.lanes ?? []) {
+    const rawId = picksMap?.[lane];
+    if (rawId === null || rawId === undefined) continue;
+    const hero = heroMap.get(Number(rawId));
+    if (!hero) continue;
+    addHero(hero, lane);
+  }
+  for (const rawId of extraFlexIds ?? []) {
+    if (rawId === null || rawId === undefined) continue;
+    const hero = heroMap.get(Number(rawId));
+    if (!hero) continue;
+    addHero(hero, null);
   }
 
   return {
@@ -297,7 +310,11 @@ function blockedIds(draft, lanes, bundle) {
       }
     }
   }
-  for (const value of [...(draft?.ourBans ?? []), ...(draft?.enemyBans ?? [])]) {
+  for (const value of [
+    ...(draft?.ourBans ?? []),
+    ...(draft?.enemyBans ?? []),
+    ...(draft?.enemyFlex ?? []),
+  ]) {
     if (Number.isFinite(Number(value))) blocked.add(Number(value));
   }
   return blocked;
@@ -390,7 +407,7 @@ function banPlanBullet(bundle, banRecs) {
 
 export function buildStrategyRead(bundle, draft, { pool, rankedPickRows, banRecs } = {}) {
   const ours = teamProfile(bundle, draft?.ourPicks);
-  const theirs = teamProfile(bundle, draft?.enemyPicks);
+  const theirs = teamProfile(bundle, draft?.enemyPicks, draft?.enemyFlex ?? []);
   const roleCounts = {};
   for (const role of ROLE_KEYS) {
     roleCounts[role] = (ours.roleCounts[role] ?? 0) - (theirs.roleCounts[role] ?? 0);

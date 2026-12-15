@@ -60,6 +60,22 @@ export function explanationSummary(bundle, breakdown) {
   return parts.length ? parts.join("; ") : "Balanced draft";
 }
 
+export const BLIND_SAFE_MAX_PP = 1.0;
+export const BLIND_RISKY_MIN_PP = 2.5;
+
+/**
+ * Classify blind-pick vulnerability from counterDropPp when counter matchups are active.
+ * Returns null if the enemy has no reply left or the active lens has zero counter weight.
+ */
+export function blindSafetyInfo(row) {
+  if (!row || !row.worstReply || !row.counterAware) return null;
+  const drop = Number(row.counterDropPp);
+  if (!Number.isFinite(drop)) return null;
+  if (drop <= BLIND_SAFE_MAX_PP) return { level: "safe", label: "Safe blind" };
+  if (drop >= BLIND_RISKY_MIN_PP) return { level: "risky", label: "Counterable" };
+  return { level: "moderate", label: "Moderate risk" };
+}
+
 /**
  * Return the published build for hero + lane. When lane is null (e.g. a ban target),
  * use the hero's highest-static-score eligible lane.

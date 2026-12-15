@@ -5,7 +5,7 @@
 
 import { staticLaneScore } from "./engine.js";
 
-export const DRAFT_VERSION = 3;
+export const DRAFT_VERSION = 4;
 export const MAX_BANS = 5;
 export const MODEL_LENSES = ["ranked", "pro"];
 export const DEFAULT_MODEL_LENS = "ranked";
@@ -45,7 +45,50 @@ function pickedHeroIds(state, lanes) {
       if (value !== null && value !== undefined && Number.isFinite(id)) picked.add(id);
     }
   }
+  for (const value of state.enemyFlex ?? []) {
+    const id = Number(value);
+    if (value !== null && value !== undefined && Number.isFinite(id)) picked.add(id);
+  }
   return picked;
+}
+
+/**
+ * Exact backtracking check: can all hero IDs in `enemyFlexIds` be placed into distinct
+ * open lanes of `enemyPicks` such that every hero is eligible for its assigned lane?
+ * Unplaced flex heroes are only ever guessed into their usual lanes; an off-lane
+ * placement needs an explicit lock (assignEnemyFlex) or a direct pick.
+ */
+export function canAssignFlex(bundle, enemyPicks, enemyFlexIds) {
+  const flex = (enemyFlexIds ?? []).map(Number).filter(Number.isFinite);
+  if (flex.length === 0) return true;
+  const lanes = bundleLanes(bundle);
+  const openLanes = lanes.filter(
+    (lane) => enemyPicks?.[lane] === null || enemyPicks?.[lane] === undefined
+  );
+  if (flex.length > openLanes.length) return false;
+  const heroMap = new Map((bundle?.heroes ?? []).map((hero) => [Number(hero.id), hero]));
+  const options = [];
+  for (const id of flex) {
+    const hero = heroMap.get(id);
+    if (!hero) return false;
+    const eligible = openLanes.filter((lane) => hero.lanes.includes(lane));
+    if (eligible.length === 0) return false;
+    options.push(eligible);
+  }
+  // Most-constrained hero first for fast backtracking.
+  options.sort((a, b) => a.length - b.length);
+  const used = new Set();
+  function backtrack(pos) {
+    if (pos === options.length) return true;
+    for (const lane of options[pos]) {
+      if (used.has(lane)) continue;
+      used.add(lane);
+      if (backtrack(pos + 1)) return true;
+      used.delete(lane);
+    }
+    return false;
+  }
+  return backtrack(0);
 }
 
 function blockedHeroes(state, lanes) {
@@ -83,6 +126,7 @@ export function tabOrder(prioritizeBan) {
 }
 
 export function stateHasAnyPick(state) {
+  if ((state?.enemyFlex ?? []).length > 0) return true;
   const lanes = new Set([
     ...Object.keys(state?.ourPicks ?? {}),
     ...Object.keys(state?.enemyPicks ?? {}),
@@ -112,6 +156,7 @@ export function createEmptyDraft(bundle) {
     ourSide: "blue",
     ourPicks: emptyPickMap(lanes),
     enemyPicks: emptyPickMap(lanes),
+    enemyFlex: [],
     ourBans: [],
     enemyBans: [],
     laneFocus: "all",
@@ -134,30 +179,104 @@ export function addPick(state, bundle, side, heroId, lane = null) {
   if (blocked.has(id)) throw new Error("Hero is already picked or banned");
 
   const picks = { ...state[field] };
+  const enemyFlex = side === "enemy" ? state.enemyFlex ?? [] : [];
+  const flexFits = (candidateLane) =>
+    enemyFlex.length === 0 || canAssignFlex(bundle, { ...picks, [candidateLane]: id }, enemyFlex);
+
   let chosenLane = lane;
   if (chosenLane === null || chosenLane === undefined) {
-    let best = null;
-    for (const candidateLane of lanes) {
-      if (picks[candidateLane] !== null && picks[candidateLane] !== undefined) continue;
-      if (!hero.lanes.includes(candidateLane)) continue;
-      const score = staticLaneScore(bundle, id, candidateLane);
-      // Iterating in lane order means ties keep the earlier lane.
-      if (best === null || score > best.score) {
-        best = { lane: candidateLane, score };
-      }
-    }
-    if (best === null) throw new Error("No open eligible lane for this hero");
-    chosenLane = best.lane;
+    // Auto-lane: the hero's own lanes by static score (ties keep lane order), then any
+    // other open lane, skipping lanes that unplaced Enemy Flex heroes still need.
+    const open = lanes.filter((l) => picks[l] === null || picks[l] === undefined);
+    if (open.length === 0) throw new Error("No open lane for this hero");
+    const ranked = open
+      .map((l, order) => ({ lane: l, order, score: staticLaneScore(bundle, id, l) }))
+      .sort((a, b) => b.score - a.score || a.order - b.order);
+    const fit = ranked.find((candidate) => flexFits(candidate.lane));
+    if (!fit) throw new Error("Cannot assign existing enemy flex picks if this lane is filled");
+    chosenLane = fit.lane;
   } else {
+    // An explicit lane is trusted even when the hero is not usually played there:
+    // off-meta lanes do happen in real matches and must be loggable.
     if (!lanes.includes(chosenLane)) throw new Error(`Invalid lane: ${chosenLane}`);
-    if (!hero.lanes.includes(chosenLane)) throw new Error("Hero is not eligible for this lane");
     if (picks[chosenLane] !== null && picks[chosenLane] !== undefined) {
       throw new Error(`Lane is already filled: ${chosenLane}`);
+    }
+    if (!flexFits(chosenLane)) {
+      throw new Error("Cannot assign existing enemy flex picks if this lane is filled");
     }
   }
 
   picks[chosenLane] = id;
   return { ...state, [field]: picks, selected: null };
+}
+
+export function movePick(state, bundle, side, fromLane, toLane) {
+  const field = pickField(side);
+  const lanes = bundleLanes(bundle);
+  if (!lanes.includes(fromLane) || !lanes.includes(toLane)) {
+    throw new Error(`Invalid lane: ${fromLane} -> ${toLane}`);
+  }
+  if (fromLane === toLane) return state;
+  const picks = { ...state[field] };
+  const fromId = picks[fromLane];
+  if (fromId === null || fromId === undefined) {
+    throw new Error(`No pick in ${fromLane} to move`);
+  }
+  // Moves and swaps are explicit user actions, so off-lane placements are allowed.
+  const toId = picks[toLane];
+  if (toId !== null && toId !== undefined) {
+    picks[fromLane] = toId;
+    picks[toLane] = fromId;
+  } else {
+    picks[fromLane] = null;
+    picks[toLane] = fromId;
+  }
+  if (side === "enemy" && !canAssignFlex(bundle, picks, state.enemyFlex ?? [])) {
+    throw new Error("Cannot assign existing enemy flex picks after moving this lane");
+  }
+  return { ...state, [field]: picks, selected: null };
+}
+
+export function addEnemyFlex(state, bundle, heroId) {
+  const lanes = bundleLanes(bundle);
+  const heroMap = new Map(bundle.heroes.map((hero) => [Number(hero.id), hero]));
+  const id = Number(heroId);
+  if (!Number.isFinite(id) || !heroMap.has(id)) throw new Error(`Unknown hero: ${heroId}`);
+  if (blockedHeroes(state, lanes).has(id)) {
+    throw new Error("Hero is already picked or banned");
+  }
+  const nextFlex = [...(state.enemyFlex ?? []), id];
+  if (!canAssignFlex(bundle, state.enemyPicks, nextFlex)) {
+    throw new Error("Cannot assign enemy flex picks into remaining open lanes");
+  }
+  return { ...state, enemyFlex: nextFlex, selected: null };
+}
+
+export function removeEnemyFlex(state, heroId) {
+  const id = Number(heroId);
+  const nextFlex = (state.enemyFlex ?? []).filter((v) => Number(v) !== id);
+  return { ...state, enemyFlex: nextFlex, selected: null };
+}
+
+export function assignEnemyFlex(state, bundle, heroId, lane) {
+  const lanes = bundleLanes(bundle);
+  const id = Number(heroId);
+  const flex = state.enemyFlex ?? [];
+  if (!flex.some((v) => Number(v) === id)) {
+    throw new Error("Hero is not in enemy flex picks");
+  }
+  if (!lanes.includes(lane)) throw new Error(`Invalid lane: ${lane}`);
+  // Locking a flex hero is an explicit choice, so an off-lane lock is allowed.
+  if (state.enemyPicks?.[lane] !== null && state.enemyPicks?.[lane] !== undefined) {
+    throw new Error(`Lane is already filled: ${lane}`);
+  }
+  const nextPicks = { ...state.enemyPicks, [lane]: id };
+  const nextFlex = flex.filter((v) => Number(v) !== id);
+  if (!canAssignFlex(bundle, nextPicks, nextFlex)) {
+    throw new Error("Cannot assign remaining enemy flex picks into open lanes");
+  }
+  return { ...state, enemyPicks: nextPicks, enemyFlex: nextFlex, selected: null };
 }
 
 export function removePick(state, side, lane) {
@@ -248,6 +367,7 @@ export function resetBoard(state, bundle) {
     ourSide: state.ourSide === "red" ? "red" : "blue",
     ourPicks: emptyPickMap(lanes),
     enemyPicks: emptyPickMap(lanes),
+    enemyFlex: [],
     ourBans: [],
     enemyBans: [],
     laneFocus,
@@ -262,6 +382,7 @@ export function boardSnapshot(state) {
   return {
     ourPicks: { ...(state.ourPicks ?? {}) },
     enemyPicks: { ...(state.enemyPicks ?? {}) },
+    enemyFlex: [...(state.enemyFlex ?? [])],
     ourBans: [...(state.ourBans ?? [])],
     enemyBans: [...(state.enemyBans ?? [])],
   };
@@ -281,6 +402,7 @@ export function restoreBoard(state, snapshot) {
     ...state,
     ourPicks,
     enemyPicks,
+    enemyFlex: [...(snapshot?.enemyFlex ?? [])],
     ourBans: [...(snapshot?.ourBans ?? [])],
     enemyBans: [...(snapshot?.enemyBans ?? [])],
     selected: null,
@@ -292,6 +414,7 @@ export function undoDraft(current, snapshot, autoTab) {
 }
 
 function draftHasBoardData(state) {
+  if ((state?.enemyFlex ?? []).length > 0) return true;
   for (const field of ["ourPicks", "enemyPicks"]) {
     for (const value of Object.values(state?.[field] ?? {})) {
       if (value !== null && value !== undefined) return true;
@@ -313,7 +436,7 @@ export function restoreDraftFromStorage(json, bundle) {
     !raw ||
     typeof raw !== "object" ||
     Array.isArray(raw) ||
-    (raw.version !== 1 && raw.version !== 2 && raw.version !== DRAFT_VERSION)
+    (raw.version !== 1 && raw.version !== 2 && raw.version !== 3 && raw.version !== DRAFT_VERSION)
   ) {
     return { draft: empty, restored: false };
   }
@@ -328,6 +451,7 @@ export function serializeDraft(state) {
     ourSide: state.ourSide,
     ourPicks: state.ourPicks,
     enemyPicks: state.enemyPicks,
+    enemyFlex: [...(state.enemyFlex ?? [])],
     ourBans: state.ourBans,
     enemyBans: state.enemyBans,
     laneFocus: state.laneFocus,
@@ -344,14 +468,15 @@ export function deserializeDraft(json, bundle) {
     const raw = typeof json === "string" ? JSON.parse(json) : null;
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return empty;
     const version = raw.version;
-    if (version !== 1 && version !== 2 && version !== DRAFT_VERSION) return empty;
+    if (version !== 1 && version !== 2 && version !== 3 && version !== DRAFT_VERSION) return empty;
 
     const lanes = bundleLanes(bundle);
     const heroMap = new Map(bundle.heroes.map((hero) => [Number(hero.id), hero]));
     const ourSide = raw.ourSide === "blue" || raw.ourSide === "red" ? raw.ourSide : "blue";
     const laneFocus =
       raw.laneFocus === "all" || lanes.includes(raw.laneFocus) ? raw.laneFocus : "all";
-    const modelLens = version === DRAFT_VERSION ? normalizedLens(raw.modelLens) : DEFAULT_MODEL_LENS;
+    const modelLens =
+      version >= 3 ? normalizedLens(raw.modelLens) : DEFAULT_MODEL_LENS;
     const prefs = version === 1 ? { ...DEFAULT_PREFERENCES } : normalizedPreferences(raw);
     let tab;
     if (version === 1) {
@@ -371,14 +496,26 @@ export function deserializeDraft(json, bundle) {
       for (const lane of lanes) {
         const id = validHeroId(source[lane]);
         if (id === null || picked.has(id)) continue;
-        const hero = heroMap.get(id);
-        if (!hero || !hero.lanes.includes(lane)) continue;
+        // Off-lane picks are valid user input, so only unknown heroes are dropped.
+        if (!heroMap.has(id)) continue;
         target[lane] = id;
         picked.add(id);
       }
     };
     readPicks(raw.ourPicks, ourPicks);
     readPicks(raw.enemyPicks, enemyPicks);
+
+    const enemyFlex = [];
+    if (version >= 4 && Array.isArray(raw.enemyFlex)) {
+      for (const rawId of raw.enemyFlex) {
+        const id = validHeroId(rawId);
+        if (id === null || picked.has(id) || !heroMap.has(id)) continue;
+        const candidate = [...enemyFlex, id];
+        if (!canAssignFlex(bundle, enemyPicks, candidate)) continue;
+        enemyFlex.push(id);
+        picked.add(id);
+      }
+    }
 
     const readBans = (source) => {
       const bans = [];
@@ -400,6 +537,7 @@ export function deserializeDraft(json, bundle) {
       ourSide,
       ourPicks,
       enemyPicks,
+      enemyFlex,
       ourBans,
       enemyBans,
       laneFocus,

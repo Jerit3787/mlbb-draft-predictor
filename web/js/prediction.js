@@ -3,7 +3,7 @@
  * Partial boards are completed neutrally (symmetric average) before evaluation.
  */
 
-import { valueForUs } from "./engine.js";
+import { valueForUs, resolveEnemyFlex } from "./engine.js";
 
 export const WIN_THRESHOLD = 0.5;
 export const STRENGTH_BANDS = {
@@ -51,8 +51,9 @@ function countPicks(picksMap) {
 export function draftPrediction(bundle, draft, { lens = null } = {}) {
   const ourPicks = draft?.ourPicks ?? {};
   const enemyPicks = draft?.enemyPicks ?? {};
+  const enemyFlex = (draft?.enemyFlex ?? []).map(Number).filter(Number.isFinite);
   const ourPickCount = countPicks(ourPicks);
-  const enemyPickCount = countPicks(enemyPicks);
+  const enemyPickCount = countPicks(enemyPicks) + enemyFlex.length;
   const banned = [...(draft?.ourBans ?? []), ...(draft?.enemyBans ?? [])]
     .map(Number)
     .filter(Number.isFinite);
@@ -79,7 +80,12 @@ export function draftPrediction(bundle, draft, { lens = null } = {}) {
   }
 
   try {
-    const probability = valueForUs(bundle, ourPicks, enemyPicks, banned, { lens: activeLens });
+    const probability =
+      enemyFlex.length > 0
+        ? resolveEnemyFlex(bundle, ourPicks, enemyPicks, enemyFlex, banned, {
+            lens: activeLens,
+          }).probability
+        : valueForUs(bundle, ourPicks, enemyPicks, banned, { lens: activeLens });
     const classified = classifyDraftPrediction(probability);
     if (!classified) {
       return {

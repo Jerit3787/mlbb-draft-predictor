@@ -495,3 +495,17 @@ test("buildStrategyRead scope note, plan bullets and empty draft", () => {
   );
   assert.ok(empty.bullets.every((b) => typeof b.text === "string" && !/NaN/.test(b.text)));
 });
+
+test("teamProfile and buildStrategyRead include enemyFlex heroes", () => {
+  const bundle = v2Bundle(6);
+  setTraits(setHero(bundle, 2, { lanes: ["roam", "exp"], roles: ["tank"] }), 3, 2, ["stun"]);
+  const draft = { ...draftWith({ roam: 1 }, {}), enemyFlex: [2] };
+  const read = buildStrategyRead(bundle, draft, {
+    pool: createEmptyPool(),
+    rankedPickRows: [],
+    banRecs: { available: false, reason: "No bans." },
+  });
+  assert.equal(read.theirs.pickedCount, 1);
+  assert.equal(read.theirs.frontline, 1);
+  assert.equal(read.theirs.hardCcSkills, 2);
+});
