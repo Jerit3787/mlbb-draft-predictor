@@ -11,6 +11,7 @@ import {
   setTab,
   setPreference,
   setOurSide,
+  setModelLens,
   selectCandidate,
   resetBoard,
   desiredTab,
@@ -44,6 +45,7 @@ test("createEmptyDraft returns the default draft shape", () => {
     "enemyBans",
     "enemyPicks",
     "laneFocus",
+    "modelLens",
     "ourBans",
     "ourPicks",
     "ourSide",
@@ -55,7 +57,8 @@ test("createEmptyDraft returns the default draft shape", () => {
     "tab",
     "version",
   ]);
-  assert.equal(state.version, 2);
+  assert.equal(state.version, 3);
+  assert.equal(state.modelLens, "ranked");
   assert.equal(state.ourSide, "blue");
   assert.equal(state.laneFocus, "all");
   assert.equal(state.tab, "ban");
@@ -213,6 +216,7 @@ test("serialize and deserialize roundtrip, dropping selection and extra fields",
     "enemyBans",
     "enemyPicks",
     "laneFocus",
+    "modelLens",
     "ourBans",
     "ourPicks",
     "ourSide",
@@ -225,14 +229,16 @@ test("serialize and deserialize roundtrip, dropping selection and extra fields",
   ]);
   assert.equal(raw.selected, undefined);
   assert.equal(raw.history, undefined);
-  assert.equal(raw.version, 2);
+  assert.equal(raw.version, 3);
+  assert.equal(raw.modelLens, "ranked");
   assert.equal(raw.preferPool, true);
   assert.equal(raw.poolOnly, false);
   assert.equal(raw.prioritizeBan, true);
   assert.equal(raw.soundsEnabled, true);
 
   const restored = deserializeDraft(serialized, bundle);
-  assert.equal(restored.version, 2);
+  assert.equal(restored.version, 3);
+  assert.equal(restored.modelLens, "ranked");
   assert.equal(restored.selected, null);
   assert.equal(restored.preferPool, true);
   assert.equal(restored.poolOnly, false);
@@ -252,7 +258,7 @@ test("serialize and deserialize roundtrip, dropping selection and extra fields",
 test("deserializeDraft returns an empty draft for corrupt or wrong-version input", () => {
   const bundle = makeBundle({ heroCount: 20 });
   const empty = createEmptyDraft(bundle);
-  for (const bad of ["", "{", "null", "[]", "42", '"text"', JSON.stringify({ version: 3, ourPicks: {} })]) {
+  for (const bad of ["", "{", "null", "[]", "42", '"text"', JSON.stringify({ version: 99, ourPicks: {} })]) {
     assert.deepEqual(deserializeDraft(bad, bundle), empty, `input ${bad}`);
   }
   assert.deepEqual(deserializeDraft(undefined, bundle), empty);
@@ -294,7 +300,7 @@ test("deserializeDraft sanitises invalid heroes, lanes, duplicates, bans and enu
     enemyBans: [goldHero, ...banned.slice(5, 12)],
   };
   const state = deserializeDraft(JSON.stringify(raw), bundle);
-  assert.equal(state.version, 2);
+  assert.equal(state.version, 3);
   assert.equal(state.ourSide, "blue");
   assert.equal(state.laneFocus, "all");
   assert.equal(state.tab, "pick");
@@ -454,7 +460,7 @@ test("restoreDraftFromStorage treats corrupt or effectively empty saves as fresh
   });
   const restoredV1 = restoreDraftFromStorage(v1, bundle);
   assert.equal(restoredV1.restored, true);
-  assert.equal(restoredV1.draft.version, 2);
+  assert.equal(restoredV1.draft.version, 3);
   assert.equal(restoredV1.draft.tab, "ban");
 });
 
@@ -521,7 +527,7 @@ test("deserialize v2 allows shared bans while deduping per side and capping", ()
     enemyBans: [shared, ...unused.slice(2, 8)],
   };
   const state = deserializeDraft(JSON.stringify(raw), bundle);
-  assert.equal(state.version, 2);
+  assert.equal(state.version, 3);
   assert.equal(state.tab, "strategy");
   assert.equal(state.preferPool, false);
   assert.equal(state.poolOnly, true);
@@ -561,7 +567,7 @@ test("deserialize v1 draft migrates to v2 defaults", () => {
     soundsEnabled: 0,
   };
   const state = deserializeDraft(JSON.stringify(raw), bundle);
-  assert.equal(state.version, 2);
+  assert.equal(state.version, 3);
   assert.equal(state.ourSide, "red");
   assert.equal(state.laneFocus, "roam");
   assert.equal(state.tab, "ban");
@@ -579,7 +585,7 @@ test("deserialize v1 draft migrates to v2 defaults", () => {
 
   const strategyTab = deserializeDraft(JSON.stringify({ ...raw, tab: "strategy" }), bundle);
   assert.equal(strategyTab.tab, "pick", "v1 drafts must not carry the v2 strategy tab");
-  assert.equal(strategyTab.version, 2);
+  assert.equal(strategyTab.version, 3);
 });
 
 test("setPreference validates and setTab supports strategy", () => {
@@ -612,7 +618,7 @@ test("resetBoard keeps preferences and chooses tab by prioritizeBan", () => {
   state = setOurSide(state, "red");
   state = setLaneFocus(state, "mid");
   const reset = resetBoard(state, bundle);
-  assert.equal(reset.version, 2);
+  assert.equal(reset.version, 3);
   assert.equal(reset.tab, "pick");
   assert.equal(reset.ourSide, "red");
   assert.equal(reset.laneFocus, "mid");
@@ -656,7 +662,7 @@ test("desiredTab and board snapshots/restore", () => {
   changed = selectCandidate(changed, { heroId: roamHero, lane: "roam", tab: "pick" });
 
   const restored = restoreBoard(changed, latest);
-  assert.equal(restored.version, 2);
+  assert.equal(restored.version, 3);
   assert.deepEqual(restored.ourPicks, latest.ourPicks);
   assert.deepEqual(restored.enemyPicks, latest.enemyPicks);
   assert.deepEqual(restored.ourBans, latest.ourBans);
@@ -673,4 +679,65 @@ test("desiredTab and board snapshots/restore", () => {
 
   latest.enemyBans.push(7777);
   assert.ok(!restored.enemyBans.includes(7777));
+});
+
+test("setModelLens, v2->v3 migration, Undo and Reset preserve modelLens", () => {
+  const bundle = makeBundle({ heroCount: 24 });
+  const roamHero = findHeroForLane(bundle, "roam");
+  let state = createEmptyDraft(bundle);
+  assert.equal(state.modelLens, "ranked");
+
+  const pro = setModelLens(state, "pro");
+  assert.equal(pro.modelLens, "pro");
+  assert.equal(state.modelLens, "ranked", "input unchanged");
+  assert.throws(() => setModelLens(state, "classic"), /invalid model lens/i);
+
+  // Reset preserves modelLens.
+  const picked = addPick(pro, bundle, "our", roamHero, "roam");
+  const reset = resetBoard(picked, bundle);
+  assert.equal(reset.modelLens, "pro");
+  assert.equal(reset.ourPicks.roam, null);
+
+  // Undo restores board only and never reverts modelLens.
+  const snap = boardSnapshot(state);
+  const undone = undoDraft(picked, snap, true);
+  assert.equal(undone.ourPicks.roam, null);
+  assert.equal(undone.modelLens, "pro");
+
+  // v2 draft migrates cleanly to v3 with modelLens="ranked" and keeps picks.
+  const v2Payload = JSON.stringify({
+    version: 2,
+    ourSide: "red",
+    ourPicks: { roam: roamHero },
+    enemyPicks: {},
+    ourBans: [],
+    enemyBans: [],
+    laneFocus: "all",
+    tab: "pick",
+    preferPool: false,
+    poolOnly: false,
+    prioritizeBan: true,
+    soundsEnabled: false,
+  });
+  const migrated = restoreDraftFromStorage(v2Payload, bundle);
+  assert.equal(migrated.restored, true);
+  assert.equal(migrated.draft.version, 3);
+  assert.equal(migrated.draft.modelLens, "ranked");
+  assert.equal(migrated.draft.ourPicks.roam, roamHero);
+  assert.equal(migrated.draft.preferPool, false);
+
+  // Corrupt modelLens in v3 sanitizes to "ranked" without dropping picks.
+  const corruptLens = JSON.stringify({
+    version: 3,
+    ourSide: "blue",
+    ourPicks: { roam: roamHero },
+    enemyPicks: {},
+    ourBans: [],
+    enemyBans: [],
+    modelLens: "classic",
+  });
+  const sanitized = deserializeDraft(corruptLens, bundle);
+  assert.equal(sanitized.version, 3);
+  assert.equal(sanitized.modelLens, "ranked");
+  assert.equal(sanitized.ourPicks.roam, roamHero);
 });

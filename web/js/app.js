@@ -8,6 +8,7 @@ import {
   setTab,
   setPreference,
   setOurSide,
+  setModelLens,
   selectCandidate,
   resetBoard,
   desiredTab,
@@ -302,12 +303,24 @@ function render() {
   renderDetail();
 }
 
+function activeLensKey() {
+  return app.draft?.modelLens === "pro" ? "pro" : "ranked";
+}
+
+function activeLensLabel(lens = activeLensKey()) {
+  return lens === "pro" ? "Pro · MPL" : "Ranked · Mythic";
+}
+
 function predictionNode(prediction, variant = "bar") {
   if (!prediction) return null;
+  const lens = prediction.lens === "pro" ? "pro" : activeLensKey();
+  const lensText = activeLensLabel(lens);
   const wrap = h("div", {
     class: `prediction-inner ${variant} ${prediction.ok ? prediction.verdict : "error"}`,
   });
-  wrap.appendChild(h("span", { class: "prediction-eyebrow", text: "Draft prediction" }));
+  wrap.appendChild(
+    h("span", { class: "prediction-eyebrow", text: `Draft prediction · ${lensText}` })
+  );
   if (!prediction.ok) {
     wrap.appendChild(
       h("span", {
@@ -353,7 +366,10 @@ function predictionNode(prediction, variant = "bar") {
   wrap.appendChild(
     h("span", {
       class: "prediction-disclaimer",
-      text: "Model estimate of draft strength, not a guarantee.",
+      text:
+        lens === "pro"
+          ? "Pro MPL calibrated draft estimate (equal-skill teams), not a guarantee."
+          : "Current-patch Mythic empirical draft estimate, not a guarantee.",
     })
   );
   return wrap;
@@ -419,8 +435,14 @@ function renderControls() {
   select.replaceChildren(...options);
   select.value = app.draft.laneFocus;
 
-  for (const button of document.querySelectorAll(".seg-btn")) {
+  for (const button of document.querySelectorAll(".seg-btn[data-side]")) {
     const active = button.dataset.side === app.draft.ourSide;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", active ? "true" : "false");
+  }
+  const currentLens = activeLensKey();
+  for (const button of document.querySelectorAll(".seg-btn[data-lens]")) {
+    const active = button.dataset.lens === currentLens;
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", active ? "true" : "false");
   }
@@ -622,17 +644,19 @@ function reconcileSelection() {
 
 function computeRecommendations() {
   const tab = app.draft.tab;
+  const lens = activeLensKey();
   try {
     if (tab === "strategy") {
       const picksResult = recommendPicks(app.bundle, app.draft, {
         k: 12,
         laneFocus: "all",
+        lens,
       });
       const rankedPickRows = rankPickRows(app.bundle, picksResult.rows, app.pool, {
         preferPool: app.draft.preferPool,
         poolOnly: false,
       });
-      const banRecs = recommendBans(app.bundle, app.draft, { k: 12 });
+      const banRecs = recommendBans(app.bundle, app.draft, { k: 12, lens });
       const read = buildStrategyRead(app.bundle, app.draft, {
         pool: app.pool,
         rankedPickRows,
@@ -660,6 +684,7 @@ function computeRecommendations() {
       const result = recommendPicks(app.bundle, app.draft, {
         k: 12,
         laneFocus: app.draft.laneFocus,
+        lens,
       });
       const rows = rankPickRows(app.bundle, result.rows, app.pool, {
         preferPool: app.draft.preferPool,
@@ -676,7 +701,7 @@ function computeRecommendations() {
         strategy: null,
       };
     } else {
-      const result = recommendBans(app.bundle, app.draft, { k: 12 });
+      const result = recommendBans(app.bundle, app.draft, { k: 12, lens });
       app.recs = {
         mode: "ban",
         rows: result.rows ?? [],
@@ -1022,12 +1047,13 @@ function renderRecommendations() {
     button.classList.toggle("active", active);
     button.setAttribute("aria-selected", active ? "true" : "false");
   }
+  const lensName = activeLensLabel();
   let sub = "";
   if (tab === "pick") {
     sub =
       app.draft.laneFocus === "all"
-        ? "Model estimate · worst-case enemy reply"
-        : `${laneLabel(app.draft.laneFocus)} focus · model estimate · worst-case enemy reply`;
+        ? `${lensName} · worst-case enemy reply`
+        : `${lensName} · ${laneLabel(app.draft.laneFocus)} focus · worst-case enemy reply`;
     if (app.draft.preferPool && poolTierCount(app.pool) > 0) {
       sub += ` · Pool preference on (ranking only; estimate unchanged): Main +${POOL_BONUS_PP.main.toFixed(
         1
@@ -1035,9 +1061,9 @@ function renderRecommendations() {
     }
     if (app.draft.poolOnly) sub += " · Pool only";
   } else if (tab === "strategy") {
-    sub = "Heuristic team read · not a match simulation";
+    sub = `Heuristic team read (${lensName} plans) · not a match simulation`;
   } else {
-    sub = "Model estimate · reduction in the enemy's best pick";
+    sub = `${lensName} · reduction in the enemy's best pick`;
   }
   $("rec-sub").textContent = sub;
 
@@ -1663,18 +1689,178 @@ function renderHowBody() {
     )
   );
 
-  nodes.push(h("h3", { text: "Validation (pro games, grouped by series)" }));
+  const rankedMeta = metrics.rankedLens ?? null;
+  if (rankedMeta) {
+    nodes.push(h("h3", { text: "Ranked (Mythic) lens — current-patch empirical model" }));
+    const spread = rankedMeta.boardSpread ?? {};
+    const weights = rankedMeta.weights ?? {};
+    nodes.push(
+      h("p", {
+        text: `Default lens for ranked drafting. Combines current-patch Mythic hero win-rate priors, 100%-dense ally synergy and enemy counter matrices (per-slot reliability shrinkage ${
+          rankedMeta.metaPickShrink ?? 0.002
+        }), and non-linear frontline/hard-CC guardrails: meta ${weights.meta ?? 0.6}, ally ${
+          weights.ally_synergy ?? 1.8
+        }, counter ${weights.counter_edge ?? 2.2}, frontline ${weights.frontline ?? 0.06}, hard CC ${
+          weights.hard_cc ?? 0.04
+        }. This is an empirical-Bayes current-patch ladder model (not fit on ranked game outcomes). Across the ${
+          metrics.nGames ?? proGames
+        } historical 5v5 boards its estimates span ${formatPercent(spread.p05 ?? 0.41)}–${formatPercent(
+          spread.p95 ?? 0.58
+        )} (5th–95th percentile; 1st–99th ${formatPercent(spread.p01 ?? 0.37)}–${formatPercent(
+          spread.p99 ?? 0.62
+        )}).`,
+      })
+    );
+    const proCheck = rankedMeta.proCheck ?? {};
+    const checkRows = [];
+    if (proCheck.chronologicalHoldout) {
+      checkRows.push([
+        `Ranked lens on latest MPL holdout (${proCheck.chronologicalHoldout.n ?? "\u2014"} recent games)`,
+        proCheck.chronologicalHoldout.logLoss,
+        proCheck.chronologicalHoldout.brier,
+        proCheck.chronologicalHoldout.accuracy,
+        proCheck.chronologicalHoldout.n,
+      ]);
+    }
+    if (proCheck.allGames) {
+      checkRows.push([
+        "Ranked lens on all MPL S16–S18 games (includes older patches)",
+        proCheck.allGames.logLoss,
+        proCheck.allGames.brier,
+        proCheck.allGames.accuracy,
+        proCheck.allGames.n,
+      ]);
+    }
+    if (checkRows.length > 0) {
+      const rTable = h("table", { class: "how-table" });
+      rTable.appendChild(
+        h(
+          "thead",
+          {},
+          h(
+            "tr",
+            {},
+            h("th", { text: "Cross-check on MPL games" }),
+            h("th", { class: "num", text: "Log loss" }),
+            h("th", { class: "num", text: "Brier" }),
+            h("th", { class: "num", text: "Accuracy" }),
+            h("th", { class: "num", text: "Games" })
+          )
+        )
+      );
+      const rBody = h("tbody", {});
+      for (const [label, ll, br, acc, n] of checkRows) {
+        rBody.appendChild(
+          h(
+            "tr",
+            {},
+            h("td", { text: label }),
+            tableCell(metricCell(ll), "num"),
+            tableCell(metricCell(br), "num"),
+            tableCell(accuracyCell(acc), "num"),
+            tableCell(Number.isFinite(Number(n)) ? String(Number(n)) : "\u2014", "num")
+          )
+        );
+      }
+      rTable.appendChild(rBody);
+      nodes.push(h("div", { class: "how-table-wrap" }, rTable));
+    }
+  }
+
+  nodes.push(h("h3", { text: "Pro (MPL) lens — validation (grouped by series)" }));
   const baselines = metrics.baselines ?? {};
   const variants = metrics.variants ?? {};
   const cv = metrics.cv ?? {};
+  const cvElo = metrics.cvEloPlusDraft ?? null;
   const chrono = metrics.chronological ?? {};
+  const chronoElo = chrono.eloPlusDraft ?? null;
+  const chronoDraft = chrono.draftOnly ?? chrono;
   const modelKind = metrics.modelKind ?? selected.kind ?? training.modelKind ?? "\u2014";
   const otherVariantKey = modelKind === "hero_only" ? "full" : "tunedHeroOnly";
   const otherVariantLabel =
     modelKind === "hero_only" ? "Tuned full model (not selected)" : "Tuned hero-only model (not selected)";
-  const otherVariant = variants[otherVariantKey] ?? {};
-  const rows = [
-    ["Cross-validation (selected)", cv.logLoss, cv.brier, cv.accuracy, cv.n],
+  const otherVariantBlock = variants[otherVariantKey] ?? {};
+  const otherVariantElo = otherVariantBlock.eloPlusDraft ?? null;
+  const otherVariantDraft = otherVariantBlock.draftOnly ?? otherVariantBlock;
+
+  const makeValidationTable = (heading, tableRows) => {
+    const tbl = h("table", { class: "how-table" });
+    tbl.appendChild(
+      h(
+        "thead",
+        {},
+        h(
+          "tr",
+          {},
+          h("th", { text: heading }),
+          h("th", { class: "num", text: "Log loss" }),
+          h("th", { class: "num", text: "Brier" }),
+          h("th", { class: "num", text: "Accuracy" }),
+          h("th", { class: "num", text: "Games" })
+        )
+      )
+    );
+    const body = h("tbody", {});
+    for (const [label, logLoss, brier, accuracy, games] of tableRows) {
+      body.appendChild(
+        h(
+          "tr",
+          {},
+          h("td", { text: label }),
+          tableCell(metricCell(logLoss), "num"),
+          tableCell(metricCell(brier), "num"),
+          tableCell(accuracyCell(accuracy), "num"),
+          tableCell(Number.isFinite(Number(games)) ? String(Number(games)) : "\u2014", "num")
+        )
+      );
+    }
+    tbl.appendChild(body);
+    return h("div", { class: "how-table-wrap" }, tbl);
+  };
+
+  if (cvElo && baselines.eloOnly) {
+    const eloRows = [
+      [
+        "Team Elo only (pre-series baseline)",
+        baselines.eloOnly.logLoss,
+        baselines.eloOnly.brier,
+        baselines.eloOnly.accuracy,
+        baselines.eloOnly.n,
+      ],
+      [
+        "Elo + Draft (selected, residual-calibrated)",
+        cvElo.logLoss,
+        cvElo.brier,
+        cvElo.accuracy,
+        cvElo.n,
+      ],
+      [
+        `Elo + Draft — ${otherVariantLabel}`,
+        otherVariantElo?.logLoss,
+        otherVariantElo?.brier,
+        otherVariantElo?.accuracy,
+        otherVariantElo?.n,
+      ],
+      [
+        `Chronological holdout — Elo + Draft (${chrono.nTrain ?? "\u2014"} train)`,
+        chronoElo?.logLoss,
+        chronoElo?.brier,
+        chronoElo?.accuracy,
+        chrono.nTest,
+      ],
+    ];
+    nodes.push(makeValidationTable("With Team Elo (pro de-confounding likelihood)", eloRows));
+  }
+
+  const draftRows = [
+    ["Draft-only CV (selected, elo = 0)", cv.logLoss, cv.brier, cv.accuracy, cv.n],
+    [
+      `Draft-only CV — ${otherVariantLabel}`,
+      otherVariantDraft.logLoss,
+      otherVariantDraft.brier,
+      otherVariantDraft.accuracy,
+      otherVariantDraft.n,
+    ],
     [
       "Constant 50% probability",
       baselines.constant50?.logLoss,
@@ -1690,76 +1876,43 @@ function renderHowBody() {
       baselines.metaOnly?.n,
     ],
     [
-      "Hero strength only (fixed baseline)",
+      "Hero strength only (fixed v1 baseline)",
       baselines.heroOnly?.logLoss,
       baselines.heroOnly?.brier,
       baselines.heroOnly?.accuracy,
       baselines.heroOnly?.n,
     ],
     [
-      otherVariantLabel,
-      otherVariant.logLoss,
-      otherVariant.brier,
-      otherVariant.accuracy,
-      otherVariant.n,
-    ],
-    [
-      `Chronological holdout (${chrono.nTrain ?? "\u2014"} train)`,
-      chrono.logLoss,
-      chrono.brier,
-      chrono.accuracy,
+      `Chronological holdout — Draft-only (${chrono.nTrain ?? "\u2014"} train)`,
+      chronoDraft?.logLoss,
+      chronoDraft?.brier,
+      chronoDraft?.accuracy,
       chrono.nTest,
     ],
   ];
-  const table = h("table", { class: "how-table" });
-  table.appendChild(
-    h(
-      "thead",
-      {},
-      h(
-        "tr",
-        {},
-        h("th", { text: "Check" }),
-        h("th", { class: "num", text: "Log loss" }),
-        h("th", { class: "num", text: "Brier" }),
-        h("th", { class: "num", text: "Accuracy" }),
-        h("th", { class: "num", text: "Games" })
-      )
-    )
-  );
-  const tbody = h("tbody", {});
-  for (const [label, logLoss, brier, accuracy, games] of rows) {
-    tbody.appendChild(
-      h(
-        "tr",
-        {},
-        h("td", { text: label }),
-        tableCell(metricCell(logLoss), "num"),
-        tableCell(metricCell(brier), "num"),
-        tableCell(accuracyCell(accuracy), "num"),
-        tableCell(Number.isFinite(Number(games)) ? String(Number(games)) : "\u2014", "num")
-      )
-    );
-  }
-  table.appendChild(tbody);
-  nodes.push(h("div", { class: "how-table-wrap" }, table));
+  nodes.push(makeValidationTable("Draft-only (elo = 0, equal-skill inference)", draftRows));
+
+  const fallbackInfo = metrics.unseenHeroFallback ?? {};
   nodes.push(
     h("p", {
       class: "how-callout",
-      text: `Read the holdout row too: on the latest ${chrono.nTest ?? "\u2014"} pro games the log loss is ${metricCell(
-        chrono.logLoss
-      )} versus 0.6931 for always-50%. Grouped cross-validation selected the ${
-        modelKind === "hero_only" ? "tuned hero-only variant" : "tuned full variant"
-      } (${modelKind}; CV log loss ${metricCell(cv.logLoss)} versus ${metricCell(
-        otherVariant.logLoss
-      )} for the other tuned variant). With ${metrics.nGames ?? proGames} pro games and ${
-        meta.heroCount ?? 133
-      } heroes, edges are small. Treat every probability as a model estimate, not a guaranteed win rate.`,
+      text: `Pro MPL training controls for pre-series Team Elo (K=${
+        training.eloK ?? 32
+      }) so draft weights are de-confounded from team skill, then sets Elo diff = 0 for equal-skill drafting. Grouped CV selected ${modelKind} (half-life ${
+        selected.halfLifeDays ?? "uniform"
+      } days; Elo+Draft CV ${metricCell(cvElo?.logLoss)} vs ${metricCell(
+        baselines.eloOnly?.logLoss
+      )} Elo-only; Draft-only chronological holdout ${metricCell(
+        chronoDraft?.logLoss
+      )} vs 0.6931 constant). ${fallbackInfo.count ?? 0} MPL-unseen heroes fall back to scaled Mythic prior (scale ${metricCell(
+        fallbackInfo.scale ?? 0,
+        3
+      )}). Treat every probability as a model estimate, not a guaranteed win rate.`,
     })
   );
 
   const calibration = Array.isArray(metrics.calibration) ? metrics.calibration : [];
-  nodes.push(h("h3", { text: "Calibration (out-of-fold pro games)" }));
+  nodes.push(h("h3", { text: "Calibration (Pro MPL draft-only out-of-fold, elo = 0)" }));
   if (calibration.length === 0) {
     nodes.push(h("p", { class: "placeholder", text: "No calibration bins available." }));
   } else {
@@ -2363,6 +2516,12 @@ function handleClick(event) {
       }
       case "set-side":
         commit(setOurSide(app.draft, target.dataset.side), {
+          pushHistory: false,
+          allowAutoTab: false,
+        });
+        break;
+      case "set-lens":
+        commit(setModelLens(app.draft, target.dataset.lens), {
           pushHistory: false,
           allowAutoTab: false,
         });

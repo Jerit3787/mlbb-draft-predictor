@@ -5,8 +5,10 @@
 
 import { staticLaneScore } from "./engine.js";
 
-export const DRAFT_VERSION = 2;
+export const DRAFT_VERSION = 3;
 export const MAX_BANS = 5;
+export const MODEL_LENSES = ["ranked", "pro"];
+export const DEFAULT_MODEL_LENS = "ranked";
 export const PREFERENCES = ["preferPool", "poolOnly", "prioritizeBan", "soundsEnabled"];
 export const DEFAULT_PREFERENCES = {
   preferPool: true,
@@ -99,6 +101,10 @@ export function applyAutoTab(state, autoTab) {
   return { ...state, tab, selected: null };
 }
 
+function normalizedLens(value) {
+  return MODEL_LENSES.includes(value) ? value : DEFAULT_MODEL_LENS;
+}
+
 export function createEmptyDraft(bundle) {
   const lanes = bundleLanes(bundle);
   return {
@@ -109,6 +115,7 @@ export function createEmptyDraft(bundle) {
     ourBans: [],
     enemyBans: [],
     laneFocus: "all",
+    modelLens: DEFAULT_MODEL_LENS,
     tab: "ban",
     selected: null,
     ...DEFAULT_PREFERENCES,
@@ -214,6 +221,11 @@ export function setOurSide(state, side) {
   return { ...state, ourSide: side };
 }
 
+export function setModelLens(state, lens) {
+  if (!MODEL_LENSES.includes(lens)) throw new Error(`Invalid model lens: ${lens}`);
+  return { ...state, modelLens: lens };
+}
+
 export function selectCandidate(state, selected) {
   if (selected === null || selected === undefined) return { ...state, selected: null };
   return {
@@ -239,6 +251,7 @@ export function resetBoard(state, bundle) {
     ourBans: [],
     enemyBans: [],
     laneFocus,
+    modelLens: normalizedLens(state.modelLens),
     tab: prefs.prioritizeBan ? "ban" : "pick",
     selected: null,
     ...prefs,
@@ -300,7 +313,7 @@ export function restoreDraftFromStorage(json, bundle) {
     !raw ||
     typeof raw !== "object" ||
     Array.isArray(raw) ||
-    (raw.version !== 1 && raw.version !== DRAFT_VERSION)
+    (raw.version !== 1 && raw.version !== 2 && raw.version !== DRAFT_VERSION)
   ) {
     return { draft: empty, restored: false };
   }
@@ -318,6 +331,7 @@ export function serializeDraft(state) {
     ourBans: state.ourBans,
     enemyBans: state.enemyBans,
     laneFocus: state.laneFocus,
+    modelLens: normalizedLens(state.modelLens),
     tab: state.tab,
     ...prefs,
   };
@@ -330,13 +344,14 @@ export function deserializeDraft(json, bundle) {
     const raw = typeof json === "string" ? JSON.parse(json) : null;
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return empty;
     const version = raw.version;
-    if (version !== 1 && version !== DRAFT_VERSION) return empty;
+    if (version !== 1 && version !== 2 && version !== DRAFT_VERSION) return empty;
 
     const lanes = bundleLanes(bundle);
     const heroMap = new Map(bundle.heroes.map((hero) => [Number(hero.id), hero]));
     const ourSide = raw.ourSide === "blue" || raw.ourSide === "red" ? raw.ourSide : "blue";
     const laneFocus =
       raw.laneFocus === "all" || lanes.includes(raw.laneFocus) ? raw.laneFocus : "all";
+    const modelLens = version === DRAFT_VERSION ? normalizedLens(raw.modelLens) : DEFAULT_MODEL_LENS;
     const prefs = version === 1 ? { ...DEFAULT_PREFERENCES } : normalizedPreferences(raw);
     let tab;
     if (version === 1) {
@@ -388,6 +403,7 @@ export function deserializeDraft(json, bundle) {
       ourBans,
       enemyBans,
       laneFocus,
+      modelLens,
       tab,
       selected: null,
       ...prefs,
