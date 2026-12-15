@@ -36,6 +36,47 @@ LEAGUES = ("id", "ph", "my")
 # (lowercase alphanumeric only) and values are the canonical normalized hero name.
 HERO_NAME_ALIASES = {
     "wuzetian": "zetian",
+    # Common Liquipedia tournament abbreviations used in older/compact wikitext.
+    "arlot": "arlott",
+    "bea": "beatrix",
+    "bene": "benedetta",
+    "ceci": "cecilion",
+    "cecil": "cecilion",
+    "dyr": "dyrroth",
+    "esme": "esmeralda",
+    "fara": "faramis",
+    "fred": "fredrinn",
+    "gatot": "gatotkaca",
+    "guin": "guinevere",
+    "haya": "hayabusa",
+    "hel": "helcurt",
+    "iri": "irithel",
+    "jaw": "jawhead",
+    "jh": "jawhead",
+    "khu": "khufra",
+    "lance": "lancelot",
+    "lapu": "lapulapu",
+    "leo": "leomord",
+    "loli": "lolita",
+    "luo": "luoyi",
+    "mat": "mathilda",
+    "mathil": "mathilda",
+    "mino": "minotaur",
+    "minsi": "minsitthar",
+    "nova": "novaria",
+    "paq": "paquito",
+    "paqui": "paquito",
+    "phove": "phoveus",
+    "rafa": "rafaela",
+    "rora": "aurora",
+    "teri": "terizla",
+    "tig": "tigreal",
+    "valen": "valentina",
+    "wan": "wanwan",
+    "yi": "yisunshin",
+    "yss": "yisunshin",
+    "yu": "yuzhong",
+    "yz": "yuzhong",
 }
 
 # Hero-detail skill descriptions are matched case-insensitively after HTML tags
@@ -95,6 +136,16 @@ PRO_DATA_ATTRIBUTION = (
     "CC BY-SA 3.0."
 )
 PRO_DATA_MIRROR_CREDIT = "CSV mirror: RynLarps/mlbb-draft-predictor (GitHub)."
+
+# Additional external datasets (see data/external/SOURCES.md and source_files.json).
+HISTORICAL_DIR = EXTERNAL_DIR / "liquipedia_historical"
+HISTORICAL_GAMES_CSV = HISTORICAL_DIR / "consolidated_game_data_20240505.csv"
+HISTORICAL_TOURNAMENTS_CSV = HISTORICAL_DIR / "tournament_data.csv"
+HISTORICAL_HERO_INFO_CSV = HISTORICAL_DIR / "hero_info.csv"
+HISTORICAL_SOURCE = "liquipedia-historical-20240505"
+HISTORICAL_RETRIEVED_AT = "2026-12-15"
+MPL_ID_S18_DIR = EXTERNAL_DIR / "mpl_id_s18"
+MLBB_API_DIR = EXTERNAL_DIR / "mlbb_api"
 
 CV_FOLDS = 5
 TRAIN_SEED = 17

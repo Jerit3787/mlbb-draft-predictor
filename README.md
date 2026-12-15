@@ -59,9 +59,9 @@ Open <http://127.0.0.1:5173> in a desktop browser while MLBB is open on your pho
 Optional checks:
 
 ```powershell
-npm test            # 100 JS unit tests (model, neutral completion, optimizer, prediction, state, pool, strategy, meta, sounds, explanations, server)
+npm test            # 102 JS unit tests (model, neutral completion, optimizer, prediction, state, pool, strategy, meta, sounds, explanations, server)
 npm run benchmark   # real-bundle optimizer latency check (includes the empty-board strategy scenario)
-.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 67 Python tests
+.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 82 Python tests
 ```
 
 ### How to use it during a draft
@@ -93,6 +93,9 @@ npm run benchmark   # real-bundle optimizer latency check (includes the empty-bo
 | `npm run train` | Re-run only training/validation on existing `data/processed/` inputs. |
 | `npm test` | Node's built-in test runner over `web/tests/*.test.mjs`. |
 | `npm run benchmark` | Times optimizer calls (and the empty-board strategy path) on the real bundle and checks the 300 ms median budget. |
+| `npm run data:build` | Validates the external source manifest, parses the historical Liquipedia dataset and the MPL ID S18 tables, catalogs the Rone OpenAPI surface, and writes `data/processed/external_data_summary.json` plus the historical/scraped datasets. |
+| `npm run data:rones` | Fetches unused public Rone Arena hero/academy/esports endpoints into `data/raw/` (cached; no app bundle change) and writes a compact `rone_extras_summary.json`. |
+| `npm run data:liquipedia` | Scrapes current S-Tier tournament stage wikitext through the Liquipedia MediaWiki API (serialized, ≥3 second gap) into `data/external/liquipedia_s_tier_2025_2026_games.csv`; rerun `data:build` afterwards. |
 
 `py` is only used to create the virtual environment. `npm run refresh` / `npm run train` invoke `.venv\Scripts\python` because system `py` does not have the project dependencies.
 
@@ -133,6 +136,30 @@ Rone esports ingestion is **retired** in v2: `pipeline/pro.py` and its tests wer
 - **117 of 133 heroes** appear in at least one valid training lineup. The other 16 have no pro picks: 15 never appear in any pick or ban, while Natalia appears only as a ban. Unseen heroes rely on the current Mythic prior for hero strength. `unresolvedBanNames: ["val"]`, `unresolvedPicks: []`, skipped rows by reason above.
 - Hero enrichment: 101 heroes have at least one `CC`-tagged skill, 96 have at least one hard-CC skill, all 133 have game-length curves in their eligible lanes, and all 133 have pro stat rows (zero values for unseen heroes).
 - **133 hero reference-build entries** covering **163 hero-lane builds**.
+
+### Additional external datasets (data coverage expansion)
+
+The app's model still trains on the current MPL S16–S18 CSV, while the following extra sources are validated, processed and kept available for analysis/model experiments. All files are hashed in `data/external/source_files.json` and documented in `data/external/SOURCES.md`.
+
+| Dataset | Source / license | Scale / use |
+| --- | --- | --- |
+| Historical Liquipedia tournament games | [LiTianYeoh/MLBB_Tournament_Analysis](https://github.com/LiTianYeoh/MLBB_Tournament_Analysis), derived from Liquipedia, CC BY-SA 3.0 | 13,971 raw rows → **13,611 valid games / 178 tournaments**, 2017-09-01 → 2024-04-21; side, picks, bans, results, duration, patch, tournament tier |
+| MPL Indonesia S18 relational tables | [strng-fer/MPLAnalisis](https://github.com/strng-fer/MPLAnalisis), data CC BY 4.0 from id-mpl.com | **21 tables / 12,858 rows**: 215 games, 2,150 player-game box scores, draft rows, hero matchups/synergy, head-to-head, team form, standings |
+| MLBB static attributes | [p3hndrx/MLBB-API](https://github.com/p3hndrx/MLBB-API), MIT | **134 heroes, 89 items, 7 emblems, 26 talents** with base stats/growth/skill metadata and item/emblem modifiers |
+| Rone Arena OpenAPI catalog | [arena.rone.dev/api/openapi.json](https://arena.rone.dev/api/openapi.json) | **93 paths / 94 operations** (88 GET, 6 POST; 79 public GET, 12 currently consumed by the app); auth endpoints flagged |
+| Current S-Tier Liquipedia scrape | Liquipedia MediaWiki API, CC BY-SA 3.0 | **1,373 valid games / 550 series / 12 tournaments**, 2024-05-09 to 2026-08-09: M6/M7, MSC 2024-2026, Games of the Future, Women's Invitational/International, NACT, Copa da Freya, SILAB; pick/ban/winner per map |
+
+Generated coverage files (see also [docs/data-coverage.md](docs/data-coverage.md)):
+
+- `data/processed/historical_games.json` — 13,611 normalized games for historical analysis.
+- `data/processed/historical_hero_stats.json` — historical pick/win/ban/presence per hero.
+- `data/processed/historical_team_stats.json` - historical team games/wins/date range/tournament counts.
+- `data/processed/liquipedia_scraped_games.json` / `liquipedia_scraped_hero_stats.json` / `liquipedia_scraped_summary.json` - current S-Tier scraped drafts.
+- `data/processed/rone_endpoint_catalog.json` — every Rone operation with auth/used status.
+- `data/processed/external_data_summary.json` — counts, source hashes, coverage and known-unavailable sources.
+- `data/processed/rone_extras_summary.json` - compact summary of the expanded Rone hero/academy/esports fetch (when `npm run data:rones` has run).
+
+**Known unavailable data:** official Moonton live telemetry/in-game match history; authenticated Rone `/api/user/*` endpoints without a bearer token; authenticated/paid Kaggle/Apify downloads; and a real-time professional match feed beyond public wiki pages.
 
 **Snapshot date vs. generation time:** `snapshotDate` is the calendar date of the **oldest raw Rone response used** to assemble the bundle (its `fetchedAt`, including hero detail files). `generatedAt` is when the bundle was built. How it works also shows the oldest → latest fetch timestamps. Rebuilding from cached raw responses (a normal `npm run refresh -- --no-fetch`) updates `generatedAt` but does not advance the snapshot date; use `--force` to refetch Rone upstream data. The pro-data date range, CSV retrieval date and SHA-256 are shown separately under `meta.proData`.
 
@@ -332,15 +359,19 @@ pipeline/                  Python data + model pipeline
   fantasy.py               hero/rank/lane/pair/build parsers
   names.py                 shared hero-name normalization + aliases
   liquipedia.py            external CSV validation, cleaning, series grouping, pro hero stats
+  liquipedia_scrape.py     MediaWiki API scraper/parser for current S-Tier match drafts
+  historical.py            historical Liquipedia-derived tournament game loader + stats
+  external_data.py         source manifest, historical/MPL/static/Rone catalog builder
+  rone_expand.py           caches unused public Rone hero/academy/esports endpoints
   hero_insights.py         CC/hard-CC traits + lane timing curves
   build_dataset.py         assembles data/processed/* from Rone cache + Liquipedia CSV
   train_model.py           features, variant selection, grouped CV, calibration, metrics, CLI
   export_app.py            bundle builder + atomic directory export
-  tests/                   67 unittest tests (fixtures mirror real API/Liquipedia shapes; includes dual-lens JS/Python parity check)
+  tests/                   82 unittest tests (fixtures mirror real API/Liquipedia shapes; includes dual-language parity)
 data/
-  raw/                     git-ignored raw Rone API cache
-  external/                committed Liquipedia CSV + SOURCES.md (provenance, license, SHA-256)
-  processed/               committed processed datasets, model artifacts, pro_games/pro_hero_stats
+  raw/                     git-ignored raw Rone/Liquipedia caches
+  external/                committed Liquipedia CSV + historical/MPL/static sources + SOURCES.md/source_files.json
+  processed/               committed processed datasets, model artifacts, historical/scraped/external summaries
 web/
   index.html, styles.css   static UI (no framework/build step)
   js/
@@ -355,7 +386,7 @@ web/
     sounds.js              original Web Audio synth cues + action mapping
     app.js                 DOM rendering, flex UI, modals, events, how-it-works content
   data/draft-data.json     generated bundle consumed by the app
-  tests/                   100 node:test tests + synthetic bundle helper
+  tests/                   102 node:test tests + synthetic bundle helper
 scripts/
   serve.mjs                dependency-free static server
   benchmark.mjs            real-bundle performance check

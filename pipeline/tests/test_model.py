@@ -42,6 +42,10 @@ class NameAliasTests(unittest.TestCase):
         self.assertEqual(normalize_name("Zetian"), "zetian")
         self.assertEqual(normalize_name("Wu/Zetian"), "zetian")
         self.assertEqual(normalize_name("wu zetian"), "zetian")
+        self.assertEqual(normalize_name("gatot"), "gatotkaca")
+        self.assertEqual(normalize_name("mathil"), "mathilda")
+        self.assertEqual(normalize_name("yss"), "yisunshin")
+        self.assertEqual(normalize_name("Yu"), "yuzhong")
 
 
 class FeatureTests(unittest.TestCase):

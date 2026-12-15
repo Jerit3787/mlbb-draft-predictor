@@ -1,0 +1,174 @@
+{
+  "nGames": 15218,
+  "nSeries": 6477,
+  "modelKind": "full",
+  "cv": {
+    "logLoss": 0.68883054,
+    "brier": 0.24785246,
+    "accuracy": 0.53351295,
+    "n": 15218
+  },
+  "cvEloPlusDraft": {
+    "logLoss": 0.63934935,
+    "brier": 0.22451901,
+    "accuracy": 0.6313576,
+    "n": 15218
+  },
+  "variants": {
+    "full": {
+      "eloPlusDraft": {
+        "logLoss": 0.63934935,
+        "brier": 0.22451901,
+        "accuracy": 0.6313576,
+        "n": 15218
+      },
+      "draftOnly": {
+        "logLoss": 0.68883054,
+        "brier": 0.24785246,
+        "accuracy": 0.53351295,
+        "n": 15218
+      }
+    },
+    "tunedHeroOnly": {
+      "eloPlusDraft": {
+        "logLoss": 0.63986155,
+        "brier": 0.22476752,
+        "accuracy": 0.62800631,
+        "n": 15218
+      },
+      "draftOnly": {
+        "logLoss": 0.68913266,
+        "brier": 0.24800181,
+        "accuracy": 0.53160731,
+        "n": 15218
+      }
+    }
+  },
+  "baselines": {
+    "constant50": {
+      "logLoss": 0.69314718,
+      "brier": 0.25,
+      "accuracy": 0.51793928,
+      "n": 15218
+    },
+    "metaOnly": {
+      "logLoss": 0.69314114,
+      "brier": 0.24999698,
+      "accuracy": 0.50203706,
+      "n": 15218
+    },
+    "heroOnly": {
+      "logLoss": 0.69055992,
+      "brier": 0.24870754,
+      "accuracy": 0.53627283,
+      "n": 15218
+    },
+    "eloOnly": {
+      "logLoss": 0.64314859,
+      "brier": 0.22623594,
+      "accuracy": 0.62695492,
+      "n": 15218
+    }
+  },
+  "chronological": {
+    "nTrain": 11970,
+    "nTest": 3248,
+    "eloPlusDraft": {
+      "logLoss": 0.65173972,
+      "brier": 0.22995933,
+      "accuracy": 0.62284483,
+      "n": 3248
+    },
+    "draftOnly": {
+      "logLoss": 0.69171409,
+      "brier": 0.24928054,
+      "accuracy": 0.52924877,
+      "n": 3248
+    }
+  },
+  "calibration": [
+    {
+      "lo": 0.3,
+      "hi": 0.4,
+      "n": 198,
+      "predicted": 0.38496633,
+      "observed": 0.36363636
+    },
+    {
+      "lo": 0.4,
+      "hi": 0.5,
+      "n": 7289,
+      "predicted": 0.46542406,
+      "observed": 0.48744684
+    },
+    {
+      "lo": 0.5,
+      "hi": 0.6,
+      "n": 7480,
+      "predicted": 0.53501059,
+      "observed": 0.54893048
+    },
+    {
+      "lo": 0.6,
+      "hi": 0.7,
+      "n": 251,
+      "predicted": 0.61447614,
+      "observed": 0.60159363
+    }
+  ],
+  "selected": {
+    "kind": "full",
+    "gamma": 0.0,
+    "l2Hero": 0.3,
+    "l2Other": 3.0,
+    "halfLifeDays": null
+  },
+  "temperature": 0.14388413,
+  "eloDraftTemperature": 0.14609558,
+  "unseenHeroFallback": {
+    "scale": 0.0,
+    "count": 0
+  },
+  "rankedLens": {
+    "kind": "empirical-bayes-mythic",
+    "metaPickShrink": 0.002,
+    "weights": {
+      "meta": 0.6,
+      "ally_synergy": 1.8,
+      "counter_edge": 2.2,
+      "frontline": 0.06,
+      "hard_cc": 0.04,
+      "early_wr": 0.0,
+      "late_wr": 0.0
+    },
+    "boardSpread": {
+      "p01": 0.383102,
+      "p05": 0.418272,
+      "p25": 0.465854,
+      "p50": 0.499044,
+      "p75": 0.532405,
+      "p95": 0.578305,
+      "p99": 0.613879,
+      "stdLogit": 0.198331
+    },
+    "proCheck": {
+      "chronologicalHoldout": {
+        "logLoss": 0.69400106,
+        "brier": 0.25041223,
+        "accuracy": 0.51139163,
+        "n": 3248
+      },
+      "allGames": {
+        "logLoss": 0.69569197,
+        "brier": 0.25125708,
+        "accuracy": 0.50571691,
+        "n": 15218
+      }
+    }
+  },
+  "heroCoverage": {
+    "heroesWithAnyPick": 133,
+    "totalHeroes": 133
+  },
+  "blueWinRate": 0.51793928
+}

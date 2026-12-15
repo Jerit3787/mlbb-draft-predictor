@@ -7,6 +7,9 @@
     "test": "node --test web/tests/*.test.mjs",
     "refresh": ".venv\\Scripts\\python -m pipeline.refresh",
     "train": ".venv\\Scripts\\python -m pipeline.train_model",
-    "benchmark": "node scripts/benchmark.mjs"
+    "benchmark": "node scripts/benchmark.mjs",
+    "data:build": ".venv\\Scripts\\python -m pipeline.external_data",
+    "data:rones": ".venv\\Scripts\\python -m pipeline.rone_expand",
+    "data:liquipedia": ".venv\\Scripts\\python -m pipeline.liquipedia_scrape"
   }
 }

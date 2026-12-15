@@ -1,0 +1,33 @@
+{
+  "blueWinRate": 0.5171552420836089,
+  "dateRange": {
+    "latest": "2024-04-21",
+    "oldest": "2017-09-01"
+  },
+  "games": 13611,
+  "gamesSha256": "39ddc462aad852c71e5ed78b6739ff43fbcb115c01d53aeb7e7972b15d6a94b7",
+  "heroesWithPicks": 124,
+  "rawRows": 13971,
+  "retrievedAt": "2026-12-15",
+  "skippedReasons": {
+    "bad_count": 7,
+    "bad_result": 5,
+    "bad_side": 9,
+    "dup_ban": 46,
+    "dup_pick": 79,
+    "pick_and_ban": 151,
+    "pick_both": 63
+  },
+  "skippedRows": 360,
+  "source": "liquipedia-historical-20240505",
+  "tiers": {
+    "A": 6086,
+    "B": 6180,
+    "S": 560,
+    "unknown": 785
+  },
+  "tournaments": 178,
+  "tournamentsSha256": "32a408868f963c478247edfee71e773d84174f431256180769a67570908c7d38",
+  "unresolvedBanNames": [],
+  "unresolvedPicks": []
+}

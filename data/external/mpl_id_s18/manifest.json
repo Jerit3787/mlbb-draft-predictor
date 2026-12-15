@@ -1,0 +1,114 @@
+{
+  "generated_at": "2026-12-04T14:43:09+07:00",
+  "generator": "mplid-dataset 2.0.0",
+  "source": "https://id-mpl.com",
+  "season": 18,
+  "duration_seconds": 72.4,
+  "fetch": {
+    "http": 95,
+    "cache": 0,
+    "obscura": 0,
+    "bytes": 31411616
+  },
+  "match_details_parsed": 80,
+  "games_parsed": 215,
+  "player_game_rows": 2150,
+  "tables": {
+    "mpl-schedule.csv": {
+      "rows": 80,
+      "added": 8,
+      "updated": 72
+    },
+    "mpl-teams.csv": {
+      "rows": 9,
+      "added": 0,
+      "updated": 9
+    },
+    "mpl-standings.csv": {
+      "rows": 9,
+      "added": 0,
+      "updated": 9
+    },
+    "mpl-players.csv": {
+      "rows": 91,
+      "added": 0,
+      "updated": 91
+    },
+    "mpl-rosters.csv": {
+      "rows": 84,
+      "added": 0,
+      "updated": 0
+    },
+    "mpl-match-details.csv": {
+      "rows": 80,
+      "added": 8,
+      "updated": 72
+    },
+    "mpl-games.csv": {
+      "rows": 215,
+      "added": 41,
+      "updated": 174
+    },
+    "mpl-game-players.csv": {
+      "rows": 2150,
+      "added": 410,
+      "updated": 1740
+    },
+    "mpl-drafts.csv": {
+      "rows": 2150,
+      "added": 410,
+      "updated": 1740
+    },
+    "mpl-team-stats.csv": {
+      "rows": 9,
+      "added": 0,
+      "updated": 9
+    },
+    "mpl-player-stats.csv": {
+      "rows": 66,
+      "added": 0,
+      "updated": 66
+    },
+    "mpl-hero-stats.csv": {
+      "rows": 133,
+      "added": 0,
+      "updated": 133
+    },
+    "mpl-hero-pools.csv": {
+      "rows": 658,
+      "added": 37,
+      "updated": 621
+    },
+    "mpl-player-pools.csv": {
+      "rows": 658,
+      "added": 37,
+      "updated": 621
+    },
+    "mpl-mvp.csv": {
+      "rows": 8,
+      "added": 0,
+      "updated": 8
+    },
+    "mpl-seasons.csv": {
+      "rows": 1,
+      "added": 0,
+      "updated": 1
+    },
+    "mpl-hero-synergy.csv": {
+      "rows": 1698
+    },
+    "mpl-hero-matchups.csv": {
+      "rows": 3976
+    },
+    "mpl-player-hero-stats.csv": {
+      "rows": 660
+    },
+    "mpl-head-to-head.csv": {
+      "rows": 43
+    },
+    "mpl-team-form.csv": {
+      "rows": 80
+    }
+  },
+  "warnings": []
+}

@@ -1,0 +1,975 @@
+{
+  "builtAt": "2026-12-15T10:11:58Z",
+  "coverage": {
+    "currentProDateRange": {
+      "latest": "2026-11-08",
+      "oldest": "2025-06-29"
+    },
+    "currentProGames": 1607,
+    "currentProLeagues": {
+      "Indonesia": 624,
+      "Malaysia": 468,
+      "Philippines": 515
+    },
+    "currentProSeasons": {
+      "16": 513,
+      "17": 538,
+      "18": 556
+    },
+    "currentProSeries": 614,
+    "externalDatasets": 5,
+    "heroes": 133,
+    "historicalDateRange": {
+      "latest": "2024-04-21",
+      "oldest": "2017-09-01"
+    },
+    "historicalGames": 13611,
+    "historicalTeams": 698,
+    "historicalTournaments": 178,
+    "mplIdS18Rows": 12858,
+    "mplIdS18Tables": 21,
+    "roneEndpoints": 94,
+    "roneExtraEsportsLeagues": 0,
+    "roneExtraHeroes": 0,
+    "ronePublicGetEndpoints": 79,
+    "roneUnusedPublicGetEndpoints": 67,
+    "roneUsedEndpoints": 12,
+    "scrapedDateRange": {
+      "latest": "2026-08-09",
+      "oldest": "2024-05-09"
+    },
+    "scrapedGames": 1373,
+    "scrapedSeries": 550,
+    "scrapedTournaments": 12,
+    "sourceBytes": 8045114,
+    "sourceFiles": 35,
+    "staticEmblems": 7,
+    "staticHeroes": 134,
+    "staticItems": 89,
+    "staticTalents": 26,
+    "unavailableNow": [
+      "Official Moonton live telemetry or in-game match history",
+      "Rone authenticated user endpoints (/api/user/*) without an account token",
+      "Paid/authenticated Kaggle or Apify downloads",
+      "Real-time professional match feed beyond public wiki pages"
+    ]
+  },
+  "historical": {
+    "blueWinRate": 0.5171552420836089,
+    "dateRange": {
+      "latest": "2024-04-21",
+      "oldest": "2017-09-01"
+    },
+    "games": 13611,
+    "gamesSha256": "39ddc462aad852c71e5ed78b6739ff43fbcb115c01d53aeb7e7972b15d6a94b7",
+    "heroesWithPicks": 124,
+    "rawRows": 13971,
+    "retrievedAt": "2026-12-15",
+    "skippedReasons": {
+      "bad_count": 7,
+      "bad_result": 5,
+      "bad_side": 9,
+      "dup_ban": 46,
+      "dup_pick": 79,
+      "pick_and_ban": 151,
+      "pick_both": 63
+    },
+    "skippedRows": 360,
+    "source": "liquipedia-historical-20240505",
+    "tiers": {
+      "A": 6086,
+      "B": 6180,
+      "S": 560,
+      "unknown": 785
+    },
+    "tournaments": 178,
+    "tournamentsSha256": "32a408868f963c478247edfee71e773d84174f431256180769a67570908c7d38",
+    "unresolvedBanNames": [],
+    "unresolvedPicks": []
+  },
+  "liquipediaScraped": {
+    "blueWinRate": 0.5193008011653314,
+    "csvSha256": "e8d732714880ac3b75906de90e0d298e9538b862a55d29f50ce2929fc0adfe97",
+    "dateRange": {
+      "latest": "2026-08-09",
+      "oldest": "2024-05-09"
+    },
+    "games": 1373,
+    "heroesWithPicks": 131,
+    "license": "CC BY-SA 3.0",
+    "rawRows": 1373,
+    "retrievedAt": "2026-12-15",
+    "series": 550,
+    "skippedReasons": {},
+    "skippedRows": 0,
+    "source": "liquipedia-s-tier-scrape",
+    "tournaments": 12,
+    "unresolvedBanNames": [
+      "xb"
+    ],
+    "unresolvedPicks": []
+  },
+  "mlbbApi": {
+    "emblems": 7,
+    "files": {
+      "emblem-meta-final.json": {
+        "bytes": 2217,
+        "revdate": "2026-10-23",
+        "sha256": "98f46bf2ef237b29858676fcef75bd78b3fee3ce13760d54dd0ee6d9deba2082",
+        "title": "emblem-meta-final"
+      },
+      "hero-meta-final.json": {
+        "bytes": 1040311,
+        "revdate": "20260929",
+        "sha256": "20fee5eb6aa230362157891bb4d2bc3d0ca888db4e7bac1731d233712da8f579",
+        "title": "hero-schema"
+      },
+      "item-meta-final.json": {
+        "bytes": 137807,
+        "revdate": "20251130",
+        "sha256": "4d0c5e3a4109fd3cce686379e687091122bdf2b3d03d376776d5afef7e943b8f",
+        "title": "item-schema"
+      },
+      "talent-meta-final.json": {
+        "bytes": 5681,
+        "revdate": "2026-10-23",
+        "sha256": "1e74d75eb546471b6302779d3364f465831bd8860ef82a6f200a100b3878b204",
+        "title": "talent-meta-final"
+      }
+    },
+    "heroes": 134,
+    "items": 89,
+    "license": "MIT",
+    "retrievedAt": "2026-12-15",
+    "source": "https://github.com/p3hndrx/MLBB-API",
+    "talents": 26,
+    "totalBytes": 1186016
+  },
+  "mplIdS18": {
+    "fetch": {
+      "bytes": 31411616,
+      "cache": 0,
+      "http": 95,
+      "obscura": 0
+    },
+    "games": 215,
+    "generatedAt": "2026-12-04T14:43:09+07:00",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "manifestSha256": "79abfc7c549aa1735f1ad9f34eae65309ebb21cbc31e06f8228c356672ba3b7f",
+    "matches": 80,
+    "playerGameRows": 2150,
+    "repository": "https://github.com/strng-fer/MPLAnalisis",
+    "rows": {
+      "drafts": 2150,
+      "game_players": 2150,
+      "games": 215,
+      "head_to_head": 43,
+      "hero_matchups": 3976,
+      "hero_pools": 658,
+      "hero_stats": 133,
+      "hero_synergy": 1698,
+      "match_details": 80,
+      "mvp": 8,
+      "player_hero_stats": 660,
+      "player_pools": 658,
+      "player_stats": 66,
+      "players": 91,
+      "rosters": 84,
+      "schedule": 80,
+      "seasons": 1,
+      "standings": 9,
+      "team_form": 80,
+      "team_stats": 9,
+      "teams": 9
+    },
+    "season": 18,
+    "source": "https://id-mpl.com",
+    "tables": [
+      {
+        "actualRows": 2150,
+        "bytes": 244558,
+        "columns": [
+          "match_id",
+          "game_no",
+          "season",
+          "stage",
+          "side",
+          "team_id",
+          "player_name",
+          "hero_name",
+          "pick_slot",
+          "source_url",
+          "scraped_at"
+        ],
+        "name": "mpl-drafts.csv",
+        "rows": 2150,
+        "sha256": "14f25272137b291c6334bef41fa86f0d782d3a4aa4740075dfe649930084faef"
+      },
+      {
+        "actualRows": 2150,
+        "bytes": 426650,
+        "columns": [
+          "match_id",
+          "game_no",
+          "season",
+          "stage",
+          "side",
+          "team_id",
+          "team_name",
+          "player_id",
+          "player_name",
+          "hero_name",
+          "hero_id",
+          "kills",
+          "deaths",
+          "assists",
+          "damage_dealt",
+          "damage_taken",
+          "tower_damage",
+          "gold",
+          "emblem_id",
+          "rune_ids",
+          "item_ids",
+          "source_url",
+          "scraped_at"
+        ],
+        "name": "mpl-game-players.csv",
+        "rows": 2150,
+        "sha256": "05bb77fed4ee8931852f41d668b13f5ae8e414b4a8802c5a3acd6fd8b1dbb417"
+      },
+      {
+        "actualRows": 215,
+        "bytes": 28246,
+        "columns": [
+          "match_id",
+          "season",
+          "stage",
+          "match_date",
+          "game_no",
+          "game_uid",
+          "duration_seconds",
+          "winner_team_id",
+          "winner_team_name",
+          "winner_kills",
+          "loser_team_id",
+          "loser_team_name",
+          "loser_kills",
+          "source_url",
+          "scraped_at"
+        ],
+        "name": "mpl-games.csv",
+        "rows": 215,
+        "sha256": "919c46e6523ee78cb6d8d434049c9b4839dc6bdc3bb3bae1a6b4d6ee1f641e33"
+      },
+      {
+        "actualRows": 43,
+        "bytes": 3045,
+        "columns": [
+          "season",
+          "stage",
+          "team_a",
+          "team_a_id",
+          "team_b",
+          "team_b_id",
+          "matches",
+          "team_a_match_wins",
+          "team_b_match_wins",
+          "team_a_game_wins",
+          "team_b_game_wins",
+          "first_match_date",
+          "last_match_date"
+        ],
+        "name": "mpl-head-to-head.csv",
+        "rows": 43,
+        "sha256": "2741b8c7d19ff2b7aad0108e96a9cdb728b1fd53da745fc5b333669dfbc8cdca"
+      },
+      {
+        "actualRows": 3976,
+        "bytes": 155118,
+        "columns": [
+          "season",
+          "stage",
+          "hero",
+          "opponent_hero",
+          "games",
+          "wins",
+          "win_rate"
+        ],
+        "name": "mpl-hero-matchups.csv",
+        "rows": 3976,
+        "sha256": "131aaef31918b175f4f48f88b38f24bfa0237b2c46587933108cefe30372598e"
+      },
+      {
+        "actualRows": 658,
+        "bytes": 67985,
+        "columns": [
+          "season",
+          "team_id",
+          "player_id",
+          "player_name",
+          "lane",
+          "distinct_heroes",
+          "hero_name",
+          "picks",
+          "win_rate",
+          "source_url",
+          "scraped_at"
+        ],
+        "name": "mpl-hero-pools.csv",
+        "rows": 658,
+        "sha256": "d7b57cb8434c6bd28bca77bb5d5fd75d8d19b78f369cccfd89d8d5c3b50f1e44"
+      },
+      {
+        "actualRows": 133,
+        "bytes": 10381,
+        "columns": [
+          "season",
+          "hero_name",
+          "picks",
+          "bans",
+          "wins",
+          "win_rate",
+          "source_url",
+          "scraped_at"
+        ],
+        "name": "mpl-hero-stats.csv",
+        "rows": 133,
+        "sha256": "976967d1d3dab142a4a132cb30f807b3a0f8b78fec7319245667cb04872f9641"
+      },
+      {
+        "actualRows": 1698,
+        "bytes": 66136,
+        "columns": [
+          "season",
+          "stage",
+          "hero_a",
+          "hero_b",
+          "games_together",
+          "wins_together",
+          "win_rate"
+        ],
+        "name": "mpl-hero-synergy.csv",
+        "rows": 1698,
+        "sha256": "b875b907eb332b039bbc134591321068fb33a3573834523b9c401d1405beb2e6"
+      },
+      {
+        "actualRows": 80,
+        "bytes": 12104,
+        "columns": [
+          "match_id",
+          "season",
+          "stage",
+          "match_date",
+          "match_time",
+          "round",
+          "team1_id",
+          "team1_name",
+          "team1_score",
+          "team2_id",
+          "team2_name",
+          "team2_score",
+          "winner_team_id",
+          "games_played",
+          "total_duration_seconds",
+          "avg_game_duration_seconds",
+          "source_url",
+          "scraped_at"
+        ],
+        "name": "mpl-match-details.csv",
+        "rows": 80,
+        "sha256": "de2f7fe2c5a00ebe3a9ba4bab8b94a42a5aa928e0b9965a48a62bb7adc10d825"
+      },
+      {
+        "actualRows": 8,
+        "bytes": 891,
+        "columns": [
+          "season",
+          "rank",
+          "points",
+          "player_display",
+          "team_id",
+          "player_id",
+          "player_name",
+          "source_url",
+          "scraped_at"
+        ],
+        "name": "mpl-mvp.csv",
+        "rows": 8,
+        "sha256": "b59df214e739e9ffddb7f16c22382011b12c02447f39bb944ae920156971c5ce"
+      },
+      {
+        "actualRows": 660,
+        "bytes": 44481,
+        "columns": [
+          "season",
+          "team_name",
+          "player_name",
+          "hero_name",
+          "games",
+          "wins",
+          "win_rate",
+          "kills",
+          "deaths",
+          "assists",
+          "avg_kills",
+          "avg_deaths",
+          "avg_assists",
+          "kda",
+          "total_gold",
+          "total_damage"
+        ],
+        "name": "mpl-player-hero-stats.csv",
+        "rows": 660,
+        "sha256": "ee997d61cd7723720d6ae5fa44264e5d77020f80355077ca66772d732bec9557"
+      },
+      {
+        "actualRows": 658,
+        "bytes": 64452,
+        "columns": [
+          "season",
+          "hero_name",
+          "total_picks",
+          "team_id",
+          "player_id",
+          "player_name",
+          "picks",
+          "win_rate",
+          "source_url",
+          "scraped_at"
+        ],
+        "name": "mpl-player-pools.csv",
+        "rows": 658,
+        "sha256": "c1badaf54a44d5e19ef7dc919307445adf71646021574edbe5c666c0171bd2b8"
+      },
+      {
+        "actualRows": 66,
+        "bytes": 8336,
+        "columns": [
+          "season",
+          "team_id",
+          "player_id",
+          "player_name",
+          "lane",
+          "games",
+          "kills",
+          "avg_kills",
+          "deaths",
+          "avg_deaths",
+          "assists",
+          "avg_assists",
+          "avg_kda",
+          "kill_participation",
+          "source_url",
+          "scraped_at"
+        ],
+        "name": "mpl-player-stats.csv",
+        "rows": 66,
+        "sha256": "ce5de8195485655fe00fb631b983feddda658d9a335770579d12ce4d1befbced"
+      },
+      {
+        "actualRows": 91,
+        "bytes": 6365,
+        "columns": [
+          "player_id",
+          "player_name",
+          "in_game_name",
+          "current_team_id",
+          "role",
+          "nationality",
+          "profile_url",
+          "season",
+          "scraped_at"
+        ],
+        "name": "mpl-players.csv",
+        "rows": 91,
+        "sha256": "3444dc5c8b594689dea5d1bc4c1ecb82049d7c7667301266a26554c8ea5b1827"
+      },
+      {
+        "actualRows": 84,
+        "bytes": 5511,
+        "columns": [
+          "season",
+          "team_id",
+          "player_id",
+          "role",
+          "roster_status",
+          "valid_from",
+          "valid_until",
+          "source_url"
+        ],
+        "name": "mpl-rosters.csv",
+        "rows": 84,
+        "sha256": "0740fbe71d5e59ea114b465933f7c13f7dc109fbbf96f5b6734402db85a46df9"
+      },
+      {
+        "actualRows": 80,
+        "bytes": 11937,
+        "columns": [
+          "season",
+          "stage",
+          "match_id",
+          "match_date",
+          "match_time",
+          "round",
+          "match_status",
+          "team1_id",
+          "team1_name",
+          "team2_id",
+          "team2_name",
+          "team1_score",
+          "team2_score",
+          "winner_team_id",
+          "match_url",
+          "scraped_at"
+        ],
+        "name": "mpl-schedule.csv",
+        "rows": 80,
+        "sha256": "de82d197f15e1f612995d22aaf876fc0f6344bb7e84ffac86f23ac256acaa718"
+      },
+      {
+        "actualRows": 1,
+        "bytes": 233,
+        "columns": [
+          "season",
+          "season_label",
+          "playoffs_bracket_url",
+          "source_url",
+          "scraped_at"
+        ],
+        "name": "mpl-seasons.csv",
+        "rows": 1,
+        "sha256": "7601f47972ad98e6f21cd5ba75bf865750d84c2c4705df6774931e1461e3858c"
+      },
+      {
+        "actualRows": 9,
+        "bytes": 1133,
+        "columns": [
+          "season",
+          "stage",
+          "team_id",
+          "team_name",
+          "rank",
+          "matches_played",
+          "wins",
+          "losses",
+          "game_wins",
+          "game_losses",
+          "game_difference",
+          "points",
+          "win_rate",
+          "source_url",
+          "scraped_at"
+        ],
+        "name": "mpl-standings.csv",
+        "rows": 9,
+        "sha256": "5f1b274ac9c64bd57d7ef434cf9b7120f5a5049125100f3894c4ea8a6bfcba25"
+      },
+      {
+        "actualRows": 80,
+        "bytes": 5221,
+        "columns": [
+          "season",
+          "stage",
+          "week",
+          "team_name",
+          "team_id",
+          "matches",
+          "match_wins",
+          "match_losses",
+          "game_wins",
+          "game_losses",
+          "game_difference",
+          "first_match_date",
+          "last_match_date"
+        ],
+        "name": "mpl-team-form.csv",
+        "rows": 80,
+        "sha256": "4a849ac2f3a908b9bc2a985e4aaaccf78c1cd7ff7c3cfdc479e0597e817a3eb3"
+      },
+      {
+        "actualRows": 9,
+        "bytes": 1070,
+        "columns": [
+          "season",
+          "team_id",
+          "team_name",
+          "kills",
+          "deaths",
+          "assists",
+          "gold",
+          "damage",
+          "lord",
+          "tortoise",
+          "tower",
+          "source_url",
+          "scraped_at"
+        ],
+        "name": "mpl-team-stats.csv",
+        "rows": 9,
+        "sha256": "19150911f0a1349da63523d922bfc369a401fb6b13a932b88a4f31c6ec7b6d43"
+      },
+      {
+        "actualRows": 9,
+        "bytes": 1721,
+        "columns": [
+          "season",
+          "team_id",
+          "team_name",
+          "team_short_name",
+          "team_logo_url",
+          "team_profile_url",
+          "roster_reference",
+          "scraped_at"
+        ],
+        "name": "mpl-teams.csv",
+        "rows": 9,
+        "sha256": "84c49f84549bbcd87bc22f02e036900f4a2f77fad3e21a87d6f17635f4475b4e"
+      }
+    ],
+    "totalRows": 12858
+  },
+  "roneApi": {
+    "authenticatedOperations": 11,
+    "baseUrl": "https://arena.rone.dev",
+    "byTag": {
+      "academy": 22,
+      "addon": 2,
+      "esports": 45,
+      "heroes": 12,
+      "user": 13
+    },
+    "getOperations": 88,
+    "openapi": "3.1.0",
+    "operations": 94,
+    "paths": 93,
+    "postOperations": 6,
+    "provider": "RoneAI",
+    "publicGetOperations": 79,
+    "publicGetUnusedOperations": 67,
+    "publicOperations": 83,
+    "specSha256": "ed7f92971ce52d876bf7fa20abba430c4eb88a270a5103f0da49a38dec1b467d",
+    "title": "Rone Arena API",
+    "usedOperations": 12,
+    "version": "1.9.12"
+  },
+  "roneExtras": null,
+  "sourceFiles": [
+    {
+      "actualBytes": 4038893,
+      "actualSha256": "39ddc462aad852c71e5ed78b6739ff43fbcb115c01d53aeb7e7972b15d6a94b7",
+      "bytes": 4038893,
+      "exists": true,
+      "path": "liquipedia_historical/consolidated_game_data_20240505.csv",
+      "sha256": "39ddc462aad852c71e5ed78b6739ff43fbcb115c01d53aeb7e7972b15d6a94b7",
+      "url": "https://raw.githubusercontent.com/LiTianYeoh/MLBB_Tournament_Analysis/master/analysis/data/consolidated_game_data_20240505.csv"
+    },
+    {
+      "actualBytes": 39332,
+      "actualSha256": "32a408868f963c478247edfee71e773d84174f431256180769a67570908c7d38",
+      "bytes": 39332,
+      "exists": true,
+      "path": "liquipedia_historical/tournament_data.csv",
+      "sha256": "32a408868f963c478247edfee71e773d84174f431256180769a67570908c7d38",
+      "url": "https://raw.githubusercontent.com/LiTianYeoh/MLBB_Tournament_Analysis/master/analysis/data/tournament_data.csv"
+    },
+    {
+      "actualBytes": 12855,
+      "actualSha256": "0e0da9b4dd99406c75970d6a7170dfcec1836aea833e38590e1fb121814a1930",
+      "bytes": 12855,
+      "exists": true,
+      "path": "liquipedia_historical/hero_info.csv",
+      "sha256": "0e0da9b4dd99406c75970d6a7170dfcec1836aea833e38590e1fb121814a1930",
+      "url": "https://raw.githubusercontent.com/LiTianYeoh/MLBB_Tournament_Analysis/master/analysis/data/hero_info.csv"
+    },
+    {
+      "actualBytes": 8501,
+      "actualSha256": "3708d02f3d9e5c8d08da03d9e876f89b6dec288f9faf29fb2de26f4b16e70004",
+      "bytes": 8501,
+      "exists": true,
+      "path": "mpl_id_s18/data-quality.json",
+      "sha256": "3708d02f3d9e5c8d08da03d9e876f89b6dec288f9faf29fb2de26f4b16e70004",
+      "url": "https://raw.githubusercontent.com/strng-fer/MPLAnalisis/main/data/data-quality.json"
+    },
+    {
+      "actualBytes": 1551,
+      "actualSha256": "05b00d3e60a90f823183a26019e2b441a4a4767fd58b6eec326dc9ee8a4968ea",
+      "bytes": 1551,
+      "exists": true,
+      "path": "mpl_id_s18/data-quality.md",
+      "sha256": "05b00d3e60a90f823183a26019e2b441a4a4767fd58b6eec326dc9ee8a4968ea",
+      "url": "https://raw.githubusercontent.com/strng-fer/MPLAnalisis/main/data/data-quality.md"
+    },
+    {
+      "actualBytes": 2094,
+      "actualSha256": "79abfc7c549aa1735f1ad9f34eae65309ebb21cbc31e06f8228c356672ba3b7f",
+      "bytes": 2094,
+      "exists": true,
+      "path": "mpl_id_s18/manifest.json",
+      "sha256": "79abfc7c549aa1735f1ad9f34eae65309ebb21cbc31e06f8228c356672ba3b7f",
+      "url": "https://raw.githubusercontent.com/strng-fer/MPLAnalisis/main/data/manifest.json"
+    },
+    {
+      "actualBytes": 244558,
+      "actualSha256": "14f25272137b291c6334bef41fa86f0d782d3a4aa4740075dfe649930084faef",
+      "bytes": 244558,
+      "exists": true,
+      "path": "mpl_id_s18/mpl-drafts.csv",
+      "sha256": "14f25272137b291c6334bef41fa86f0d782d3a4aa4740075dfe649930084faef",
+      "url": "https://raw.githubusercontent.com/strng-fer/MPLAnalisis/main/data/mpl-drafts.csv"
+    },
+    {
+      "actualBytes": 426650,
+      "actualSha256": "05bb77fed4ee8931852f41d668b13f5ae8e414b4a8802c5a3acd6fd8b1dbb417",
+      "bytes": 426650,
+      "exists": true,
+      "path": "mpl_id_s18/mpl-game-players.csv",
+      "sha256": "05bb77fed4ee8931852f41d668b13f5ae8e414b4a8802c5a3acd6fd8b1dbb417",
+      "url": "https://raw.githubusercontent.com/strng-fer/MPLAnalisis/main/data/mpl-game-players.csv"
+    },
+    {
+      "actualBytes": 28246,
+      "actualSha256": "919c46e6523ee78cb6d8d434049c9b4839dc6bdc3bb3bae1a6b4d6ee1f641e33",
+      "bytes": 28246,
+      "exists": true,
+      "path": "mpl_id_s18/mpl-games.csv",
+      "sha256": "919c46e6523ee78cb6d8d434049c9b4839dc6bdc3bb3bae1a6b4d6ee1f641e33",
+      "url": "https://raw.githubusercontent.com/strng-fer/MPLAnalisis/main/data/mpl-games.csv"
+    },
+    {
+      "actualBytes": 3045,
+      "actualSha256": "2741b8c7d19ff2b7aad0108e96a9cdb728b1fd53da745fc5b333669dfbc8cdca",
+      "bytes": 3045,
+      "exists": true,
+      "path": "mpl_id_s18/mpl-head-to-head.csv",
+      "sha256": "2741b8c7d19ff2b7aad0108e96a9cdb728b1fd53da745fc5b333669dfbc8cdca",
+      "url": "https://raw.githubusercontent.com/strng-fer/MPLAnalisis/main/data/mpl-head-to-head.csv"
+    },
+    {
+      "actualBytes": 155118,
+      "actualSha256": "131aaef31918b175f4f48f88b38f24bfa0237b2c46587933108cefe30372598e",
+      "bytes": 155118,
+      "exists": true,
+      "path": "mpl_id_s18/mpl-hero-matchups.csv",
+      "sha256": "131aaef31918b175f4f48f88b38f24bfa0237b2c46587933108cefe30372598e",
+      "url": "https://raw.githubusercontent.com/strng-fer/MPLAnalisis/main/data/mpl-hero-matchups.csv"
+    },
+    {
+      "actualBytes": 67985,
+      "actualSha256": "d7b57cb8434c6bd28bca77bb5d5fd75d8d19b78f369cccfd89d8d5c3b50f1e44",
+      "bytes": 67985,
+      "exists": true,
+      "path": "mpl_id_s18/mpl-hero-pools.csv",
+      "sha256": "d7b57cb8434c6bd28bca77bb5d5fd75d8d19b78f369cccfd89d8d5c3b50f1e44",
+      "url": "https://raw.githubusercontent.com/strng-fer/MPLAnalisis/main/data/mpl-hero-pools.csv"
+    },
+    {
+      "actualBytes": 10381,
+      "actualSha256": "976967d1d3dab142a4a132cb30f807b3a0f8b78fec7319245667cb04872f9641",
+      "bytes": 10381,
+      "exists": true,
+      "path": "mpl_id_s18/mpl-hero-stats.csv",
+      "sha256": "976967d1d3dab142a4a132cb30f807b3a0f8b78fec7319245667cb04872f9641",
+      "url": "https://raw.githubusercontent.com/strng-fer/MPLAnalisis/main/data/mpl-hero-stats.csv"
+    },
+    {
+      "actualBytes": 66136,
+      "actualSha256": "b875b907eb332b039bbc134591321068fb33a3573834523b9c401d1405beb2e6",
+      "bytes": 66136,
+      "exists": true,
+      "path": "mpl_id_s18/mpl-hero-synergy.csv",
+      "sha256": "b875b907eb332b039bbc134591321068fb33a3573834523b9c401d1405beb2e6",
+      "url": "https://raw.githubusercontent.com/strng-fer/MPLAnalisis/main/data/mpl-hero-synergy.csv"
+    },
+    {
+      "actualBytes": 12104,
+      "actualSha256": "de2f7fe2c5a00ebe3a9ba4bab8b94a42a5aa928e0b9965a48a62bb7adc10d825",
+      "bytes": 12104,
+      "exists": true,
+      "path": "mpl_id_s18/mpl-match-details.csv",
+      "sha256": "de2f7fe2c5a00ebe3a9ba4bab8b94a42a5aa928e0b9965a48a62bb7adc10d825",
+      "url": "https://raw.githubusercontent.com/strng-fer/MPLAnalisis/main/data/mpl-match-details.csv"
+    },
+    {
+      "actualBytes": 891,
+      "actualSha256": "b59df214e739e9ffddb7f16c22382011b12c02447f39bb944ae920156971c5ce",
+      "bytes": 891,
+      "exists": true,
+      "path": "mpl_id_s18/mpl-mvp.csv",
+      "sha256": "b59df214e739e9ffddb7f16c22382011b12c02447f39bb944ae920156971c5ce",
+      "url": "https://raw.githubusercontent.com/strng-fer/MPLAnalisis/main/data/mpl-mvp.csv"
+    },
+    {
+      "actualBytes": 44481,
+      "actualSha256": "ee997d61cd7723720d6ae5fa44264e5d77020f80355077ca66772d732bec9557",
+      "bytes": 44481,
+      "exists": true,
+      "path": "mpl_id_s18/mpl-player-hero-stats.csv",
+      "sha256": "ee997d61cd7723720d6ae5fa44264e5d77020f80355077ca66772d732bec9557",
+      "url": "https://raw.githubusercontent.com/strng-fer/MPLAnalisis/main/data/mpl-player-hero-stats.csv"
+    },
+    {
+      "actualBytes": 64452,
+      "actualSha256": "c1badaf54a44d5e19ef7dc919307445adf71646021574edbe5c666c0171bd2b8",
+      "bytes": 64452,
+      "exists": true,
+      "path": "mpl_id_s18/mpl-player-pools.csv",
+      "sha256": "c1badaf54a44d5e19ef7dc919307445adf71646021574edbe5c666c0171bd2b8",
+      "url": "https://raw.githubusercontent.com/strng-fer/MPLAnalisis/main/data/mpl-player-pools.csv"
+    },
+    {
+      "actualBytes": 8336,
+      "actualSha256": "ce5de8195485655fe00fb631b983feddda658d9a335770579d12ce4d1befbced",
+      "bytes": 8336,
+      "exists": true,
+      "path": "mpl_id_s18/mpl-player-stats.csv",
+      "sha256": "ce5de8195485655fe00fb631b983feddda658d9a335770579d12ce4d1befbced",
+      "url": "https://raw.githubusercontent.com/strng-fer/MPLAnalisis/main/data/mpl-player-stats.csv"
+    },
+    {
+      "actualBytes": 6365,
+      "actualSha256": "3444dc5c8b594689dea5d1bc4c1ecb82049d7c7667301266a26554c8ea5b1827",
+      "bytes": 6365,
+      "exists": true,
+      "path": "mpl_id_s18/mpl-players.csv",
+      "sha256": "3444dc5c8b594689dea5d1bc4c1ecb82049d7c7667301266a26554c8ea5b1827",
+      "url": "https://raw.githubusercontent.com/strng-fer/MPLAnalisis/main/data/mpl-players.csv"
+    },
+    {
+      "actualBytes": 5511,
+      "actualSha256": "0740fbe71d5e59ea114b465933f7c13f7dc109fbbf96f5b6734402db85a46df9",
+      "bytes": 5511,
+      "exists": true,
+      "path": "mpl_id_s18/mpl-rosters.csv",
+      "sha256": "0740fbe71d5e59ea114b465933f7c13f7dc109fbbf96f5b6734402db85a46df9",
+      "url": "https://raw.githubusercontent.com/strng-fer/MPLAnalisis/main/data/mpl-rosters.csv"
+    },
+    {
+      "actualBytes": 11937,
+      "actualSha256": "de82d197f15e1f612995d22aaf876fc0f6344bb7e84ffac86f23ac256acaa718",
+      "bytes": 11937,
+      "exists": true,
+      "path": "mpl_id_s18/mpl-schedule.csv",
+      "sha256": "de82d197f15e1f612995d22aaf876fc0f6344bb7e84ffac86f23ac256acaa718",
+      "url": "https://raw.githubusercontent.com/strng-fer/MPLAnalisis/main/data/mpl-schedule.csv"
+    },
+    {
+      "actualBytes": 233,
+      "actualSha256": "7601f47972ad98e6f21cd5ba75bf865750d84c2c4705df6774931e1461e3858c",
+      "bytes": 233,
+      "exists": true,
+      "path": "mpl_id_s18/mpl-seasons.csv",
+      "sha256": "7601f47972ad98e6f21cd5ba75bf865750d84c2c4705df6774931e1461e3858c",
+      "url": "https://raw.githubusercontent.com/strng-fer/MPLAnalisis/main/data/mpl-seasons.csv"
+    },
+    {
+      "actualBytes": 1133,
+      "actualSha256": "5f1b274ac9c64bd57d7ef434cf9b7120f5a5049125100f3894c4ea8a6bfcba25",
+      "bytes": 1133,
+      "exists": true,
+      "path": "mpl_id_s18/mpl-standings.csv",
+      "sha256": "5f1b274ac9c64bd57d7ef434cf9b7120f5a5049125100f3894c4ea8a6bfcba25",
+      "url": "https://raw.githubusercontent.com/strng-fer/MPLAnalisis/main/data/mpl-standings.csv"
+    },
+    {
+      "actualBytes": 5221,
+      "actualSha256": "4a849ac2f3a908b9bc2a985e4aaaccf78c1cd7ff7c3cfdc479e0597e817a3eb3",
+      "bytes": 5221,
+      "exists": true,
+      "path": "mpl_id_s18/mpl-team-form.csv",
+      "sha256": "4a849ac2f3a908b9bc2a985e4aaaccf78c1cd7ff7c3cfdc479e0597e817a3eb3",
+      "url": "https://raw.githubusercontent.com/strng-fer/MPLAnalisis/main/data/mpl-team-form.csv"
+    },
+    {
+      "actualBytes": 1070,
+      "actualSha256": "19150911f0a1349da63523d922bfc369a401fb6b13a932b88a4f31c6ec7b6d43",
+      "bytes": 1070,
+      "exists": true,
+      "path": "mpl_id_s18/mpl-team-stats.csv",
+      "sha256": "19150911f0a1349da63523d922bfc369a401fb6b13a932b88a4f31c6ec7b6d43",
+      "url": "https://raw.githubusercontent.com/strng-fer/MPLAnalisis/main/data/mpl-team-stats.csv"
+    },
+    {
+      "actualBytes": 1721,
+      "actualSha256": "84c49f84549bbcd87bc22f02e036900f4a2f77fad3e21a87d6f17635f4475b4e",
+      "bytes": 1721,
+      "exists": true,
+      "path": "mpl_id_s18/mpl-teams.csv",
+      "sha256": "84c49f84549bbcd87bc22f02e036900f4a2f77fad3e21a87d6f17635f4475b4e",
+      "url": "https://raw.githubusercontent.com/strng-fer/MPLAnalisis/main/data/mpl-teams.csv"
+    },
+    {
+      "actualBytes": 1040311,
+      "actualSha256": "20fee5eb6aa230362157891bb4d2bc3d0ca888db4e7bac1731d233712da8f579",
+      "bytes": 1040311,
+      "exists": true,
+      "path": "mlbb_api/hero-meta-final.json",
+      "sha256": "20fee5eb6aa230362157891bb4d2bc3d0ca888db4e7bac1731d233712da8f579",
+      "url": "https://raw.githubusercontent.com/p3hndrx/MLBB-API/main/v1/hero-meta-final.json"
+    },
+    {
+      "actualBytes": 137807,
+      "actualSha256": "4d0c5e3a4109fd3cce686379e687091122bdf2b3d03d376776d5afef7e943b8f",
+      "bytes": 137807,
+      "exists": true,
+      "path": "mlbb_api/item-meta-final.json",
+      "sha256": "4d0c5e3a4109fd3cce686379e687091122bdf2b3d03d376776d5afef7e943b8f",
+      "url": "https://raw.githubusercontent.com/p3hndrx/MLBB-API/main/v1/item-meta-final.json"
+    },
+    {
+      "actualBytes": 2217,
+      "actualSha256": "98f46bf2ef237b29858676fcef75bd78b3fee3ce13760d54dd0ee6d9deba2082",
+      "bytes": 2217,
+      "exists": true,
+      "path": "mlbb_api/emblem-meta-final.json",
+      "sha256": "98f46bf2ef237b29858676fcef75bd78b3fee3ce13760d54dd0ee6d9deba2082",
+      "url": "https://raw.githubusercontent.com/p3hndrx/MLBB-API/main/v1/emblem-meta-final.json"
+    },
+    {
+      "actualBytes": 5681,
+      "actualSha256": "1e74d75eb546471b6302779d3364f465831bd8860ef82a6f200a100b3878b204",
+      "bytes": 5681,
+      "exists": true,
+      "path": "mlbb_api/talent-meta-final.json",
+      "sha256": "1e74d75eb546471b6302779d3364f465831bd8860ef82a6f200a100b3878b204",
+      "url": "https://raw.githubusercontent.com/p3hndrx/MLBB-API/main/v1/talent-meta-final.json"
+    },
+    {
+      "actualBytes": 345874,
+      "actualSha256": "ed7f92971ce52d876bf7fa20abba430c4eb88a270a5103f0da49a38dec1b467d",
+      "bytes": 345874,
+      "exists": true,
+      "path": "rone_openapi.json",
+      "sha256": "ed7f92971ce52d876bf7fa20abba430c4eb88a270a5103f0da49a38dec1b467d",
+      "url": "https://arena.rone.dev/api/openapi.json"
+    },
+    {
+      "actualBytes": 415547,
+      "actualSha256": "1b926cfc2e580dbc196ed7a5691f7f3e323099042472d81073027f31718f7bdc",
+      "bytes": 415547,
+      "exists": true,
+      "path": "liquipedia_mpl_drafts.csv",
+      "sha256": "1b926cfc2e580dbc196ed7a5691f7f3e323099042472d81073027f31718f7bdc",
+      "url": "https://raw.githubusercontent.com/RynLarps/mlbb-draft-predictor/main/data/drafts.csv"
+    },
+    {
+      "actualBytes": 826838,
+      "actualSha256": "e8d732714880ac3b75906de90e0d298e9538b862a55d29f50ce2929fc0adfe97",
+      "bytes": 826838,
+      "exists": true,
+      "path": "liquipedia_s_tier_2025_2026_games.csv",
+      "sha256": "e8d732714880ac3b75906de90e0d298e9538b862a55d29f50ce2929fc0adfe97",
+      "url": "https://liquipedia.net/mobilelegends (MediaWiki API scrape; see pipeline/liquipedia_scrape.py)"
+    },
+    {
+      "actualBytes": 2039,
+      "actualSha256": "bdaecf0c2adf46e833cb8a30b212cd87064180556b453dc53599b3039ac80ff9",
+      "bytes": 2039,
+      "exists": true,
+      "path": "liquipedia_s_tier_2025_2026_summary.json",
+      "sha256": "bdaecf0c2adf46e833cb8a30b212cd87064180556b453dc53599b3039ac80ff9",
+      "url": "https://liquipedia.net/mobilelegends (MediaWiki API scrape; see pipeline/liquipedia_scrape.py)"
+    }
+  ],
+  "sourceManifest": "data/external/source_files.json"
+}

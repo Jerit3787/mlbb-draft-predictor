@@ -1,0 +1,96 @@
+{
+  "games": 1373,
+  "generatedAt": "2026-12-15T10:11:46Z",
+  "license": "CC BY-SA 3.0",
+  "series": 550,
+  "source": "https://liquipedia.net/mobilelegends",
+  "summaries": [
+    {
+      "error": null,
+      "games": 305,
+      "tournament": "M6 World Championship"
+    },
+    {
+      "error": null,
+      "games": 137,
+      "tournament": "M7 World Championship"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tournament": "M8 World Championship"
+    },
+    {
+      "error": null,
+      "games": 258,
+      "tournament": "MSC/2024"
+    },
+    {
+      "error": null,
+      "games": 193,
+      "tournament": "MSC/2025"
+    },
+    {
+      "error": null,
+      "games": 113,
+      "tournament": "MSC/2026"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tournament": "Esports Nations Cup/2026"
+    },
+    {
+      "error": null,
+      "games": 65,
+      "tournament": "Games of the Future/2026"
+    },
+    {
+      "error": null,
+      "games": 45,
+      "tournament": "MLBB Women's Invitational/2024"
+    },
+    {
+      "error": null,
+      "games": 68,
+      "tournament": "MLBB Women's Invitational/2025"
+    },
+    {
+      "error": null,
+      "games": 155,
+      "tournament": "MLBB Women's International/2026"
+    },
+    {
+      "error": null,
+      "games": 19,
+      "tournament": "NACT/2025/Spring"
+    },
+    {
+      "error": null,
+      "games": 8,
+      "tournament": "Copa da Freya"
+    },
+    {
+      "error": null,
+      "games": 7,
+      "tournament": "SILAB: Road to MWI"
+    }
+  ],
+  "titles": [
+    "M6 World Championship",
+    "M7 World Championship",
+    "M8 World Championship",
+    "MSC/2024",
+    "MSC/2025",
+    "MSC/2026",
+    "Esports Nations Cup/2026",
+    "Games of the Future/2026",
+    "MLBB Women's Invitational/2024",
+    "MLBB Women's Invitational/2025",
+    "MLBB Women's International/2026",
+    "NACT/2025/Spring",
+    "Copa da Freya",
+    "SILAB: Road to MWI"
+  ],
+  "tournaments": 12
+}

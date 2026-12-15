@@ -1,0 +1,36 @@
+{
+  "emblems": 7,
+  "files": {
+    "emblem-meta-final.json": {
+      "bytes": 2217,
+      "revdate": "2026-10-23",
+      "sha256": "98f46bf2ef237b29858676fcef75bd78b3fee3ce13760d54dd0ee6d9deba2082",
+      "title": "emblem-meta-final"
+    },
+    "hero-meta-final.json": {
+      "bytes": 1040311,
+      "revdate": "20260929",
+      "sha256": "20fee5eb6aa230362157891bb4d2bc3d0ca888db4e7bac1731d233712da8f579",
+      "title": "hero-schema"
+    },
+    "item-meta-final.json": {
+      "bytes": 137807,
+      "revdate": "20251130",
+      "sha256": "4d0c5e3a4109fd3cce686379e687091122bdf2b3d03d376776d5afef7e943b8f",
+      "title": "item-schema"
+    },
+    "talent-meta-final.json": {
+      "bytes": 5681,
+      "revdate": "2026-10-23",
+      "sha256": "1e74d75eb546471b6302779d3364f465831bd8860ef82a6f200a100b3878b204",
+      "title": "talent-meta-final"
+    }
+  },
+  "heroes": 134,
+  "items": 89,
+  "license": "MIT",
+  "retrievedAt": "2026-12-15",
+  "source": "https://github.com/p3hndrx/MLBB-API",
+  "talents": 26,
+  "totalBytes": 1186016
+}
