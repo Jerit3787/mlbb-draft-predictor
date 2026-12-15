@@ -1,0 +1,346 @@
+{
+ "code": 0,
+ "data": {
+  "records": [
+   {
+    "data": {
+     "data": {
+      "game_version": "2.1.18",
+      "hero": {
+       "hero_id": 1,
+       "hero_lane": "5"
+      },
+      "equips": [
+       {
+        "equip_ids": [
+         3005,
+         3003,
+         2014,
+         3002,
+         3015,
+         3013
+        ]
+       },
+       {
+        "equip_ids": [
+         3005,
+         2306,
+         3003,
+         3002,
+         3015,
+         3013
+        ]
+       }
+      ]
+     }
+    }
+   },
+   {
+    "data": {
+     "data": {
+      "game_version": "2.1.18",
+      "hero": {
+       "hero_id": 1,
+       "hero_lane": "5"
+      },
+      "equips": [
+       {
+        "equip_ids": [
+         2305,
+         2008,
+         2006,
+         2009,
+         2011,
+         3013
+        ]
+       },
+       {
+        "equip_ids": [
+         3014,
+         3207,
+         null,
+         null,
+         null,
+         null
+        ]
+       }
+      ]
+     }
+    }
+   },
+   {
+    "data": {
+     "data": {
+      "game_version": "2.1.18",
+      "hero": {
+       "hero_id": 1,
+       "hero_lane": "5"
+      },
+      "equips": [
+       {
+        "equip_ids": [
+         2306,
+         2008,
+         2006,
+         2009,
+         3015,
+         3012
+        ]
+       }
+      ]
+     }
+    }
+   },
+   {
+    "data": {
+     "data": {
+      "game_version": "2.1.18",
+      "hero": {
+       "hero_id": 1,
+       "hero_lane": "5"
+      },
+      "equips": [
+       {
+        "equip_ids": [
+         3554,
+         3005,
+         3003,
+         3002,
+         3015,
+         3013
+        ]
+       }
+      ]
+     }
+    }
+   },
+   {
+    "data": {
+     "data": {
+      "game_version": "2.1.18",
+      "hero": {
+       "hero_id": 1,
+       "hero_lane": "5"
+      },
+      "equips": [
+       {
+        "equip_ids": [
+         3554,
+         3005,
+         3003,
+         3002,
+         3015,
+         3013
+        ]
+       },
+       {
+        "equip_ids": [
+         2008,
+         2009,
+         2006,
+         3001,
+         3008,
+         3554
+        ]
+       }
+      ]
+     }
+    }
+   },
+   {
+    "data": {
+     "data": {
+      "game_version": "2.1.18",
+      "hero": {
+       "hero_id": 1,
+       "hero_lane": "5"
+      },
+      "equips": [
+       {
+        "equip_ids": [
+         2305,
+         3002,
+         3005,
+         3003,
+         3015,
+         3012
+        ]
+       }
+      ]
+     }
+    }
+   },
+   {
+    "data": {
+     "data": {
+      "game_version": "2.1.18",
+      "hero": {
+       "hero_id": 1,
+       "hero_lane": "5"
+      },
+      "equips": [
+       {
+        "equip_ids": [
+         3005,
+         3002,
+         2008,
+         3008,
+         3003,
+         3001
+        ]
+       }
+      ]
+     }
+    }
+   },
+   {
+    "data": {
+     "data": {
+      "game_version": "2.1.18",
+      "hero": {
+       "hero_id": 1,
+       "hero_lane": "5"
+      },
+      "equips": [
+       {
+        "equip_ids": [
+         2301,
+         2008,
+         3005,
+         3002,
+         3003,
+         3015
+        ]
+       }
+      ]
+     }
+    }
+   },
+   {
+    "data": {
+     "data": {
+      "game_version": "1.9.90",
+      "hero": {
+       "hero_id": 1,
+       "hero_lane": "5"
+      },
+      "equips": [
+       {
+        "equip_ids": [
+         2305,
+         3005,
+         3002,
+         3003,
+         3012,
+         3013
+        ]
+       },
+       {
+        "equip_ids": [
+         2011,
+         3005,
+         3002,
+         3003,
+         3015,
+         2006
+        ]
+       }
+      ]
+     }
+    }
+   },
+   {
+    "data": {
+     "data": {
+      "game_version": "1.9.90",
+      "hero": {
+       "hero_id": 1,
+       "hero_lane": "5"
+      },
+      "equips": [
+       {
+        "equip_ids": [
+         2305,
+         3005,
+         3003,
+         3002,
+         2011,
+         3015
+        ]
+       }
+      ]
+     }
+    }
+   },
+   {
+    "data": {
+     "data": {
+      "game_version": "1.9.90",
+      "hero": {
+       "hero_id": 1,
+       "hero_lane": "5"
+      },
+      "equips": [
+       {
+        "equip_ids": [
+         2306,
+         3005,
+         2106,
+         3210,
+         2014,
+         3008
+        ]
+       }
+      ]
+     }
+    }
+   },
+   {
+    "data": {
+     "data": {
+      "game_version": "1.9.90",
+      "hero": {
+       "hero_id": 1,
+       "hero_lane": "5"
+      },
+      "equips": [
+       {
+        "equip_ids": [
+         2305,
+         3005,
+         3003,
+         3002,
+         3015,
+         3014
+        ]
+       }
+      ]
+     }
+    }
+   },
+   {
+    "data": {
+     "data": {
+      "hero": {
+       "hero_id": 1,
+       "hero_lane": "5"
+      },
+      "equips": [
+       {
+        "equip_ids": [
+         2008,
+         3005,
+         3002,
+         3003,
+         3015,
+         3013
+        ]
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "total": 13
+ }
+}

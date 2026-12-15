@@ -42,6 +42,25 @@
    },
    {
     "data": {
+     "equipicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_6c161eb8ae56cdfc87d6ee6fcdae05b3.png",
+     "equipid": 3554,
+     "equipname": "Swift Boots - Dire Hit",
+     "equipskill1": "\nPassive - Dire Hit: ",
+     "equipskill2": "\n: ",
+     "equipskill3": "\n<font color=\"FFD700\">Devotion</font>: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+     "equipskill4": "\n<font color=\"FFD700\">Thriving</font>: <font color=\"7f62fe\">Unique in Team</font>: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+     "equipskill5": "\n<font color=\"FFD700\">Blessing</font>: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\n<font color=\"A4AAC7\">During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted.</font>",
+     "equipskill6": "\n: ",
+     "equipskill7": "\n: ",
+     "equipskilldesc": "\nPassive - Dire Hit: \n<font color=\"FFD700\">Devotion</font>: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).\n<font color=\"FFD700\">Thriving</font>: <font color=\"7f62fe\">Unique in Team</font>: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).\n<font color=\"FFD700\">Blessing</font>: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\n<font color=\"A4AAC7\">During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted.</font>",
+     "equiptips": "+40 Movement Speed<br>+15% Extra Attack Speed<br>",
+     "equiptype": "5",
+     "equiptypename": "Roam",
+     "targetequipid": ""
+    }
+   },
+   {
+    "data": {
      "equipicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_8db29d866ea977468d370d3ac1f3311f.png",
      "equipid": 3422,
      "equipname": "Flame Hunter's Tough Boots",
@@ -289,6 +308,25 @@
    },
    {
     "data": {
+     "equipicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_b31a355cc85682eed8d9e0dc163fd756.png",
+     "equipid": 2305,
+     "equipname": "Swift Boots",
+     "equipskill1": "\n: ",
+     "equipskill2": "\n: ",
+     "equipskill3": "\n: ",
+     "equipskill4": "\n: ",
+     "equipskill5": "\n: ",
+     "equipskill6": "\n: ",
+     "equipskill7": "\n: ",
+     "equipskilldesc": "",
+     "equiptips": "+40 Movement Speed<br>+15% Extra Attack Speed<br>",
+     "equiptype": "3",
+     "equiptypename": "Movement",
+     "targetequipid": ""
+    }
+   },
+   {
+    "data": {
      "equipicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_e7045efd7cf5bcb488594a7eac3ab4e2.png",
      "equipid": 2302,
      "equipname": "Tough Boots",
@@ -383,6 +421,6 @@
     }
    }
   ],
-  "total": 20
+  "total": 22
  }
 }

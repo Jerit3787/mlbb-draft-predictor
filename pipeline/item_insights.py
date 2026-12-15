@@ -234,3 +234,130 @@ def load_pro_item_rows(
     summary["playerRows"] = len(rows)
     summary["unmatchedNames"] = sorted(unmatched)
     return {"rows": rows, "summary": summary}
+
+
+AFFINITY_KEEP_MIN = 0.03
+VERSION_MIN_BUILDS = 10
+GUIDE_LANE_CODES = {"1": "exp", "2": "mid", "3": "roam", "4": "jungle", "5": "gold"}
+COUNTER_TAG = {"marksman": "antiAttackSpeed", "twoMarksmen": "antiCrit", "magic": "magicDefense"}
+MAGIC_SHARE_MIN = 0.6
+MAGIC_MIN_HEROES = 3
+
+
+def _version_key(version: Any) -> tuple[int, ...] | None:
+    parts = str(version or "").split(".")[:2]
+    try:
+        return tuple(int(part) for part in parts) if len(parts) == 2 else None
+    except ValueError:
+        return None
+
+
+def _shares(builds: list[list[str]]) -> dict[str, float]:
+    if not builds:
+        return {}
+    counts: dict[str, int] = {}
+    for build in builds:
+        for item_id in set(build):
+            counts[item_id] = counts.get(item_id, 0) + 1
+    shares = {item_id: round(n / len(builds), 4) for item_id, n in counts.items()}
+    return {k: v for k, v in sorted(shares.items()) if v >= AFFINITY_KEEP_MIN}
+
+
+def parse_hero_item_affinity(
+    guide_body: Any, pro_rows: list[dict], items: dict, base_map: dict
+) -> dict:
+    """How often each finished item appears in a hero's builds (guides + pro games)."""
+    guides: list[tuple[tuple[int, ...] | None, str | None, list[str]]] = []
+    for record in _records(guide_body):
+        data = record.get("data") if isinstance(record.get("data"), dict) else {}
+        version = _version_key(data.get("game_version"))
+        lane = GUIDE_LANE_CODES.get(str(((data.get("hero") or {}).get("hero_lane")) or ""))
+        for equip in data.get("equips") or []:
+            build: list[str] = []
+            for raw_id in (equip or {}).get("equip_ids") or []:
+                mapped = base_map.get(str(raw_id))
+                if mapped in items and mapped not in build:
+                    build.append(mapped)
+            guides.append((version, lane, build))
+
+    versions = [v for v, _, _ in guides if v is not None]
+    if versions:
+        newest = max(versions)
+        chosen = [g for g in guides if g[0] == newest]
+        if len(chosen) < VERSION_MIN_BUILDS:
+            chosen = guides
+    else:
+        chosen = guides
+
+    pro_builds = [list(row.get("items") or []) for row in pro_rows]
+    all_builds = [build for _, _, build in chosen] + pro_builds
+    by_lane: dict[str, dict] = {}
+    for lane in sorted({lane for _, lane, _ in chosen if lane}):
+        lane_builds = [build for _, l, build in chosen if l == lane]
+        by_lane[lane] = {"builds": len(lane_builds), "items": _shares(lane_builds)}
+    return {"builds": len(all_builds), "items": _shares(all_builds), "byLane": by_lane}
+
+
+def threats_present(enemy_ids: list[int], hero_by_id: dict) -> set[str]:
+    """Candidate threats an enemy line-up poses (same rules as web/js/counterbuild.js)."""
+    enemies = [hero_by_id[i] for i in dict.fromkeys(enemy_ids) if i in hero_by_id]
+    present: set[str] = set()
+    marksmen = sum(1 for hero in enemies if "marksman" in (hero.get("roles") or []))
+    if marksmen >= 1:
+        present.add("marksman")
+    if marksmen >= 2:
+        present.add("twoMarksmen")
+    if len(enemies) >= MAGIC_MIN_HEROES:
+        weight = {"magic": 1.0, "mixed": 0.5}
+        share = sum(weight.get((h.get("traits") or {}).get("damageType"), 0.0) for h in enemies) / len(enemies)
+        if share >= MAGIC_SHARE_MIN - 1e-9:
+            present.add("magic")
+    return present
+
+
+def parse_counter_evidence(rows: list[dict], heroes: list[dict], items: dict) -> dict:
+    """Per threat and primary role: counter-item adoption with vs without the threat."""
+    hero_by_id = {int(h["id"]): h for h in heroes}
+    tally: dict[str, dict[str, list[int]]] = {key: {} for key in COUNTER_TAG}
+    teams: dict[tuple[str, int], int] = {}
+    games: dict[str, bool] = {}
+    for row in rows:
+        game = str(row.get("game"))
+        games[game] = games.get(game, False) or isinstance(row.get("win"), bool)
+        tags = {tag for item_id in row.get("items") or [] for tag in items.get(item_id, {}).get("tags", [])}
+        team_key = (game, int(row.get("team") or 0))
+        teams[team_key] = teams.get(team_key, 0) + (1 if "antiHeal" in tags else 0)
+        present = threats_present(list(row.get("enemyHeroIds") or []), hero_by_id)
+        role = str(row.get("role") or "")
+        for key, tag in COUNTER_TAG.items():
+            # [with_has, with_n, without_has, without_n]
+            cell = tally[key].setdefault(role, [0, 0, 0, 0])
+            offset = 0 if key in present else 2
+            cell[offset] += 1 if tag in tags else 0
+            cell[offset + 1] += 1
+
+    threats: dict[str, dict] = {}
+    for key, roles in tally.items():
+        threats[key] = {}
+        for role, (w_has, w_n, wo_has, wo_n) in sorted(roles.items()):
+            if w_n and wo_n:
+                threats[key][role] = {
+                    "with": round(w_has / w_n, 4),
+                    "without": round(wo_has / wo_n, 4),
+                    "nWith": w_n,
+                    "nWithout": wo_n,
+                }
+    holder_counts: dict[str, int] = {}
+    for holders in teams.values():
+        holder_counts[str(holders)] = holder_counts.get(str(holders), 0) + 1
+    with_holder = sum(1 for holders in teams.values() if holders > 0)
+    return {
+        "games": len(games),
+        "gamesWithWinner": sum(1 for known in games.values() if known),
+        "counterTag": dict(COUNTER_TAG),
+        "threats": threats,
+        "antiHeal": {
+            "teamShare": round(with_holder / len(teams), 4) if teams else 0.0,
+            "holderCounts": dict(sorted(holder_counts.items())),
+        },
+    }
