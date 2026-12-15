@@ -4,14 +4,14 @@
     {
       "path": "liquipedia_a_tier_2025_2026_games.csv",
       "url": "https://liquipedia.net/mobilelegends (MediaWiki API scrape; see pipeline/liquipedia_scrape.py)",
-      "bytes": 693312,
-      "sha256": "0f4506bb41824f3b441ec0a5895d04886901f59ecf55a90c584f5d8a0a8137bb"
+      "bytes": 692260,
+      "sha256": "747ac2002819b8a0850d85cb8644664e12f2c5c9c3dad768e62b36e9d0890cd8"
     },
     {
       "path": "liquipedia_a_tier_2025_2026_summary.json",
       "url": "https://liquipedia.net/mobilelegends (MediaWiki API scrape; see pipeline/liquipedia_scrape.py)",
-      "bytes": 6980,
-      "sha256": "8f08ea00f7bbbd8a0660b0b516dd1ac6d4543666b0fa69b50bd2e2cae21e098e"
+      "bytes": 6722,
+      "sha256": "3596be6259da62c4774454ebd1ef3ce8d5dc371d82a8ba445c5b8b26dddc835f"
     },
     {
       "path": "liquipedia_historical/consolidated_game_data_20240505.csv",
@@ -34,26 +34,26 @@
     {
       "path": "liquipedia_mpl_drafts.csv",
       "url": "https://raw.githubusercontent.com/RynLarps/mlbb-draft-predictor/main/data/drafts.csv",
-      "bytes": 415547,
-      "sha256": "1b926cfc2e580dbc196ed7a5691f7f3e323099042472d81073027f31718f7bdc"
+      "bytes": 413926,
+      "sha256": "0bd26396f1737c776c8a307309d85c815cae12e9aa1881ec9b098e2ad117d997"
     },
     {
       "path": "liquipedia_s_tier_2025_2026_games.csv",
       "url": "https://liquipedia.net/mobilelegends (MediaWiki API scrape; see pipeline/liquipedia_scrape.py)",
-      "bytes": 2134540,
-      "sha256": "8cd372531dfdfe872b5c621247f3deb244a39ad68ec49006d18633e34e9fdb02"
+      "bytes": 2131030,
+      "sha256": "0f9b09a776de6bc49ee04120ecef8be00dab6a96ad102a3c1fb8e8afc8fa605c"
     },
     {
       "path": "liquipedia_s_tier_2025_2026_summary.json",
       "url": "https://liquipedia.net/mobilelegends (MediaWiki API scrape; see pipeline/liquipedia_scrape.py)",
-      "bytes": 4089,
-      "sha256": "2608b67769d0e4913c7682a6ea6163e6fed3752bb759653972f238087596f35c"
+      "bytes": 3903,
+      "sha256": "50ebdcb075bb5489c613408749e0c19a2c3b26c3da4f6c6001f4248df232d765"
     },
     {
       "path": "liquipedia_tournament_catalog.json",
       "url": "https://liquipedia.net/mobilelegends (MediaWiki API category index; see pipeline/liquipedia_catalog.py)",
-      "bytes": 131084,
-      "sha256": "015bcee8f8a080d626e731139a047dbcdaa5720565e39b5a8581fba2988627da"
+      "bytes": 125054,
+      "sha256": "7e86fd4a2f5b7e1ded8c5e5f64ff30e615980ec5839b75cf157c7ef0de3a6508"
     },
     {
       "path": "mlbb_api/emblem-meta-final.json",
@@ -346,14 +346,14 @@
     {
       "path": "rone_weekly_meta/2026-12-15.json",
       "url": "https://arena.rone.dev/api/academy/meta/version + /heroes/rank",
-      "bytes": 293774,
-      "sha256": "7555d1ad4c95dd24a4511c35174c09b4fa1af7c064297485acc1c28bd64e45d6"
+      "bytes": 293773,
+      "sha256": "9a6f1929bf9f30cfb9888c3ed209081a2c7687f9f4973bbe651705f83811bb65"
     },
     {
       "path": "rone_weekly_meta/history.csv",
       "url": "https://arena.rone.dev/api/academy/meta/version + /heroes/rank",
-      "bytes": 191186,
-      "sha256": "3938f89615ada210ccaa4bf92d92d963b61a16e9d64afd8047a294446c6350e3"
+      "bytes": 187860,
+      "sha256": "7c6d28000d9850773a07228452be79f595882b0784d0d12415242b3f4ccf35f2"
     }
   ]
 }

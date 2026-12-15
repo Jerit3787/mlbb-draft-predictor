@@ -194,9 +194,8 @@ def collect_meta_snapshot(
     snapshot_dir = external_dir / SNAPSHOT_DIR_NAME
     snapshot_dir.mkdir(parents=True, exist_ok=True)
     snapshot_path = snapshot_dir / f"{snapshot_date}.json"
-    snapshot_path.write_text(
-        json.dumps(snapshot, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n",
-        encoding="utf-8",
+    snapshot_path.write_bytes(
+        (json.dumps(snapshot, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
     )
     _upsert_manifest_entry(
         external_dir,
@@ -241,7 +240,7 @@ def _write_history(snapshot_dir: Path, history_path: Path) -> None:
                     }
                 )
     with history_path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=HISTORY_FIELDS)
+        writer = csv.DictWriter(handle, fieldnames=HISTORY_FIELDS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -373,7 +372,7 @@ def build_meta_summary(snapshot_dir: str | Path, processed_dir: str | Path) -> d
         "historyCsv": str(snapshot_dir / "history.csv"),
     }
     target = processed_dir / "rone_weekly_meta_summary.json"
-    target.write_text(json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    target.write_bytes((json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8"))
     return summary
 
 
@@ -396,7 +395,7 @@ def _upsert_manifest_entry(external_dir: Path, rel_path: str, *, url: str) -> No
     sources.append(entry)
     sources.sort(key=lambda s: str(s.get("path")))
     manifest["sources"] = sources
-    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    manifest_path.write_bytes((json.dumps(manifest, indent=2) + "\n").encode("utf-8"))
 
 
 def main(argv: list[str] | None = None) -> None:

@@ -704,7 +704,7 @@ def write_games_csv(games, path):
         "game_id",
     ]
     with path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         for game in games:
             row = dict(game)
