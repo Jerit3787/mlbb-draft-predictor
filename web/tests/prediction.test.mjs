@@ -221,3 +221,43 @@ test("draftPrediction counts enemyFlex picks and resolves optimal enemy flex lan
   );
   close(pred.probability, Math.min(...probs), 1e-12);
 });
+
+test("draftPrediction forwards draft.rankTier under ranked lens and ignores it under pro lens", () => {
+  const base = makeBundle({ heroCount: 20 });
+  const n = base.heroes.length;
+  const mythicPrior = base.model.heroPrior;
+  const gloryPrior = mythicPrior.map((v, i) => (i === 0 ? v + 0.9 : v));
+  const epicPrior = mythicPrior.map((v, i) => (i === 0 ? v - 0.9 : v));
+  const bundle = {
+    ...base,
+    model: {
+      ...base.model,
+      defaultLens: "ranked",
+      rankPriors: { epic: epicPrior, mythic: mythicPrior, glory: gloryPrior },
+      lenses: {
+        ranked: {
+          heroWeights: Array(n).fill(0),
+          otherWeights: [0.6, 1.8, 2.2, 0, 0, 0, 0, 0, 0],
+          otherScales: Array(9).fill(1),
+          temperature: 1.0,
+        },
+        pro: {
+          heroWeights: base.model.heroWeights,
+          otherWeights: [0.2, 0, 0, 0, 0, 0, 0, 0, 0],
+          otherScales: Array(9).fill(1),
+          temperature: 1.0,
+        },
+      },
+    },
+  };
+  const ourPicks = { ...emptyPicks(), [bundle.heroes[0].lanes[0]]: 1 };
+  const g = draftPrediction(bundle, { ourPicks, enemyPicks: emptyPicks(), ourBans: [], enemyBans: [], modelLens: "ranked", rankTier: "glory" });
+  const e = draftPrediction(bundle, { ourPicks, enemyPicks: emptyPicks(), ourBans: [], enemyBans: [], modelLens: "ranked", rankTier: "epic" });
+  assert.equal(g.rankTier, "glory");
+  assert.equal(e.rankTier, "epic");
+  assert.ok(g.probability > e.probability);
+
+  const pg = draftPrediction(bundle, { ourPicks, enemyPicks: emptyPicks(), ourBans: [], enemyBans: [], modelLens: "pro", rankTier: "glory" });
+  const pe = draftPrediction(bundle, { ourPicks, enemyPicks: emptyPicks(), ourBans: [], enemyBans: [], modelLens: "pro", rankTier: "epic" });
+  assert.equal(pg.probability, pe.probability);
+});

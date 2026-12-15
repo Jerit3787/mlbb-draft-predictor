@@ -5,6 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { makeBundle, emptyPicks, findHeroForLane, LANES } from "./helpers.mjs";
 import {
+  staticLaneScore,
   valueForUs,
   topEnemyReplies,
   recommendPicks,
@@ -758,5 +759,77 @@ test("resolveEnemyFlex picks enemy-optimal lane and topEnemyReplies jointly shif
     replies.some((r) => r.heroId === 1),
     false,
     "already-logged enemyFlex hero must not be offered as a new reply"
+  );
+});
+
+test("engine staticLaneScore, valueForUs, recommendPicks and recommendBans follow rankTier under ranked and ignore it under pro", () => {
+  const base = makeBundle({ heroCount: 20 });
+  const n = base.heroes.length;
+  const mythicPrior = base.model.heroPrior;
+  const gloryPrior = mythicPrior.map((v, i) => (i === 0 ? v + 0.9 : v));
+  const epicPrior = mythicPrior.map((v, i) => (i === 0 ? v - 0.9 : v));
+  const heroes = base.heroes.map((h, i) => ({
+    ...h,
+    rankStats: {
+      epic: { winRate: i === 0 ? 0.42 : h.winRate, pickRate: h.pickRate, banRate: h.banRate },
+      mythic: { winRate: h.winRate, pickRate: h.pickRate, banRate: h.banRate },
+      glory: { winRate: i === 0 ? 0.62 : h.winRate, pickRate: h.pickRate, banRate: h.banRate },
+    },
+  }));
+  const bundle = {
+    ...base,
+    heroes,
+    model: {
+      ...base.model,
+      defaultLens: "ranked",
+      rankPriors: { epic: epicPrior, mythic: mythicPrior, glory: gloryPrior },
+      lenses: {
+        ranked: {
+          heroWeights: Array(n).fill(0),
+          otherWeights: [0.6, 1.8, 2.2, 0, 0, 0, 0, 0, 0],
+          otherScales: Array(9).fill(1),
+          temperature: 1.0,
+        },
+        pro: {
+          heroWeights: base.model.heroWeights,
+          otherWeights: [0.2, 0, 0, 0, 0, 0, 0, 0, 0],
+          otherScales: Array(9).fill(1),
+          temperature: 1.0,
+        },
+      },
+    },
+  };
+  const h1Lane = heroes[0].lanes[0];
+  assert.ok(
+    staticLaneScore(bundle, 1, h1Lane, { rankTier: "glory" }) >
+      staticLaneScore(bundle, 1, h1Lane, { rankTier: "epic" })
+  );
+  const picksGlory = recommendPicks(
+    bundle,
+    { ourPicks: emptyPicks(), enemyPicks: emptyPicks(), ourBans: [], enemyBans: [], modelLens: "ranked", rankTier: "glory" },
+    { k: 6, laneFocus: h1Lane }
+  );
+  const picksEpic = recommendPicks(
+    bundle,
+    { ourPicks: emptyPicks(), enemyPicks: emptyPicks(), ourBans: [], enemyBans: [], modelLens: "ranked", rankTier: "epic" },
+    { k: 6, laneFocus: h1Lane }
+  );
+  const h1Glory = picksGlory.rows.find((r) => r.heroId === 1);
+  const h1Epic = picksEpic.rows.find((r) => r.heroId === 1);
+  assert.ok(h1Glory.probability > h1Epic.probability + 0.05);
+
+  const proGlory = recommendPicks(
+    bundle,
+    { ourPicks: emptyPicks(), enemyPicks: emptyPicks(), ourBans: [], enemyBans: [], modelLens: "pro", rankTier: "glory" },
+    { k: 6, laneFocus: h1Lane }
+  );
+  const proEpic = recommendPicks(
+    bundle,
+    { ourPicks: emptyPicks(), enemyPicks: emptyPicks(), ourBans: [], enemyBans: [], modelLens: "pro", rankTier: "epic" },
+    { k: 6, laneFocus: h1Lane }
+  );
+  assert.deepEqual(
+    proGlory.rows.map((r) => [r.heroId, r.probability]),
+    proEpic.rows.map((r) => [r.heroId, r.probability])
   );
 });

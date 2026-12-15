@@ -322,3 +322,80 @@ test("evaluateIndicesFast matches evaluateBoard on legacy and v3 dual-lens bundl
     }
   }
 });
+
+test("evaluateBoard and evaluateIndicesFast honor rankTier under ranked lens and ignore it under pro lens", async () => {
+  const { evaluateBoard, evaluateIndicesFast, getCompiledModel } = await import("../js/model.js");
+  const base = makeBundle({ heroCount: 14 });
+  const n = base.heroes.length;
+  const mythicPrior = base.model.heroPrior;
+  const gloryPrior = mythicPrior.map((v, i) => (i === 0 ? v + 0.6 : i === 5 ? v - 0.5 : v));
+  const epicPrior = mythicPrior.map((v, i) => (i === 0 ? v - 0.5 : i === 5 ? v + 0.6 : v));
+  const v3Bundle = {
+    ...base,
+    model: {
+      ...base.model,
+      otherNames: ["meta", "ally_synergy", "counter_edge", "frontline", "hard_cc", "early_wr", "late_wr"],
+      otherScales: [1, 1, 1, 1, 1, 1, 1],
+      otherWeights: [0.2, 0, 0, 0, 0, 0, 0],
+      temperature: 1.0,
+      defaultLens: "ranked",
+      rankPriors: {
+        epic: epicPrior,
+        legend: mythicPrior,
+        mythic: mythicPrior,
+        honor: mythicPrior,
+        glory: gloryPrior,
+      },
+      lenses: {
+        ranked: {
+          heroWeights: Array(n).fill(0),
+          otherWeights: [0.6, 1.8, 2.2, 0.06, 0.04, 0, 0],
+          otherScales: [1, 1, 1, 1, 1, 1, 1],
+          temperature: 1.0,
+        },
+        pro: {
+          heroWeights: base.model.heroWeights,
+          otherWeights: [0.2, 0, 0, 0, 0, 0, 0],
+          otherScales: [1, 1, 1, 1, 1, 1, 1],
+          temperature: 0.5,
+        },
+      },
+    },
+  };
+  const a = [1, 2, 3, 4, 5];
+  const b = [6, 7, 8, 9, 10];
+  const compiled = getCompiledModel(v3Bundle);
+  const aIdx = a.map((id) => compiled.indexById.get(id));
+  const bIdx = b.map((id) => compiled.indexById.get(id));
+
+  const rDefault = evaluateBoard(v3Bundle, a, b, { detailed: false, lens: "ranked" });
+  const rMythic = evaluateBoard(v3Bundle, a, b, { detailed: false, lens: "ranked", rankTier: "mythic" });
+  const rGlory = evaluateBoard(v3Bundle, a, b, { detailed: false, lens: "ranked", rankTier: "glory" });
+  const rGlorySwap = evaluateBoard(v3Bundle, b, a, { detailed: false, lens: "ranked", rankTier: "glory" });
+  const rEpic = evaluateBoard(v3Bundle, a, b, { detailed: false, lens: "ranked", rankTier: "epic" });
+
+  assert.equal(rMythic.logit, rDefault.logit);
+  assert.ok(rGlory.probability > rMythic.probability);
+  assert.ok(rEpic.probability < rMythic.probability);
+  // Exact meta delta: 0.6 * ((+0.6) - (-0.5)) = 0.66
+  close(rGlory.logit - rMythic.logit, 0.6 * (0.6 - -0.5), 1e-12);
+  // Antisymmetry holds per tier
+  close(rGlory.probability + rGlorySwap.probability, 1.0, 1e-12);
+  // Fast path parity
+  close(evaluateIndicesFast(v3Bundle, aIdx, bIdx, "ranked", "glory"), rGlory.probability, 1e-12);
+  close(evaluateIndicesFast(v3Bundle, aIdx, bIdx, "ranked", "epic"), rEpic.probability, 1e-12);
+
+  // Pro lens MUST ignore rankTier completely (even though meta weight is 0.2)
+  const pGlory = evaluateBoard(v3Bundle, a, b, { detailed: false, lens: "pro", rankTier: "glory" });
+  const pEpic = evaluateBoard(v3Bundle, a, b, { detailed: false, lens: "pro", rankTier: "epic" });
+  assert.equal(pGlory.logit, pEpic.logit);
+  assert.equal(
+    evaluateIndicesFast(v3Bundle, aIdx, bIdx, "pro", "glory"),
+    evaluateIndicesFast(v3Bundle, aIdx, bIdx, "pro", "epic")
+  );
+
+  // Legacy bundle without rankPriors falls back to heroPrior cleanly
+  const legacyDefault = evaluateBoard(base, a, b, { detailed: false });
+  const legacyGlory = evaluateBoard(base, a, b, { detailed: false, rankTier: "glory" });
+  assert.equal(legacyGlory.logit, legacyDefault.logit);
+});
