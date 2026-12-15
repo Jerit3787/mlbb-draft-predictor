@@ -1,11 +1,24 @@
 # Draft Room · MLBB Draft Assistant
 
-A local, second-screen draft assistant for **Mobile Legends: Bang Bang** ranked (Mythic) drafts. Log the bans and picks on your laptop as they lock in; Draft Room suggests what to pick for any open lane (or one lane), what to ban, why it recommends it, and which published build to use.
+A local, second-screen draft assistant for **Mobile Legends: Bang Bang** ranked (Mythic) drafts. Log the bans and picks on your laptop as they lock in; Draft Room suggests what to pick for any open lane (or one lane), what to ban, why it recommends it, how the draft shapes up by CC and game length, and which published build to use.
 
-It combines a **trained, calibrated draft model** (MPL pro game lineups + current Mythic aggregate stats) with **bounded enemy-response lookahead**, running entirely in your browser after one data refresh.
+It combines a **trained, calibrated draft model** (Liquipedia MPL pro draft outcomes + current Mythic aggregate stats) with **bounded enemy-response lookahead**, running entirely in your browser after one data refresh.
+
+Version 2 adds:
+
+- **Liquipedia MPL S16–S18 pro dataset** (1,607 valid games / 614 series; CC BY-SA 3.0) in place of Rone Arena esports ingestion.
+- **Duplicate bans**: ranked bans are blind, so both teams can ban the same hero. Both ban slots are consumed, the hero is removed once, and the duplicate is marked **WASTED**.
+- **Ban priority**: priority tiers, threat context (Mythic ban/pick rate), blind-ban-wave note, and a default `Prioritise ban` flow that starts on Ban and switches to Pick at the first pick.
+- **My pool**: three comfort tiers (Main / Comfort / Learning) with ranking-only bonuses, optional pool-only filtering, and pool badges.
+- **Meta & pool** modal: sortable/filterable table with Mythic and pro stats, CC traits, timing shape, and pool controls.
+- **Draft strategy** tab: team comparison (roles, frontline, CC/hard CC, early/late win rates), deterministic advice bullets, pool availability, and compact pick/ban plans.
+- **Hero insights**: CC and hard-CC counts derived from Moonton skill tags/descriptions, plus historical win rate by game length for every eligible lane.
+- **Original synthesized sound cues** via Web Audio with a mute toggle (no Moonton or external audio files).
 
 > Personal, non-commercial project. Not affiliated with Moonton.
 > Data from Rone Arena API (https://arena.rone.dev). Game data © Moonton.
+> Pro draft data from Liquipedia Mobile Legends (https://liquipedia.net/mobilelegends), CC BY-SA 3.0.
+> CSV mirror: RynLarps/mlbb-draft-predictor (GitHub).
 
 ---
 
@@ -25,25 +38,28 @@ npm run dev         # serve the app at http://127.0.0.1:5173
 
 Open <http://127.0.0.1:5173> in a desktop browser while MLBB is open on your phone.
 
-`npm run refresh` is **cache-first**: it only makes HTTP requests for raw responses that are not cached yet. Repeat runs are fast but reuse existing cached responses and keep their original snapshot date. To pull fresh upstream data before a session, run `npm run refresh -- --force` (a full fetch makes ~800 requests and takes several minutes).
+`npm run refresh` is **cache-first**: it only makes HTTP requests for raw responses that are not cached yet. Rone Academy/live-data fetches no longer include esports requests; the pro dataset is the committed `data/external/liquipedia_mpl_drafts.csv` (see `data/external/SOURCES.md`). A first full refresh makes ~731 Rone requests (6 global calls plus teammates, counters, hero detail and lane timeline/build calls per hero; sequential and throttled). Repeat runs are fast and keep their original snapshot date. To pull fresh Rone data before a session, run `npm run refresh -- --force`.
 
 Optional checks:
 
 ```powershell
-npm test            # JS unit tests (model, neutral completion, optimizer, state, explanations, server)
-npm run benchmark   # real-bundle optimizer latency check
-.venv\Scripts\python -m unittest discover -s pipeline\tests -v
+npm test            # 77 JS unit tests (model, neutral completion, optimizer, state, pool, strategy, meta, sounds, explanations, server)
+npm run benchmark   # real-bundle optimizer latency check (includes the empty-board strategy scenario)
+.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 57 Python tests
 ```
 
 ### How to use it during a draft
 
-1. Set **Lane focus** to `All lanes` (or a single lane such as `Gold`). **Your side** (`Blue` / `Red`) only changes which column is yours; the model is symmetric.
-2. Log bans with `+ Ban` and picks by tapping a lane slot and searching for the hero. Both teams have five pick slots and five optional ban slots. The board does not enforce a pick order — tap heroes in as they lock.
-3. On the **Pick for me** tab, read the top cards: `Model estimate`, swing versus the neutral-completion baseline, the opponent's worst reply, and the main reason. Focused lanes skip the all-lanes filter.
-4. On **Ban for me**, each row shows how much the ban denies from the enemy's best available pick, your estimate after the ban plus their reply, and who their best remaining pick would be.
-5. Select a row to see its component breakdown and the published reference build for that hero/lane. Selecting a filled slot or ban chip shows that hero's details/build without replacing the current recommendation list.
-6. `Undo` steps back through board changes (50 states, in memory). `Reset` clears the board and is itself undoable. The board and preferences persist in `localStorage` under `mlbb-draft-assistant:v1`; malformed or stale saved drafts are sanitised on load.
-7. **How it works** shows the snapshot, counts, validation metrics, calibration, selected settings, and limitations.
+1. **Fresh draft / controls.** `Prioritise ban` is on by default: a fresh board opens on **Ban for me**, with tabs in the order `Ban for me`, `Pick for me`, `Draft strategy`. While auto-tab is active, the first pick (either side) switches to **Pick for me**, and clearing picks returns to Ban. Clicking any tab manually stops auto-tab until **Reset** (or until you toggle `Prioritise ban` back on). **Lane focus** and **Your side** (`Blue` / `Red`) are display/filter controls; the model treats both teams symmetrically.
+2. **Log bans and picks.** Log bans with `+ Ban` and picks by tapping a lane slot and searching for the hero. Both teams have five pick slots and five ban slots; the board does not enforce a pick order. Because ranked bans are blind, the picker for a ban lets you log a hero already banned by the *other* team: both chips are marked **WASTED**, the board and Ban tab show `Wasted bans: {Hero} (banned by both teams)`, each side consumes one ban slot, and the hero is unavailable to picks once.
+3. **Ban tab.** Rows are sorted by denied edge and labelled `Top priority` (ranks 1–3), `High priority` (4–6) or `Situational` (7+). Each row shows the denied edge, Mythic ban/pick rates, our estimate after the ban plus reply, the enemy's best remaining pick, and a reason summary. A blind-wave note reminds you that both teams can ban the same hero while the enemy has fewer than three bans logged.
+4. **Pick tab.** Read the top cards (top three primary, then compact rows): model estimate, swing versus neutral completion, worst reply, and a main reason. Select a row for details. **Prefer my pool** is on by default: heroes in your pool get a ranking-only boost (`Main +2.0`, `Comfort +1.0`, `Learning +0.5` percentage points), shown with `MAIN` / `COMFORT` / `LEARNING` badges; the displayed model estimate itself never changes. **Pool only** filters the list to heroes in your pool; with an empty pool the tab explains how to add heroes instead of silently showing everything. The picker has a transient `My pool only` checkbox.
+5. **Hero detail.** For the selected hero: model estimate/ban details, **My pool** buttons (`Not in pool` / `Main` / `Comfort` / `Learning`), CC skills / hard CC chips plus hard-CC types and speciality, a historical win-rate-by-game-length bar chart with early (10–14 min) and late (18+ min) badges and shape versus the lane total, component breakdown, and the published reference build. Traits/timing are analysis layers, not inputs to the calibrated model.
+6. **Meta & pool.** Opens from the header. Search by name, filter by lane or role, sort by Mythic/pro rates, presence, CC/hard CC, early shape or late shape (ascending/descending; missing values always last), and set pool tiers directly in the table. Includes source notes, definitions and the pool bonus legend.
+7. **Draft strategy tab.** Covers the whole board regardless of lane focus and pool-only filtering. It shows `Draft read · based on X/5 picks each`, a Your team / Enemy / Diff comparison table (picks, roles, frontline, CC skills, hard CC skills, early/late win rate), deterministic bullets (timing, hard CC, frontline, wasted bans, pool options, scope note, pick/ban plan), and compact plan chips. Its pick plan covers all lanes and respects `Prefer my pool` ordering; `Pool only` never empties the strategy plan. It is a heuristic team read, not a match simulation.
+8. **Undo / Reset.** `Undo` (50 states, in memory) restores **board picks/bans only** from snapshots; it never reverts preferences, pool tiers, or your current tab. If auto-tab is active and `Prioritise ban` is on, Undo recomputes the tab for the restored board. `Reset` clears picks/bans and selection, keeps preferences, sets the tab according to `Prioritise ban`, re-enables auto-tab, and is itself undoable.
+9. **Persistence.** Draft state and preferences persist under `localStorage` key `mlbb-draft-assistant:v1` with schema `version: 2` (v1 saved drafts migrate cleanly; malformed/stale data is sanitised, unknown versions load an empty draft). Pool tiers persist separately under `mlbb-draft-assistant:pool:v1`. Preference defaults: `preferPool: true`, `poolOnly: false`, `prioritizeBan: true`, `soundsEnabled: true`.
+10. **Sounds and How it works.** Header `Sounds: On/Off` toggles original synthesized Web Audio cues (`pick`, `enemyPick`, `ban`, `duplicateBan`, `undo`, `reset`); audio context is created lazily on interaction and all audio errors are non-fatal. **How it works** shows both data sources, counts, validation metrics, calibration, model settings, limitations, attributions and the sound note.
 
 ---
 
@@ -52,14 +68,14 @@ npm run benchmark   # real-bundle optimizer latency check
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Serves `web/` on `127.0.0.1:5173` (set `PORT` to change). |
-| `npm run refresh` | Runs `.venv\Scripts\python -m pipeline.refresh`: fetch (cache-first; only missing raw responses) → build datasets → train/validate → export bundle. Replaces `web/data/` only if every stage succeeds. The snapshot date is the fetch date of the oldest raw response used. |
-| `npm run refresh -- --no-fetch` | Rebuild/train/export from cached raw data only. |
+| `npm run refresh` | Runs `.venv\Scripts\python -m pipeline.refresh`: fetch missing Rone live/hero responses (cache-first) → build datasets from Rone + committed Liquipedia CSV → train/validate → export bundle. Replaces `web/data/` only if every stage succeeds. The snapshot date is the fetch date of the oldest raw Rone response used. |
+| `npm run refresh -- --no-fetch` | Rebuild/train/export from cached Rone raw data and the committed Liquipedia CSV. |
 | `npm run refresh -- --no-train` | Reuse the existing processed model artifact (still re-exports the bundle). |
 | `npm run refresh -- --allow-stale` | On failure, keep the previous bundle and exit 0 with the error printed. |
-| `npm run refresh -- --force` | Ignore cached raw responses and refetch everything. |
+| `npm run refresh -- --force` | Ignore cached Rone responses and refetch them (the Liquipedia CSV is a committed external input, not fetched by refresh). |
 | `npm run train` | Re-run only training/validation on existing `data/processed/` inputs. |
 | `npm test` | Node's built-in test runner over `web/tests/*.test.mjs`. |
-| `npm run benchmark` | Times optimizer calls on the real bundle and checks the 300 ms median budget. |
+| `npm run benchmark` | Times optimizer calls (and the empty-board strategy path) on the real bundle and checks the 300 ms median budget. |
 
 `py` is only used to create the virtual environment. `npm run refresh` / `npm run train` invoke `.venv\Scripts\python` because system `py` does not have the project dependencies.
 
@@ -67,36 +83,59 @@ npm run benchmark   # real-bundle optimizer latency check
 
 ## Data
 
-All external data is fetched from the public [Rone Arena API](https://arena.rone.dev) (base hosts `https://arena.rone.dev/api` and `https://arena.fastapicloud.dev/api`), which aggregates publicly available Moonton game services and official MPL sites.
+Two sources feed the app:
 
-| Data | Rone Arena endpoints | Used for |
+| Data | Source / endpoint | Used for |
 | --- | --- | --- |
-| Hero list, roles, lanes, portraits | `/heroes`, `/heroes/positions`, fallback `/academy/heroes/{id}/lane` | Hero metadata, lane eligibility |
-| Mythic ranked rates | `/heroes/rank?rank=mythic&days=7` | Win/pick/ban rates, shrunk hero prior |
-| Teammate + counter pair deltas | `/academy/heroes/{id}/teammates`, `/academy/heroes/{id}/counters` (Mythic) | Shrunk ally synergy and enemy counter features |
-| Lane-specific win rate | `/academy/heroes/{id}/win-rate/timeline?lane={lane}&rank=mythic` | Static lane fit for neutral completion |
-| Recommended builds | `/academy/heroes/{id}/builds?lane={lane}&rank=mythic&size=3` | Reference builds (top build by published pick rate) |
-| Equipment, spells, emblems/talents | `/academy/equipment`, `/academy/spells`, `/academy/emblems` | Resolving build item/spell/rune names and icons |
-| Pro schedules, playoffs, game details | `/esports/{id,ph,my}/schedule`, `/playoffs`, `/matches/{id}` | Training outcomes (two five-hero lineups and winner per game) |
+| Hero list, roles, lanes, portraits | Rone Arena `/heroes`, `/heroes/positions`, fallback `/academy/heroes/{id}/lane` | Hero metadata, lane eligibility |
+| Mythic ranked rates | Rone Arena `/heroes/rank?rank=mythic&days=7` | Win/pick/ban rates, shrunk hero prior, ban/pick threat context |
+| Hero skills/tags/speciality | Rone Arena `/heroes/{id}` (cached as `hero_{id}_detail`) | CC skills, hard-CC counts/types, speciality |
+| Teammate + counter pair deltas | Rone Arena `/academy/heroes/{id}/teammates`, `/counters` (Mythic) | Shrunk ally synergy and enemy counter features |
+| Lane-specific win rate + timeline | Rone Arena `/academy/heroes/{id}/win-rate/timeline?lane={lane}&rank=mythic` | Static lane fit, lane total win rate, game-length `time_win_rate` curves |
+| Recommended builds | Rone Arena `/academy/heroes/{id}/builds?lane={lane}&rank=mythic&size=3` | Reference builds (top build by published pick rate) |
+| Equipment, spells, emblems/talents | Rone Arena `/academy/equipment`, `/academy/spells`, `/academy/emblems` | Resolving build item/spell/rune names and icons |
+| Pro draft outcomes (training + pro hero stats) | Committed `data/external/liquipedia_mpl_drafts.csv` — mirror of Liquipedia MPL data (PH, ID, MY S16–S18), **CC BY-SA 3.0** | 1,607 valid games for model training and per-hero pro pick/ban/win/presence stats |
+
+Rone esports ingestion is **retired** in v2: `pipeline/pro.py` and its tests were removed, refresh makes no `/esports/...` requests, and old raw esports cache files (if present under `data/raw/`) are ignored. Liquipedia is the sole pro outcome training source, avoiding overlap between sources.
+
+**Liquipedia dataset:** `data/external/liquipedia_mpl_drafts.csv` (415,547 bytes, 1,620 rows; SHA-256 `1b926cfc2e580dbc196ed7a5691f7f3e323099042472d81073027f31718f7bdc`), retrieved 2026-12-15 from `https://raw.githubusercontent.com/RynLarps/mlbb-draft-predictor/main/data/drafts.csv`, a mirror of Liquipedia Mobile Legends data (https://liquipedia.net/mobilelegends), licensed CC BY-SA 3.0. See `data/external/SOURCES.md` for provenance, license and limitations.
+
+`pipeline/liquipedia.py` validates each row deterministically:
+
+- Keeps a row only with exactly five non-empty distinct picks per side, picks disjoint between sides, no hero both picked and banned, and five non-empty distinct bans per side.
+- **13 of 1,620 rows are skipped** (`pick_and_ban` 8, `dup_ban_same_team` 3, `dup_pick_team` 2) → **1,607 valid games / 614 series**.
+- Duplicate bans **across teams** are valid (blind ranked bans) and kept.
+- An unresolved ban name (`val`, one occurrence) is omitted from hero ban counts without dropping its game and listed under `proData.unresolvedBanNames`.
+- Dates handle ISO prefixes, full/abbreviated months and spacing variants (`August 22, 2025 - 17:00`, `September 6,2026 - 17:00`, `August 23 , 2026 - 17:00`, `Sep 11, 2026 - 17:00`, `2025-06-29 - 12:30`) → `YYYY-MM-DD`.
+- Series grouping key: league + season + page + date-only + sorted team pair; `MM:SS` durations parse to seconds.
 
 **Snapshot in this repository (2026-12-15):**
 
-- **133 heroes**, **452 pro games** from **200 series** across MPL Indonesia (215 games), Malaysia (135) and Philippines (102).
-- Winner labels: 350 from explicit team winner flags; 102 inferred from the series score in PH details (see below).
-- 70 games skipped (invalid/incomplete lineups, unknown winner labels, or unresolved names); `unresolvedHeroes` is empty in the current snapshot.
-- **163 hero-lane reference builds** covering all 133 heroes and every eligible lane.
+- **133 heroes**, **1,607 valid pro games** from **614 series**.
+- Leagues: Philippines 515, Indonesia 624, Malaysia 468. Seasons: S16 513, S17 538, S18 556. Date range: 2025-06-29 → 2026-11-08. Blue side win rate: **52.46%** (shown as context; not a model input).
+- **117 of 133 heroes** appear in at least one valid training lineup; the rest rely on the current Mythic prior. `unresolvedBanNames: ["val"]`, `unresolvedPicks: []`, skipped rows by reason above.
+- Hero enrichment: 101 heroes have at least one `CC`-tagged skill, 96 have at least one hard-CC skill, all 133 have game-length curves in their eligible lanes, and all 133 have pro stat rows (zero values for unseen heroes).
+- **133 hero reference-build entries** covering **163 hero-lane builds**.
 
-**Snapshot date vs. generation time:** the `snapshotDate` shown in the header, footer, and How it works is the calendar date of the **oldest raw response used** to assemble the bundle (its `fetchedAt` timestamp). `generatedAt` is when the bundle was built. How it works also shows the oldest → latest fetch timestamps. Rebuilding from cached raw responses (a normal repeat `npm run refresh`) updates `generatedAt` but does not advance the snapshot date; use `npm run refresh -- --force` to refetch upstream data.
+**Snapshot date vs. generation time:** `snapshotDate` is the calendar date of the **oldest raw Rone response used** to assemble the bundle (its `fetchedAt`, including hero detail files). `generatedAt` is when the bundle was built. How it works also shows the oldest → latest fetch timestamps. Rebuilding from cached raw responses (a normal `npm run refresh -- --no-fetch`) updates `generatedAt` but does not advance the snapshot date; use `--force` to refetch Rone upstream data. The pro-data date range, CSV retrieval date and SHA-256 are shown separately under `meta.proData`.
 
 Parsing notes:
 
-- **PH winner inference:** PH match details currently leave `winner` null. A PH game is kept only when the series score makes the result logically certain: every game of a sweep belongs to the series winner, and the final game of a non-sweep belongs to the series winner; the listed game count must equal the series score total. Ambiguous PH games are dropped. The `series_inference` source count is shown in the app.
-- **Khmer league:** KH schedule entries have no match detail IDs (`match_id: null`), so KH is not included.
-- **Hero-name alias:** pro details label the hero `Wu/Zetian` while the current hero list uses `Zetian`; a normalized alias maps it (31 games recovered).
+- **Hero names:** shared normalization (`pipeline/names.py`) lowercases and strips punctuation and applies `HERO_NAME_ALIASES` (`wu zetian` → `zetian`, etc.).
 - **Spell payloads:** Rone's current spell/build payloads keep real names/icons under nested `__data` while outer fields contain `@__data...` placeholders; the parser resolves the nested values and never displays placeholders.
-- Fetching is sequential, throttled to at least 0.25 s between requests, retries 429/5xx with backoff, falls back between the two API hosts, and caches every raw response under `data/raw/` (git-ignored). A first full refresh makes ~800 requests and takes several minutes; later runs use the cache.
+- **Rone fetch:** sequential, throttled to at least 0.25 s between requests, retries 429/5xx with backoff, falls back between the two API hosts, and caches every raw response under `data/raw/` (git-ignored).
+- **CC / hard CC:** a skill counts toward `ccSkills` when its Moonton skill tags include `CC` (the `Remove CC` tag alone does not count). A CC-tagged skill counts toward `hardCcSkills` when its description (HTML stripped, lowercased) matches a curated keyword pattern in `pipeline/config.py`: `stun`, `airborne` (knock up/airborne), `knockback` (knocking/knock back), `pull`/`drag`, `taunt`, `fear`, `charm`, `petrify`, `freeze`, `immobilize`/`root`, `suppress`, `sleep`. Negation guards avoid e.g. “interrupted by Suppression” being counted as applied suppression. `softCcSkills = ccSkills − hardCcSkills`; `hardCcTypes` is the deduped sorted list. This is a heuristic layer, not a frame-perfect combat simulator.
+- **Timing curves:** each hero-lane timeline response has `time_win_rate` buckets (`10–12`, `12–14`, `14–16`, `16–18`, `18–20`, `20+`). Early = mean of buckets ending at `≤ 14` min (10–12 and 12–14); late = mean of buckets starting at `≥ 18` min (18–20 and 20+). Timing shape is the difference versus the lane's total win rate in percentage points. Labels describe historical win rate by game length, not a causal power spike or pace forecast.
+- **Strategy thresholds:** `TIMING_EDGE_PP = 0.75` pp; hard-CC gap threshold ±2 skills (enemy warning / our advantage); light-CC caution when our team has `< 2` hard-CC skills across at least 3 picks; frontline warning when we trail and have fewer than 2 tanks/fighters, with an explicit no-frontline warning at 0 with at least 2 picks.
 
-**Attribution and use:** show or keep these exact strings with any use: `Data from Rone Arena API (https://arena.rone.dev). Game data © Moonton.` and `Not affiliated with Moonton.` Rone Arena is free for personal, non-commercial use; check its hosted API terms before publishing, monetising, or using it commercially. Hero names, portraits, items, and game data remain Moonton's (or collaborators') property.
+**Attribution and use:** keep these exact strings with any use:
+
+- `Data from Rone Arena API (https://arena.rone.dev). Game data © Moonton.`
+- `Pro draft data from Liquipedia Mobile Legends (https://liquipedia.net/mobilelegends), CC BY-SA 3.0.`
+- `CSV mirror: RynLarps/mlbb-draft-predictor (GitHub).`
+- `Not affiliated with Moonton.`
+
+Rone Arena is free for personal, non-commercial use; check its hosted API terms before publishing, monetising, or using it commercially. The Liquipedia-derived dataset is CC BY-SA 3.0 and requires attribution and share-alike for derivative data; keep `data/external/SOURCES.md` with the CSV. Hero names, portraits, items and game data remain Moonton's (or collaborators') property. Sound cues are original synthesized Web Audio tones, not Moonton audio.
 
 ---
 
@@ -106,50 +145,58 @@ The model answers one question: **for a completed 10-hero draft (5v5), what is t
 
 ### Features (all antisymmetric under swapping A and B)
 
-1. **Hero strength** — one learned weight per hero (133 hero indicators: +1 on A, −1 on B). Weights are regularised toward the current Mythic hero prior so rare pro picks fall back to the ladder.
+The v2 feature contract is unchanged from v1:
+
+1. **Hero strength** — one learned weight per hero (133 hero indicators: +1 on A, −1 on B), regularised toward the current Mythic hero prior so rarely picked heroes fall back to the ladder.
 2. **Mythic meta prior** — sum of shrunk Mythic win-rate log-odds on A minus B. Shrinkage uses pick rate as a confidence proxy: `win_logit * pickRate / (pickRate + 0.02)`.
 3. **Ally synergy** — sum of reliability-weighted teammate deltas within A minus within B. Moonton deltas are symmetrised across both heroes' lists and multiplied by `sqrt(rel_i * rel_j)`.
 4. **Counter edge** — `Σ_{a∈A, b∈B} 0.5 * (c(a,b) − c(b,a)) * sqrt(rel_a * rel_b)` from Mythic counter deltas; antisymmetric by construction.
 5. **Composition** — counts of Tank, Fighter, Assassin, Mage, Marksman, Support on A minus B (multi-role heroes count once per listed role).
 
-There is **no intercept**, and all features negate when teams swap, so the model always satisfies `p(A beats B) + p(B beats A) = 1`. Calibration is a single temperature (no intercept), preserving symmetry.
+There is **no intercept**; all features negate when teams swap, so the model always satisfies `p(A beats B) + p(B beats A) = 1`. Calibration is a single temperature (no intercept), preserving symmetry. CC traits, timing curves and pool tiers are **not** model inputs.
 
-### Training and validation
+### Training and variant selection
 
-- Target: MPL game winner (team1 = 1 vs team2 = 0). Pro records show final lineups, not pick order or bans, so the model cannot learn pick order or side advantage.
-- Optimiser: L2-regularised logistic loss with L-BFGS (`scipy.optimize`), analytic gradient. Hero weights are shrunk toward `gamma × Mythic prior`; composition/pair/meta coefficients toward zero. Feature scales for non-hero terms are training-fold standard deviations. Grid over `gamma ∈ {0.5, 1, 2}`, `L2 hero ∈ {1, 3, 10}`, `L2 other ∈ {3, 10, 30}` selected by out-of-fold log loss.
-- Cross-validation: **5 grouped folds by series**, with whole series kept in one fold. Out-of-fold logits are temperature-calibrated (no intercept).
-- Baselines on identical folds: constant 50% probability; Mythic prior only (one fitted scalar on the combined prior, then temperature); hero indicators only (L2, then temperature).
-- Secondary check: chronological holdout — earliest 80% of series train, latest 20% test (108 test games), using the CV-selected hyperparameters and CV temperature.
+- **Target:** Liquipedia valid game outcome: blue team = A, red team = B, `y = blue_win` (0/1). Pro records show final per-side lineups and bans, but no chronological pick order; bans and side are not model inputs. Blue's 52.46% win rate in this sample mixes team strength and side selection, so adding a Blue/Red intercept would bias ranked estimates without causal evidence.
+- **Optimiser:** L2-regularised logistic loss with L-BFGS (`scipy.optimize`), analytic gradient. Hero weights shrink toward `gamma × Mythic prior`; composition/pair/meta coefficients toward zero. Non-hero feature scales are training-fold standard deviations.
+- **Candidate variants** compared on identical grouped folds:
+  - `full`: `gamma ∈ {0.5, 1, 2, 3}`, `L2 hero ∈ {0.3, 1, 3, 10}`, `L2 other ∈ {1, 3, 10, 30}`.
+  - `tunedHeroOnly`: hero indicators only (`otherWeights = 0`, `otherScales = 1`), `gamma ∈ {0, 0.5, 1, 2}`, `L2 hero ∈ {0.3, 1, 3, 10}`.
+- **Selection rule:** choose `hero_only` when `cv_log_loss(tunedHeroOnly) <= cv_log_loss(full) + 0.0005` (hero-only is better, or full is better by at most the parsimony tolerance); otherwise choose `full`. Both variants are temperature-calibrated on their out-of-fold logits. The winner is refitted on all data and exported; the artifact schema is identical either way (when `hero_only` wins, `otherWeights` are zero and `otherScales` are one).
+- **Cross-validation:** 5 grouped folds by `series_id`, keeping whole series together. `metrics.cv` and `metrics.calibration` come from the selected variant's out-of-fold predictions.
+- **Baselines on identical folds:** `constant50` (p = 0.5), `metaOnly` (one fitted scalar on combined Mythic prior + ally + counter signal, then temperature), and `heroOnly` — always the **fixed v1 baseline** (`gamma = 0`, `L2 hero = 3.0`, temperature-fitted), never redefined by which tuned variant wins. Both tuned variants are always reported under `metrics.variants` (`full`, `tunedHeroOnly`).
+- **Chronological check:** earliest 80% of series by date train, latest 20% test (352 test games / 1,255 train in this snapshot), using the selected variant's CV-selected params and CV temperature.
+- **Metrics schema:** `{nGames, nSeries, modelKind, cv, variants{full, tunedHeroOnly}, baselines{constant50, metaOnly, heroOnly}, chronological, calibration, selected{kind, gamma, l2Hero, l2Other}, temperature, heroCoverage, blueWinRate}`.
 
-### Snapshot metrics (2026-12-15, 452 games / 200 series)
+### Snapshot metrics (2026-12-15, 1,607 games / 614 series)
+
+Selected variant: **`hero_only`** (`gamma = 0.0`, `L2 hero = 0.3`, `L2 other = 0.0`, temperature `0.356`, 5 folds, seed `17`; data source `liquipedia-mpl-s16-s18`). `heroCoverage`: 117 of 133 heroes appeared in at least one training lineup.
 
 | Check | Log loss | Brier | Accuracy | Games |
 | --- | ---: | ---: | ---: | ---: |
-| **Cross-validation (calibrated)** | **0.6850** | **0.2460** | **53.3%** | 452 |
-| Constant 50% probability | 0.6931 | 0.2500 | 56.0% | 452 |
-| Mythic prior only | 0.6884 | 0.2476 | 54.9% | 452 |
-| Hero strength only | 0.6932 | 0.2500 | 48.2% | 452 |
-| Chronological holdout (344 train) | 0.6982 | 0.2524 | 54.6% | 108 |
+| **Cross-validation — selected tuned hero-only** | **0.6888** | **0.2478** | **52.4%** | 1,607 |
+| Cross-validation — tuned full variant (not selected) | 0.6891 | 0.2480 | 52.4% | 1,607 |
+| Constant 50% probability | 0.6931 | 0.2500 | 52.5% | 1,607 |
+| Mythic prior only | 0.6932 | 0.2500 | 48.8% | 1,607 |
+| Hero strength only (fixed baseline: `gamma = 0`, `L2 hero = 3`) | 0.6890 | 0.2479 | 52.6% | 1,607 |
+| Chronological holdout (1,255 train) | 0.6882 | 0.2475 | 54.0% | 352 |
 
-Selected settings: `gamma = 2.0`, `L2 hero = 10.0`, `L2 other = 30.0`, temperature `0.681`, 5 folds, seed 17. `heroCoverage`: 99 of 133 heroes appeared in at least one training lineup.
-
-Calibration bins (out-of-fold):
+Calibration bins (out-of-fold, selected variant):
 
 | Estimated range | Games | Mean estimate | Observed win rate |
 | --- | ---: | ---: | ---: |
-| 30–40% | 26 | 38.1% | 38.5% |
-| 40–50% | 202 | 45.9% | 54.5% |
-| 50–60% | 194 | 54.2% | 58.2% |
-| 60–70% | 30 | 62.2% | 66.7% |
+| 30–40% | 30 | 38.3% | 26.7% |
+| 40–50% | 795 | 46.6% | 50.9% |
+| 50–60% | 761 | 53.5% | 54.4% |
+| 60–70% | 21 | 61.8% | 76.2% |
 
-**Honest reading:** with 452 pro games and 133 heroes, the signal is small. Cross-validation log loss beats constants and the prior-only baseline, but only modestly, and the chronological holdout log loss is slightly worse than constant 50% (0.6982 vs 0.6931). Accuracy is lower than the constant baseline because the constant baseline always takes team1 (which wins 56% of listed pro games) while the symmetric model does not exploit listing order. Treat probabilities as **model estimates of draft strength**, not real win rates. The app displays these numbers, including the weaker holdout row, in **How it works**.
+**Honest reading:** moving to 1,607 valid pro games improves the evaluation compared with v1's 452 games, and the chronological holdout now beats the always-50% baseline (0.6882 vs 0.6931). Grouped CV prefers the simpler tuned hero-only variant over the full model by a small margin (0.6888 vs 0.6891; within the 0.0005 parsimony tolerance), so composition/pair terms are zeroed in the exported artifact. Edges over constant 50% and the fixed hero-only baseline remain small, and accuracy is modest (52–54%). Treat probabilities as **model estimates of draft strength**, not real win rates. The app displays these actual numbers, including both tuned variants and the weaker rows, in **How it works**.
 
 Model artifact: `data/processed/model.json` + `data/processed/model_metrics.json`, merged into `web/data/draft-data.json` as `model` (with `model.metrics`). The browser only evaluates the model; it never trains.
 
 ---
 
-## Optimizer
+## Optimizer and draft features
 
 Everything below runs synchronously in the browser on the exported bundle; no network calls happen during a draft.
 
@@ -159,12 +206,11 @@ Everything below runs synchronously in the browser on the exported bundle; no ne
   `staticScore = heroPrior + clamp(laneWinRate − heroWinRate, ±0.03) × pickRate/(pickRate + 0.02)`.
   Missing lane win rate contributes zero lane fit.
 - **Neutral completion** fills unknown future picks with an alternating greedy draft: the side with fewer current picks moves next (the first side moves when counts are level); the moving side takes its best available eligible hero for an open lane, ties by score → lower hero ID → lane order (`Roam, Jungle, Mid, Gold, Exp`). If the moving side has no legal hero, completion throws `Cannot complete draft`.
-- Because the first side moves first when counts are level, a single completion carries a small first-mover edge. `valueForUs(A, B)` therefore averages both starting orders:
+- Because the first side moves first when counts are level, a single completion carries a small first-mover edge. `valueForUs(A, B)` averages both starting orders:
   `0.5 × (p(us wins | us-first completion) + 1 − p(enemy wins | enemy-first completion))`.
   This guarantees `value(A, B) + value(B, A) = 1` for every state and makes an empty board exactly 50%.
-- Component explanations average each logit term across both starting orders (negated for the opponent-first run), so the bars correspond to the averaged value rather than one arbitrary fill.
-
-An earlier deterministic version resolved simultaneous nominations by comparing sorted hero-ID lists. In browser testing that systematically favoured the side holding lower-ID heroes (every top first pick scored below 50%). Alternating turns plus averaging both starting orders removed that bias; top picks now sit above the 50% baseline when warranted (for example Sun at 53.1%, +3.1 pp in the current snapshot).
+- Component explanations average each logit term across both starting orders (negated for the opponent-first run).
+- Banned heroes are collected into a set for the engine: a hero banned by both teams appears once in the unavailable set and is counted once, while state retains both ban slots.
 
 ### Pick recommendations (`Pick for me`)
 
@@ -173,17 +219,50 @@ For every legal `(hero, open lane)` candidate for our side (or only the focused 
 1. Add the candidate to our side.
 2. Build the opponent's reply shortlist: score the top `max(K, 12)` available heroes by static lane score per open enemy lane by their quick neutral-completion win probability, then keep the top `K` replies (`K = 12`). Ties: hero ID ascending, lane order.
 3. Our candidate's value is the **minimum** win probability over those replies (their best answer), each after symmetric neutral completion. The first reply by quick score is the worst for us. If the enemy has no open pick slot, the value is simply the neutral-completion value and the worst reply is `null`.
-4. Keep the best lane per hero (ties: probability, pre-reply value, lane order). Sort by probability descending, pre-reply value descending, hero name ascending, lane order. Display the top three as primary cards and the rest as compact rows. Each row shows `Model estimate`, swing versus the current neutral baseline, the worst reply, and a one-line reason summary.
+4. Keep the best lane per hero (ties: probability, pre-reply value, lane order). Raw sort: probability descending, pre-reply value descending, hero name ascending, lane order.
+5. **Pool ranking overlay**: `rankPickRows` filters by `poolOnly` if enabled, then computes `rankingScore = probability × 100 + poolBonusPp`, where bonus is Main `+2.0`, Comfort `+1.0`, Learning `+0.5` pp only when `preferPool` is on and the hero is in the pool. Sort is ranking score descending, then raw probability descending, then hero name ascending, then lane order (with no pool bonuses active, ordering follows the raw engine order). Raw `probability`, `preReplyProbability`, and `swingPp` are never modified. With `preferPool` off or an empty pool, ordering matches the raw model ordering.
+6. Display top three as primary cards and the rest as compact rows. Each row shows the unchanged `Model estimate`, swing versus the current neutral baseline, worst reply, one-line reason summary, and a pool badge when tiered.
 
 All root candidates are evaluated; only the opponent's reply list is bounded. A lane can be absent from the all-lanes list when every hero eligible there is assigned to a better lane; pick that lane in **Lane focus** to see its candidates.
 
 ### Ban recommendations (`Ban for me`)
 
-Available while our side has an open ban slot and the enemy has an open pick slot; otherwise the tab states why it is unavailable.
+Available while our side has an open ban slot and the enemy has an open pick slot; otherwise the tab states why it is unavailable. The ban optimizer is unchanged; the Ban tab adds presentation and guidance:
 
 - Baseline: the enemy's best pick value = maximum over their shortlisted replies of `1 − valueForUs` after that reply plus neutral completion.
 - For every available hero (picked/banned heroes excluded, any role/lane): add the ban to our side, recompute the enemy's best reply over an updated shortlist, and report `banValuePp = (no-ban enemy best − enemy best after ban) × 100`.
-- Rows show the denied edge, our estimate after the ban and enemy reply, the enemy's best remaining pick, and a reason summary. If a ban would leave no legal enemy pick, the row reports 100% denial.
+- Rows show the denied edge, our estimate after the ban and enemy reply, the enemy's best remaining pick, a reason summary, a priority tier (`Top priority` ranks 1–3, `High priority` 4–6, `Situational` 7+), and threat context (`Mythic ban X% · pick Y%`).
+- Blind-wave note when the enemy has fewer than 3 bans logged: `Blind ban wave: both teams can ban the same hero. If the enemy matches your ban, it is marked as wasted — the hero is still removed once.`
+- If a ban would leave no legal enemy pick, the row reports 100% denial. Duplicate-banned heroes are excluded from recommendation rows because they are already unavailable.
+
+### Draft strategy (`Draft strategy`)
+
+The strategy read is a deterministic overview over the whole board; it ignores `laneFocus` and `poolOnly` (and adds a scope note when either is active). It computes `recommendPicks` across all lanes and `recommendBans`, pool-ranks the pick plan with `preferPool` only (`poolOnly: false`), then builds:
+
+- Team profiles: picked count, role counts (multi-role heroes count once per listed role), frontline count (heroes with tank or fighter role, once), CC/hard-CC totals and hard-CC types, early/late win-rate averages over picked heroes with curves in their assigned lanes, and timing coverage.
+- Bullets in fixed order: **Timing** (needs at least one pick each and early+late for both; ±0.75 pp threshold; combined when both windows lean the same way), **Hard CC** (enemy gap ≥2 warns with Purify/CC-immune suggestion; our gap ≥2 praises setup; light-CC caution below 2 hard-CC skills with ≥3 picks), **Frontline** (trail warning and explicit no-frontline warning), **Wasted bans** (duplicate bans), **Pool options** (top two available pool heroes per open lane, ordered by tier then raw probability then name; lists `none` for empty lanes; `No hero pool saved yet — add heroes in Meta & pool.` when empty), **Scope** note, **Pick plan** (top two all-lane pick rows with raw estimate and pool tier), **Ban plan** (top two ban rows with denied edge, or the unavailable reason).
+- Table rows: Picks, Tanks, Fighters, Assassins, Mages, Marksmen, Supports, Frontline, CC skills, Hard CC skills, Early win% (10–14 min), Late win% (18+ min), with Your team / Enemy / Diff columns.
+- Empty draft explanation: `Add picks to see the team comparison; timing and CC reads unlock as heroes are logged.`
+
+### Meta & pool modal
+
+- Header button `Meta & pool` opens a dialog (Esc, backdrop, or close button; focus moves to close and returns to the trigger on close).
+- Filters: case-insensitive hero search, lane filter, role filter. Sorts (asc/desc toggle; missing values always last in both directions; ties by hero name ascending): Mythic presence (pick + ban, default), Mythic win/pick/ban rate, Pro win/pick/ban rate, Pro presence, CC skills, hard CC, Early shape (pp), Late shape (pp). Early and late shape are separate keys computed on each hero's highest-static-score eligible lane.
+- Columns: Hero, Lanes, Roles, Mythic WR/Pick/Ban, Pro WR (picks), Pro Pick/Ban/Presence, CC / Hard CC, Early / Late shape, Pool tier buttons. Unseen pro heroes show `—` for Pro WR and 0% pro pick/ban. Row summary shows `N of 133 heroes`.
+- Data never mutates the draft; pool edits persist immediately and rerank picks without retraining.
+
+### Duplicate bans, preferences and state v2
+
+- State version `2`: `{version, ourSide, ourPicks, enemyPicks, ourBans, enemyBans, laneFocus, tab, selected, preferPool, poolOnly, prioritizeBan, soundsEnabled}`.
+- `addBan` allows a hero already banned by the other team, rejects duplicate bans on the same side, heroes picked by either side, and more than 5 bans per side. `addPick` rejects heroes picked or banned by either side (union), and picked heroes cannot be banned.
+- Deserializer handles picks first (both sides, de-duplicated), then our bans, then enemy bans: shared bans across sides are allowed; within-side duplicates and picked-hero bans are dropped; each side is capped at 5. v1 drafts migrate to v2 with new preference defaults; unknown/corrupt input returns an empty v2 draft.
+- `desiredTab(hasAnyPick, prioritizeBan)`: `prioritizeBan ? (hasAnyPick ? "pick" : "ban") : null`. Auto-tab starts enabled on a fresh draft/reset and stops on manual tab click or saved-draft load; toggling `Prioritise ban` on re-enables auto-tab and applies the desired tab, toggling it off leaves the current tab.
+- Undo history stores board snapshots only (`ourPicks`, `enemyPicks`, `ourBans`, `enemyBans`, max 50). Preferences, pool tiers, side, focus and tab are not in history and are never reverted by Undo. On Undo, selection clears; if auto-tab is active (`autoTab && prioritizeBan`) the tab is recomputed for the restored board.
+- `resetBoard` keeps preferences/side/lane focus, clears picks/bans/selection, sets tab to `prioritizeBan ? "ban" : "pick"`, and the app re-enables auto-tab.
+
+### Sounds
+
+`web/js/sounds.js` synthesizes original cues with Web Audio oscillators/gain envelopes (no external audio files): `pick` (rising two-note chime for our pick), `enemyPick` (lower muted tone), `ban` (low thump + click), `duplicateBan` (two descending warning beeps), `undo` (quick descending blip), `reset` (low sweep). `soundForAction(beforeState, action, payload)` maps draft actions; app plays the cue after successful pick/ban logging, undo, and non-empty reset. Toggling sounds on plays a brief confirmation tick. AudioContext is created lazily on first play, suspended contexts are resumed safely, missing/throwing audio APIs are silent no-ops, and `soundsEnabled` persists in the draft state. `Sound cues are original synthesized Web Audio tones, not Moonton audio.`
 
 ### Performance
 
@@ -191,12 +270,13 @@ Available while our side has an open ban slot and the enemy has an open pick slo
 
 | Case | Median | Min | Max |
 | --- | ---: | ---: | ---: |
-| Pick — empty board (all lanes) | 162.6 ms | 151.2 ms | 212.8 ms |
-| Pick — mid-draft (2v2 picks, 3v3 bans) | 44.8 ms | 43.1 ms | 47.4 ms |
-| Pick — mid-draft, Mid focus | 13.1 ms | 12.3 ms | 15.2 ms |
-| Ban — mid-draft (3 of 5 ban slots used) | 59.4 ms | 57.0 ms | 63.0 ms |
+| Pick — empty board (all lanes) | 168.1 ms | 157.3 ms | 207.6 ms |
+| Pick — mid-draft (2v2 picks, 3v3 bans) | 61.7 ms | 56.7 ms | 70.2 ms |
+| Pick — mid-draft, Mid focus | 17.6 ms | 14.8 ms | 19.7 ms |
+| Ban — mid-draft (3 of 5 ban slots used) | 68.1 ms | 60.3 ms | 80.4 ms |
+| Strategy — empty board (picks + bans + read) | 291.6 ms | 276.5 ms | 389.5 ms |
 
-All medians are below the 300 ms target. Timings vary by run and machine; an earlier run measured the empty board at 184 ms.
+All medians are below the 300 ms target. Timings vary by run and machine; the empty-board strategy path is the closest to the budget. Pool edits rerank pick rows only (no engine recomputation); Meta table rendering is a pure filter/sort over 133 rows.
 
 ### Reference builds
 
@@ -207,10 +287,12 @@ Builds come from Rone Arena's published per-hero/per-lane build data: the top bu
 ## What this is not
 
 - Not an official Moonton tool and not connected to the game. There is no OCR, overlay, automatic draft detection, or pick/ban order enforcement — you tap heroes in.
-- Not trained on ranked game outcomes (none are public); new heroes or reworks rely on the current Mythic prior until pro data covers them.
-- Not a pick-order or blue/red-side model; pro data has final lineups and no side labels.
+- Not trained on ranked game outcomes (none are public); pro outcomes come from Liquipedia MPL S16–S18 (not ranked play), and heroes unseen in that data rely on the current Mythic prior.
+- Not a pick-order model, ban-aware outcome model, team-strength/Elo model or Blue/Red side model: the CSV has no chronological pick order, bans are not model inputs, and side is shown as context only. Both teams are treated symmetrically.
 - Not a full ten-pick game-tree solver; lookahead is one adversarial reply from a bounded shortlist, then neutral completion.
-- Not a build optimiser or personal-mastery model. If a suggested hero is outside your comfort pool, use the lane focus and pinned slots to see alternatives.
+- CC/hard-CC counts and early/late timing curves are derived analysis heuristics (from skill tags/descriptions and historical win-rate-by-game-length buckets), not a combat simulator or causal power-spike forecast.
+- Pool tiers do not model personal mastery and never change displayed calibrated probabilities; they only reorder pick recommendations. Pool-only filtering and lane focus affect `Pick for me` only; `Draft strategy` covers all lanes.
+- Not a build optimiser. If a suggested hero is outside your comfort pool, add heroes to your pool or use lane focus to see alternatives.
 - Every probability is a model estimate, not a guaranteed win.
 
 ---
@@ -219,32 +301,39 @@ Builds come from Rone Arena's published per-hero/per-lane build data: the top bu
 
 ```text
 pipeline/                  Python data + model pipeline
-  config.py                endpoints, constants, attribution
+  config.py                endpoints, constants, attributions, hard-CC patterns, grids, pool/timing constants
   fetch.py                 cached/throttled RoneClient + raw helpers
-  refresh.py               one-command fetch -> build -> train -> export
+  refresh.py               one-command fetch -> build -> train -> export (no Rone esports calls)
   fantasy.py               hero/rank/lane/pair/build parsers
-  pro.py                   MPL schedule/detail parser + PH inference
-  build_dataset.py         assembles data/processed/*
-  train_model.py           features, grouped CV, calibration, metrics, CLI
+  names.py                 shared hero-name normalization + aliases
+  liquipedia.py            external CSV validation, cleaning, series grouping, pro hero stats
+  hero_insights.py         CC/hard-CC traits + lane timing curves
+  build_dataset.py         assembles data/processed/* from Rone cache + Liquipedia CSV
+  train_model.py           features, variant selection, grouped CV, calibration, metrics, CLI
   export_app.py            bundle builder + atomic directory export
-  tests/                   50 unittest tests (fixtures mirror real API shapes)
+  tests/                   57 unittest tests (fixtures mirror real API/Liquipedia shapes)
 data/
-  raw/                     git-ignored raw API cache
-  processed/               committed processed datasets + model artifacts
+  raw/                     git-ignored raw Rone API cache
+  external/                committed Liquipedia CSV + SOURCES.md (provenance, license, SHA-256)
+  processed/               committed processed datasets, model artifacts, pro_games/pro_hero_stats
 web/
   index.html, styles.css   static UI (no framework/build step)
   js/
     model.js               pure 10-hero evaluator
     engine.js              lane scores, neutral completion, pick/ban optimizer
     explain.js             formatting + breakdown/summary/build lookup helpers
-    state.js               immutable draft state + localStorage (de)serialisation
+    state.js               immutable draft state v2, prefs, shared bans, snapshots, localStorage migration
+    pool.js                hero pool storage + ranking-only pool overlay
+    strategy.js            timing curves, team profiles, ban priority, strategy read
+    meta.js                Meta table row extraction, filtering and sorting
+    sounds.js              original Web Audio synth cues + action mapping
     app.js                 DOM rendering, modals, events, how-it-works content
   data/draft-data.json     generated bundle consumed by the app
-  tests/                   43 node:test tests + synthetic bundle helper
+  tests/                   77 node:test tests + synthetic bundle helper
 scripts/
   serve.mjs                dependency-free static server
   benchmark.mjs            real-bundle performance check
-docs/superpowers/          approved design spec + implementation plan
+docs/superpowers/          approved design specs + implementation plans (v1, v2)
 ```
 
 Refresh flow: `fetch_all` → `build_all` → `train_and_validate` → `build_bundle` → `export_bundle`. The export writes a staging directory (`web/data.tmp-*`), swaps it with the live `web/data`, and restores the previous directory if the swap fails; a fetch or training failure never leaves the app with a mismatched bundle. Raw and processed files are deterministic apart from generation timestamps.
@@ -254,17 +343,21 @@ Refresh flow: `fetch_all` → `build_all` → `train_and_validate` → `build_bu
 ## Troubleshooting
 
 - **`Could not load draft data. Run the refresh command first.`** — `web/data/draft-data.json` is missing or invalid. Run `npm run refresh` (or check that `npm run dev` was started from the repo root).
-- **First refresh takes minutes / data looks stale** — a full fetch requests ~800 endpoints sequentially to respect Rone Arena's rate limit. Raw responses are cached under `data/raw/`; reruns reuse them and skip HTTP unless `--force` is passed. If the snapshot date in the header is old, run `npm run refresh -- --force`. If the upstream returns 429 or 503, the client backs off and retries; if a run is interrupted, rerun `npm run refresh` and cached responses are reused.
+- **First refresh takes minutes / data looks stale** — a full Rone fetch requests ~731 endpoints sequentially to respect the rate limit; the Liquipedia CSV is already committed. Raw responses are cached under `data/raw/`; reruns reuse them and skip HTTP unless `--force` is passed. If the snapshot date in the header is old, run `npm run refresh -- --force`. If upstream returns 429 or 503, the client backs off and retries; if a run is interrupted, rerun `npm run refresh` and cached responses are reused.
 - **Refresh failed mid-way / want to keep the old bundle** — `npm run refresh -- --allow-stale` keeps the previous `web/data` and reports the error. Fix connectivity/upstream and rerun.
 - **`py` cannot find numpy/scipy/requests** — use `.venv\Scripts\python` directly (for example `.venv\Scripts\python -m pipeline.refresh`), or run `npm run refresh`, which uses the virtual environment.
 - **Port 5173 in use** — set `PORT` in PowerShell before `npm run dev` (for example `$env:PORT=5174; npm run dev`).
 - **Portraits or item icons do not load** — images are remote URLs from Rone Arena/Moonton through `wsrv.nl`; offline or blocked image hosts show initials or fallback tiles while names, builds, and recommendations keep working.
-- **Slow recommendations on an older laptop** — the app recomputes synchronously on board/tab/focus changes; typical mid-draft updates are tens of milliseconds, while an empty 133-hero board is the largest case (~160–185 ms median on the test machine). `npm run benchmark` checks the 300 ms median budget.
-- **Data accuracy or ladders changed** — run `npm run refresh -- --force` (then `npm test`). Unresolved pro hero names appear in `data/processed/dataset_summary.json` under `unresolvedHeroes`; add normalized aliases in `pipeline/config.py` (`HERO_NAME_ALIASES`) with a regression test.
+- **Slow recommendations on an older laptop** — the app recomputes synchronously on board/tab/focus changes; typical mid-draft updates are tens of milliseconds, while empty-board Pick and Strategy are the largest cases (~150–290 ms median on the test machine). `npm run benchmark` checks the 300 ms median budget.
+- **Sound toggle shows On but no sound** — browsers suspend audio until a user gesture; the first pick/ban/toggle interaction creates/resumes the AudioContext. Missing or blocked audio is ignored silently and never affects drafting.
+- **Data accuracy or ladders changed** — run `npm run refresh -- --force` (then `npm test`). Liquipedia validation counts and unresolved names appear in `data/processed/dataset_summary.json` under `proData` (`skippedReasons`, `unresolvedBanNames`, `unresolvedPicks`); add normalized aliases in `pipeline/config.py` (`HERO_NAME_ALIASES`) or update the CSV provenance in `data/external/SOURCES.md` with tests if the upstream dataset changes.
+- **Previously saved draft opens on a different tab** — saved drafts restore their saved tab and disable auto-tab until Reset; fresh drafts (or after Reset) start on Ban with auto-tab active.
 
 ---
 
 ## Credits
 
-- **Data:** Rone Arena API (https://arena.rone.dev) — Moonton game data and official MPL ID/PH/MY sites. Game data © Moonton. Not affiliated with Moonton.
+- **Live hero, Mythic, pair, lane/build and skill data:** Rone Arena API (https://arena.rone.dev). Game data © Moonton. Not affiliated with Moonton.
+- **Pro draft training data:** Pro draft data from Liquipedia Mobile Legends (https://liquipedia.net/mobilelegends), CC BY-SA 3.0. CSV mirror: RynLarps/mlbb-draft-predictor (GitHub). Vendored as `data/external/liquipedia_mpl_drafts.csv`; see `data/external/SOURCES.md`.
 - **MLBB** and all hero names, images, items, and related assets are trademarks/copyright of Moonton and their respective rights holders. This project is a personal, non-commercial fan tool.
+- Sound cues are original synthesized Web Audio tones, not Moonton audio.

@@ -2,6 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { recommendPicks, recommendBans } from "../web/js/engine.js";
+import { createEmptyPool, rankPickRows } from "../web/js/pool.js";
+import { buildStrategyRead } from "../web/js/strategy.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const bundlePath = path.resolve(__dirname, "../web/data/draft-data.json");
@@ -104,6 +106,22 @@ const cases = [
   {
     name: "ban · mid-draft (3 of 5 ban slots used)",
     fn: () => recommendBans(bundle, midState, { k: 12 }),
+  },
+  {
+    name: "strategy · empty board (picks + bans + read)",
+    fn: () => {
+      const picks = recommendPicks(bundle, emptyState, { k: 12, laneFocus: "all" });
+      const rankedPickRows = rankPickRows(bundle, picks.rows, createEmptyPool(), {
+        preferPool: true,
+        poolOnly: false,
+      });
+      const banRecs = recommendBans(bundle, emptyState, { k: 12 });
+      return buildStrategyRead(bundle, emptyState, {
+        pool: createEmptyPool(),
+        rankedPickRows,
+        banRecs,
+      });
+    },
   },
 ];
 

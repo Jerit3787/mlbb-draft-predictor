@@ -1528,6 +1528,7 @@ function renderHowBody() {
   const metrics = model.metrics ?? {};
   const training = model.training ?? {};
   const selected = metrics.selected ?? {};
+  const proData = meta.proData ?? {};
   const nodes = [];
 
   const fetchedAt = meta.dataFetchedAt ?? {};
@@ -1535,32 +1536,55 @@ function renderHowBody() {
     fetchedAt.oldest && fetchedAt.latest
       ? fetchedAt.oldest === fetchedAt.latest
         ? `, data fetched ${fetchedAt.latest}`
-        : `, data fetched ${fetchedAt.oldest} → ${fetchedAt.latest}`
+        : `, data fetched ${fetchedAt.oldest} \u2192 ${fetchedAt.latest}`
       : "";
+  const seasons = Object.keys(proData.seasons ?? {})
+    .map(Number)
+    .filter(Number.isFinite)
+    .sort((a, b) => a - b);
+  const seasonRange = seasons.length
+    ? `S${seasons[0]}\u2013S${seasons[seasons.length - 1]}`
+    : "S16\u2013S18";
+  const leagueCopy = Object.entries(proData.leagues ?? {})
+    .map(([league, count]) => `${league} ${count}`)
+    .join(" \u00b7 ");
+  const seasonCopy = Object.entries(proData.seasons ?? {})
+    .map(([season, count]) => `S${season} ${count}`)
+    .join(" \u00b7 ");
+  const dateRange = proData.dateRange ?? {};
+  const skippedReasons = Object.entries(proData.skippedReasons ?? {})
+    .map(([reason, count]) => `${reason.replace(/_/g, " ")} ${count}`)
+    .join(", ");
+  const unresolvedBans = Array.isArray(proData.unresolvedBanNames)
+    ? proData.unresolvedBanNames
+    : [];
+  const unresolvedBanCopy = unresolvedBans.length
+    ? `; unresolved ban name${unresolvedBans.length > 1 ? "s" : ""} omitted from ban counts: ${unresolvedBans.join(", ")}`
+    : "";
+  const blueWinRate = Number.isFinite(Number(proData.blueWinRate))
+    ? formatPercent(Number(proData.blueWinRate))
+    : "\u2014";
+  const csvSha = String(proData.csvSha256 ?? "");
+  const csvShaCopy = csvSha ? `${csvSha.slice(0, 12)}\u2026` : "\u2014";
+  const proGames = proData.games ?? meta.proGameCount ?? metrics.nGames ?? "\u2014";
+  const proSeries = proData.series ?? meta.proSeriesCount ?? metrics.nSeries ?? "\u2014";
+
   nodes.push(
     h("p", {
-      text: `Draft Room reads a Rone Arena snapshot (generated ${meta.generatedAt ?? "—"}, snapshot ${
-        meta.snapshotDate ?? "—"
-      }${fetchedCopy}). The snapshot date is the fetch date of the oldest cached response used; a cached rebuild does not advance it. It estimates draft strength from professional match lineups and current Mythic aggregate statistics.`,
+      text: `Draft Room combines Rone Arena live data with Liquipedia pro draft outcomes. Rone Arena supplies the current Mythic aggregate rates, hero skills/tags, lane win-rate timelines, pair effects and reference builds (generated ${meta.generatedAt ?? "\u2014"}, mythic snapshot ${meta.snapshotDate ?? "\u2014"}${fetchedCopy}). Pro training data comes from Liquipedia MPL ${seasonRange}: ${proGames} valid games in ${proSeries} series (${proData.skippedRows ?? "\u2014"} invalid rows skipped${skippedReasons ? `: ${skippedReasons}` : ""}${unresolvedBanCopy}). Dates ${dateRange.oldest ?? "\u2014"} \u2192 ${dateRange.latest ?? "\u2014"}; leagues ${leagueCopy || "\u2014"}; seasons ${seasonCopy || "\u2014"}; Blue side won ${blueWinRate} of games (context only \u2014 side is not a model input). The snapshot date is the fetch date of the oldest cached Rone response used; a cached rebuild does not advance it.`,
     })
   );
 
-  const leagues = Object.entries(meta.leagues ?? {})
-    .map(([league, count]) => `${league.toUpperCase()} ${count}`)
-    .join(" · ");
-  const winners = Object.entries(meta.winnerSources ?? {})
-    .map(([source, count]) => `${source.replace("_", " ")} ${count}`)
-    .join(" · ");
   const coverage = metrics.heroCoverage ?? {};
   const stats = [
     ["Heroes", String(meta.heroCount ?? bundle.heroes.length)],
-    ["Pro games", String(meta.proGameCount ?? metrics.nGames ?? "—")],
-    ["Pro series", String(meta.proSeriesCount ?? metrics.nSeries ?? "—")],
-    ["Leagues", leagues || "—"],
-    ["Winner labels", winners || "—"],
+    ["Pro games", String(proGames)],
+    ["Pro series", String(proSeries)],
+    ["Pro leagues / seasons", `${leagueCopy || "\u2014"} / ${seasonCopy || "\u2014"}`],
+    ["Rone snapshot", String(meta.snapshotDate ?? "\u2014")],
     [
       "Hero coverage",
-      `${coverage.heroesWithAnyPick ?? "—"} / ${coverage.totalHeroes ?? meta.heroCount ?? "—"} seen in training`,
+      `${coverage.heroesWithAnyPick ?? "\u2014"} / ${coverage.totalHeroes ?? meta.heroCount ?? "\u2014"} seen in training`,
     ],
   ];
   nodes.push(
@@ -1580,15 +1604,46 @@ function renderHowBody() {
 
   nodes.push(h("h3", { text: "Validation (pro games, grouped by series)" }));
   const baselines = metrics.baselines ?? {};
+  const variants = metrics.variants ?? {};
   const cv = metrics.cv ?? {};
   const chrono = metrics.chronological ?? {};
+  const modelKind = metrics.modelKind ?? selected.kind ?? training.modelKind ?? "\u2014";
+  const otherVariantKey = modelKind === "hero_only" ? "full" : "tunedHeroOnly";
+  const otherVariantLabel =
+    modelKind === "hero_only" ? "Tuned full model (not selected)" : "Tuned hero-only model (not selected)";
+  const otherVariant = variants[otherVariantKey] ?? {};
   const rows = [
-    ["Cross-validation", cv.logLoss, cv.brier, cv.accuracy, cv.n],
-    ["Constant 50% probability", baselines.constant50?.logLoss, baselines.constant50?.brier, baselines.constant50?.accuracy, baselines.constant50?.n],
-    ["Mythic prior only", baselines.metaOnly?.logLoss, baselines.metaOnly?.brier, baselines.metaOnly?.accuracy, baselines.metaOnly?.n],
-    ["Hero strength only", baselines.heroOnly?.logLoss, baselines.heroOnly?.brier, baselines.heroOnly?.accuracy, baselines.heroOnly?.n],
+    ["Cross-validation (selected)", cv.logLoss, cv.brier, cv.accuracy, cv.n],
     [
-      `Chronological holdout (${chrono.nTrain ?? "—"} train)`,
+      "Constant 50% probability",
+      baselines.constant50?.logLoss,
+      baselines.constant50?.brier,
+      baselines.constant50?.accuracy,
+      baselines.constant50?.n,
+    ],
+    [
+      "Mythic prior only",
+      baselines.metaOnly?.logLoss,
+      baselines.metaOnly?.brier,
+      baselines.metaOnly?.accuracy,
+      baselines.metaOnly?.n,
+    ],
+    [
+      "Hero strength only (fixed baseline)",
+      baselines.heroOnly?.logLoss,
+      baselines.heroOnly?.brier,
+      baselines.heroOnly?.accuracy,
+      baselines.heroOnly?.n,
+    ],
+    [
+      otherVariantLabel,
+      otherVariant.logLoss,
+      otherVariant.brier,
+      otherVariant.accuracy,
+      otherVariant.n,
+    ],
+    [
+      `Chronological holdout (${chrono.nTrain ?? "\u2014"} train)`,
       chrono.logLoss,
       chrono.brier,
       chrono.accuracy,
@@ -1621,7 +1676,7 @@ function renderHowBody() {
         tableCell(metricCell(logLoss), "num"),
         tableCell(metricCell(brier), "num"),
         tableCell(accuracyCell(accuracy), "num"),
-        tableCell(Number.isFinite(Number(games)) ? String(Number(games)) : "—", "num")
+        tableCell(Number.isFinite(Number(games)) ? String(Number(games)) : "\u2014", "num")
       )
     );
   }
@@ -1630,9 +1685,13 @@ function renderHowBody() {
   nodes.push(
     h("p", {
       class: "how-callout",
-      text: `Read the holdout row too: on the latest ${chrono.nTest ?? "—"} pro games the log loss is ${metricCell(
+      text: `Read the holdout row too: on the latest ${chrono.nTest ?? "\u2014"} pro games the log loss is ${metricCell(
         chrono.logLoss
-      )} versus 0.6931 for always-50%. With ${metrics.nGames ?? meta.proGameCount ?? "a few hundred"} pro games and ${
+      )} versus 0.6931 for always-50%. Grouped cross-validation selected the ${
+        modelKind === "hero_only" ? "tuned hero-only variant" : "tuned full variant"
+      } (${modelKind}; CV log loss ${metricCell(cv.logLoss)} versus ${metricCell(
+        otherVariant.logLoss
+      )} for the other tuned variant). With ${metrics.nGames ?? proGames} pro games and ${
         meta.heroCount ?? 133
       } heroes, edges are small. Treat every probability as a model estimate, not a guaranteed win rate.`,
     })
@@ -1665,7 +1724,7 @@ function renderHowBody() {
           "tr",
           {},
           h("td", {
-            text: `${formatPercent(bin.lo)} – ${formatPercent(bin.hi)}`,
+            text: `${formatPercent(bin.lo)} \u2013 ${formatPercent(bin.hi)}`,
           }),
           tableCell(String(bin.n), "num"),
           tableCell(accuracyCell(bin.predicted), "num"),
@@ -1686,27 +1745,55 @@ function renderHowBody() {
   nodes.push(h("h3", { text: "Model settings" }));
   nodes.push(
     h("p", {
-      text: `Symmetric logistic model: hero weights shrink toward a scaled Mythic win-rate prior; ally synergy, counter matchups and composition terms are fitted from pro games. Selected gamma ${selected.gamma ?? training.gamma ?? "—"}, L2 hero ${selected.l2Hero ?? training.l2Hero ?? "—"}, L2 other ${selected.l2Other ?? training.l2Other ?? "—"}, temperature ${metricCell(metrics.temperature ?? model.temperature, 3)}; ${training.folds ?? "—"} grouped folds, seed ${training.seed ?? "—"}, trained on ${training.nGames ?? metrics.nGames ?? "—"} games from ${training.nSeries ?? metrics.nSeries ?? "—"} series.`,
+      text: `Symmetric logistic model: hero weights shrink toward a scaled Mythic win-rate prior; ally synergy, counter matchups and composition terms are fitted from Liquipedia pro games. Selected variant ${modelKind}; gamma ${
+        selected.gamma ?? training.gamma ?? "\u2014"
+      }, L2 hero ${selected.l2Hero ?? training.l2Hero ?? "\u2014"}, L2 other ${
+        selected.l2Other ?? training.l2Other ?? "\u2014"
+      }, temperature ${metricCell(metrics.temperature ?? model.temperature, 3)}; ${
+        training.folds ?? "\u2014"
+      } grouped folds by series, seed ${training.seed ?? "\u2014"}, trained on ${
+        training.nGames ?? metrics.nGames ?? "\u2014"
+      } games from ${training.nSeries ?? metrics.nSeries ?? "\u2014"} series (data source ${
+        training.dataSource ?? "\u2014"
+      }; CSV SHA-256 ${csvShaCopy}).${
+        modelKind === "hero_only"
+          ? " The hero-only variant won grouped CV selection, so the composition terms are zeroed."
+          : ""
+      }`,
     })
   );
 
   nodes.push(h("h3", { text: "What this model can and cannot know" }));
   const limits = [
-    "Training outcomes are MPL pro games (Indonesia, Malaysia, Philippines), not your ranked games. Philippine games without winner flags are kept only when the series score makes the winner certain.",
-    "Pro records contain final five-hero lineups, not pick order or bans. The model learns hero and composition value, not draft order or blue/red side advantage, so both teams are treated symmetrically.",
+    "Training outcomes are Liquipedia MPL Seasons 16\u201318 pro games (Indonesia, Malaysia, Philippines), not your ranked games. 13 invalid CSV rows are skipped (pick-and-ban conflicts, duplicate picks or bans within a side), and one unresolved ban name (val) is omitted from ban counts.",
+    "Pro records contain final five-hero lineups and per-side bans, not chronological pick order; bans are not model inputs. The model learns hero and composition value and treats both teams symmetrically (no Blue/Red side intercept; the 52.5% Blue win rate in this sample is context only).",
     "Unknown future picks are filled by a deterministic neutral-completion heuristic, not a forecast of what either team will actually take.",
     "Pick and ban values use one adversarial reply from a bounded shortlist and then neutral completion. This is not a full draft simulator.",
-    "Mythic hero rates and pair effects are aggregate statistics. Pair effects are shrunk for rarely picked pairs, and reading a positive Moonton pair delta as favourable to the hero is an assumption that validation checks.",
-    "Reference builds are published Rone Arena build data, not produced by the draft model.",
+    "CC and hard-CC counts are derived from Moonton skill tags/descriptions with a curated keyword table; they are analysis heuristics, not frame-perfect combat simulation. Early/late timing compares historical win rate by game length, not a causal power spike.",
+    "Pool tiers (Main +2.0, Comfort +1.0, Learning +0.5 pp) and Prefer my pool change pick ordering only; the displayed calibrated estimate never changes. Pool-only filtering and lane focus apply to Pick for me only; Draft strategy always covers all lanes.",
+    "Ranked bans are blind, so the same hero can be banned by both teams; duplicate bans consume one slot per side, are marked wasted, and remove the hero once.",
+    "Reference builds are published Rone Arena build data, not produced by the draft model. Sound cues are original synthesized Web Audio tones, not Moonton audio.",
     "Every probability shown is a model estimate of draft strength, not a guarantee or an official win rate.",
   ];
   nodes.push(h("ul", { class: "how-list" }, ...limits.map((text) => h("li", { text }))));
 
+  const roneAttribution =
+    meta.attribution ??
+    "Data from Rone Arena API (https://arena.rone.dev). Game data \u00a9 Moonton.";
+  const proAttribution = proData.attribution ?? PRO_ATTRIBUTION;
   nodes.push(
-    h("p", {
-      class: "how-attribution",
-      text: `${meta.attribution ?? "Data from Rone Arena API (https://arena.rone.dev). Game data © Moonton."} Not affiliated with Moonton.`,
-    })
+    h(
+      "div",
+      { class: "how-attribution" },
+      h("p", { text: roneAttribution }),
+      h("p", { text: proAttribution }),
+      h("p", { text: PRO_MIRROR_CREDIT }),
+      h("p", { text: "Not affiliated with Moonton." }),
+      h("p", {
+        class: "muted",
+        text: "Sound cues are original synthesized Web Audio tones, not Moonton audio.",
+      })
+    )
   );
 
   $("how-body").replaceChildren(...nodes);
