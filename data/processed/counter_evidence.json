@@ -1,14 +1,14 @@
 {
   "antiHeal": {
     "holderCounts": {
-      "0": 15,
-      "1": 274,
-      "2": 310,
-      "3": 119,
-      "4": 54,
-      "5": 2
+      "0": 20,
+      "1": 359,
+      "2": 407,
+      "3": 171,
+      "4": 75,
+      "5": 6
     },
-    "teamShare": 0.9806
+    "teamShare": 0.9807
   },
   "counterTag": {
     "magic": "magicDefense",
@@ -19,121 +19,121 @@
     "from": "2026-08-14",
     "to": "2026-11-08"
   },
-  "games": 387,
-  "gamesWithWinner": 232,
+  "games": 519,
+  "gamesWithWinner": 350,
   "threats": {
     "magic": {
       "assassin": {
-        "nWith": 193,
-        "nWithout": 434,
+        "nWith": 270,
+        "nWithout": 584,
         "with": 0.0,
-        "without": 0.0046
+        "without": 0.0051
       },
       "fighter": {
-        "nWith": 226,
-        "nWithout": 570,
-        "with": 0.2035,
-        "without": 0.1509
+        "nWith": 289,
+        "nWithout": 722,
+        "with": 0.2284,
+        "without": 0.1551
       },
       "mage": {
-        "nWith": 181,
-        "nWithout": 382,
-        "with": 0.0166,
+        "nWith": 246,
+        "nWithout": 503,
+        "with": 0.0163,
         "without": 0.0
       },
       "marksman": {
-        "nWith": 182,
-        "nWithout": 414,
-        "with": 0.0055,
-        "without": 0.0048
+        "nWith": 252,
+        "nWithout": 545,
+        "with": 0.004,
+        "without": 0.0055
       },
       "support": {
-        "nWith": 116,
-        "nWithout": 265,
-        "with": 0.4138,
-        "without": 0.4679
+        "nWith": 163,
+        "nWithout": 355,
+        "with": 0.4294,
+        "without": 0.4563
       },
       "tank": {
-        "nWith": 272,
-        "nWithout": 635,
-        "with": 0.7574,
-        "without": 0.6803
+        "nWith": 380,
+        "nWithout": 881,
+        "with": 0.7526,
+        "without": 0.6776
       }
     },
     "marksman": {
       "assassin": {
-        "nWith": 485,
-        "nWithout": 142,
-        "with": 0.0021,
+        "nWith": 654,
+        "nWithout": 200,
+        "with": 0.0015,
         "without": 0.0
       },
       "fighter": {
-        "nWith": 510,
-        "nWithout": 286,
-        "with": 0.2059,
-        "without": 0.1119
+        "nWith": 637,
+        "nWithout": 374,
+        "with": 0.2041,
+        "without": 0.107
       },
       "mage": {
-        "nWith": 418,
-        "nWithout": 145,
-        "with": 0.0287,
-        "without": 0.0345
+        "nWith": 555,
+        "nWithout": 194,
+        "with": 0.0252,
+        "without": 0.0258
       },
       "marksman": {
-        "nWith": 491,
-        "nWithout": 105,
+        "nWith": 671,
+        "nWithout": 126,
         "with": 0.0,
         "without": 0.0
       },
       "support": {
-        "nWith": 289,
-        "nWithout": 92,
-        "with": 0.3114,
-        "without": 0.163
+        "nWith": 392,
+        "nWithout": 126,
+        "with": 0.2832,
+        "without": 0.1825
       },
       "tank": {
-        "nWith": 692,
-        "nWithout": 215,
-        "with": 0.5751,
-        "without": 0.3209
+        "nWith": 976,
+        "nWithout": 285,
+        "with": 0.5943,
+        "without": 0.3298
       }
     },
     "twoMarksmen": {
       "assassin": {
         "nWith": 14,
-        "nWithout": 613,
+        "nWithout": 840,
         "with": 0.0,
         "without": 0.0
       },
       "fighter": {
-        "nWith": 15,
-        "nWithout": 781,
-        "with": 0.0667,
-        "without": 0.0077
+        "nWith": 18,
+        "nWithout": 993,
+        "with": 0.0556,
+        "without": 0.0081
       },
       "mage": {
-        "nWith": 19,
-        "nWithout": 544,
+        "nWith": 20,
+        "nWithout": 729,
         "with": 0.0,
         "without": 0.0
       },
       "marksman": {
         "nWith": 15,
-        "nWithout": 581,
+        "nWithout": 782,
         "with": 0.0,
-        "without": 0.0017
+        "without": 0.0013
       },
       "support": {
         "nWith": 12,
-        "nWithout": 369,
+        "nWithout": 506,
         "with": 0.0,
-        "without": 0.0217
+        "without": 0.0178
       },
       "tank": {
-        "nWith": 20,
-        "nWithout": 887,
-        "with": 0.2,
-        "without": 0.0654
+        "nWith": 21,
+        "nWithout": 1240,
+        "with": 0.2381,
+        "without": 0.0685
       }
     }
   }

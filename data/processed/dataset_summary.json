@@ -1,13 +1,13 @@
 {
-  "builtAt": "2026-12-15T11:17:32Z",
+  "builtAt": "2026-12-15T11:23:27Z",
   "dataFetchedLatest": "2026-12-15T06:40:54Z",
   "dataFetchedOldest": "2026-12-15T05:08:23Z",
   "heroCount": 133,
   "itemData": {
     "guideBuilds": 3886,
     "items": 61,
-    "proGames": 387,
-    "proGamesWithWinner": 232,
+    "proGames": 519,
+    "proGamesWithWinner": 350,
     "unmatchedHeroRows": 0
   },
   "proData": {
