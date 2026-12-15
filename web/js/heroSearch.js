@@ -105,3 +105,17 @@ export function matchHeroes(
   );
   return Number.isFinite(limit) ? matches.slice(0, Math.max(0, limit)) : matches;
 }
+
+/**
+ * Lane picker order. Without a query: heroes usually played in the lane first, then A-Z.
+ * With a query: only matching heroes, best match first, then usual lane, then A-Z.
+ */
+export function orderPickerHeroes(heroes, query, isOffLane = () => false) {
+  const offLane = (hero) => (isOffLane(hero) ? 1 : 0);
+  const byLaneThenName = (a, b) =>
+    offLane(a) - offLane(b) || String(a.name).localeCompare(String(b.name));
+  if (!normalize(query)) return [...(heroes ?? [])].sort(byLaneThenName);
+  return matchHeroes(heroes, query)
+    .sort((a, b) => b.score - a.score || byLaneThenName(a.hero, b.hero))
+    .map((match) => match.hero);
+}

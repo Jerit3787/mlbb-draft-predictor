@@ -7,6 +7,7 @@ import {
   damerauLevenshtein,
   matchHeroes,
   MATCH_SCORES,
+  orderPickerHeroes,
 } from "../js/heroSearch.js";
 import { HERO_ALIASES } from "../js/aliases.js";
 
@@ -118,4 +119,24 @@ test("aliases fit the real bundle", () => {
       assert.ok(!other || other === name, `alias ${alias} equals hero ${other}`);
     }
   }
+});
+
+test("picker order: no query keeps usual-lane first then A-Z", () => {
+  const isOffLane = (hero) => hero.name === "Kadita";
+  const ordered = orderPickerHeroes(HEROES, "", isOffLane).map((h) => h.name);
+  assert.equal(ordered.length, HEROES.length);
+  assert.equal(ordered.at(-1), "Kadita");
+  assert.deepEqual(ordered.slice(0, 3), ["Chang'e", "Esmeralda", "Fanny"]);
+});
+
+test("picker order: query ranks by match, then usual lane, then A-Z", () => {
+  const isOffLane = (hero) => hero.name === "Kadita";
+  assert.deepEqual(
+    orderPickerHeroes(HEROES, "ka", isOffLane).map((h) => h.name),
+    ["Kagura", "Karina", "Karrie", "Kadita"]
+  );
+  assert.deepEqual(
+    orderPickerHeroes(HEROES, "yss", isOffLane).map((h) => h.name),
+    ["Yi Sun-shin"]
+  );
 });

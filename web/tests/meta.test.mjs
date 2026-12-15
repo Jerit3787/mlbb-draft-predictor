@@ -273,3 +273,15 @@ test("filterAndSortMetaHeroes sorts pro win rate with unseen heroes always last"
     assert.equal(asc.length, 8, key);
   }
 });
+
+test("meta search understands nicknames and keeps substring matches", () => {
+  const bundle = makeBundle();
+  bundle.heroes[0].name = "Yi Sun-shin";
+  bundle.heroes[1].name = "Hero 1x";
+  const byNick = filterAndSortMetaHeroes(bundle, { search: "yss" }).map((h) => h.id);
+  assert.ok(byNick.includes(bundle.heroes[0].id));
+  const bySub = filterAndSortMetaHeroes(bundle, { search: "ero 1" }).map((h) => h.id);
+  assert.ok(bySub.includes(bundle.heroes[1].id));
+  const byTypo = filterAndSortMetaHeroes(bundle, { search: "yi sun shni" }).map((h) => h.id);
+  assert.ok(byTypo.includes(bundle.heroes[0].id));
+});

@@ -53,6 +53,7 @@ import {
   filterAndSortMetaHeroes,
 } from "./meta.js";
 import { draftPrediction } from "./prediction.js";
+import { orderPickerHeroes } from "./heroSearch.js";
 import { recommendPicks, recommendBans } from "./engine.js";
 import {
   formatPercent,
@@ -2396,8 +2397,8 @@ function renderPickerGrid() {
     !canAssignFlex(app.bundle, { ...app.draft.enemyPicks, [lane]: -1 }, enemyFlex);
   const available = enemySlotBlockedByFlex
     ? []
-    : app.bundle.heroes
-        .filter((hero) => {
+    : orderPickerHeroes(
+        app.bundle.heroes.filter((hero) => {
           if (blocked.has(Number(hero.id))) return false;
           if (poolOnly && poolTier(app.pool, hero.id) === null) return false;
           if (!anyLane && isOffLane(hero)) return false;
@@ -2407,11 +2408,12 @@ function renderPickerGrid() {
           ) {
             return false;
           }
-          if (query && !hero.name.toLowerCase().includes(query)) return false;
           return true;
-        })
-        // Heroes usually played in this lane first, then off-lane heroes, each A-Z.
-        .sort((a, b) => isOffLane(a) - isOffLane(b) || a.name.localeCompare(b.name));
+        }),
+        // Fuzzy name/nickname match first, then heroes usually played in this lane, then A-Z.
+        query,
+        isOffLane
+      );
 
   $("picker-count").textContent = `${available.length} available`;
   if (available.length === 0) {
