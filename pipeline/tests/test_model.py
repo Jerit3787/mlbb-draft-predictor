@@ -961,6 +961,50 @@ class EndToEndTrainingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 train_and_validate(processed, out)
 
+    def test_compute_rank_priors_matches_mythic_prior_and_formula(self):
+        from pipeline.fantasy import hero_reliability
+        from pipeline.train_model import compute_hero_prior, compute_rank_priors
+
+        heroes = [
+            {
+                "id": 1,
+                "name": "Miya",
+                "winRate": 0.50,
+                "pickRate": 0.03,
+                "rankStats": {
+                    "epic": {"winRate": 0.54, "pickRate": 0.04, "banRate": 0.01},
+                    "legend": {"winRate": 0.52, "pickRate": 0.03, "banRate": 0.02},
+                    "mythic": {"winRate": 0.50, "pickRate": 0.03, "banRate": 0.05},
+                    "honor": {"winRate": 0.48, "pickRate": 0.02, "banRate": 0.03},
+                    "glory": {"winRate": 0.60, "pickRate": 0.01, "banRate": 0.50},
+                },
+            },
+            {
+                "id": 2,
+                "name": "Estes",
+                "winRate": 0.52,
+                "pickRate": 0.02,
+                "rankStats": {
+                    "epic": {"winRate": 0.55, "pickRate": 0.03, "banRate": 0.60},
+                    "legend": {"winRate": 0.54, "pickRate": 0.02, "banRate": 0.65},
+                    "mythic": {"winRate": 0.52, "pickRate": 0.02, "banRate": 0.70},
+                    "honor": {"winRate": 0.51, "pickRate": 0.015, "banRate": 0.50},
+                    "glory": {"winRate": 0.50, "pickRate": 0.01, "banRate": 0.36},
+                },
+            },
+        ]
+        hero_ids = [1, 2]
+        mythic_prior = [float(round(x, 8)) for x in compute_hero_prior(heroes, hero_ids)]
+        priors = compute_rank_priors(heroes, hero_ids, mythic_prior)
+        self.assertIsNotNone(priors)
+        self.assertEqual(set(priors.keys()), {"epic", "legend", "mythic", "honor", "glory"})
+        self.assertEqual(priors["mythic"], mythic_prior)
+        expected_glory_0 = round(math.log(0.60 / 0.40) * hero_reliability(0.01), 8)
+        self.assertAlmostEqual(priors["glory"][0], expected_glory_0, places=8)
+        # Heroes without rankStats return None
+        plain_heroes = [{"id": 1, "winRate": 0.5, "pickRate": 0.03}]
+        self.assertIsNone(compute_rank_priors(plain_heroes, [1], [0.0]))
+
 
 if __name__ == "__main__":
     unittest.main()

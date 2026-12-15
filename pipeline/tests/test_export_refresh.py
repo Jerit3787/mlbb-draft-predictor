@@ -256,6 +256,22 @@ class ExportBundleTests(unittest.TestCase):
         for key, value in self.fixture["model"].items():
             self.assertEqual(model[key], value)
 
+    def test_build_bundle_forwards_optional_rank_meta(self):
+        from pipeline.export_app import build_bundle
+
+        summary_path = self.processed / "dataset_summary.json"
+        summary = json.loads(summary_path.read_text(encoding="utf-8"))
+        summary["rankMeta"] = {
+            "tiers": ["epic", "legend", "mythic", "honor", "glory"],
+            "defaultTier": "mythic",
+            "latestVersion": "2.1.18",
+            "snapshotDate": "2026-12-15",
+            "momentumBasis": {"mode": "window", "currentDate": "2026-12-15", "previousDate": None, "label": "7d vs 30d"},
+        }
+        summary_path.write_text(json.dumps(summary), encoding="utf-8")
+        bundle = build_bundle(self.processed)
+        self.assertEqual(bundle["meta"]["rankMeta"]["latestVersion"], "2.1.18")
+
     def test_export_bundle_atomic_success_and_failure(self):
         from pipeline.export_app import build_bundle, export_bundle
 

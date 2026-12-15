@@ -114,6 +114,90 @@ class MetaWeeklyTests(unittest.TestCase):
             self.assertEqual(result["snapshot"]["counts"]["errors"], 24)
             self.assertEqual(result["summary"]["latest"]["counts"]["rankWindows"], 1)
 
+    def test_load_rank_meta_single_snapshot_uses_window_7d_vs_30d_and_pins_mythic(self):
+        from pipeline.meta_weekly import load_rank_meta
+
+        with tempfile.TemporaryDirectory() as tmp:
+            snap_dir = Path(tmp)
+            snap = {
+                "snapshotDate": "2026-12-15",
+                "latestVersion": "2.1.18",
+                "rankSnapshots": {
+                    "epic_7": {"rank": "epic", "days": 7, "heroes": [{"heroId": 1, "name": "Miya", "winRate": 0.54, "pickRate": 0.04, "banRate": 0.01}, {"heroId": 2, "name": "Estes", "winRate": 0.51, "pickRate": 0.02, "banRate": 0.25}]},
+                    "epic_30": {"rank": "epic", "days": 30, "heroes": [{"heroId": 1, "name": "Miya", "winRate": 0.52, "pickRate": 0.03, "banRate": 0.01}, {"heroId": 2, "name": "Estes", "winRate": 0.51, "pickRate": 0.02, "banRate": 0.20}]},
+                    "legend_7": {"rank": "legend", "days": 7, "heroes": [{"heroId": 1, "name": "Miya", "winRate": 0.52, "pickRate": 0.03, "banRate": 0.02}]},
+                    "legend_30": {"rank": "legend", "days": 30, "heroes": [{"heroId": 1, "name": "Miya", "winRate": 0.52, "pickRate": 0.03, "banRate": 0.02}]},
+                    "mythic_7": {"rank": "mythic", "days": 7, "heroes": [{"heroId": 1, "name": "Miya", "winRate": 0.499, "pickRate": 0.029, "banRate": 0.049}]},
+                    "mythic_30": {"rank": "mythic", "days": 30, "heroes": [{"heroId": 1, "name": "Miya", "winRate": 0.489, "pickRate": 0.029, "banRate": 0.039}]},
+                    "honor_7": {"rank": "honor", "days": 7, "heroes": [{"heroId": 1, "name": "Miya", "winRate": 0.48, "pickRate": 0.02, "banRate": 0.03}]},
+                    "honor_30": {"rank": "honor", "days": 30, "heroes": [{"heroId": 1, "name": "Miya", "winRate": 0.48, "pickRate": 0.02, "banRate": 0.03}]},
+                    "glory_7": {"rank": "glory", "days": 7, "heroes": [{"heroId": 1, "name": "Miya", "winRate": 0.46, "pickRate": 0.01, "banRate": 0.005}]},
+                    "glory_30": {"rank": "glory", "days": 30, "heroes": [{"heroId": 1, "name": "Miya", "winRate": 0.44, "pickRate": 0.01, "banRate": 0.055}]},
+                },
+            }
+            (snap_dir / "2026-12-15.json").write_text(json.dumps(snap), encoding="utf-8")
+            heroes = [
+                {"id": 1, "name": "Miya", "winRate": 0.50, "pickRate": 0.03, "banRate": 0.05},
+                {"id": 2, "name": "Estes", "winRate": 0.53, "pickRate": 0.02, "banRate": 0.70},
+            ]
+            out = load_rank_meta(snap_dir, heroes)
+            self.assertIsNotNone(out)
+            self.assertEqual(out["rankMeta"]["latestVersion"], "2.1.18")
+            self.assertEqual(out["rankMeta"]["momentumBasis"]["mode"], "window")
+            self.assertEqual(out["rankMeta"]["momentumBasis"]["label"], "7d vs 30d")
+            # Mythic is pinned to hero's rank_mythic values even though snapshot mythic_7 differs slightly.
+            self.assertEqual(out["rankStatsByHero"][1]["mythic"], {"winRate": 0.5, "pickRate": 0.03, "banRate": 0.05})
+            # Glory reads from snapshot; hero 2 absent in glory_7 falls back to its Mythic stats.
+            self.assertEqual(out["rankStatsByHero"][1]["glory"], {"winRate": 0.46, "pickRate": 0.01, "banRate": 0.005})
+            self.assertEqual(out["rankStatsByHero"][2]["glory"], {"winRate": 0.53, "pickRate": 0.02, "banRate": 0.7})
+            # Momentum uses 7d vs 30d within the snapshot.
+            self.assertEqual(out["momentumByHero"][1]["glory"]["wrDeltaPp"], 2.0)
+            self.assertEqual(out["momentumByHero"][1]["glory"]["banDeltaPp"], -5.0)
+            self.assertEqual(out["momentumByHero"][1]["mythic"]["wrDeltaPp"], 1.0)
+            self.assertIsNone(out["momentumByHero"][2]["glory"]["wrDeltaPp"])
+
+    def test_load_rank_meta_two_snapshots_uses_weekly_mode_and_null_for_missing_prev(self):
+        from pipeline.meta_weekly import load_rank_meta
+
+        with tempfile.TemporaryDirectory() as tmp:
+            snap_dir = Path(tmp)
+            prev_snap = {
+                "snapshotDate": "2026-12-08",
+                "latestVersion": "2.1.17",
+                "rankSnapshots": {
+                    "glory_7": {"rank": "glory", "days": 7, "heroes": [{"heroId": 1, "name": "Miya", "winRate": 0.45, "pickRate": 0.01, "banRate": 0.02}]},
+                },
+            }
+            curr_snap = {
+                "snapshotDate": "2026-12-15",
+                "latestVersion": "2.1.18",
+                "rankSnapshots": {
+                    "glory_7": {"rank": "glory", "days": 7, "heroes": [{"heroId": 1, "name": "Miya", "winRate": 0.48, "pickRate": 0.02, "banRate": 0.07}, {"heroId": 2, "name": "Estes", "winRate": 0.52, "pickRate": 0.01, "banRate": 0.36}]},
+                    "glory_30": {"rank": "glory", "days": 30, "heroes": [{"heroId": 1, "name": "Miya", "winRate": 0.40, "pickRate": 0.01, "banRate": 0.01}, {"heroId": 2, "name": "Estes", "winRate": 0.50, "pickRate": 0.01, "banRate": 0.40}]},
+                },
+            }
+            (snap_dir / "2026-12-08.json").write_text(json.dumps(prev_snap), encoding="utf-8")
+            (snap_dir / "2026-12-15.json").write_text(json.dumps(curr_snap), encoding="utf-8")
+            heroes = [
+                {"id": 1, "name": "Miya", "winRate": 0.50, "pickRate": 0.03, "banRate": 0.05},
+                {"id": 2, "name": "Estes", "winRate": 0.53, "pickRate": 0.02, "banRate": 0.70},
+            ]
+            out = load_rank_meta(snap_dir, heroes)
+            self.assertEqual(out["rankMeta"]["momentumBasis"]["mode"], "weekly")
+            self.assertEqual(out["rankMeta"]["momentumBasis"]["previousDate"], "2026-12-08")
+            self.assertEqual(out["momentumByHero"][1]["glory"]["wrDeltaPp"], 3.0)
+            self.assertEqual(out["momentumByHero"][1]["glory"]["banDeltaPp"], 5.0)
+            # Hero 2 was absent in prev_7: MUST be None, NOT falling back to 7d vs 30d!
+            self.assertIsNone(out["momentumByHero"][2]["glory"]["wrDeltaPp"])
+            self.assertIsNone(out["momentumByHero"][2]["glory"]["banDeltaPp"])
+            self.assertIsNone(out["momentumByHero"][2]["glory"]["pickDeltaPp"])
+
+    def test_load_rank_meta_empty_dir_returns_none(self):
+        from pipeline.meta_weekly import load_rank_meta
+
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIsNone(load_rank_meta(Path(tmp), []))
+
 
 if __name__ == "__main__":
     unittest.main()
