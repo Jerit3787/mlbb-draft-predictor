@@ -27,7 +27,7 @@ pipeline/                  Python data + model pipeline
   train_model.py           v3 dual-lens features, variant selection, grouped CV, calibration, metrics
   train_historical.py      combined historical + current model experiment runner
   export_app.py            bundle builder + atomic directory export
-  tests/                   117 unittest tests (including dual-language JS/Python parity check)
+  tests/                   122 unittest tests (including 5-tier dual-language JS/Python parity check)
 data/
   raw/                     git-ignored raw Rone & Liquipedia API caches
   external/                committed Liquipedia CSVs, historical/MPL/static datasets, SOURCES.md, source_files.json
@@ -52,7 +52,7 @@ web/
     sounds.js              original Web Audio synth cues + action mapping
     app.js                 DOM rendering, modals, events, keyboard shortcuts
   data/draft-data.json     exported bundle consumed by the browser
-  tests/                   179 node:test unit tests + synthetic bundle helper
+  tests/                   187 node:test unit tests + synthetic bundle helper
 scripts/
   serve.mjs                dependency-free static server
   benchmark.mjs            real-bundle optimizer latency check (300 ms median budget)
@@ -68,8 +68,8 @@ docs/                      user guide, model, features, data coverage, design sp
 ## Verification
 
 ```powershell
-npm test                                                       # 179 JS tests
-.venv\Scripts\python -m unittest discover -s pipeline\tests -v # 117 Python tests
+npm test                                                       # 187 JS tests
+.venv\Scripts\python -m unittest discover -s pipeline\tests -v # 122 Python tests
 npm run benchmark                                              # all 5 medians < 300 ms
 ```
 

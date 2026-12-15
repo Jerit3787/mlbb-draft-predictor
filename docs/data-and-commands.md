@@ -15,7 +15,7 @@ Run from the repository root in PowerShell. `npm run refresh` and `npm run train
 | `npm run refresh -- --allow-stale` | On failure, keep the previous `web/data` bundle and exit 0 with the error printed. |
 | `npm run refresh -- --force` | Ignore cached Rone responses and refetch them (Liquipedia CSVs are committed inputs, not fetched by `refresh`). |
 | `npm run train` | Re-run training and validation only on existing `data/processed/` inputs. |
-| `npm test` | Runs Node's built-in test runner over `web/tests/*.test.mjs` (**179 JS tests**). |
+| `npm test` | Runs Node's built-in test runner over `web/tests/*.test.mjs` (**187 JS tests**). |
 | `npm run benchmark` | Times optimizer calls (including empty-board Strategy) on the real bundle against the 300 ms median budget. |
 | `npm run data:build` | Validates `data/external/source_files.json`, parses historical Liquipedia + MPL ID S18 + MPL MY + static attributes + Rone OpenAPI catalog, and updates `data/processed/external_data_summary.json` and overlap reports. |
 | `npm run data:rones` | Fetches unused public Rone Arena hero/academy/esports endpoints cache-first into `data/raw/` and writes `data/processed/rone_extras_summary.json`. Supports `--scope all\|global\|heroes\|esports`, `--league id\|ph\|my\|kh`, `--max-fetches N`. |
@@ -27,7 +27,7 @@ Run from the repository root in PowerShell. `npm run refresh` and `npm run train
 Python tests:
 
 ```powershell
-.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 117 Python tests
+.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 122 Python tests
 ```
 
 ### CI & scheduled workflows
