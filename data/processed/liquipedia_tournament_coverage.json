@@ -3,11 +3,11 @@
     "byTier": {
       "A": {
         "catalogTitles": 306,
-        "gameRows": 14277,
-        "scrapedTitles": 135,
-        "titlesWithGames": 121,
-        "titlesWithoutGames": 14,
-        "unscrapedTitles": 171
+        "gameRows": 18049,
+        "scrapedTitles": 202,
+        "titlesWithGames": 155,
+        "titlesWithoutGames": 47,
+        "unscrapedTitles": 104
       },
       "B": {
         "catalogTitles": 617,
@@ -41,9 +41,9 @@
       "S": 53
     },
     "catalogTotal": 1504,
-    "scrapedTitles": 307,
-    "scrapedTitlesWithGames": 205,
-    "scrapedTitlesWithoutGames": 102,
+    "scrapedTitles": 374,
+    "scrapedTitlesWithGames": 239,
+    "scrapedTitlesWithoutGames": 135,
     "sources": [
       {
         "games": 1051,
@@ -71,6 +71,15 @@
         "series": 1730,
         "summary": "liquipedia_a_tier_older_summary.json",
         "titlesAttempted": 43
+      },
+      {
+        "games": 2987,
+        "gamesCsv": "liquipedia_a_tier_regional_games.csv",
+        "license": "CC BY-SA 3.0",
+        "name": "a-tier-regional",
+        "series": 1315,
+        "summary": "liquipedia_a_tier_regional_summary.json",
+        "titlesAttempted": 67
       },
       {
         "games": 272,
@@ -109,7 +118,7 @@
         "titlesAttempted": 39
       }
     ],
-    "unscrapedTitles": 1197
+    "unscrapedTitles": 1130
   },
   "tournaments": [
     {
@@ -179,9 +188,11 @@
       "title": "Asian Games/2026/Qualifier/West Asia"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 117,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "BetBoom Rise of Legends/Season 10"
     },
@@ -406,16 +417,20 @@
       "title": "Kaleas Challenge"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 35,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "Liga Latam/2023"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 50,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "Liga Latam/Season 2"
     },
@@ -510,23 +525,29 @@
       "title": "MCT/2026/Southeast Asia/Laos"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 15,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "ML Masters Series/Season 1"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "ML Masters Series/Season 1/Qualifiers"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 28,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "ML Masters Series/Season 2"
     },
@@ -681,8 +702,10 @@
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MLBB Ladies International Invitational/League Stage"
     },
@@ -705,65 +728,83 @@
       "title": "MLBB Super Cup Invitational/2025/Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 141,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MLBB Super League/Myanmar/Season 1"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MLBB Super League/Myanmar/Season 1/Open Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 134,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MLBB Super League/Myanmar/Season 2"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 127,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MLBB Super League/Myanmar/Season 3"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 134,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MLBB Super League/Myanmar/Season 4"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 125,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MLBB Super League/Thailand/Season 1"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 7,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MLBB Super League/Thailand/Season 1/Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 134,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MLBB Super League/Thailand/Season 2"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MLBB Super League/Thailand/Season 2/Qualifier"
     },
@@ -838,9 +879,11 @@
       "title": "MPL Singapore"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 107,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/Cambodia/2023/Autumn"
     },
@@ -877,9 +920,11 @@
       "title": "MPL/Cambodia/Season 11/Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 101,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/Cambodia/Season 6"
     },
@@ -891,16 +936,20 @@
       "title": "MPL/Cambodia/Season 6/Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 100,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/Cambodia/Season 7"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 95,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/Cambodia/Season 8"
     },
@@ -1182,9 +1231,11 @@
       "title": "MPL/LATAM/Season 4/Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 80,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/MENA/2022/Fall"
     },
@@ -1210,16 +1261,20 @@
       "title": "MPL/MENA/2022/Fall/Qualifier/Gulf Server"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 138,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/MENA/2022/Spring"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 81,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/MENA/2023/Fall"
     },
@@ -1245,9 +1300,11 @@
       "title": "MPL/MENA/2023/Fall/Qualifier/KSA Server"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 87,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/MENA/2023/Spring"
     },
@@ -1321,155 +1378,199 @@
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/MYSG/Season 1"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/MYSG/Season 1/Malaysia/1"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/MYSG/Season 1/Malaysia/2"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/MYSG/Season 1/Singapore"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/MYSG/Season 1/Wild Card"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/MYSG/Season 2"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/MYSG/Season 2/Malaysia/1"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/MYSG/Season 2/Malaysia/2"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/MYSG/Season 2/Singapore"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/MYSG/Season 2/Wild Card"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/MYSG/Season 3"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/MYSG/Season 3/Malaysia"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/MYSG/Season 3/Singapore"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/MYSG/Season 4"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/MYSG/Season 4/Malaysia"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/MYSG/Season 4/Singapore"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/MYSG/Season 5"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/MYSG/Season 5/Malaysia"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/MYSG/Season 5/Singapore"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 128,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/MYSG/Season 6"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/MYSG/Season 6/Malaysia"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/MYSG/Season 6/Singapore"
     },
@@ -1653,8 +1754,10 @@
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/Myanmar/Season 3"
     },
@@ -1667,8 +1770,10 @@
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/Myanmar/Season 4"
     },
@@ -1680,9 +1785,11 @@
       "title": "MPL/Myanmar/Season 4/Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 72,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPL/Myanmar/Season 5"
     },
@@ -2083,9 +2190,11 @@
       "title": "MPL/Singapore/Season 9"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 23,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MPLI 4 Nation Cup"
     },
@@ -2118,8 +2227,10 @@
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MSC/2019/Cambodia"
     },
@@ -2152,85 +2263,109 @@
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MSL Myanmar"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MSL Thailand"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 855,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MTC Turkiye Championship"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 68,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MTC Turkiye Championship/Season 2"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 129,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MTC Turkiye Championship/Season 3"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 130,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MTC Turkiye Championship/Season 4"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 82,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MTC Turkiye Championship/Season 5"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MTC Turkiye Championship/Season 5/Closed Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 79,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MTC Turkiye Championship/Season 6"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 136,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MTC Turkiye Championship/Season 7"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MTC Turkiye Championship/Season 7/Closed Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 161,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "MTC Turkiye Championship/Season 8"
     },
@@ -2406,15 +2541,19 @@
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "Southeast Asian Games/2019"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 31,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "Southeast Asian Games/2021"
     },
@@ -2433,9 +2572,11 @@
       "title": "Southeast Asian Games/2021/Vietnam Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 27,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "Southeast Asian Games/2023/Men"
     },
@@ -2447,9 +2588,11 @@
       "title": "Southeast Asian Games/2023/Men/Vietnam Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 15,
+      "scraped": true,
+      "sources": [
+        "a-tier-regional"
+      ],
       "tier": "A",
       "title": "Southeast Asian Games/2023/Women"
     },
@@ -11321,7 +11464,6 @@
     "Battle of H3ro",
     "Beeline UP",
     "BetBoom Rise of Legends",
-    "BetBoom Rise of Legends/Season 10",
     "BetBoom Rise of Legends/Season 11",
     "BetBoom Rise of Legends/Season 2",
     "BetBoom Rise of Legends/Season 2/Open Qualifier",
@@ -11758,9 +11900,7 @@
     "Liga Esports Nasional/2024/Liga/1",
     "Liga Esports Nasional/2024/Liga/2",
     "Liga Esports Nasional/2024/Liga/3",
-    "Liga Latam/2023",
     "Liga Latam/Season 1",
-    "Liga Latam/Season 2",
     "Liga Timor/Season 2",
     "Light of Dawn Pro-Invitational Tournament",
     "Light of Dawn Pro-Invitational Tournament/Season 2",
@@ -11840,9 +11980,6 @@
     "MESL/Pro Series/2024/Season 2/Closed Qualifier",
     "MESL/Pro Series/2024/Women",
     "MESL/University League/2024",
-    "ML Masters Series/Season 1",
-    "ML Masters Series/Season 1/Qualifiers",
-    "ML Masters Series/Season 2",
     "MLBB Academy League/Season 1",
     "MLBB Academy League/Season 2",
     "MLBB Academy League/Season 3",
@@ -11896,7 +12033,6 @@
     "MLBB LADY MVP/Season 3",
     "MLBB LADY MVP/Season 4",
     "MLBB Ladies International Invitational",
-    "MLBB Ladies International Invitational/League Stage",
     "MLBB Latam Super League/North/Season 1",
     "MLBB Latam Super League/North/Season 2",
     "MLBB Latam Super League/Season 1",
@@ -11918,15 +12054,6 @@
     "MLBB Play Everywhere/1/Open Qualifier 8",
     "MLBB Play Everywhere/1/Open Qualifier 9",
     "MLBB Rising Stars Tournament/2024",
-    "MLBB Super League/Myanmar/Season 1",
-    "MLBB Super League/Myanmar/Season 1/Open Qualifier",
-    "MLBB Super League/Myanmar/Season 2",
-    "MLBB Super League/Myanmar/Season 3",
-    "MLBB Super League/Myanmar/Season 4",
-    "MLBB Super League/Thailand/Season 1",
-    "MLBB Super League/Thailand/Season 1/Qualifier",
-    "MLBB Super League/Thailand/Season 2",
-    "MLBB Super League/Thailand/Season 2/Qualifier",
     "MLBB Tech Evolution Invitational",
     "MLBB Universite Kupasi",
     "MLBB Women's Invitational/2022",
@@ -11964,17 +12091,13 @@
     "MPL/Cambodia/2022/Autumn",
     "MPL/Cambodia/2022/Spring",
     "MPL/Cambodia/2022/Spring/Qualifier",
-    "MPL/Cambodia/2023/Autumn",
     "MPL/Cambodia/2023/Spring",
     "MPL/Cambodia/2023/Spring/Qualifier",
     "MPL/Cambodia/Season 1",
     "MPL/Cambodia/Season 1/Qualifier",
     "MPL/Cambodia/Season 10/Qualifier",
     "MPL/Cambodia/Season 11/Qualifier",
-    "MPL/Cambodia/Season 6",
     "MPL/Cambodia/Season 6/Qualifier",
-    "MPL/Cambodia/Season 7",
-    "MPL/Cambodia/Season 8",
     "MPL/Cambodia/Season 8/Qualifier",
     "MPL/Cambodia/Season 9/Qualifier",
     "MPL/Indonesia/Season 1/Qualifier 1",
@@ -11985,40 +12108,14 @@
     "MPL/LATAM/Season 1/Closed Qualifier",
     "MPL/LATAM/Season 3/Closed Qualifier",
     "MPL/LATAM/Season 4/Qualifier",
-    "MPL/MENA/2022/Fall",
     "MPL/MENA/2022/Fall/Qualifier/Egypt Server",
     "MPL/MENA/2022/Fall/Qualifier/European Server",
     "MPL/MENA/2022/Fall/Qualifier/Gulf Server",
-    "MPL/MENA/2022/Spring",
-    "MPL/MENA/2023/Fall",
     "MPL/MENA/2023/Fall/Qualifier/Egypt Server",
     "MPL/MENA/2023/Fall/Qualifier/Gulf Server",
     "MPL/MENA/2023/Fall/Qualifier/KSA Server",
-    "MPL/MENA/2023/Spring",
     "MPL/MENA/2023/Spring/Qualifier/Egypt Server",
     "MPL/MENA/2023/Spring/Qualifier/Gulf Server",
-    "MPL/MYSG/Season 1",
-    "MPL/MYSG/Season 1/Malaysia/1",
-    "MPL/MYSG/Season 1/Malaysia/2",
-    "MPL/MYSG/Season 1/Singapore",
-    "MPL/MYSG/Season 1/Wild Card",
-    "MPL/MYSG/Season 2",
-    "MPL/MYSG/Season 2/Malaysia/1",
-    "MPL/MYSG/Season 2/Malaysia/2",
-    "MPL/MYSG/Season 2/Singapore",
-    "MPL/MYSG/Season 2/Wild Card",
-    "MPL/MYSG/Season 3",
-    "MPL/MYSG/Season 3/Malaysia",
-    "MPL/MYSG/Season 3/Singapore",
-    "MPL/MYSG/Season 4",
-    "MPL/MYSG/Season 4/Malaysia",
-    "MPL/MYSG/Season 4/Singapore",
-    "MPL/MYSG/Season 5",
-    "MPL/MYSG/Season 5/Malaysia",
-    "MPL/MYSG/Season 5/Singapore",
-    "MPL/MYSG/Season 6",
-    "MPL/MYSG/Season 6/Malaysia",
-    "MPL/MYSG/Season 6/Singapore",
     "MPL/Malaysia/Season 10/Qualifier",
     "MPL/Malaysia/Season 11/Qualifier",
     "MPL/Malaysia/Season 12/Qualifier",
@@ -12033,11 +12130,8 @@
     "MPL/Myanmar/Season 1/Qualifier",
     "MPL/Myanmar/Season 2",
     "MPL/Myanmar/Season 2/Qualifier",
-    "MPL/Myanmar/Season 3",
     "MPL/Myanmar/Season 3/Qualifier",
-    "MPL/Myanmar/Season 4",
     "MPL/Myanmar/Season 4/Qualifier",
-    "MPL/Myanmar/Season 5",
     "MPL/Myanmar/Season 5/Qualifier",
     "MPL/Myanmar/Season 5/Wild Card",
     "MPL/Philippines/Season 1/Qualifier 1",
@@ -12059,14 +12153,12 @@
     "MPL/Singapore/Season 5/Qualifier",
     "MPL/Singapore/Season 6/Qualifier",
     "MPL/Singapore/Season 7/Qualifier",
-    "MPLI 4 Nation Cup",
     "MSC/2017/Indonesia",
     "MSC/2017/Malaysia",
     "MSC/2017/Philippines",
     "MSC/2017/Singapore",
     "MSC/2017/Thai",
     "MSC/2018/Vietnam",
-    "MSC/2019/Cambodia",
     "MSC/2022/Mekong",
     "MSC/2022/Myanmar",
     "MSC/2023/Mekong",
@@ -12076,27 +12168,15 @@
     "MSC/2024/Myanmar",
     "MSL Collegiate Cup/Season 1",
     "MSL Collegiate Cup/Season 2",
-    "MSL Myanmar",
-    "MSL Thailand",
-    "MTC Turkiye Championship",
     "MTC Turkiye Championship/Season 1",
     "MTC Turkiye Championship/Season 1/Closed Qualifiers",
-    "MTC Turkiye Championship/Season 2",
     "MTC Turkiye Championship/Season 2/Open Qualifiers 1",
     "MTC Turkiye Championship/Season 2/Open Qualifiers 2",
-    "MTC Turkiye Championship/Season 3",
-    "MTC Turkiye Championship/Season 4",
     "MTC Turkiye Championship/Season 4/Closed Qualifier",
     "MTC Turkiye Championship/Season 4/Open Qualifier",
     "MTC Turkiye Championship/Season 4/Open Qualifier/2",
     "MTC Turkiye Championship/Season 4/Open Qualifier/3",
     "MTC Turkiye Championship/Season 4/Open Qualifier/4",
-    "MTC Turkiye Championship/Season 5",
-    "MTC Turkiye Championship/Season 5/Closed Qualifier",
-    "MTC Turkiye Championship/Season 6",
-    "MTC Turkiye Championship/Season 7",
-    "MTC Turkiye Championship/Season 7/Closed Qualifier",
-    "MTC Turkiye Championship/Season 8",
     "Mahar Invitational Cup/2022/Season 1",
     "Mahar Invitational Cup/2023/Season 2",
     "Mahar Professional Championship/Women",
@@ -12331,13 +12411,9 @@
     "Smart Kingdom of Legends/Open",
     "Smart Kingdom of Legends/Pro",
     "Southeast Asia Cyber Arena/2018",
-    "Southeast Asian Games/2019",
-    "Southeast Asian Games/2021",
     "Southeast Asian Games/2021/Laos Qualifier",
     "Southeast Asian Games/2021/Vietnam Qualifier",
-    "Southeast Asian Games/2023/Men",
     "Southeast Asian Games/2023/Men/Vietnam Qualifier",
-    "Southeast Asian Games/2023/Women",
     "Southeast Asian Games/2023/Women/Vietnam Qualifier",
     "Squad Up Athena/2022",
     "Sting MLBB Cup",

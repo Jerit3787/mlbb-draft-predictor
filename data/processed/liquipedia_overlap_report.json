@@ -41,6 +41,16 @@
       "uniqueDraftKeys": 4228
     },
     {
+      "games": 2986,
+      "name": "a-tier-regional",
+      "overlapAnyExisting": 807,
+      "overlapCurrent": 0,
+      "overlapHistorical": 807,
+      "overlapPriorScraped": 0,
+      "uniqueAdded": 2179,
+      "uniqueDraftKeys": 2986
+    },
+    {
       "games": 272,
       "name": "bc-tier-2025-2026-remaining",
       "overlapAnyExisting": 0,
@@ -74,16 +84,16 @@
   "summary": {
     "currentProGames": 4336,
     "currentProUniqueKeys": 4334,
-    "deduplicatedCombinedGames": 24165,
+    "deduplicatedCombinedGames": 26344,
     "historicalCurrentOverlap": 0,
     "historicalGames": 13611,
     "historicalUniqueKeys": 13607,
     "key": "date + blue/red sorted 5-hero lineups + blue_win (fallback game_id)",
-    "scrapedGames": 17444,
-    "scrapedNewUniqueGames": 6224,
+    "scrapedGames": 20430,
+    "scrapedNewUniqueGames": 8403,
     "scrapedOverlapCurrent": 4322,
-    "scrapedOverlapHistorical": 6412,
-    "scrapedUniqueKeys": 16958,
+    "scrapedOverlapHistorical": 7219,
+    "scrapedUniqueKeys": 19944,
     "sources": [
       {
         "games": 3509,
@@ -124,6 +134,16 @@
         "overlapPriorScraped": 0,
         "uniqueAdded": 2311,
         "uniqueDraftKeys": 4228
+      },
+      {
+        "games": 2986,
+        "name": "a-tier-regional",
+        "overlapAnyExisting": 807,
+        "overlapCurrent": 0,
+        "overlapHistorical": 807,
+        "overlapPriorScraped": 0,
+        "uniqueAdded": 2179,
+        "uniqueDraftKeys": 2986
       },
       {
         "games": 272,

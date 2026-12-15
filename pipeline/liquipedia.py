@@ -12,8 +12,13 @@ from pipeline.names import normalize_name
 
 PICK_COLS = [f"{side}_h{i}" for side in ("blue", "red") for i in range(1, 6)]
 BAN_COLS = [f"{side}_b{i}" for side in ("blue", "red") for i in range(1, 6)]
-_DATE_RE = re.compile(r"([A-Za-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?\s*,\s*(\d{4})")
-_ORDINAL_DATE_RE = re.compile(r"(\d{1,2})(?:st|nd|rd|th)\s+([A-Za-z]+)\s+(\d{4})")
+_DATE_RE = re.compile(r"([A-Za-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?\s*,?\s*(\d{4})")
+_ORDINAL_DATE_RE = re.compile(r"(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+)\s+(\d{4})")
+
+
+def _normalized_month(month):
+    text = str(month or "").strip().capitalize()
+    return "Sep" if text == "Sept" else text
 _ISO_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})")
 _COMPACT_ISO_RE = re.compile(r"^(\d{4})-(\d{2})(\d{2})\b")
 _DURATION_RE = re.compile(r"^(\d{1,3}):(\d{2})$")
@@ -36,6 +41,7 @@ def parse_liquipedia_date(raw):
     ordinal = _ORDINAL_DATE_RE.search(text)
     if ordinal:
         day, month, year = ordinal.groups()
+        month = _normalized_month(month)
         for fmt in ("%d %B %Y", "%d %b %Y"):
             try:
                 return datetime.strptime(f"{day} {month} {year}", fmt).strftime("%Y-%m-%d")
@@ -44,6 +50,7 @@ def parse_liquipedia_date(raw):
     match = _DATE_RE.search(text)
     if match:
         month, day, year = match.groups()
+        month = _normalized_month(month)
         for fmt in ("%B %d %Y", "%b %d %Y"):
             try:
                 return datetime.strptime(f"{month} {day} {year}", fmt).strftime("%Y-%m-%d")

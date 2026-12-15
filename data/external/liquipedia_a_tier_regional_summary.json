@@ -1,0 +1,483 @@
+{
+  "games": 2987,
+  "generatedAt": "2026-12-15T17:40:10Z",
+  "license": "CC BY-SA 3.0",
+  "scope": "selected A-tier regional league/season titles (MLBB Super League, Liga Latam, ML Masters, MPL Cambodia/MYSG/Myanmar/MENA, MSL, MTC Turkiye, SEA Games, MPLI 4 Nation Cup)",
+  "series": 1315,
+  "source": "https://liquipedia.net/mobilelegends",
+  "summaries": [
+    {
+      "error": null,
+      "games": 117,
+      "tier": "A-Tier",
+      "tournament": "BetBoom Rise of Legends/Season 10"
+    },
+    {
+      "error": null,
+      "games": 35,
+      "tier": "A-Tier",
+      "tournament": "Liga Latam/2023"
+    },
+    {
+      "error": null,
+      "games": 50,
+      "tier": "A-Tier",
+      "tournament": "Liga Latam/Season 2"
+    },
+    {
+      "error": null,
+      "games": 15,
+      "tier": "A-Tier",
+      "tournament": "ML Masters Series/Season 1"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "ML Masters Series/Season 1/Qualifiers"
+    },
+    {
+      "error": null,
+      "games": 28,
+      "tier": "A-Tier",
+      "tournament": "ML Masters Series/Season 2"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MLBB Ladies International Invitational/League Stage"
+    },
+    {
+      "error": null,
+      "games": 141,
+      "tier": "A-Tier",
+      "tournament": "MLBB Super League/Myanmar/Season 1"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MLBB Super League/Myanmar/Season 1/Open Qualifier"
+    },
+    {
+      "error": null,
+      "games": 134,
+      "tier": "A-Tier",
+      "tournament": "MLBB Super League/Myanmar/Season 2"
+    },
+    {
+      "error": null,
+      "games": 127,
+      "tier": "A-Tier",
+      "tournament": "MLBB Super League/Myanmar/Season 3"
+    },
+    {
+      "error": null,
+      "games": 134,
+      "tier": "A-Tier",
+      "tournament": "MLBB Super League/Myanmar/Season 4"
+    },
+    {
+      "error": null,
+      "games": 125,
+      "tier": "A-Tier",
+      "tournament": "MLBB Super League/Thailand/Season 1"
+    },
+    {
+      "error": null,
+      "games": 7,
+      "tier": "A-Tier",
+      "tournament": "MLBB Super League/Thailand/Season 1/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 134,
+      "tier": "A-Tier",
+      "tournament": "MLBB Super League/Thailand/Season 2"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MLBB Super League/Thailand/Season 2/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 107,
+      "tier": "A-Tier",
+      "tournament": "MPL/Cambodia/2023/Autumn"
+    },
+    {
+      "error": null,
+      "games": 101,
+      "tier": "A-Tier",
+      "tournament": "MPL/Cambodia/Season 6"
+    },
+    {
+      "error": null,
+      "games": 100,
+      "tier": "A-Tier",
+      "tournament": "MPL/Cambodia/Season 7"
+    },
+    {
+      "error": null,
+      "games": 95,
+      "tier": "A-Tier",
+      "tournament": "MPL/Cambodia/Season 8"
+    },
+    {
+      "error": null,
+      "games": 80,
+      "tier": "A-Tier",
+      "tournament": "MPL/MENA/2022/Fall"
+    },
+    {
+      "error": null,
+      "games": 138,
+      "tier": "A-Tier",
+      "tournament": "MPL/MENA/2022/Spring"
+    },
+    {
+      "error": null,
+      "games": 81,
+      "tier": "A-Tier",
+      "tournament": "MPL/MENA/2023/Fall"
+    },
+    {
+      "error": null,
+      "games": 87,
+      "tier": "A-Tier",
+      "tournament": "MPL/MENA/2023/Spring"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MYSG/Season 1"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MYSG/Season 1/Malaysia/1"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MYSG/Season 1/Malaysia/2"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MYSG/Season 1/Singapore"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MYSG/Season 1/Wild Card"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MYSG/Season 2"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MYSG/Season 2/Malaysia/1"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MYSG/Season 2/Malaysia/2"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MYSG/Season 2/Singapore"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MYSG/Season 2/Wild Card"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MYSG/Season 3"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MYSG/Season 3/Malaysia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MYSG/Season 3/Singapore"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MYSG/Season 4"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MYSG/Season 4/Malaysia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MYSG/Season 4/Singapore"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MYSG/Season 5"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MYSG/Season 5/Malaysia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MYSG/Season 5/Singapore"
+    },
+    {
+      "error": null,
+      "games": 128,
+      "tier": "A-Tier",
+      "tournament": "MPL/MYSG/Season 6"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MYSG/Season 6/Malaysia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/MYSG/Season 6/Singapore"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Myanmar/Season 3"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Myanmar/Season 4"
+    },
+    {
+      "error": null,
+      "games": 72,
+      "tier": "A-Tier",
+      "tournament": "MPL/Myanmar/Season 5"
+    },
+    {
+      "error": null,
+      "games": 23,
+      "tier": "A-Tier",
+      "tournament": "MPLI 4 Nation Cup"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MSC/2019/Cambodia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MSL Myanmar"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MSL Thailand"
+    },
+    {
+      "error": null,
+      "games": 855,
+      "tier": "A-Tier",
+      "tournament": "MTC Turkiye Championship"
+    },
+    {
+      "error": null,
+      "games": 68,
+      "tier": "A-Tier",
+      "tournament": "MTC Turkiye Championship/Season 2"
+    },
+    {
+      "error": null,
+      "games": 129,
+      "tier": "A-Tier",
+      "tournament": "MTC Turkiye Championship/Season 3"
+    },
+    {
+      "error": null,
+      "games": 130,
+      "tier": "A-Tier",
+      "tournament": "MTC Turkiye Championship/Season 4"
+    },
+    {
+      "error": null,
+      "games": 82,
+      "tier": "A-Tier",
+      "tournament": "MTC Turkiye Championship/Season 5"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MTC Turkiye Championship/Season 5/Closed Qualifier"
+    },
+    {
+      "error": null,
+      "games": 79,
+      "tier": "A-Tier",
+      "tournament": "MTC Turkiye Championship/Season 6"
+    },
+    {
+      "error": null,
+      "games": 136,
+      "tier": "A-Tier",
+      "tournament": "MTC Turkiye Championship/Season 7"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MTC Turkiye Championship/Season 7/Closed Qualifier"
+    },
+    {
+      "error": null,
+      "games": 161,
+      "tier": "A-Tier",
+      "tournament": "MTC Turkiye Championship/Season 8"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "Southeast Asian Games/2019"
+    },
+    {
+      "error": null,
+      "games": 31,
+      "tier": "A-Tier",
+      "tournament": "Southeast Asian Games/2021"
+    },
+    {
+      "error": null,
+      "games": 27,
+      "tier": "A-Tier",
+      "tournament": "Southeast Asian Games/2023/Men"
+    },
+    {
+      "error": null,
+      "games": 15,
+      "tier": "A-Tier",
+      "tournament": "Southeast Asian Games/2023/Women"
+    }
+  ],
+  "tier": "A-Tier",
+  "titles": [
+    "BetBoom Rise of Legends/Season 10",
+    "Liga Latam/2023",
+    "Liga Latam/Season 2",
+    "ML Masters Series/Season 1",
+    "ML Masters Series/Season 1/Qualifiers",
+    "ML Masters Series/Season 2",
+    "MLBB Ladies International Invitational/League Stage",
+    "MLBB Super League/Myanmar/Season 1",
+    "MLBB Super League/Myanmar/Season 1/Open Qualifier",
+    "MLBB Super League/Myanmar/Season 2",
+    "MLBB Super League/Myanmar/Season 3",
+    "MLBB Super League/Myanmar/Season 4",
+    "MLBB Super League/Thailand/Season 1",
+    "MLBB Super League/Thailand/Season 1/Qualifier",
+    "MLBB Super League/Thailand/Season 2",
+    "MLBB Super League/Thailand/Season 2/Qualifier",
+    "MPL/Cambodia/2023/Autumn",
+    "MPL/Cambodia/Season 6",
+    "MPL/Cambodia/Season 7",
+    "MPL/Cambodia/Season 8",
+    "MPL/MENA/2022/Fall",
+    "MPL/MENA/2022/Spring",
+    "MPL/MENA/2023/Fall",
+    "MPL/MENA/2023/Spring",
+    "MPL/MYSG/Season 1",
+    "MPL/MYSG/Season 1/Malaysia/1",
+    "MPL/MYSG/Season 1/Malaysia/2",
+    "MPL/MYSG/Season 1/Singapore",
+    "MPL/MYSG/Season 1/Wild Card",
+    "MPL/MYSG/Season 2",
+    "MPL/MYSG/Season 2/Malaysia/1",
+    "MPL/MYSG/Season 2/Malaysia/2",
+    "MPL/MYSG/Season 2/Singapore",
+    "MPL/MYSG/Season 2/Wild Card",
+    "MPL/MYSG/Season 3",
+    "MPL/MYSG/Season 3/Malaysia",
+    "MPL/MYSG/Season 3/Singapore",
+    "MPL/MYSG/Season 4",
+    "MPL/MYSG/Season 4/Malaysia",
+    "MPL/MYSG/Season 4/Singapore",
+    "MPL/MYSG/Season 5",
+    "MPL/MYSG/Season 5/Malaysia",
+    "MPL/MYSG/Season 5/Singapore",
+    "MPL/MYSG/Season 6",
+    "MPL/MYSG/Season 6/Malaysia",
+    "MPL/MYSG/Season 6/Singapore",
+    "MPL/Myanmar/Season 3",
+    "MPL/Myanmar/Season 4",
+    "MPL/Myanmar/Season 5",
+    "MPLI 4 Nation Cup",
+    "MSC/2019/Cambodia",
+    "MSL Myanmar",
+    "MSL Thailand",
+    "MTC Turkiye Championship",
+    "MTC Turkiye Championship/Season 2",
+    "MTC Turkiye Championship/Season 3",
+    "MTC Turkiye Championship/Season 4",
+    "MTC Turkiye Championship/Season 5",
+    "MTC Turkiye Championship/Season 5/Closed Qualifier",
+    "MTC Turkiye Championship/Season 6",
+    "MTC Turkiye Championship/Season 7",
+    "MTC Turkiye Championship/Season 7/Closed Qualifier",
+    "MTC Turkiye Championship/Season 8",
+    "Southeast Asian Games/2019",
+    "Southeast Asian Games/2021",
+    "Southeast Asian Games/2023/Men",
+    "Southeast Asian Games/2023/Women"
+  ],
+  "tournaments": 27
+}

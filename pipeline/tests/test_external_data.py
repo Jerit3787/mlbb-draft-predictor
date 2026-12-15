@@ -148,8 +148,8 @@ class ExternalCatalogTests(unittest.TestCase):
             overlap = summary["coverage"]["combinedProOverlap"]
             self.assertEqual(summary["coverage"]["combinedProGames"], overlap["deduplicatedCombinedGames"])
             self.assertGreaterEqual(overlap["scrapedOverlapCurrent"], 4322)
-            self.assertGreaterEqual(overlap["scrapedOverlapHistorical"], 6412)
-            self.assertGreaterEqual(summary["coverage"]["combinedProGames"], 24165)
+            self.assertGreaterEqual(overlap["scrapedOverlapHistorical"], 7219)
+            self.assertGreaterEqual(summary["coverage"]["combinedProGames"], 26344)
             for name in (
                 "historical_games.json",
                 "historical_hero_stats.json",
