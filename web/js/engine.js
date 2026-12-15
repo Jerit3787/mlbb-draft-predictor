@@ -131,29 +131,27 @@ function nominationBeats(a, b, laneIndex) {
   return laneIndex.get(a.lane) < laneIndex.get(b.lane);
 }
 
-function sortedHeroIdList(slots, lanes) {
-  return lanes
-    .map((lane) => slots[lane])
-    .filter((id) => id !== null)
-    .sort((a, b) => a - b);
-}
-
-function compareIdLists(a, b) {
-  const len = Math.min(a.length, b.length);
-  for (let i = 0; i < len; i += 1) {
-    if (a[i] !== b[i]) return a[i] - b[i];
+function countPicks(slots, lanes) {
+  let count = 0;
+  for (const lane of lanes) {
+    if (slots[lane] !== null) count += 1;
   }
-  return a.length - b.length;
+  return count;
 }
 
 /**
- * Deterministically fill all empty pick slots for both sides.
+ * Deterministically fill all empty pick slots with an alternating greedy draft.
+ *
  * Inputs are lane -> heroId maps (or null); bannedIds is any iterable of hero IDs.
- * Sides are only distinguished by their contents, making the rule symmetric.
+ * At every step the side with fewer picks moves next (the first side moves when the
+ * counts are level). That side takes its highest static-score available hero for one
+ * of its open lanes; per-side ties go to the lower hero ID, then lane order.
+ * Always starting the first side on ties would give it a small first-mover edge, so
+ * valueForUs averages this completion with the same rule started from the other side.
  */
 export function neutralComplete(bundle, ourPicks, enemyPicks, bannedIds = []) {
   const ctx = compileBundle(bundle);
-  const { lanes, laneIndex } = ctx;
+  const { lanes } = ctx;
 
   const ours = normalizePicks(ourPicks, lanes);
   const theirs = normalizePicks(enemyPicks, lanes);
@@ -167,73 +165,52 @@ export function neutralComplete(bundle, ourPicks, enemyPicks, bannedIds = []) {
     if (id !== null) used.add(id);
   }
 
-  while (hasOpenSlot(ours, lanes) || hasOpenSlot(theirs, lanes)) {
-    const nomA = bestNomination(ctx, ours, used);
-    const nomB = bestNomination(ctx, theirs, used);
-    if (nomA === null && nomB === null) break;
-    if (nomA === null && hasOpenSlot(ours, lanes)) throw new Error("Cannot complete draft");
-    if (nomB === null && hasOpenSlot(theirs, lanes)) throw new Error("Cannot complete draft");
+  while (true) {
+    const oursOpen = hasOpenSlot(ours, lanes);
+    const theirsOpen = hasOpenSlot(theirs, lanes);
+    if (!oursOpen && !theirsOpen) break;
 
-    let chosenSide;
-    let chosenNom;
-    if (nomA !== null && nomB !== null && nomA.heroId === nomB.heroId) {
-      const cmp = compareIdLists(sortedHeroIdList(ours, lanes), sortedHeroIdList(theirs, lanes));
-      if (cmp <= 0) {
-        chosenSide = "ours";
-        chosenNom = nomA;
-      } else {
-        chosenSide = "theirs";
-        chosenNom = nomB;
-      }
-    } else if (nomB === null || (nomA !== null && nominationBeats(nomA, nomB, laneIndex))) {
-      chosenSide = "ours";
-      chosenNom = nomA;
+    let side;
+    if (oursOpen && theirsOpen) {
+      side = countPicks(ours, lanes) <= countPicks(theirs, lanes) ? "ours" : "theirs";
     } else {
-      chosenSide = "theirs";
-      chosenNom = nomB;
+      side = oursOpen ? "ours" : "theirs";
     }
-
-    if (chosenNom === null) throw new Error("Cannot complete draft");
-    if (chosenSide === "ours") ours[chosenNom.lane] = chosenNom.heroId;
-    else theirs[chosenNom.lane] = chosenNom.heroId;
-    used.add(chosenNom.heroId);
+    const slots = side === "ours" ? ours : theirs;
+    const nomination = bestNomination(ctx, slots, used);
+    if (nomination === null) throw new Error("Cannot complete draft");
+    slots[nomination.lane] = nomination.heroId;
+    used.add(nomination.heroId);
   }
 
   return { ours, theirs };
 }
 
+function completedProbability(bundle, ctx, completed) {
+  const teamA = ctx.lanes.map((lane) => completed.ours[lane]);
+  const teamB = ctx.lanes.map((lane) => completed.theirs[lane]);
+  return evaluateBoard(bundle, teamA, teamB, { detailed: false }).probability;
+}
+
 /**
  * Our model win probability after neutrally completing the current partial draft.
  *
- * The deterministic completion fills contested slots in favour of whichever side is
- * passed first. To keep the *value* of a state exactly side-neutral (e.g. an empty
- * board is worth 50%), we complete once with us first and once with the enemy first,
- * then average our probability across the two mirrored completions. For any
- * non-symmetric state the two completions mirror each other and the average equals
- * the single-completion value.
+ * The alternating completion lets the first side move whenever pick counts are level,
+ * which is a small first-mover edge in the heuristic fill. To keep the *value* of a
+ * draft side-neutral, we complete once with us as the first side and once with the
+ * enemy as the first side, then average our probability across the two completions:
+ *   0.5 * (p(us wins | us-first) + 1 - p(enemy wins | enemy-first)).
+ * This makes value(A, B) = 1 - value(B, A) for every state and an empty board 50%.
  */
 export function valueForUs(bundle, ourPicks, enemyPicks, bannedIds = []) {
   const ctx = compileBundle(bundle);
-  const { lanes } = ctx;
+  const first = neutralComplete(bundle, ourPicks, enemyPicks, bannedIds);
+  const pFirst = completedProbability(bundle, ctx, first);
 
-  // With no picks for either side the state is identical to its mirror, so the
-  // side-neutral value is exactly 50%.
-  let ourHasPick = false;
-  let enemyHasPick = false;
-  for (const lane of lanes) {
-    if (toHeroId(ourPicks?.[lane]) !== null) ourHasPick = true;
-    if (toHeroId(enemyPicks?.[lane]) !== null) enemyHasPick = true;
-  }
-  if (!ourHasPick && !enemyHasPick) return 0.5;
+  const mirrored = neutralComplete(bundle, enemyPicks, ourPicks, bannedIds);
+  const pMirroredFirstSide = completedProbability(bundle, ctx, mirrored);
 
-  // Once either side owns a pick, the sides' hero-id lists differ, so every later
-  // conflict is resolved by content. Completing with the sides swapped therefore
-  // yields the mirrored board, whose value is exactly 1 - the first completion's
-  // value; the mirrored average equals this single completion.
-  const completed = neutralComplete(bundle, ourPicks, enemyPicks, bannedIds);
-  const teamA = lanes.map((lane) => completed.ours[lane]);
-  const teamB = lanes.map((lane) => completed.theirs[lane]);
-  return evaluateBoard(bundle, teamA, teamB, { detailed: false }).probability;
+  return 0.5 * (pFirst + (1 - pMirroredFirstSide));
 }
 
 function banListOf(state) {
@@ -257,10 +234,19 @@ function heroName(ctx, heroId) {
 
 function leafTerms(bundle, ourPicks, enemyPicks, bans) {
   const ctx = compileBundle(bundle);
-  const completed = neutralComplete(bundle, ourPicks, enemyPicks, bans);
-  const teamA = ctx.lanes.map((lane) => completed.ours[lane]);
-  const teamB = ctx.lanes.map((lane) => completed.theirs[lane]);
-  return evaluateBoard(bundle, teamA, teamB, { detailed: true }).terms;
+  const termsFor = (completed) => {
+    const teamA = ctx.lanes.map((lane) => completed.ours[lane]);
+    const teamB = ctx.lanes.map((lane) => completed.theirs[lane]);
+    return evaluateBoard(bundle, teamA, teamB, { detailed: true }).terms;
+  };
+  // Average component terms across both starting orders, from our perspective.
+  const first = termsFor(neutralComplete(bundle, ourPicks, enemyPicks, bans));
+  const mirrored = termsFor(neutralComplete(bundle, enemyPicks, ourPicks, bans));
+  const averaged = {};
+  for (const key of Object.keys(first)) {
+    averaged[key] = 0.5 * (first[key] - mirrored[key]);
+  }
+  return averaged;
 }
 
 /**

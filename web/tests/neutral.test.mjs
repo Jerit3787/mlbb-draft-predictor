@@ -132,25 +132,28 @@ test("banned and pre-picked heroes never appear in completion", async () => {
   assert.equal(ids.filter((id) => id === enemyPicks.roam).length, 1);
 });
 
-test("conflict rule gives a contested hero to the lexicographically smaller hero-id list", async () => {
+test("neutral picks alternate and the first side moves when pick counts are tied", async () => {
   const { neutralComplete } = await import("../js/engine.js");
   const controlled = controlledBundle();
 
-  // Equal sets: first side (ours) gets the contested hero.
+  // Empty board: ours moves first, then theirs, alternating down the static scores.
   const first = neutralComplete(controlled, emptyPicks(), emptyPicks(), []);
-  assert.equal(first.ours.roam, 1);
-  assert.equal(first.theirs.roam, 2);
+  assert.deepEqual(first.ours, { roam: 1, jungle: 3, mid: 5, gold: 7, exp: 9 });
+  assert.deepEqual(first.theirs, { roam: 2, jungle: 4, mid: 6, gold: 8, exp: 10 });
 
-  // Ours has [2], theirs has [1]: theirs is lexicographically smaller and wins contested hero 3.
+  // Tied at one pick each: the first side moves next, so ours gets the best remaining hero.
   const ours = emptyPicks();
   const theirs = emptyPicks();
   ours.roam = 2;
   theirs.roam = 1;
   const comp = neutralComplete(controlled, ours, theirs, []);
-  assert.equal(comp.ours.roam, 2);
-  assert.equal(comp.theirs.roam, 1);
-  assert.equal(comp.theirs.jungle, 3);
-  assert.notEqual(comp.ours.jungle, 3);
+  assert.deepEqual(comp.ours, { roam: 2, jungle: 3, mid: 5, gold: 7, exp: 9 });
+  assert.deepEqual(comp.theirs, { roam: 1, jungle: 4, mid: 6, gold: 8, exp: 10 });
+
+  // The side with fewer picks moves until the pick counts are level.
+  const behind = neutralComplete(controlled, ours, emptyPicks(), []);
+  assert.deepEqual(behind.ours, { roam: 2, jungle: 3, mid: 5, gold: 7, exp: 9 });
+  assert.deepEqual(behind.theirs, { roam: 1, jungle: 4, mid: 6, gold: 8, exp: 10 });
 });
 
 test("equal scores prefer lower hero id then lane order", async () => {
@@ -178,30 +181,17 @@ test("equal scores prefer lower hero id then lane order", async () => {
   assert.equal(comp.ours.jungle, 3);
 });
 
-test("completion mirrors when sides are swapped and values are complementary", async () => {
-  const { neutralComplete, valueForUs } = await import("../js/engine.js");
+test("valueForUs is symmetric under swapping sides and empty boards are 50%", async () => {
+  const { valueForUs } = await import("../js/engine.js");
   const bundle = makeBundle({ heroCount: 20 });
   const empty = emptyPicks();
   close(valueForUs(bundle, empty, empty, []), 0.5, 1e-12);
-
-  const makeCase = (ourLaneIds, theirLaneIds) => {
-    const ours = emptyPicks();
-    const theirs = emptyPicks();
-    const used = new Set();
-    for (const [lane, heroId] of Object.entries(ourLaneIds)) {
-      ours[lane] = heroId;
-      used.add(heroId);
-    }
-    for (const [lane, heroId] of Object.entries(theirLaneIds)) {
-      theirs[lane] = heroId;
-      used.add(heroId);
-    }
-    return { ours, theirs, used };
-  };
+  close(valueForUs(bundle, empty, empty, [12, 13]), 0.5, 1e-12);
 
   const heroFor = (lane, used) => findHeroForLane(bundle, lane, used);
+  const cases = [];
 
-  // Case 1: two picks vs one pick.
+  // Case 1: two picks vs one pick with a ban.
   {
     const ours = emptyPicks();
     const theirs = emptyPicks();
@@ -212,47 +202,36 @@ test("completion mirrors when sides are swapped and values are complementary", a
     theirs.gold = heroFor("gold", used);
     used.add(theirs.gold);
     const bans = [heroFor("mid", used)];
-    const c1 = neutralComplete(bundle, ours, theirs, bans);
-    const c2 = neutralComplete(bundle, theirs, ours, bans);
-    for (const lane of LANES) {
-      assert.equal(c2.ours[lane], c1.theirs[lane]);
-      assert.equal(c2.theirs[lane], c1.ours[lane]);
-    }
-    const v1 = valueForUs(bundle, ours, theirs, bans);
-    const v2 = valueForUs(bundle, theirs, ours, bans);
-    close(v1 + v2, 1, 1e-12);
+    cases.push({ ours, theirs, bans });
   }
 
-  // Case 2: one side has two picks, other has none.
+  // Case 2: ours has two picks, theirs has none.
   {
     const ours = emptyPicks();
     const theirs = emptyPicks();
     ours.roam = heroFor("roam", new Set());
     ours.mid = heroFor("mid", new Set([ours.roam]));
     const bans = [heroFor("exp", new Set([ours.roam, ours.mid]))];
-    const c1 = neutralComplete(bundle, ours, theirs, bans);
-    const c2 = neutralComplete(bundle, theirs, ours, bans);
-    for (const lane of LANES) {
-      assert.equal(c2.ours[lane], c1.theirs[lane]);
-      assert.equal(c2.theirs[lane], c1.ours[lane]);
-    }
-    close(valueForUs(bundle, ours, theirs, bans) + valueForUs(bundle, theirs, ours, bans), 1, 1e-12);
+    cases.push({ ours, theirs, bans });
   }
 
-  // Case 3: controlled conflict board, partial against partial.
+  // Case 3: one pick each on the controlled board.
   {
     const controlled = controlledBundle();
     const ours = emptyPicks();
     const theirs = emptyPicks();
     ours.roam = 2;
     theirs.roam = 1;
-    const c1 = neutralComplete(controlled, ours, theirs, []);
-    const c2 = neutralComplete(controlled, theirs, ours, []);
-    for (const lane of LANES) {
-      assert.equal(c2.ours[lane], c1.theirs[lane]);
-      assert.equal(c2.theirs[lane], c1.ours[lane]);
-    }
-    close(valueForUs(controlled, ours, theirs, []) + valueForUs(controlled, theirs, ours, []), 1, 1e-12);
+    const v1 = valueForUs(controlled, ours, theirs, []);
+    const v2 = valueForUs(controlled, theirs, ours, []);
+    close(v1 + v2, 1, 1e-12);
+  }
+
+  for (const { ours, theirs, bans } of cases) {
+    const v1 = valueForUs(bundle, ours, theirs, bans);
+    const v2 = valueForUs(bundle, theirs, ours, bans);
+    assert.ok(v1 >= 0 && v1 <= 1);
+    close(v1 + v2, 1, 1e-12);
   }
 });
 
