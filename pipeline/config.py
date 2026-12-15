@@ -78,6 +78,8 @@ HERO_NAME_ALIASES = {
     "paqu": "paquito",
     "popol": "popolandkupa",
     "terizia": "terizla",
+    "bal": "balmond",
+    "matilda": "mathilda",
     "paqui": "paquito",
     "phove": "phoveus",
     "rafa": "rafaela",

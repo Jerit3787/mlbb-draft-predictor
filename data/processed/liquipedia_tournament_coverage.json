@@ -3,27 +3,27 @@
     "byTier": {
       "A": {
         "catalogTitles": 306,
-        "gameRows": 3187,
-        "scrapedTitles": 50,
-        "titlesWithGames": 41,
-        "titlesWithoutGames": 9,
-        "unscrapedTitles": 256
+        "gameRows": 8499,
+        "scrapedTitles": 93,
+        "titlesWithGames": 80,
+        "titlesWithoutGames": 13,
+        "unscrapedTitles": 213
       },
       "B": {
         "catalogTitles": 617,
-        "gameRows": 1025,
-        "scrapedTitles": 41,
-        "titlesWithGames": 22,
-        "titlesWithoutGames": 19,
-        "unscrapedTitles": 576
+        "gameRows": 1242,
+        "scrapedTitles": 71,
+        "titlesWithGames": 37,
+        "titlesWithoutGames": 34,
+        "unscrapedTitles": 546
       },
       "C": {
         "catalogTitles": 528,
-        "gameRows": 444,
-        "scrapedTitles": 35,
-        "titlesWithGames": 12,
-        "titlesWithoutGames": 23,
-        "unscrapedTitles": 493
+        "gameRows": 499,
+        "scrapedTitles": 48,
+        "titlesWithGames": 15,
+        "titlesWithoutGames": 33,
+        "unscrapedTitles": 480
       },
       "S": {
         "catalogTitles": 53,
@@ -41,9 +41,9 @@
       "S": 53
     },
     "catalogTotal": 1504,
-    "scrapedTitles": 179,
-    "scrapedTitlesWithGames": 107,
-    "scrapedTitlesWithoutGames": 72,
+    "scrapedTitles": 265,
+    "scrapedTitlesWithGames": 164,
+    "scrapedTitlesWithoutGames": 101,
     "sources": [
       {
         "games": 1051,
@@ -53,6 +53,24 @@
         "series": 373,
         "summary": "liquipedia_a_tier_2025_2026_summary.json",
         "titlesAttempted": 35
+      },
+      {
+        "games": 4228,
+        "gamesCsv": "liquipedia_a_tier_older_games.csv",
+        "license": "CC BY-SA 3.0",
+        "name": "a-tier-older",
+        "series": 1730,
+        "summary": "liquipedia_a_tier_older_summary.json",
+        "titlesAttempted": 43
+      },
+      {
+        "games": 272,
+        "gamesCsv": "liquipedia_bc_tier_2025_2026_remaining_games.csv",
+        "license": "CC BY-SA 3.0",
+        "name": "bc-tier-2025-2026-remaining",
+        "series": 115,
+        "summary": "liquipedia_bc_tier_2025_2026_remaining_summary.json",
+        "titlesAttempted": 43
       },
       {
         "games": 1469,
@@ -82,7 +100,7 @@
         "titlesAttempted": 39
       }
     ],
-    "unscrapedTitles": 1325
+    "unscrapedTitles": 1239
   },
   "tournaments": [
     {
@@ -219,9 +237,11 @@
       "title": "ESL/Snapdragon Pro Series/Season 6/APAC/Open Finals"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 64,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "Games of the Future/2024"
     },
@@ -520,9 +540,11 @@
       "title": "MLBB China Masters/2025/Season 1/Closed Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 101,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MLBB China Masters/Season 2"
     },
@@ -534,9 +556,11 @@
       "title": "MLBB China Masters/Season 2/Closed Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 71,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MLBB China Masters/Season 3"
     },
@@ -548,79 +572,101 @@
       "title": "MLBB China Masters/Season 3/Closed Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 1166,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MLBB Continental Championships"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 133,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MLBB Continental Championships/Season 2"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 142,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MLBB Continental Championships/Season 3"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 141,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MLBB Continental Championships/Season 4"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 173,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MLBB Continental Championships/Season 5"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MLBB Continental Championships/Season 5/Closed Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 171,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MLBB Continental Championships/Season 6"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 160,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MLBB Continental Championships/Season 7"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MLBB Continental Championships/Season 7/Closed Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 164,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MLBB Continental Championships/Season 8"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MLBB Continental Championships/Season 8/Closed Qualifier"
     },
@@ -901,23 +947,29 @@
       "title": "MPL/Indonesia/Season 1/Qualifier 3"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 170,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MPL/Indonesia/Season 10"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 173,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MPL/Indonesia/Season 11"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 207,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MPL/Indonesia/Season 12"
     },
@@ -1019,30 +1071,38 @@
       "title": "MPL/Indonesia/Season 6"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 157,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MPL/Indonesia/Season 7"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 165,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MPL/Indonesia/Season 8"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 166,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MPL/Indonesia/Season 9"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 114,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MPL/LATAM/Season 1"
     },
@@ -1054,16 +1114,20 @@
       "title": "MPL/LATAM/Season 1/Closed Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 112,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MPL/LATAM/Season 2"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 93,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MPL/LATAM/Season 3"
     },
@@ -1075,9 +1139,11 @@
       "title": "MPL/LATAM/Season 3/Closed Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 89,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MPL/LATAM/Season 4"
     },
@@ -1173,44 +1239,56 @@
       "title": "MPL/MENA/2023/Spring/Qualifier/Gulf Server"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 93,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MPL/MENA/Season 10"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 132,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MPL/MENA/Season 5"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 90,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MPL/MENA/Season 6"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 87,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MPL/MENA/Season 7"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 88,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MPL/MENA/Season 8"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 95,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MPL/MENA/Season 9"
     },
@@ -1919,23 +1997,29 @@
       "title": "MPLI 4 Nation Cup"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 35,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MSC/2017"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 29,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MSC/2018"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 61,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MSC/2019"
     },
@@ -1948,22 +2032,28 @@
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MSC/2020"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 61,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MSC/2021"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 136,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "MSC/2022"
     },
@@ -2068,51 +2158,65 @@
       "title": "Malaysian Esports Selection/2022"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 103,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "NACT/2023/Fall"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 69,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "NACT/2024/Fall"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 108,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "NACT/2024/Spring"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 47,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "ONE Esports MPL Invitational/2020"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 45,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "ONE Esports MPL Invitational/2021"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 52,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "ONE Esports MPL Invitational/2022"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 49,
+      "scraped": true,
+      "sources": [
+        "a-tier-older"
+      ],
       "tier": "A",
       "title": "ONE Esports MPL Invitational/2023"
     },
@@ -2677,8 +2781,10 @@
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "China Professional Invitational/2025/Stage 1/Qualifier"
     },
@@ -3333,16 +3439,20 @@
       "title": "ESN/National Championship/2025"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 34,
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "ESN/National Championship/2026/Season 1/Men"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 32,
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "ESN/National Championship/2026/Season 1/Women"
     },
@@ -3600,8 +3710,10 @@
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "Global Esports Games/2026/Open"
     },
@@ -3708,9 +3820,11 @@
       "title": "IESF/World Esports Championship/2026"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 4,
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "IESF/World Esports Championship/2026/Women"
     },
@@ -3991,113 +4105,145 @@
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "IESF/World Esports Championships/2025/Africa"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "IESF/World Esports Championships/2025/Americas"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 2,
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "IESF/World Esports Championships/2025/Asia/Central Asia"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 3,
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "IESF/World Esports Championships/2025/Asia/East Asia"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 2,
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "IESF/World Esports Championships/2025/Asia/South Asia"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 25,
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "IESF/World Esports Championships/2025/Asia/Southeast Asia"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 2,
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "IESF/World Esports Championships/2025/Asia/West Asia"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 16,
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "IESF/World Esports Championships/2025/Europe"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 58,
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "IESF/World Esports Championships/2025/Women"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "IESF/World Esports Championships/2025/Women/Americas"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 3,
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "IESF/World Esports Championships/2025/Women/Asia/Central Asia"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 3,
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "IESF/World Esports Championships/2025/Women/Asia/East Asia"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "IESF/World Esports Championships/2025/Women/Asia/South Asia"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 5,
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "IESF/World Esports Championships/2025/Women/Asia/Southeast Asia"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "IESF/World Esports Championships/2025/Women/Asia/West Asia"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "IESF/World Esports Championships/2025/Women/Europe"
     },
@@ -4355,23 +4501,29 @@
       "title": "Liga Esports Nasional/2024/Liga/3"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 25,
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "Liga Esports Nasional/2025/Liga/1"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "Liga Esports Nasional/2025/Liga/2"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "Liga Esports Nasional/2025/Liga/3"
     },
@@ -4827,8 +4979,10 @@
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "MESL/National Esports Championship/2026/Open Qualifier"
     },
@@ -5080,9 +5234,11 @@
       "title": "MLBB Latam Super League/South/Season 3"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 3,
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "MLBB Women's International/2026/Mekong/Thailand Qualifier"
     },
@@ -5670,8 +5826,10 @@
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "OPPO Smooth Legend Cup/2025/Grassroots"
     },
@@ -6337,8 +6495,10 @@
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "Sting Hyper Arena/2025/Open Qualifier"
     },
@@ -6567,8 +6727,10 @@
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "Vietnam MLBB Championship/2026/Fall/Open Qualifier"
     },
@@ -6583,8 +6745,10 @@
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "B",
       "title": "Vietnam MLBB Championship/2026/Spring/Open Qualifier"
     },
@@ -8597,16 +8761,20 @@
       "title": "MESL/Pro Series/2024/Women"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 8,
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "C",
       "title": "MESL/Regional Championship/2026/Mandalay"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "C",
       "title": "MESL/Road to WEC/2025/Women"
     },
@@ -9352,64 +9520,82 @@
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "C",
       "title": "OPPO Smooth Legend Cup/2025/Grassroots/Indonesia"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "C",
       "title": "OPPO Smooth Legend Cup/2025/Grassroots/Indonesia/Bali"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "C",
       "title": "OPPO Smooth Legend Cup/2025/Grassroots/Indonesia/Bandung"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "C",
       "title": "OPPO Smooth Legend Cup/2025/Grassroots/Indonesia/Depok"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "C",
       "title": "OPPO Smooth Legend Cup/2025/Grassroots/Indonesia/Jakarta"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "C",
       "title": "OPPO Smooth Legend Cup/2025/Grassroots/Indonesia/Makassar"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "C",
       "title": "OPPO Smooth Legend Cup/2025/Grassroots/Indonesia/Surabaya"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "C",
       "title": "OPPO Smooth Legend Cup/2025/Grassroots/Indonesia/Yogyakarta"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "C",
       "title": "OPPO Smooth Legend Cup/2025/Grassroots/Malaysia"
     },
@@ -10397,16 +10583,20 @@
       "title": "Vatangame League"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 6,
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "C",
       "title": "Vietnam MLBB Championship/2025/Queens Open"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 41,
+      "scraped": true,
+      "sources": [
+        "bc-tier-2025-2026-remaining"
+      ],
       "tier": "C",
       "title": "Vietnam MLBB Championship/2026/Queens Open"
     },
@@ -11072,7 +11262,6 @@
     "Campus Championship/2020",
     "China Pre-Season Invitational/Stage 1",
     "China Pre-Season Invitational/Stage 2",
-    "China Professional Invitational/2025/Stage 1/Qualifier",
     "China Spring Invitational Showmatch",
     "China Spring Invitational Showmatch/Guest Match",
     "China-ASEAN Esports Competition/2024",
@@ -11228,8 +11417,6 @@
     "ESN/National Championship League/Season 1",
     "ESN/National Championship/2023",
     "ESN/National Championship/2024",
-    "ESN/National Championship/2026/Season 1/Men",
-    "ESN/National Championship/2026/Season 1/Women",
     "East Meets West",
     "Energy Fest by LIPOVITAN",
     "Erafone National Tournament/2022",
@@ -11266,7 +11453,6 @@
     "Galaxy Gaming Academy Campus Series/2024",
     "Gamba Championship",
     "Gamba KW Championship",
-    "Games of the Future/2024",
     "Gameverse Regional/2024/Mandalay",
     "Gameverse Regional/2024/Taunggyi",
     "Gameverse Regional/2024/Yangon",
@@ -11294,7 +11480,6 @@
     "Global Esports Games/2024/Women/Asia",
     "Global Esports Games/2024/Women/Europe",
     "Global Esports Games/2024/Women/Middle East",
-    "Global Esports Games/2026/Open",
     "Glory League/Season 1",
     "GoPay Arena Community Championship/2023",
     "GoPay Arena Community Championship/2024",
@@ -11319,7 +11504,6 @@
     "HornyBox Legends Clash of Divisions/2nd Division",
     "HornyBox Legends Clash of Divisions/3rd Division",
     "IESF Road to Bali",
-    "IESF/World Esports Championship/2026/Women",
     "IESF/World Esports Championships/2022",
     "IESF/World Esports Championships/2022/Africa",
     "IESF/World Esports Championships/2022/Africa/Northern Africa",
@@ -11382,22 +11566,6 @@
     "IESF/World Esports Championships/2024/Women/Asia&Oceania/South East Asia",
     "IESF/World Esports Championships/2024/Women/Asia&Oceania/West Asia",
     "IESF/World Esports Championships/2024/Women/Europe",
-    "IESF/World Esports Championships/2025/Africa",
-    "IESF/World Esports Championships/2025/Americas",
-    "IESF/World Esports Championships/2025/Asia/Central Asia",
-    "IESF/World Esports Championships/2025/Asia/East Asia",
-    "IESF/World Esports Championships/2025/Asia/South Asia",
-    "IESF/World Esports Championships/2025/Asia/Southeast Asia",
-    "IESF/World Esports Championships/2025/Asia/West Asia",
-    "IESF/World Esports Championships/2025/Europe",
-    "IESF/World Esports Championships/2025/Women",
-    "IESF/World Esports Championships/2025/Women/Americas",
-    "IESF/World Esports Championships/2025/Women/Asia/Central Asia",
-    "IESF/World Esports Championships/2025/Women/Asia/East Asia",
-    "IESF/World Esports Championships/2025/Women/Asia/South Asia",
-    "IESF/World Esports Championships/2025/Women/Asia/Southeast Asia",
-    "IESF/World Esports Championships/2025/Women/Asia/West Asia",
-    "IESF/World Esports Championships/2025/Women/Europe",
     "IESPL Women Championship",
     "INSYS Liga Paulista De Esports/2023",
     "Ichitan Mobile Legends Championship",
@@ -11497,9 +11665,6 @@
     "Liga Esports Nasional/2024/Liga/1",
     "Liga Esports Nasional/2024/Liga/2",
     "Liga Esports Nasional/2024/Liga/3",
-    "Liga Esports Nasional/2025/Liga/1",
-    "Liga Esports Nasional/2025/Liga/2",
-    "Liga Esports Nasional/2025/Liga/3",
     "Liga Latam/2023",
     "Liga Latam/Season 1",
     "Liga Latam/Season 2",
@@ -11575,15 +11740,12 @@
     "MESA Legends Series/3",
     "MESA Legends Series/4",
     "MESL/National Esports Championship",
-    "MESL/National Esports Championship/2026/Open Qualifier",
     "MESL/National Esports Championship/Closed Qualifier",
     "MESL/National Esports Championship/Women",
     "MESL/Pro Series/2024",
     "MESL/Pro Series/2024/Season 2",
     "MESL/Pro Series/2024/Season 2/Closed Qualifier",
     "MESL/Pro Series/2024/Women",
-    "MESL/Regional Championship/2026/Mandalay",
-    "MESL/Road to WEC/2025/Women",
     "MESL/University League/2024",
     "ML Masters Series/Season 1",
     "ML Masters Series/Season 1/Qualifiers",
@@ -11608,38 +11770,25 @@
     "MLBB Champion Battles/Season 3",
     "MLBB Champion Battles/Season 3/Bangladesh",
     "MLBB Champion Battles/Season 3/Nepal",
-    "MLBB China Masters/Season 2",
     "MLBB China Masters/Season 2/Closed Qualifier",
-    "MLBB China Masters/Season 3",
     "MLBB China Masters/Season 3/Closed Qualifier",
     "MLBB Community Tournament - Road to M4",
     "MLBB Competitive Series/Season 3",
-    "MLBB Continental Championships",
     "MLBB Continental Championships/Season 1",
     "MLBB Continental Championships/Season 1/Closed Qualifiers",
     "MLBB Continental Championships/Season 1/Open Qualifiers 1",
     "MLBB Continental Championships/Season 1/Open Qualifiers 2",
-    "MLBB Continental Championships/Season 2",
     "MLBB Continental Championships/Season 2/Closed Qualifiers",
     "MLBB Continental Championships/Season 2/Open Qualifiers 1",
     "MLBB Continental Championships/Season 2/Open Qualifiers 2",
     "MLBB Continental Championships/Season 2/Open Qualifiers 3",
-    "MLBB Continental Championships/Season 3",
     "MLBB Continental Championships/Season 3/Closed Qualifier",
     "MLBB Continental Championships/Season 3/Open Qualifier 1",
     "MLBB Continental Championships/Season 3/Open Qualifier 2",
     "MLBB Continental Championships/Season 3/Showmatch",
-    "MLBB Continental Championships/Season 4",
     "MLBB Continental Championships/Season 4/Closed Qualifier",
     "MLBB Continental Championships/Season 4/Open Qualifier 1",
     "MLBB Continental Championships/Season 4/Open Qualifier 2",
-    "MLBB Continental Championships/Season 5",
-    "MLBB Continental Championships/Season 5/Closed Qualifier",
-    "MLBB Continental Championships/Season 6",
-    "MLBB Continental Championships/Season 7",
-    "MLBB Continental Championships/Season 7/Closed Qualifier",
-    "MLBB Continental Championships/Season 8",
-    "MLBB Continental Championships/Season 8/Closed Qualifier",
     "MLBB Enthusiasts League/Japan/Season 3",
     "MLBB Enthusiasts League/Japan/Season 4",
     "MLBB Enthusiasts League/Japan/Season 5",
@@ -11687,7 +11836,6 @@
     "MLBB Super League/Thailand/Season 2/Qualifier",
     "MLBB Tech Evolution Invitational",
     "MLBB Universite Kupasi",
-    "MLBB Women's International/2026/Mekong/Thailand Qualifier",
     "MLBB Women's Invitational/2022",
     "MLBB Women's Invitational/2023",
     "MLBB Women's Invitational/2024/MYSG",
@@ -11740,9 +11888,6 @@
     "MPL/Indonesia/Season 1/Qualifier 1",
     "MPL/Indonesia/Season 1/Qualifier 2",
     "MPL/Indonesia/Season 1/Qualifier 3",
-    "MPL/Indonesia/Season 10",
-    "MPL/Indonesia/Season 11",
-    "MPL/Indonesia/Season 12",
     "MPL/Indonesia/Season 16",
     "MPL/Indonesia/Season 17",
     "MPL/Indonesia/Season 18",
@@ -11753,15 +11898,8 @@
     "MPL/Indonesia/Season 4",
     "MPL/Indonesia/Season 5",
     "MPL/Indonesia/Season 6",
-    "MPL/Indonesia/Season 7",
-    "MPL/Indonesia/Season 8",
-    "MPL/Indonesia/Season 9",
-    "MPL/LATAM/Season 1",
     "MPL/LATAM/Season 1/Closed Qualifier",
-    "MPL/LATAM/Season 2",
-    "MPL/LATAM/Season 3",
     "MPL/LATAM/Season 3/Closed Qualifier",
-    "MPL/LATAM/Season 4",
     "MPL/LATAM/Season 4/Qualifier",
     "MPL/MENA/2022/Fall",
     "MPL/MENA/2022/Fall/Qualifier/Egypt Server",
@@ -11775,12 +11913,6 @@
     "MPL/MENA/2023/Spring",
     "MPL/MENA/2023/Spring/Qualifier/Egypt Server",
     "MPL/MENA/2023/Spring/Qualifier/Gulf Server",
-    "MPL/MENA/Season 10",
-    "MPL/MENA/Season 5",
-    "MPL/MENA/Season 6",
-    "MPL/MENA/Season 7",
-    "MPL/MENA/Season 8",
-    "MPL/MENA/Season 9",
     "MPL/MYSG/Season 1",
     "MPL/MYSG/Season 1/Malaysia/1",
     "MPL/MYSG/Season 1/Malaysia/2",
@@ -11877,19 +12009,13 @@
     "MPL/Singapore/Season 8",
     "MPL/Singapore/Season 9",
     "MPLI 4 Nation Cup",
-    "MSC/2017",
     "MSC/2017/Indonesia",
     "MSC/2017/Malaysia",
     "MSC/2017/Philippines",
     "MSC/2017/Singapore",
     "MSC/2017/Thai",
-    "MSC/2018",
     "MSC/2018/Vietnam",
-    "MSC/2019",
     "MSC/2019/Cambodia",
-    "MSC/2020",
-    "MSC/2021",
-    "MSC/2022",
     "MSC/2022/Mekong",
     "MSC/2022/Myanmar",
     "MSC/2023/Mekong",
@@ -11969,10 +12095,7 @@
     "NACT/2022/April",
     "NACT/2022/Fall",
     "NACT/2022/July",
-    "NACT/2023/Fall",
     "NACT/2023/Spring",
-    "NACT/2024/Fall",
-    "NACT/2024/Spring",
     "Night Horde Tournament",
     "Nimo TV Mobile Legends Arena/Season 2",
     "Nimo TV Mobile Legends Arena/Season 3",
@@ -11986,10 +12109,6 @@
     "November M3dness",
     "Nucci Tournament",
     "OGC Cup/1",
-    "ONE Esports MPL Invitational/2020",
-    "ONE Esports MPL Invitational/2021",
-    "ONE Esports MPL Invitational/2022",
-    "ONE Esports MPL Invitational/2023",
     "OPPO MLBB ACADEMY/BRASIL/Season 1",
     "OPPO MLBB ACADEMY/BRASIL/Season 2",
     "OPPO MLBB ACADEMY/BRASIL/Season 3",
@@ -11998,16 +12117,6 @@
     "OPPO MLBB ACADEMY/BRASIL/Season 6",
     "OPPO MLBB ACADEMY/BRASIL/Season 7",
     "OPPO Reno12 F Series x MLBB Battle Arena",
-    "OPPO Smooth Legend Cup/2025/Grassroots",
-    "OPPO Smooth Legend Cup/2025/Grassroots/Indonesia",
-    "OPPO Smooth Legend Cup/2025/Grassroots/Indonesia/Bali",
-    "OPPO Smooth Legend Cup/2025/Grassroots/Indonesia/Bandung",
-    "OPPO Smooth Legend Cup/2025/Grassroots/Indonesia/Depok",
-    "OPPO Smooth Legend Cup/2025/Grassroots/Indonesia/Jakarta",
-    "OPPO Smooth Legend Cup/2025/Grassroots/Indonesia/Makassar",
-    "OPPO Smooth Legend Cup/2025/Grassroots/Indonesia/Surabaya",
-    "OPPO Smooth Legend Cup/2025/Grassroots/Indonesia/Yogyakarta",
-    "OPPO Smooth Legend Cup/2025/Grassroots/Malaysia",
     "PBA Esports Bakbakan/2023",
     "PGL/MLBB Challengers",
     "PLN ICONNET MLBB Championship 2023",
@@ -12180,7 +12289,6 @@
     "Southeast Asian Games/2023/Women",
     "Southeast Asian Games/2023/Women/Vietnam Qualifier",
     "Squad Up Athena/2022",
-    "Sting Hyper Arena/2025/Open Qualifier",
     "Sting MLBB Cup",
     "Sultan Cup Rising Star",
     "Supremo League",
@@ -12261,10 +12369,6 @@
     "Vatangame League",
     "Vietnam MLBB Championship",
     "Vietnam MLBB Championship/2024",
-    "Vietnam MLBB Championship/2025/Queens Open",
-    "Vietnam MLBB Championship/2026/Fall/Open Qualifier",
-    "Vietnam MLBB Championship/2026/Queens Open",
-    "Vietnam MLBB Championship/2026/Spring/Open Qualifier",
     "Vikingz Mekong Warrior Invitational",
     "Vizion Cup Season 1",
     "WCG Rivals/2023/Indonesia",

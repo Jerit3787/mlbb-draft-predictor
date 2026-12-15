@@ -1,0 +1,140 @@
+{
+  "sourceReports": [
+    {
+      "games": 3509,
+      "name": "s-tier-2025-2026",
+      "overlapAnyExisting": 2729,
+      "overlapCurrent": 2729,
+      "overlapHistorical": 0,
+      "overlapPriorScraped": 0,
+      "uniqueAdded": 779,
+      "uniqueDraftKeys": 3508
+    },
+    {
+      "games": 1051,
+      "name": "a-tier-2025-2026",
+      "overlapAnyExisting": 0,
+      "overlapCurrent": 0,
+      "overlapHistorical": 0,
+      "overlapPriorScraped": 0,
+      "uniqueAdded": 1017,
+      "uniqueDraftKeys": 1017
+    },
+    {
+      "games": 4228,
+      "name": "a-tier-older",
+      "overlapAnyExisting": 1917,
+      "overlapCurrent": 0,
+      "overlapHistorical": 1917,
+      "overlapPriorScraped": 0,
+      "uniqueAdded": 2311,
+      "uniqueDraftKeys": 4228
+    },
+    {
+      "games": 272,
+      "name": "bc-tier-2025-2026-remaining",
+      "overlapAnyExisting": 0,
+      "overlapCurrent": 0,
+      "overlapHistorical": 0,
+      "overlapPriorScraped": 0,
+      "uniqueAdded": 272,
+      "uniqueDraftKeys": 272
+    },
+    {
+      "games": 1469,
+      "name": "bc-tier-2025-2026",
+      "overlapAnyExisting": 133,
+      "overlapCurrent": 0,
+      "overlapHistorical": 0,
+      "overlapPriorScraped": 133,
+      "uniqueAdded": 1335,
+      "uniqueDraftKeys": 1468
+    },
+    {
+      "games": 1137,
+      "name": "s-tier-remaining",
+      "overlapAnyExisting": 1045,
+      "overlapCurrent": 0,
+      "overlapHistorical": 733,
+      "overlapPriorScraped": 312,
+      "uniqueAdded": 90,
+      "uniqueDraftKeys": 1135
+    }
+  ],
+  "summary": {
+    "currentProGames": 4336,
+    "currentProUniqueKeys": 4334,
+    "deduplicatedCombinedGames": 23745,
+    "historicalCurrentOverlap": 0,
+    "historicalGames": 13611,
+    "historicalUniqueKeys": 13607,
+    "key": "date + blue/red sorted 5-hero lineups + blue_win (fallback game_id)",
+    "scrapedGames": 11666,
+    "scrapedNewUniqueGames": 5804,
+    "scrapedOverlapCurrent": 2729,
+    "scrapedOverlapHistorical": 2650,
+    "scrapedUniqueKeys": 11183,
+    "sources": [
+      {
+        "games": 3509,
+        "name": "s-tier-2025-2026",
+        "overlapAnyExisting": 2729,
+        "overlapCurrent": 2729,
+        "overlapHistorical": 0,
+        "overlapPriorScraped": 0,
+        "uniqueAdded": 779,
+        "uniqueDraftKeys": 3508
+      },
+      {
+        "games": 1051,
+        "name": "a-tier-2025-2026",
+        "overlapAnyExisting": 0,
+        "overlapCurrent": 0,
+        "overlapHistorical": 0,
+        "overlapPriorScraped": 0,
+        "uniqueAdded": 1017,
+        "uniqueDraftKeys": 1017
+      },
+      {
+        "games": 4228,
+        "name": "a-tier-older",
+        "overlapAnyExisting": 1917,
+        "overlapCurrent": 0,
+        "overlapHistorical": 1917,
+        "overlapPriorScraped": 0,
+        "uniqueAdded": 2311,
+        "uniqueDraftKeys": 4228
+      },
+      {
+        "games": 272,
+        "name": "bc-tier-2025-2026-remaining",
+        "overlapAnyExisting": 0,
+        "overlapCurrent": 0,
+        "overlapHistorical": 0,
+        "overlapPriorScraped": 0,
+        "uniqueAdded": 272,
+        "uniqueDraftKeys": 272
+      },
+      {
+        "games": 1469,
+        "name": "bc-tier-2025-2026",
+        "overlapAnyExisting": 133,
+        "overlapCurrent": 0,
+        "overlapHistorical": 0,
+        "overlapPriorScraped": 133,
+        "uniqueAdded": 1335,
+        "uniqueDraftKeys": 1468
+      },
+      {
+        "games": 1137,
+        "name": "s-tier-remaining",
+        "overlapAnyExisting": 1045,
+        "overlapCurrent": 0,
+        "overlapHistorical": 733,
+        "overlapPriorScraped": 312,
+        "uniqueAdded": 90,
+        "uniqueDraftKeys": 1135
+      }
+    ]
+  }
+}

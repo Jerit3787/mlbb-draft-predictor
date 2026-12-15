@@ -61,9 +61,9 @@ CI: GitHub Actions runs `.github/workflows/ci.yml` on every push/PR (Python unit
 Optional checks:
 
 ```powershell
-npm test            # 142 JS unit tests (model, neutral completion, optimizer, prediction, state, pool, strategy, meta, sounds, explanations, server)
+npm test            # 133 JS unit tests (model, neutral completion, optimizer, prediction, state, pool, strategy, meta, sounds, explanations, server)
 npm run benchmark   # real-bundle optimizer latency check (includes the empty-board strategy scenario)
-.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 116 Python tests
+.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 117 Python tests
 ```
 
 ### How to use it during a draft
@@ -146,7 +146,7 @@ Rone esports ingestion is **retired** in v2: `pipeline/pro.py` and its tests wer
 
 The app's model still trains on the current MPL S16–S18 CSV, while the following extra sources are validated, processed and kept available for analysis/model experiments. All files are hashed in `data/external/source_files.json` and documented in `data/external/SOURCES.md`.
 
-Combined pro-draft coverage is **19,778 games** (1,607 current MPL + 13,611 historical + 3,509 current S-Tier scrape + 1,051 A-Tier 2025-2026 scrape), kept as separate sources until overlap/era effects are evaluated.
+Combined pro-draft coverage is **23,745 deduplicated games**: 13,611 historical (13,607 unique draft keys) + 4,336 current pro (1,607 base MPL S16-S18 + 2,729 S-tier supplement) + 11,666 scraped Liquipedia games across S/A/B/C batches, after canonical date+lineups+result deduplication (2,729 overlap current supplement, 2,650 overlap historical, 483 duplicate/later-scraped keys). The old additive 19,778 core formula is retained as `combinedProGamesCoreFormula`. Sources remain stored separately for era evaluation.
 
 | Dataset | Source / license | Scale / use |
 | --- | --- | --- |
@@ -160,8 +160,10 @@ Combined pro-draft coverage is **19,778 games** (1,607 current MPL + 13,611 hist
 | Liquipedia tournament index | Liquipedia MediaWiki API, CC BY-SA 3.0 | **1,504 tournament pages** (S 53, A 306, B 617, C 528) |
 | Current S-Tier Liquipedia scrape | Liquipedia MediaWiki API, CC BY-SA 3.0 | **3,509 valid games / 1,360 series / 27 tournaments**, 2024-03-08 to 2026-11-15: M6/M7, MSC 2024-2026, MPL PH/ID/MY S13?S15, MPL SG S10?S12, MPL KH S9?S11, Games of the Future, Women's Invitational/International, NACT, Copa da Freya, SILAB; pick/ban/winner per map |
 | A-Tier 2025-2026 Liquipedia scrape | Liquipedia MediaWiki API, CC BY-SA 3.0 | **1,051 valid games / 373 series / 26 tournaments**, 2025-03-04 to 2026-12-13: MCT 2026 Americas/East Asia/SEA/Laos, CBDEL 2025, ESL Snapdragon 2025 Masters, Games of the Future 2025, MLBB China Masters 2025 S1, MLBB Super Cup Invitational 2025, SIBOL/SEA Games/Asian Games/Vietnam selections; pick/ban/winner per map |
+| Older A-Tier Liquipedia scrape | Liquipedia MediaWiki API, CC BY-SA 3.0 | **4,228 valid games / 1,730 series / 32 tournaments**, 2017-09-01 to 2026-10-31: 43 selected titles (MSC 2017-2022, MLBB Continental Championships S1-S8, ONE Esports MPL Invitational 2020-2023, China Masters S2-S3, NACT 2023-2024, MPL LATAM/MENA/Indonesia S7-S12); 1,917 games overlap historical drafts; 0 skipped/unresolved |
 | Remaining S-Tier Liquipedia scrape | Liquipedia MediaWiki API, CC BY-SA 3.0 | **1,137 valid games / 449 series / 20 tournaments**, 2019-11-11 to 2026-06-14: M1-M5 World Championships, MSC/2023, M6 China, M7 Japan, MSC 2024/2025 China/Japan, women's regional pages; all **53/53** catalog S-Tier pages attempted (32 with drafts, 21 without) |
 | Selected B/C-Tier 2025-2026 Liquipedia scrape | Liquipedia MediaWiki API, CC BY-SA 3.0 | **1,469 valid games / 592 series / 34 tournaments**, 2025-01-11 to 2026-12-15: 76 selected top-level B/C-tier titles (Asian Games 2026, China Professional Invitational, IESF 2025/2026, Vietnam MLBB Championship, Saudi eLeague, Liga Esports Nasional, GMX/MLBB Campus, Varsity/University, MLBB Women's regional events, etc.); 0 skipped/unresolved |
+| Remaining B/C-Tier 2025-2026 Liquipedia scrape | Liquipedia MediaWiki API, CC BY-SA 3.0 | **272 valid games / 115 series / 18 tournaments**, 2025-05-03 to 2026-12-15 from the remaining 43 B/C-tier 2025-2026 titles (ESN 2026, IESF 2025/2026 regional/women, Liga Esports Nasional 2025, MESL Mandalay, MLBB Women's/Queens Open); 0 skipped/unresolved |
 
 Generated coverage files (see also [docs/data-coverage.md](docs/data-coverage.md)):
 
@@ -173,11 +175,12 @@ Generated coverage files (see also [docs/data-coverage.md](docs/data-coverage.md
 - `data/processed/external_data_summary.json` — counts, source hashes, coverage and known-unavailable sources.
 - `data/processed/rone_extras_summary.json` - compact summary of the expanded Rone hero/academy/esports fetch (when `npm run data:rones` has run).
 - `data/processed/rone_endpoint_coverage.json` - per-operation Rone coverage classification (79 public GETs: 0 unclassified gaps; 1 upstream-offline, 2 list-mirror details, 1 utility).
-- `data/processed/liquipedia_tournament_coverage.json` - per-tournament Liquipedia coverage across all 1,504 catalog pages: 179 attempted, 107 with parsed drafts, 1,325 remaining (S 0 / A 256 / B 576 / C 493). `liquipediaScrapedAllGames` = 7,166 across all scrapes; core combined pro total remains 19,778 until overlap/era effects for the auxiliary batches are evaluated.
+- `data/processed/liquipedia_tournament_coverage.json` - per-tournament Liquipedia coverage across all 1,504 catalog pages: 265 attempted, 164 with parsed drafts, 1,239 remaining (S 0 / A 213 / B 546 / C 480).
+- `data/processed/liquipedia_overlap_report.json` - canonical draft-key overlap and deduplication report against historical and current pro datasets, plus per-source unique contributions.
 - `data/processed/liquipedia_a_tier_games.json` / `_hero_stats.json` / `_summary.json` - A-Tier 2025-2026 scraped drafts, kept separate from the S-Tier training supplement.
 - `data/external/rone_weekly_meta/` - dated weekly meta snapshots plus `history.csv`; summary in `data/processed/rone_weekly_meta_summary.json`.
 
-**Known unavailable data:** official Moonton live telemetry/in-game match history; authenticated Rone `/api/user/*` endpoints without a bearer token; Rone `/academy/heroes/ratings/{subject}` (upstream code 10407: endpoint offline; cached index carries the error); Rone Cambodia match details (the public schedule returns `match_id: null` for all 45 matches); authenticated/paid Kaggle/Apify downloads; and a real-time professional match feed beyond public wiki pages. Liquipedia catalog pages not yet scraped (1,440, mostly B/C-tier and older events) are enumerated in `data/processed/liquipedia_tournament_coverage.json`; the MediaWiki API remains available for future targeted batches.
+**Known unavailable data:** official Moonton live telemetry/in-game match history; authenticated Rone `/api/user/*` endpoints without a bearer token; Rone `/academy/heroes/ratings/{subject}` (upstream code 10407: endpoint offline; cached index carries the error); Rone Cambodia match details (the public schedule returns `match_id: null` for all 45 matches); authenticated/paid Kaggle/Apify downloads; and a real-time professional match feed beyond public wiki pages. Liquipedia catalog pages not yet scraped (1,239: A 213 / B 546 / C 480) are enumerated in `data/processed/liquipedia_tournament_coverage.json`; the MediaWiki API remains available for future targeted batches.
 
 **Snapshot date vs. generation time:** `snapshotDate` is the calendar date of the **oldest raw Rone response used** to assemble the bundle (its `fetchedAt`, including hero detail files). `generatedAt` is when the bundle was built. How it works also shows the oldest → latest fetch timestamps. Rebuilding from cached raw responses (a normal `npm run refresh -- --no-fetch`) updates `generatedAt` but does not advance the snapshot date; use `--force` to refetch Rone upstream data. The pro-data date range, CSV retrieval date and SHA-256 are shown separately under `meta.proData`.
 
@@ -397,7 +400,7 @@ pipeline/                  Python data + model pipeline
   build_dataset.py         assembles data/processed/* from Rone cache + Liquipedia CSV
   train_model.py           features, variant selection, grouped CV, calibration, metrics, CLI
   export_app.py            bundle builder + atomic directory export
-  tests/                   116 unittest tests (fixtures mirror real API/Liquipedia shapes; includes dual-language parity)
+  tests/                   117 unittest tests (fixtures mirror real API/Liquipedia shapes; includes dual-language parity)
 data/
   raw/                     git-ignored raw Rone/Liquipedia caches
   external/                committed Liquipedia CSV + historical/MPL/static sources + SOURCES.md/source_files.json

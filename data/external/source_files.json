@@ -14,10 +14,34 @@
       "sha256": "3596be6259da62c4774454ebd1ef3ce8d5dc371d82a8ba445c5b8b26dddc835f"
     },
     {
+      "path": "liquipedia_a_tier_older_games.csv",
+      "url": "https://liquipedia.net/mobilelegends (MediaWiki API scrape; see pipeline/liquipedia_scrape.py)",
+      "bytes": 2595518,
+      "sha256": "4b2d6e4f140fd11dd85ac3525de864dedc1561442dc68aa1348b7da167033e94"
+    },
+    {
+      "path": "liquipedia_a_tier_older_summary.json",
+      "url": "https://liquipedia.net/mobilelegends (MediaWiki API scrape; see pipeline/liquipedia_scrape.py)",
+      "bytes": 7251,
+      "sha256": "8998c6b18995300395339996924788abad922f2c5fbd1057538df7a997a1ff05"
+    },
+    {
       "path": "liquipedia_bc_tier_2025_2026_games.csv",
       "url": "https://liquipedia.net/mobilelegends (MediaWiki API scrape; see pipeline/liquipedia_scrape.py)",
       "bytes": 980067,
       "sha256": "9cc779305f36435216a2cf32941d0d83122ffd0e40529f837a5d976d3b60b91e"
+    },
+    {
+      "path": "liquipedia_bc_tier_2025_2026_remaining_games.csv",
+      "url": "https://liquipedia.net/mobilelegends (MediaWiki API scrape; see pipeline/liquipedia_scrape.py)",
+      "bytes": 190484,
+      "sha256": "3fd30b0fefd9f09565314c8c4eecfb4dd4c1ce5275eac2026dda2c28f62fa8c2"
+    },
+    {
+      "path": "liquipedia_bc_tier_2025_2026_remaining_summary.json",
+      "url": "https://liquipedia.net/mobilelegends (MediaWiki API scrape; see pipeline/liquipedia_scrape.py)",
+      "bytes": 9211,
+      "sha256": "857d134637ebdd6839926593cd56cf8c7cdfc8e85fa7ffd0962893c4092a7851"
     },
     {
       "path": "liquipedia_bc_tier_2025_2026_summary.json",

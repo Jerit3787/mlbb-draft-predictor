@@ -436,6 +436,23 @@ def _json_array(value):
     return parsed if isinstance(parsed, list) else []
 
 
+SCRAPE_HERO_ALIASES = {
+    "bal": "Balmond",
+    "matilda": "Mathilda",
+    "val": "Valentina",
+}
+
+
+def _resolve_scraped_hero(lookup, name):
+    canonical = lookup.get(normalize_name(name))
+    if canonical is not None:
+        return canonical
+    aliased = SCRAPE_HERO_ALIASES.get(normalize_name(name))
+    if aliased is not None:
+        return lookup.get(normalize_name(aliased))
+    return None
+
+
 def load_scraped_games(csv_path, heroes):
     csv_path = Path(csv_path)
     raw_bytes = csv_path.read_bytes()
@@ -458,7 +475,7 @@ def load_scraped_games(csv_path, heroes):
             for side in ("blue", "red"):
                 resolved = []
                 for name in _json_array(row.get(f"{side}_heroes")):
-                    canonical = lookup.get(normalize_name(name))
+                    canonical = _resolve_scraped_hero(lookup, name)
                     if canonical is None:
                         unknown_picks.append(str(name))
                     else:
@@ -483,7 +500,7 @@ def load_scraped_games(csv_path, heroes):
             for side in ("blue", "red"):
                 resolved = []
                 for name in _json_array(row.get(f"{side}_bans")):
-                    canonical = lookup.get(normalize_name(name))
+                    canonical = _resolve_scraped_hero(lookup, name)
                     if canonical is None:
                         row_unknown_bans.append(str(name))
                     else:

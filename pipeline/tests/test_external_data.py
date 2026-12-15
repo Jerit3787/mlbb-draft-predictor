@@ -65,6 +65,34 @@ class ExternalCatalogTests(unittest.TestCase):
         )
         self.assertTrue(by_path["/api/esports/kh/players/{player_id}"]["expandedCollector"])
 
+    def test_overlap_report_deduplicates_scraped_sources(self):
+        from pipeline.external_data import build_liquipedia_overlap_report
+
+        def game(heroes, win=1):
+            return {
+                "date": "2025-01-01",
+                "blue_heroes": list(heroes),
+                "red_heroes": list(reversed(heroes)),
+                "blue_win": win,
+            }
+
+        a, b, c = game("abcde"), game("abcdf"), game("abcdg")
+        historical = [a]
+        current = [game("fghij")]
+        report = build_liquipedia_overlap_report(
+            [("s1", [a, b]), ("s2", [b, c])],
+            historical,
+            current,
+        )
+        summary = report["summary"]
+        self.assertEqual(summary["scrapedGames"], 4)
+        self.assertEqual(summary["scrapedUniqueKeys"], 3)
+        self.assertEqual(summary["scrapedOverlapHistorical"], 1)
+        self.assertEqual(summary["scrapedOverlapCurrent"], 0)
+        self.assertEqual(summary["scrapedNewUniqueGames"], 2)
+        self.assertEqual(summary["deduplicatedCombinedGames"], 4)
+        self.assertEqual(report["sourceReports"][1]["overlapPriorScraped"], 1)
+
     def test_mpl_id_s18_tables_are_complete(self):
         from pipeline.external_data import build_mpl_summary
 
@@ -117,6 +145,11 @@ class ExternalCatalogTests(unittest.TestCase):
             self.assertGreaterEqual(summary["coverage"]["externalDatasets"], 4)
             self.assertEqual(summary["coverage"]["liquipediaTournamentCoverage"]["byTier"]["S"]["unscrapedTitles"], 0)
             self.assertGreaterEqual(summary["coverage"]["additionalScrapedGames"], 1137)
+            overlap = summary["coverage"]["combinedProOverlap"]
+            self.assertEqual(summary["coverage"]["combinedProGames"], overlap["deduplicatedCombinedGames"])
+            self.assertEqual(overlap["scrapedOverlapCurrent"], 2729)
+            self.assertGreaterEqual(overlap["scrapedOverlapHistorical"], 733)
+            self.assertGreaterEqual(summary["coverage"]["combinedProGames"], 21236)
             for name in (
                 "historical_games.json",
                 "historical_hero_stats.json",
@@ -127,6 +160,7 @@ class ExternalCatalogTests(unittest.TestCase):
                 "external_data_summary.json",
                 "rone_endpoint_catalog.json",
                 "rone_endpoint_coverage.json",
+                "liquipedia_overlap_report.json",
                 "mpl_id_s18_summary.json",
                 "mlbb_api_summary.json",
                 "mpl_my_summary.json",

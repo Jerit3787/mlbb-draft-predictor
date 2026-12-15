@@ -15,6 +15,7 @@ BAN_COLS = [f"{side}_b{i}" for side in ("blue", "red") for i in range(1, 6)]
 _DATE_RE = re.compile(r"([A-Za-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?\s*,\s*(\d{4})")
 _ORDINAL_DATE_RE = re.compile(r"(\d{1,2})(?:st|nd|rd|th)\s+([A-Za-z]+)\s+(\d{4})")
 _ISO_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})")
+_COMPACT_ISO_RE = re.compile(r"^(\d{4})-(\d{2})(\d{2})\b")
 _DURATION_RE = re.compile(r"^(\d{1,3}):(\d{2})$")
 
 
@@ -25,6 +26,13 @@ def parse_liquipedia_date(raw):
     iso = _ISO_RE.match(text)
     if iso:
         return iso.group(1)
+    compact = _COMPACT_ISO_RE.match(text)
+    if compact:
+        year, month, day = compact.groups()
+        try:
+            return datetime.strptime(f"{year}-{month}-{day}", "%Y-%m-%d").strftime("%Y-%m-%d")
+        except ValueError:
+            pass
     ordinal = _ORDINAL_DATE_RE.search(text)
     if ordinal:
         day, month, year = ordinal.groups()

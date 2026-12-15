@@ -513,6 +513,77 @@ def build_liquipedia_tournament_coverage(external_dir):
     }
 
 
+def _overlap_key(game):
+    date = str(game.get("date") or "")
+    blue = tuple(sorted(str(hero).lower() for hero in (game.get("blue_heroes") or [])))
+    red = tuple(sorted(str(hero).lower() for hero in (game.get("red_heroes") or [])))
+    try:
+        blue_win = int(game.get("blue_win"))
+    except (TypeError, ValueError):
+        blue_win = -1
+    if blue and red:
+        return ("draft", date, blue, red, blue_win)
+    return ("game", str(game.get("game_id") or game.get("series_id") or date))
+
+
+def build_liquipedia_overlap_report(sources, historical_games, current_games):
+    """Deduplicate scraped games against historical and current pro datasets.
+
+    ``sources`` is an ordered list of ``(name, games)`` pairs. Primary key is
+    date + both five-hero lineups + blue-side result; games without lineups fall
+    back to their game id. Overlaps are reported per source and the final
+    deduplicated union is the updated combined pro-game total.
+    """
+
+    historical_keys = {_overlap_key(game) for game in historical_games}
+    current_keys = {_overlap_key(game) for game in current_games}
+    seen = set(historical_keys) | set(current_keys)
+
+    source_reports = []
+    all_scraped_keys: set = set()
+    for name, games in sources:
+        keys = {_overlap_key(game) for game in games}
+        overlap_historical = keys & historical_keys
+        overlap_current = keys & current_keys
+        overlap_prior_scraped = keys & (seen - historical_keys - current_keys)
+        unique_added = keys - seen
+        source_reports.append(
+            {
+                "name": name,
+                "games": len(games),
+                "uniqueDraftKeys": len(keys),
+                "overlapHistorical": len(overlap_historical),
+                "overlapCurrent": len(overlap_current),
+                "overlapPriorScraped": len(overlap_prior_scraped),
+                "overlapAnyExisting": len(overlap_historical | overlap_current | overlap_prior_scraped),
+                "uniqueAdded": len(unique_added),
+            }
+        )
+        all_scraped_keys |= keys
+        seen |= keys
+
+    summary = {
+        "key": "date + blue/red sorted 5-hero lineups + blue_win (fallback game_id)",
+        "historicalGames": len(historical_games),
+        "historicalUniqueKeys": len(historical_keys),
+        "currentProGames": len(current_games),
+        "currentProUniqueKeys": len(current_keys),
+        "historicalCurrentOverlap": len(historical_keys & current_keys),
+        "scrapedGames": sum(len(games) for _, games in sources),
+        "scrapedUniqueKeys": len(all_scraped_keys),
+        "scrapedOverlapHistorical": len(all_scraped_keys & historical_keys),
+        "scrapedOverlapCurrent": len(all_scraped_keys & current_keys),
+        "scrapedNewUniqueGames": len(all_scraped_keys - historical_keys - current_keys),
+        "deduplicatedCombinedGames": len(historical_keys | current_keys | all_scraped_keys),
+        "sources": source_reports,
+    }
+    return {
+        "summary": summary,
+        "combinedKeys": historical_keys | current_keys | all_scraped_keys,
+        "sourceReports": source_reports,
+    }
+
+
 def build_external_data(
     external_dir=config.EXTERNAL_DIR,
     processed_dir=config.DATA_PROCESSED,
@@ -541,6 +612,7 @@ def build_external_data(
     historical_teams = compute_historical_team_stats(historical["games"])
     scraped = None
     scraped_stats = None
+    scraped_result = None
     scraped_path = external_dir / "liquipedia_s_tier_2025_2026_games.csv"
     if scraped_path.is_file():
         scraped_result = load_scraped_games(scraped_path, heroes)
@@ -551,6 +623,7 @@ def build_external_data(
         _write_json(output_dir / "liquipedia_scraped_summary.json", scraped)
     a_tier = None
     a_tier_stats = None
+    a_tier_result = None
     a_tier_path = external_dir / "liquipedia_a_tier_2025_2026_games.csv"
     if a_tier_path.is_file():
         a_tier_result = load_scraped_games(a_tier_path, heroes)
@@ -564,6 +637,7 @@ def build_external_data(
         "liquipedia_a_tier_2025_2026",
     }
     extra_scrapes = []
+    extra_scrape_results = []
     for summary_path in sorted(external_dir.glob("liquipedia_*_summary.json")):
         prefix = summary_path.name[: -len("_summary.json")]
         if prefix in known_scrape_prefixes:
@@ -576,7 +650,9 @@ def build_external_data(
         _write_json(output_dir / f"{prefix}_games.json", result["games"])
         _write_json(output_dir / f"{prefix}_hero_stats.json", stats)
         _write_json(output_dir / f"{prefix}_summary.json", result["summary"])
+        name = prefix.removeprefix("liquipedia_").replace("_", "-")
         extra_scrapes.append(result["summary"])
+        extra_scrape_results.append((name, result["games"]))
     tournament_coverage = build_liquipedia_tournament_coverage(external_dir)
     mpl = build_mpl_summary(external_dir / "mpl_id_s18")
     mpl_my = build_mpl_my_summary(external_dir / "mpl_my")
@@ -621,6 +697,29 @@ def build_external_data(
         if meta_weekly_path.is_file()
         else None
     )
+    current_pro_games_path = processed_dir / "pro_games.json"
+    current_pro_games = (
+        json.loads(current_pro_games_path.read_text(encoding="utf-8"))
+        if current_pro_games_path.is_file()
+        else []
+    )
+    scraped_sources = []
+    if scraped_result is not None:
+        scraped_sources.append(("s-tier-2025-2026", scraped_result["games"]))
+    if a_tier_result is not None:
+        scraped_sources.append(("a-tier-2025-2026", a_tier_result["games"]))
+    scraped_sources.extend(extra_scrape_results)
+    overlap = build_liquipedia_overlap_report(
+        scraped_sources,
+        historical["games"],
+        current_pro_games,
+    )
+    overlap_summary = overlap["summary"]
+    overlap_detail = {
+        "summary": overlap_summary,
+        "sourceReports": overlap["sourceReports"],
+    }
+    _write_json(output_dir / "liquipedia_overlap_report.json", overlap_detail)
 
     coverage = {
         "externalDatasets": 4
@@ -665,7 +764,8 @@ def build_external_data(
             + sum(item["tournaments"] for item in extra_scrapes)
         ),
         "liquipediaTournamentCoverage": tournament_coverage["summary"],
-        "combinedProGames": (
+        "combinedProGames": overlap_summary["deduplicatedCombinedGames"],
+        "combinedProGamesCoreFormula": (
             (current_summary.get("proGameCount") or 0)
             + historical["summary"]["games"]
             + (scraped["games"] if scraped else 0)
@@ -673,11 +773,11 @@ def build_external_data(
             # Tier-1 scraped games are already inside proGameCount.
             - ((current_pro.get("supplement") or {}).get("games") or 0)
         ),
+        "combinedProOverlap": overlap_summary,
         "combinedProSources": [
             "current-mpl-s16-s18",
             "historical-liquipedia-2017-2024",
-            *(["liquipedia-s-tier-2024-2026"] if scraped else []),
-            *(["liquipedia-a-tier-2025-2026"] if a_tier else []),
+            *[name for name, _ in scraped_sources],
         ],
         "currentProGames": current_summary.get("proGameCount"),
         "currentProSeries": current_summary.get("proSeriesCount"),
@@ -753,6 +853,7 @@ def build_external_data(
         "liquipediaATierScraped": a_tier,
         "liquipediaExtraScraped": extra_scrapes,
         "liquipediaTournamentCoverage": tournament_coverage,
+        "liquipediaOverlap": overlap_detail,
         "mplIdS18": mpl,
         "mplMy": mpl_my,
         "mlbbApi": static_api,

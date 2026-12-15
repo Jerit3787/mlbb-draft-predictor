@@ -1,0 +1,315 @@
+{
+  "games": 4228,
+  "generatedAt": "2026-12-15T17:09:34Z",
+  "license": "CC BY-SA 3.0",
+  "scope": "selected older A-tier titles (MSC 2017-2022, MLBB Continental Championships, ONE Esports MPL Invitational, China Masters S2-S3, NACT, MPL LATAM, MENA, Indonesia S7-S12)",
+  "series": 1730,
+  "source": "https://liquipedia.net/mobilelegends",
+  "summaries": [
+    {
+      "error": null,
+      "games": 35,
+      "tier": "A-Tier",
+      "tournament": "MSC/2017"
+    },
+    {
+      "error": null,
+      "games": 29,
+      "tier": "A-Tier",
+      "tournament": "MSC/2018"
+    },
+    {
+      "error": null,
+      "games": 61,
+      "tier": "A-Tier",
+      "tournament": "MSC/2019"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MSC/2020"
+    },
+    {
+      "error": null,
+      "games": 61,
+      "tier": "A-Tier",
+      "tournament": "MSC/2021"
+    },
+    {
+      "error": null,
+      "games": 136,
+      "tier": "A-Tier",
+      "tournament": "MSC/2022"
+    },
+    {
+      "error": null,
+      "games": 1166,
+      "tier": "A-Tier",
+      "tournament": "MLBB Continental Championships"
+    },
+    {
+      "error": null,
+      "games": 133,
+      "tier": "A-Tier",
+      "tournament": "MLBB Continental Championships/Season 2"
+    },
+    {
+      "error": null,
+      "games": 142,
+      "tier": "A-Tier",
+      "tournament": "MLBB Continental Championships/Season 3"
+    },
+    {
+      "error": null,
+      "games": 141,
+      "tier": "A-Tier",
+      "tournament": "MLBB Continental Championships/Season 4"
+    },
+    {
+      "error": null,
+      "games": 173,
+      "tier": "A-Tier",
+      "tournament": "MLBB Continental Championships/Season 5"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MLBB Continental Championships/Season 5/Closed Qualifier"
+    },
+    {
+      "error": null,
+      "games": 171,
+      "tier": "A-Tier",
+      "tournament": "MLBB Continental Championships/Season 6"
+    },
+    {
+      "error": null,
+      "games": 160,
+      "tier": "A-Tier",
+      "tournament": "MLBB Continental Championships/Season 7"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MLBB Continental Championships/Season 7/Closed Qualifier"
+    },
+    {
+      "error": null,
+      "games": 164,
+      "tier": "A-Tier",
+      "tournament": "MLBB Continental Championships/Season 8"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MLBB Continental Championships/Season 8/Closed Qualifier"
+    },
+    {
+      "error": null,
+      "games": 47,
+      "tier": "A-Tier",
+      "tournament": "ONE Esports MPL Invitational/2020"
+    },
+    {
+      "error": null,
+      "games": 45,
+      "tier": "A-Tier",
+      "tournament": "ONE Esports MPL Invitational/2021"
+    },
+    {
+      "error": null,
+      "games": 52,
+      "tier": "A-Tier",
+      "tournament": "ONE Esports MPL Invitational/2022"
+    },
+    {
+      "error": null,
+      "games": 49,
+      "tier": "A-Tier",
+      "tournament": "ONE Esports MPL Invitational/2023"
+    },
+    {
+      "error": null,
+      "games": 101,
+      "tier": "A-Tier",
+      "tournament": "MLBB China Masters/Season 2"
+    },
+    {
+      "error": null,
+      "games": 71,
+      "tier": "A-Tier",
+      "tournament": "MLBB China Masters/Season 3"
+    },
+    {
+      "error": null,
+      "games": 103,
+      "tier": "A-Tier",
+      "tournament": "NACT/2023/Fall"
+    },
+    {
+      "error": null,
+      "games": 69,
+      "tier": "A-Tier",
+      "tournament": "NACT/2024/Fall"
+    },
+    {
+      "error": null,
+      "games": 108,
+      "tier": "A-Tier",
+      "tournament": "NACT/2024/Spring"
+    },
+    {
+      "error": null,
+      "games": 114,
+      "tier": "A-Tier",
+      "tournament": "MPL/LATAM/Season 1"
+    },
+    {
+      "error": null,
+      "games": 112,
+      "tier": "A-Tier",
+      "tournament": "MPL/LATAM/Season 2"
+    },
+    {
+      "error": null,
+      "games": 93,
+      "tier": "A-Tier",
+      "tournament": "MPL/LATAM/Season 3"
+    },
+    {
+      "error": null,
+      "games": 89,
+      "tier": "A-Tier",
+      "tournament": "MPL/LATAM/Season 4"
+    },
+    {
+      "error": null,
+      "games": 64,
+      "tier": "A-Tier",
+      "tournament": "Games of the Future/2024"
+    },
+    {
+      "error": null,
+      "games": 132,
+      "tier": "A-Tier",
+      "tournament": "MPL/MENA/Season 5"
+    },
+    {
+      "error": null,
+      "games": 90,
+      "tier": "A-Tier",
+      "tournament": "MPL/MENA/Season 6"
+    },
+    {
+      "error": null,
+      "games": 87,
+      "tier": "A-Tier",
+      "tournament": "MPL/MENA/Season 7"
+    },
+    {
+      "error": null,
+      "games": 88,
+      "tier": "A-Tier",
+      "tournament": "MPL/MENA/Season 8"
+    },
+    {
+      "error": null,
+      "games": 95,
+      "tier": "A-Tier",
+      "tournament": "MPL/MENA/Season 9"
+    },
+    {
+      "error": null,
+      "games": 93,
+      "tier": "A-Tier",
+      "tournament": "MPL/MENA/Season 10"
+    },
+    {
+      "error": null,
+      "games": 157,
+      "tier": "A-Tier",
+      "tournament": "MPL/Indonesia/Season 7"
+    },
+    {
+      "error": null,
+      "games": 165,
+      "tier": "A-Tier",
+      "tournament": "MPL/Indonesia/Season 8"
+    },
+    {
+      "error": null,
+      "games": 166,
+      "tier": "A-Tier",
+      "tournament": "MPL/Indonesia/Season 9"
+    },
+    {
+      "error": null,
+      "games": 170,
+      "tier": "A-Tier",
+      "tournament": "MPL/Indonesia/Season 10"
+    },
+    {
+      "error": null,
+      "games": 173,
+      "tier": "A-Tier",
+      "tournament": "MPL/Indonesia/Season 11"
+    },
+    {
+      "error": null,
+      "games": 207,
+      "tier": "A-Tier",
+      "tournament": "MPL/Indonesia/Season 12"
+    }
+  ],
+  "tier": "A-Tier",
+  "titles": [
+    "MSC/2017",
+    "MSC/2018",
+    "MSC/2019",
+    "MSC/2020",
+    "MSC/2021",
+    "MSC/2022",
+    "MLBB Continental Championships",
+    "MLBB Continental Championships/Season 2",
+    "MLBB Continental Championships/Season 3",
+    "MLBB Continental Championships/Season 4",
+    "MLBB Continental Championships/Season 5",
+    "MLBB Continental Championships/Season 5/Closed Qualifier",
+    "MLBB Continental Championships/Season 6",
+    "MLBB Continental Championships/Season 7",
+    "MLBB Continental Championships/Season 7/Closed Qualifier",
+    "MLBB Continental Championships/Season 8",
+    "MLBB Continental Championships/Season 8/Closed Qualifier",
+    "ONE Esports MPL Invitational/2020",
+    "ONE Esports MPL Invitational/2021",
+    "ONE Esports MPL Invitational/2022",
+    "ONE Esports MPL Invitational/2023",
+    "MLBB China Masters/Season 2",
+    "MLBB China Masters/Season 3",
+    "NACT/2023/Fall",
+    "NACT/2024/Fall",
+    "NACT/2024/Spring",
+    "MPL/LATAM/Season 1",
+    "MPL/LATAM/Season 2",
+    "MPL/LATAM/Season 3",
+    "MPL/LATAM/Season 4",
+    "Games of the Future/2024",
+    "MPL/MENA/Season 5",
+    "MPL/MENA/Season 6",
+    "MPL/MENA/Season 7",
+    "MPL/MENA/Season 8",
+    "MPL/MENA/Season 9",
+    "MPL/MENA/Season 10",
+    "MPL/Indonesia/Season 7",
+    "MPL/Indonesia/Season 8",
+    "MPL/Indonesia/Season 9",
+    "MPL/Indonesia/Season 10",
+    "MPL/Indonesia/Season 11",
+    "MPL/Indonesia/Season 12"
+  ],
+  "tournaments": 32
+}
