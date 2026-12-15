@@ -121,7 +121,7 @@ The delivered app is fed by two live sources; the data-expansion layer adds the 
 
 Rone esports ingestion is **retired** in v2: `pipeline/pro.py` and its tests were removed, refresh makes no `/esports/...` requests, and old raw esports cache files (if present under `data/raw/`) are ignored. Liquipedia is the sole pro outcome training source, avoiding overlap between sources.
 
-**Liquipedia dataset:** `data/external/liquipedia_mpl_drafts.csv` (415,547 bytes, 1,620 rows; SHA-256 `1b926cfc2e580dbc196ed7a5691f7f3e323099042472d81073027f31718f7bdc`), retrieved 2026-12-15 from `https://raw.githubusercontent.com/RynLarps/mlbb-draft-predictor/main/data/drafts.csv`, a mirror of Liquipedia Mobile Legends data (https://liquipedia.net/mobilelegends), licensed CC BY-SA 3.0. See `data/external/SOURCES.md` for provenance, license and limitations.
+**Liquipedia dataset:** `data/external/liquipedia_mpl_drafts.csv` (413,926 bytes, 1,620 rows; SHA-256 `0bd26396f1737c776c8a307309d85c815cae12e9aa1881ec9b098e2ad117d997`), retrieved 2026-12-15 from `https://raw.githubusercontent.com/RynLarps/mlbb-draft-predictor/main/data/drafts.csv`, a mirror of Liquipedia Mobile Legends data (https://liquipedia.net/mobilelegends), licensed CC BY-SA 3.0. See `data/external/SOURCES.md` for provenance, license and limitations.
 
 `pipeline/liquipedia.py` validates each row deterministically:
 

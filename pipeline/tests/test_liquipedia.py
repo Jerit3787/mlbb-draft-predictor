@@ -300,7 +300,7 @@ class RealCsvTests(unittest.TestCase):
         csv_path = root / "data" / "external" / "liquipedia_mpl_drafts.csv"
         heroes = json.loads((root / "data" / "processed" / "heroes.json").read_text(encoding="utf-8"))
         digest = hashlib.sha256(csv_path.read_bytes()).hexdigest()
-        self.assertEqual(digest, "1b926cfc2e580dbc196ed7a5691f7f3e323099042472d81073027f31718f7bdc")
+        self.assertEqual(digest, "0bd26396f1737c776c8a307309d85c815cae12e9aa1881ec9b098e2ad117d997")
         sources = (root / "data" / "external" / "SOURCES.md").read_text(encoding="utf-8")
         self.assertIn(digest, sources)
         self.assertIn("CC BY-SA 3.0", sources)

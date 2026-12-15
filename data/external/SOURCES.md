@@ -8,7 +8,7 @@
 - **Original source:** Liquipedia Mobile Legends — https://liquipedia.net/mobilelegends
 - **License:** CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
 - **Retrieved:** 2026-12-15
-- **Size / SHA-256:** 415,547 bytes, 1,621 lines (header + 1,620 games), `sha256:1b926cfc2e580dbc196ed7a5691f7f3e323099042472d81073027f31718f7bdc`
+- **Size / SHA-256:** 413,926 bytes, 1,621 lines (header + 1,620 games), `sha256:0bd26396f1737c776c8a307309d85c815cae12e9aa1881ec9b098e2ad117d997`
 
 ### Required attribution
 
