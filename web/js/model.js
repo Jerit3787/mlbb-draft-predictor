@@ -19,14 +19,29 @@ function cleanZero(x) {
   return x === 0 ? 0 : x;
 }
 
+const indexCache = new WeakMap();
+
 function indexModel(bundle) {
+  const cached = indexCache.get(bundle);
+  if (cached) return cached;
   const model = bundle.model ?? {};
   const heroIds = (model.heroIds ?? []).map(Number);
   const indexById = new Map();
   heroIds.forEach((id, idx) => indexById.set(id, idx));
-  const heroById = new Map();
-  for (const hero of bundle.heroes ?? []) heroById.set(Number(hero.id), hero);
-  return { model, heroIds, indexById, heroById };
+  const roles = bundle.roles ?? [];
+  const roleSlot = new Map(roles.map((role, i) => [role, i]));
+  const heroRoleIdx = new Map();
+  for (const hero of bundle.heroes ?? []) {
+    const indices = [];
+    for (const role of new Set(hero.roles ?? [])) {
+      const r = roleSlot.get(role);
+      if (r !== undefined) indices.push(r);
+    }
+    heroRoleIdx.set(Number(hero.id), indices);
+  }
+  const indexed = { model, heroIds, indexById, heroRoleIdx };
+  indexCache.set(bundle, indexed);
+  return indexed;
 }
 
 function resolveLineup(teamIds, sideLabel, indexById, seen) {
@@ -72,7 +87,7 @@ function pairSum(indices, matrix) {
  * @returns {{probability:number, logit:number, terms:{hero:number,meta:number,ally:number,counter:number,composition:number}, details?:object}}
  */
 export function evaluateBoard(bundle, teamAIds, teamBIds, { detailed = true } = {}) {
-  const { model, heroIds, indexById, heroById } = indexModel(bundle);
+  const { model, heroIds, indexById, heroRoleIdx } = indexModel(bundle);
   const seen = new Set();
   const teamA = resolveLineup(teamAIds, "team A", indexById, seen);
   const teamB = resolveLineup(teamBIds, "team B", indexById, seen);
@@ -126,16 +141,10 @@ export function evaluateBoard(bundle, teamAIds, teamBIds, { detailed = true } = 
   const countsA = new Array(roles.length).fill(0);
   const countsB = new Array(roles.length).fill(0);
   for (const heroId of teamA.ids) {
-    const roleSet = new Set(heroById.get(heroId)?.roles ?? []);
-    roles.forEach((role, r) => {
-      if (roleSet.has(role)) countsA[r] += 1;
-    });
+    for (const r of heroRoleIdx.get(heroId) ?? []) countsA[r] += 1;
   }
   for (const heroId of teamB.ids) {
-    const roleSet = new Set(heroById.get(heroId)?.roles ?? []);
-    roles.forEach((role, r) => {
-      if (roleSet.has(role)) countsB[r] += 1;
-    });
+    for (const r of heroRoleIdx.get(heroId) ?? []) countsB[r] += 1;
   }
   const compositionContribs = roles.map((role, r) => {
     const diff = countsA[r] - countsB[r];

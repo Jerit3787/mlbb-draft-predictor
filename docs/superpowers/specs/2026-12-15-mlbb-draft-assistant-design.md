@@ -176,14 +176,14 @@ staticScore(hero, lane) = shrunkMythicLogit(hero) + laneFit(hero, lane)
 3. Otherwise award the single nomination with the higher score; ties break by lower hero ID, then lane order.
 4. Assign the hero, remove it from availability, and repeat until both sides have five heroes.
 
-The rule refers to sides only by their contents, so swapping the two sides mirrors every later step once the sides differ. At the empty board both sides are identical, so the first-side tie-break alone would hand the first side a small edge. The optimizer therefore defines the **value of a partial draft** as the average of the two mirrored completions: complete once with us first and once with the opponent first, and average `p(us wins | first completion)` with `1 - p(opponent wins | second completion)`. This guarantees `value(us, them) + value(them, us) = 1` for every state and makes an empty board worth exactly 50%. For any state with at least one pick the sides differ, the two completions are mirrors, and the average equals the single-completion value. Explanations use the first completion's terms. Completion is a clearly labelled heuristic for unknown future picks, not a forecast of what either side will actually take.
+The rule refers to sides only by their contents, so swapping the two sides mirrors every later step once the sides differ. At the empty board both sides are identical, so the first-side tie-break alone would hand the first side a small edge. The optimizer therefore defines the **value of a partial draft** as the average of the two mirrored completions: complete once with us first and once with the opponent first, and average `p(us wins | first completion)` with `1 - p(opponent wins | second completion)`. This guarantees `value(us, them) + value(them, us) = 1` for every state and makes an empty board worth exactly 50%. For any state with at least one pick the sides differ, the two completions are mirrors, and the average equals the single-completion value; the implementation uses the equivalent shortcut (return 50% when neither side has a pick, otherwise complete once) to keep lookahead fast. Explanations use the first completion's terms. Completion is a clearly labelled heuristic for unknown future picks, not a forecast of what either side will actually take.
 
 ### Pick recommendations (our turn)
 
 For each legal candidate `c` on open lane `l`:
 
 1. Add `c` to our side.
-2. Generate the opponent's shortlist of legal replies: top `K` (default 12) candidate picks ranked by the opponent's quick single-slot gain after neutral completion, across all their open lanes.
+2. Generate the opponent's shortlist of legal replies: take the top `K` (default 12) candidate picks ranked by the opponent's quick single-slot gain after neutral completion, across all their open lanes. To bound cost, the candidates scored per open lane are the top `max(K, 12)` available heroes by static lane score; a sufficiently large `K` still covers every legal action (used by tests).
 3. For each reply `e`, neutrally complete the draft and evaluate our model probability. The candidate's robust value is the **minimum** over replies (their best counter); record `e*` and the probability before their reply for the UI.
 4. If the opponent has no picks left, the value is just the neutral-completion probability after adding `c`.
 
