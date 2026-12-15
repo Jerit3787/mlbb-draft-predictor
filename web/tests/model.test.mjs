@@ -1,0 +1,154 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { makeBundle, ROLES } from "./helpers.mjs";
+import { sigmoid } from "../js/model.js";
+
+const close = (actual, expected, eps = 1e-9) =>
+  assert.ok(Math.abs(actual - expected) <= eps, `expected ${expected}, got ${actual}`);
+
+test("sigmoid is stable and symmetric around 0.5", () => {
+  assert.equal(sigmoid(0), 0.5);
+  close(sigmoid(2) + sigmoid(-2), 1, 1e-15);
+  assert.equal(sigmoid(1000), 1);
+  assert.equal(sigmoid(-1000), 0);
+  assert.ok(Number.isFinite(sigmoid(50)));
+});
+
+test("evaluateBoard returns finite probability and terms summing to logit", async () => {
+  const { evaluateBoard } = await import("../js/model.js");
+  const bundle = makeBundle();
+  const result = evaluateBoard(bundle, [1, 2, 3, 4, 5], [6, 7, 8, 9, 10]);
+  assert.ok(Number.isFinite(result.probability));
+  assert.ok(result.probability > 0 && result.probability < 1);
+  assert.deepEqual(Object.keys(result.terms).sort(), ["ally", "composition", "counter", "hero", "meta"]);
+  const sum = Object.values(result.terms).reduce((a, b) => a + b, 0);
+  close(sum, result.logit, 1e-9);
+  close(result.probability, sigmoid(result.logit / bundle.model.temperature), 1e-15);
+});
+
+test("swapping teams gives complementary probabilities", async () => {
+  const { evaluateBoard } = await import("../js/model.js");
+  const bundle = makeBundle({ heroCount: 20 });
+  const pairs = [
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    [11, 2, 13, 4, 15, 16, 7, 18, 9, 20],
+    [20, 19, 18, 17, 16, 15, 14, 13, 12, 11],
+  ];
+  for (const p of pairs) {
+    const a = p.slice(0, 5);
+    const b = p.slice(5);
+    const ab = evaluateBoard(bundle, a, b, { detailed: false });
+    const ba = evaluateBoard(bundle, b, a, { detailed: false });
+    close(ab.probability + ba.probability, 1, 1e-12);
+    close(ab.logit, -ba.logit, 1e-12);
+  }
+});
+
+test("hand-computed 10-hero board has exact terms and logit", async () => {
+  const { evaluateBoard } = await import("../js/model.js");
+  const base = makeBundle({ heroCount: 10 });
+  const roles = [
+    ["tank"],
+    ["fighter"],
+    ["assassin"],
+    ["mage"],
+    ["marksman"],
+    ["tank"],
+    ["tank"],
+    ["assassin"],
+    ["mage"],
+    ["marksman"],
+  ];
+  const heroes = base.heroes.map((hero, i) => ({ ...hero, roles: roles[i] }));
+  const zeros = () => Array.from({ length: 10 }, () => Array(10).fill(0));
+  const allyMatrix = zeros();
+  const counterMatrix = zeros();
+  allyMatrix[0][1] = allyMatrix[1][0] = 0.03; // hero 1 with hero 2
+  allyMatrix[2][3] = allyMatrix[3][2] = -0.02; // hero 3 with hero 4
+  allyMatrix[5][6] = allyMatrix[6][5] = 0.04; // hero 6 with hero 7
+  counterMatrix[0][5] = 0.05;
+  counterMatrix[5][0] = -0.05; // hero 1 vs hero 6
+  counterMatrix[2][7] = -0.04;
+  counterMatrix[7][2] = 0.04; // hero 3 vs hero 8
+  const model = {
+    ...base.model,
+    heroPrior: [0.01, 0.02, 0.03, 0.04, 0.05, -0.01, -0.02, -0.03, -0.04, -0.05],
+    heroWeights: [0.1, 0.2, 0.3, 0.4, 0.5, -0.1, 0.05, 0.0, 0.15, -0.2],
+    allyMatrix,
+    counterMatrix,
+    otherScales: [0.1, 0.05, 0.05, 1, 1, 1, 1, 1, 1],
+    otherWeights: [0.8, 0.5, 0.6, 0.3, 0.2, -0.1, 0.25, 0.1, 0.4],
+    temperature: 2,
+  };
+  const bundle = { ...base, heroes, model };
+  const teamA = [1, 2, 3, 4, 5];
+  const teamB = [6, 7, 8, 9, 10];
+  const result = evaluateBoard(bundle, teamA, teamB);
+
+  close(result.terms.hero, 1.6, 1e-12);
+  close(result.terms.meta, 2.4, 1e-12);
+  close(result.terms.ally, -0.3, 1e-12);
+  close(result.terms.counter, 0.12, 1e-12);
+  close(result.terms.composition, -0.1, 1e-12);
+  close(result.logit, 3.72, 1e-12);
+  close(result.probability, sigmoid(3.72 / 2), 1e-12);
+
+  // Detailed entries expose the same contributions.
+  assert.equal(result.details.heroes.length, 10);
+  assert.equal(result.details.allyPairs.length, 20);
+  assert.equal(result.details.counterPairs.length, 25);
+  assert.equal(result.details.composition.length, ROLES.length);
+  const sumOf = (items) => items.reduce((acc, item) => acc + item.contribution, 0);
+  close(sumOf(result.details.heroes), result.terms.hero, 1e-12);
+  close(sumOf(result.details.allyPairs), result.terms.ally, 1e-12);
+  close(sumOf(result.details.counterPairs), result.terms.counter, 1e-12);
+  close(sumOf(result.details.composition), result.terms.composition, 1e-12);
+});
+
+test("detailed option controls details and contributions sum to terms", async () => {
+  const { evaluateBoard } = await import("../js/model.js");
+  const bundle = makeBundle();
+  const a = [1, 2, 3, 4, 5];
+  const b = [6, 7, 8, 9, 10];
+  const brief = evaluateBoard(bundle, a, b, { detailed: false });
+  assert.deepEqual(Object.keys(brief).sort(), ["logit", "probability", "terms"]);
+  assert.equal(brief.details, undefined);
+
+  const full = evaluateBoard(bundle, a, b);
+  assert.ok(full.details);
+  const sumOf = (items) => items.reduce((acc, item) => acc + item.contribution, 0);
+  close(sumOf(full.details.heroes), full.terms.hero, 1e-9);
+  close(sumOf(full.details.allyPairs), full.terms.ally, 1e-9);
+  close(sumOf(full.details.counterPairs), full.terms.counter, 1e-9);
+  close(sumOf(full.details.composition), full.terms.composition, 1e-9);
+  assert.deepEqual(full.terms, brief.terms);
+  close(full.probability, brief.probability, 1e-15);
+});
+
+test("evaluateBoard rejects invalid lineups", async () => {
+  const { evaluateBoard } = await import("../js/model.js");
+  const bundle = makeBundle();
+  assert.throws(() => evaluateBoard(bundle, [1, 2, 3, 4], [6, 7, 8, 9, 10]), /5 heroes/);
+  assert.throws(() => evaluateBoard(bundle, [1, 2, 3, 4, 5], [6, 7, 8, 9]), /5 heroes/);
+  assert.throws(() => evaluateBoard(bundle, [1, 2, 3, 4, 99], [6, 7, 8, 9, 10]), /Unknown hero/i);
+  assert.throws(() => evaluateBoard(bundle, [1, 1, 2, 3, 4], [6, 7, 8, 9, 10]), /duplicate/i);
+  assert.throws(() => evaluateBoard(bundle, [1, 2, 3, 4, 6], [6, 7, 8, 9, 10]), /duplicate/i);
+});
+
+test("dead features contribute exactly zero", async () => {
+  const { evaluateBoard } = await import("../js/model.js");
+  const base = makeBundle();
+  const model = {
+    ...base.model,
+    otherWeights: [1, 0, 0, 0, 0, 0, 0, 0, 0],
+  };
+  const bundle = { ...base, model };
+  // Hero 11 replaces hero 10 on team B so the hero-weight sums do not cancel.
+  const result = evaluateBoard(bundle, [1, 2, 3, 4, 5], [6, 7, 8, 9, 11]);
+  assert.equal(result.terms.ally, 0);
+  assert.equal(result.terms.counter, 0);
+  assert.equal(result.terms.composition, 0);
+  assert.notEqual(result.terms.meta, 0);
+  assert.notEqual(result.terms.hero, 0);
+  close(result.logit, result.terms.hero + result.terms.meta, 1e-12);
+});

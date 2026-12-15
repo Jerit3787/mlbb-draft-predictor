@@ -176,7 +176,7 @@ staticScore(hero, lane) = shrunkMythicLogit(hero) + laneFit(hero, lane)
 3. Otherwise award the single nomination with the higher score; ties break by lower hero ID, then lane order.
 4. Assign the hero, remove it from availability, and repeat until both sides have five heroes.
 
-The rule refers to sides only by their contents, so swapping the two sides mirrors every later step; at a fully symmetric state either choice leads to mirrored outcomes. This makes completion, and therefore every recommendation value, exactly symmetric. Completion is a clearly labelled heuristic for unknown future picks, not a forecast of what either side will actually take.
+The rule refers to sides only by their contents, so swapping the two sides mirrors every later step once the sides differ. At the empty board both sides are identical, so the first-side tie-break alone would hand the first side a small edge. The optimizer therefore defines the **value of a partial draft** as the average of the two mirrored completions: complete once with us first and once with the opponent first, and average `p(us wins | first completion)` with `1 - p(opponent wins | second completion)`. This guarantees `value(us, them) + value(them, us) = 1` for every state and makes an empty board worth exactly 50%. For any state with at least one pick the sides differ, the two completions are mirrors, and the average equals the single-completion value. Explanations use the first completion's terms. Completion is a clearly labelled heuristic for unknown future picks, not a forecast of what either side will actually take.
 
 ### Pick recommendations (our turn)
 
@@ -272,7 +272,7 @@ README.md              # setup, refresh/train, run, data credits, limitations
 - Local static web app + Python pipeline; no server or accounts.
 - One lane slot per hero per side, standard five lanes; bans optional, no pick-order enforcement.
 - Bounded minimax (one best enemy reply + neutral completion), not exhaustive ten-pick search.
-- Neutral completion uses a content-based greedy rule (exact rule in §9), and lane fit is the shrunk, clamped gap between lane-specific and overall Mythic win rate; zero if unavailable. Completion values are symmetric under swapping sides.
+- Neutral completion uses a content-based greedy rule (exact rule in §9), and lane fit is the shrunk, clamped gap between lane-specific and overall Mythic win rate; zero if unavailable. State values average the two mirrored completions so an empty board is 50% and `value(A,B) + value(B,A) = 1` for every state.
 - One command, `npm run refresh` / `.venv\Scripts\python -m pipeline.refresh`, fetches, trains, validates and atomically exports the bundle; stage flags exist for development.
 - The meta-only validation baseline is one fitted scalar on the combined Mythic prior, not a hand-tuned formula.
 - Model predicts a symmetric 10-hero board probability; no blue/red advantage is learned.
