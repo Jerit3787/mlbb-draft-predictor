@@ -204,6 +204,70 @@ def build_historical_catalogs(directory):
     }
 
 
+def build_mpl_my_summary(directory):
+    directory = Path(directory)
+    seasons = []
+    total_series = 0
+    total_games = 0
+    total_player_rows = 0
+    total_bans = 0
+    all_heroes = set()
+    all_teams = set()
+    dates = []
+    for season in ("16", "17", "18"):
+        path = directory / "data" / f"season{season}" / "matches.json"
+        if not path.is_file():
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        games = sum(len(match.get("games", [])) for match in data)
+        player_rows = 0
+        bans = 0
+        for match in data:
+            if match.get("date"):
+                dates.append(str(match["date"]))
+            for team_key in ("teamA", "teamB"):
+                if match.get(team_key):
+                    all_teams.add(str(match[team_key]))
+            for game in match.get("games", []):
+                players = game.get("players", [])
+                player_rows += len(players)
+                bans += len(game.get("bans", []))
+                for player in players:
+                    if player.get("hero"):
+                        all_heroes.add(str(player["hero"]))
+        seasons.append(
+            {
+                "season": int(season),
+                "series": len(data),
+                "games": games,
+                "playerRows": player_rows,
+                "bans": bans,
+                "sha256": _sha(path),
+            }
+        )
+        total_series += len(data)
+        total_games += games
+        total_player_rows += player_rows
+        total_bans += bans
+    return {
+        "source": "https://github.com/Izzat2712/mpl-my-stats",
+        "upstream": "MPL Malaysia official data / Liquipedia profiles",
+        "license": "AGPL-3.0 (repository); data is unofficial MPL Malaysia content",
+        "retrievedAt": config.HISTORICAL_RETRIEVED_AT,
+        "seasons": seasons,
+        "series": total_series,
+        "games": total_games,
+        "playerRows": total_player_rows,
+        "bans": total_bans,
+        "heroes": len(all_heroes),
+        "teams": len(all_teams),
+        "dateRange": {
+            "oldest": min(dates) if dates else None,
+            "latest": max(dates) if dates else None,
+        },
+    }
+
+
 def build_mlbb_api_summary(directory):
     directory = Path(directory)
     files = {}
@@ -276,6 +340,7 @@ def build_external_data(
         _write_json(output_dir / "liquipedia_scraped_hero_stats.json", scraped_stats)
         _write_json(output_dir / "liquipedia_scraped_summary.json", scraped)
     mpl = build_mpl_summary(external_dir / "mpl_id_s18")
+    mpl_my = build_mpl_my_summary(external_dir / "mpl_my")
     historical_catalogs = build_historical_catalogs(external_dir / "liquipedia_historical")
     static_api = build_mlbb_api_summary(external_dir / "mlbb_api")
     rone = build_rone_catalog(external_dir / "rone_openapi.json")
@@ -287,6 +352,7 @@ def build_external_data(
     _write_json(output_dir / "historical_hero_info.json", historical_catalogs["heroInfo"]["data"])
     _write_json(output_dir / "historical_summary.json", historical["summary"])
     _write_json(output_dir / "mpl_id_s18_summary.json", mpl)
+    _write_json(output_dir / "mpl_my_summary.json", mpl_my)
     _write_json(output_dir / "mlbb_api_summary.json", static_api)
     _write_json(output_dir / "rone_endpoint_catalog.json", rone)
 
@@ -346,6 +412,9 @@ def build_external_data(
         "heroes": len(heroes),
         "mplIdS18Tables": len(mpl["tables"]),
         "mplIdS18Rows": mpl["totalRows"],
+        "mplMySeries": mpl_my["series"],
+        "mplMyGames": mpl_my["games"],
+        "mplMyPlayerRows": mpl_my["playerRows"],
         "staticHeroes": static_api["heroes"],
         "staticItems": static_api["items"],
         "staticEmblems": static_api["emblems"],
@@ -384,6 +453,7 @@ def build_external_data(
         "liquipediaTournamentCatalog": tournament_catalog,
         "liquipediaScraped": scraped,
         "mplIdS18": mpl,
+        "mplMy": mpl_my,
         "mlbbApi": static_api,
         "roneApi": rone["summary"],
         "roneExtras": rone_extra,

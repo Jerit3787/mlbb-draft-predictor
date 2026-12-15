@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-15T10:24:46Z",
+  "builtAt": "2026-12-15T10:28:36Z",
   "coverage": {
     "combinedProGames": 18727,
     "combinedProSources": [
@@ -43,6 +43,9 @@
     },
     "mplIdS18Rows": 12858,
     "mplIdS18Tables": 21,
+    "mplMyGames": 438,
+    "mplMyPlayerRows": 4380,
+    "mplMySeries": 181,
     "roneEndpoints": 94,
     "roneExtraEsportsLeagues": 4,
     "roneExtraGlobalEndpoints": 35,
@@ -58,8 +61,8 @@
     "scrapedGames": 3509,
     "scrapedSeries": 1360,
     "scrapedTournaments": 27,
-    "sourceBytes": 9485950,
-    "sourceFiles": 36,
+    "sourceBytes": 15024081,
+    "sourceFiles": 55,
     "staticEmblems": 7,
     "staticHeroes": 134,
     "staticItems": 89,
@@ -10676,6 +10679,48 @@
       }
     ],
     "totalRows": 12858
+  },
+  "mplMy": {
+    "bans": 4380,
+    "dateRange": {
+      "latest": "2026-11-1",
+      "oldest": "2025-09-13"
+    },
+    "games": 438,
+    "heroes": 113,
+    "license": "AGPL-3.0 (repository); data is unofficial MPL Malaysia content",
+    "playerRows": 4380,
+    "retrievedAt": "2026-12-15",
+    "seasons": [
+      {
+        "bans": 1380,
+        "games": 138,
+        "playerRows": 1380,
+        "season": 16,
+        "series": 53,
+        "sha256": "ab5f5f6f499bf217e1f8b81efb52fcf5f15b56c6a295ecadc532b0561a00e21f"
+      },
+      {
+        "bans": 1640,
+        "games": 164,
+        "playerRows": 1640,
+        "season": 17,
+        "series": 64,
+        "sha256": "55afa926a9e1f3ad40b059a4e4c9854263f178f4d1a3b8b07d2fd2bbe187db39"
+      },
+      {
+        "bans": 1360,
+        "games": 136,
+        "playerRows": 1360,
+        "season": 18,
+        "series": 64,
+        "sha256": "158125bd7e65c5e302a5f44a98fccbbfa031c52e1e4c8f87c476436bc8e78d0a"
+      }
+    ],
+    "series": 181,
+    "source": "https://github.com/Izzat2712/mpl-my-stats",
+    "teams": 15,
+    "upstream": "MPL Malaysia official data / Liquipedia profiles"
   },
   "roneApi": {
     "authenticatedOperations": 11,
@@ -112539,6 +112584,177 @@
       "path": "liquipedia_s_tier_2025_2026_summary.json",
       "sha256": "2608b67769d0e4913c7682a6ea6163e6fed3752bb759653972f238087596f35c",
       "url": "https://liquipedia.net/mobilelegends (MediaWiki API scrape; see pipeline/liquipedia_scrape.py)"
+    },
+    {
+      "actualBytes": 3223,
+      "actualSha256": "3f55a86d74401f676407174269c734f4b00ad38020ad60c25c8967e04e9fe7c0",
+      "bytes": 3223,
+      "exists": true,
+      "path": "mpl_my/README.md",
+      "sha256": "3f55a86d74401f676407174269c734f4b00ad38020ad60c25c8967e04e9fe7c0",
+      "url": "https://raw.githubusercontent.com/Izzat2712/mpl-my-stats/main/README.md"
+    },
+    {
+      "actualBytes": 34523,
+      "actualSha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+      "bytes": 34523,
+      "exists": true,
+      "path": "mpl_my/LICENSE",
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+      "url": "https://raw.githubusercontent.com/Izzat2712/mpl-my-stats/main/LICENSE"
+    },
+    {
+      "actualBytes": 6246,
+      "actualSha256": "75397a0954793801a905b91d0c00a3afbedb8535c4da10cc48a53543e6676fd9",
+      "bytes": 6246,
+      "exists": true,
+      "path": "mpl_my/data/heroes.json",
+      "sha256": "75397a0954793801a905b91d0c00a3afbedb8535c4da10cc48a53543e6676fd9",
+      "url": "https://raw.githubusercontent.com/Izzat2712/mpl-my-stats/main/data/heroes.json"
+    },
+    {
+      "actualBytes": 299465,
+      "actualSha256": "ab5f5f6f499bf217e1f8b81efb52fcf5f15b56c6a295ecadc532b0561a00e21f",
+      "bytes": 299465,
+      "exists": true,
+      "path": "mpl_my/data/season16/matches.json",
+      "sha256": "ab5f5f6f499bf217e1f8b81efb52fcf5f15b56c6a295ecadc532b0561a00e21f",
+      "url": "https://raw.githubusercontent.com/Izzat2712/mpl-my-stats/main/data/season16/matches.json"
+    },
+    {
+      "actualBytes": 8341,
+      "actualSha256": "58f421779c43a16899ae3fba93e4cc72879cc243375ae7edb0ab12e48879f77a",
+      "bytes": 8341,
+      "exists": true,
+      "path": "mpl_my/data/season16/roster.json",
+      "sha256": "58f421779c43a16899ae3fba93e4cc72879cc243375ae7edb0ab12e48879f77a",
+      "url": "https://raw.githubusercontent.com/Izzat2712/mpl-my-stats/main/data/season16/roster.json"
+    },
+    {
+      "actualBytes": 242,
+      "actualSha256": "b996b569b436f0eff727ef32299705ba48da15800a53cc269ed5cc12ac2f5028",
+      "bytes": 242,
+      "exists": true,
+      "path": "mpl_my/data/season16/teamNames.json",
+      "sha256": "b996b569b436f0eff727ef32299705ba48da15800a53cc269ed5cc12ac2f5028",
+      "url": "https://raw.githubusercontent.com/Izzat2712/mpl-my-stats/main/data/season16/teamNames.json"
+    },
+    {
+      "actualBytes": 471,
+      "actualSha256": "9b9ba621fc648612d1e858c79485a765f18a3b373ddfd04242615bbda9b5aad7",
+      "bytes": 471,
+      "exists": true,
+      "path": "mpl_my/data/season16/teamLogos.json",
+      "sha256": "9b9ba621fc648612d1e858c79485a765f18a3b373ddfd04242615bbda9b5aad7",
+      "url": "https://raw.githubusercontent.com/Izzat2712/mpl-my-stats/main/data/season16/teamLogos.json"
+    },
+    {
+      "actualBytes": 2471270,
+      "actualSha256": "55afa926a9e1f3ad40b059a4e4c9854263f178f4d1a3b8b07d2fd2bbe187db39",
+      "bytes": 2471270,
+      "exists": true,
+      "path": "mpl_my/data/season17/matches.json",
+      "sha256": "55afa926a9e1f3ad40b059a4e4c9854263f178f4d1a3b8b07d2fd2bbe187db39",
+      "url": "https://raw.githubusercontent.com/Izzat2712/mpl-my-stats/main/data/season17/matches.json"
+    },
+    {
+      "actualBytes": 10473,
+      "actualSha256": "a5a445c2fdaae1be3c190d6de976dbb2692bfc60c5c28db030a33098a91ff48a",
+      "bytes": 10473,
+      "exists": true,
+      "path": "mpl_my/data/season17/roster.json",
+      "sha256": "a5a445c2fdaae1be3c190d6de976dbb2692bfc60c5c28db030a33098a91ff48a",
+      "url": "https://raw.githubusercontent.com/Izzat2712/mpl-my-stats/main/data/season17/roster.json"
+    },
+    {
+      "actualBytes": 201,
+      "actualSha256": "be05697f082f81237a3ccbcb8e7a445497ed7339726e2978b94c9e2638d4da4c",
+      "bytes": 201,
+      "exists": true,
+      "path": "mpl_my/data/season17/teamNames.json",
+      "sha256": "be05697f082f81237a3ccbcb8e7a445497ed7339726e2978b94c9e2638d4da4c",
+      "url": "https://raw.githubusercontent.com/Izzat2712/mpl-my-stats/main/data/season17/teamNames.json"
+    },
+    {
+      "actualBytes": 375,
+      "actualSha256": "b40f62192d95c8cc2f0a7e4510a9182562bf5bd2e13ed4cdeea4b691a119d96d",
+      "bytes": 375,
+      "exists": true,
+      "path": "mpl_my/data/season17/teamLogos.json",
+      "sha256": "b40f62192d95c8cc2f0a7e4510a9182562bf5bd2e13ed4cdeea4b691a119d96d",
+      "url": "https://raw.githubusercontent.com/Izzat2712/mpl-my-stats/main/data/season17/teamLogos.json"
+    },
+    {
+      "actualBytes": 2628,
+      "actualSha256": "659c530d540aafa4658854412cc69fa8a942adbc92285b07098787a3a31fe9a1",
+      "bytes": 2628,
+      "exists": true,
+      "path": "mpl_my/data/season17/staff.json",
+      "sha256": "659c530d540aafa4658854412cc69fa8a942adbc92285b07098787a3a31fe9a1",
+      "url": "https://raw.githubusercontent.com/Izzat2712/mpl-my-stats/main/data/season17/staff.json"
+    },
+    {
+      "actualBytes": 7299,
+      "actualSha256": "7c69d8767a599b953d26446781313e1be7b7dae1f171222f63b4dd9960534ddd",
+      "bytes": 7299,
+      "exists": true,
+      "path": "mpl_my/data/season17/transfers.json",
+      "sha256": "7c69d8767a599b953d26446781313e1be7b7dae1f171222f63b4dd9960534ddd",
+      "url": "https://raw.githubusercontent.com/Izzat2712/mpl-my-stats/main/data/season17/transfers.json"
+    },
+    {
+      "actualBytes": 86582,
+      "actualSha256": "b26f48a7f84d6b8d87e75c4eccc0bb65bb08130642eefa0796d4cbfe66e3ef02",
+      "bytes": 86582,
+      "exists": true,
+      "path": "mpl_my/data/season17/profiles.json",
+      "sha256": "b26f48a7f84d6b8d87e75c4eccc0bb65bb08130642eefa0796d4cbfe66e3ef02",
+      "url": "https://raw.githubusercontent.com/Izzat2712/mpl-my-stats/main/data/season17/profiles.json"
+    },
+    {
+      "actualBytes": 2592161,
+      "actualSha256": "158125bd7e65c5e302a5f44a98fccbbfa031c52e1e4c8f87c476436bc8e78d0a",
+      "bytes": 2592161,
+      "exists": true,
+      "path": "mpl_my/data/season18/matches.json",
+      "sha256": "158125bd7e65c5e302a5f44a98fccbbfa031c52e1e4c8f87c476436bc8e78d0a",
+      "url": "https://raw.githubusercontent.com/Izzat2712/mpl-my-stats/main/data/season18/matches.json"
+    },
+    {
+      "actualBytes": 12040,
+      "actualSha256": "7a98e69c3da0d81ce523b37342049d41bc1cc54a5a71f66e2bd4096bd95dbf39",
+      "bytes": 12040,
+      "exists": true,
+      "path": "mpl_my/data/season18/roster.json",
+      "sha256": "7a98e69c3da0d81ce523b37342049d41bc1cc54a5a71f66e2bd4096bd95dbf39",
+      "url": "https://raw.githubusercontent.com/Izzat2712/mpl-my-stats/main/data/season18/roster.json"
+    },
+    {
+      "actualBytes": 201,
+      "actualSha256": "be05697f082f81237a3ccbcb8e7a445497ed7339726e2978b94c9e2638d4da4c",
+      "bytes": 201,
+      "exists": true,
+      "path": "mpl_my/data/season18/teamNames.json",
+      "sha256": "be05697f082f81237a3ccbcb8e7a445497ed7339726e2978b94c9e2638d4da4c",
+      "url": "https://raw.githubusercontent.com/Izzat2712/mpl-my-stats/main/data/season18/teamNames.json"
+    },
+    {
+      "actualBytes": 351,
+      "actualSha256": "8c9008636e4611458c9e00988dd67680b0fe06a1f81c55989dd86408a03551ac",
+      "bytes": 351,
+      "exists": true,
+      "path": "mpl_my/data/season18/teamLogos.json",
+      "sha256": "8c9008636e4611458c9e00988dd67680b0fe06a1f81c55989dd86408a03551ac",
+      "url": "https://raw.githubusercontent.com/Izzat2712/mpl-my-stats/main/data/season18/teamLogos.json"
+    },
+    {
+      "actualBytes": 2039,
+      "actualSha256": "b8463fd56ba9f56929260e6ab039290dd6447f4d794b86682dbb3437b41af175",
+      "bytes": 2039,
+      "exists": true,
+      "path": "mpl_my/data/season18/transfers.json",
+      "sha256": "b8463fd56ba9f56929260e6ab039290dd6447f4d794b86682dbb3437b41af175",
+      "url": "https://raw.githubusercontent.com/Izzat2712/mpl-my-stats/main/data/season18/transfers.json"
     }
   ],
   "sourceManifest": "data/external/source_files.json"

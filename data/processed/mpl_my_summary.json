@@ -1,0 +1,42 @@
+{
+  "bans": 4380,
+  "dateRange": {
+    "latest": "2026-11-1",
+    "oldest": "2025-09-13"
+  },
+  "games": 438,
+  "heroes": 113,
+  "license": "AGPL-3.0 (repository); data is unofficial MPL Malaysia content",
+  "playerRows": 4380,
+  "retrievedAt": "2026-12-15",
+  "seasons": [
+    {
+      "bans": 1380,
+      "games": 138,
+      "playerRows": 1380,
+      "season": 16,
+      "series": 53,
+      "sha256": "ab5f5f6f499bf217e1f8b81efb52fcf5f15b56c6a295ecadc532b0561a00e21f"
+    },
+    {
+      "bans": 1640,
+      "games": 164,
+      "playerRows": 1640,
+      "season": 17,
+      "series": 64,
+      "sha256": "55afa926a9e1f3ad40b059a4e4c9854263f178f4d1a3b8b07d2fd2bbe187db39"
+    },
+    {
+      "bans": 1360,
+      "games": 136,
+      "playerRows": 1360,
+      "season": 18,
+      "series": 64,
+      "sha256": "158125bd7e65c5e302a5f44a98fccbbfa031c52e1e4c8f87c476436bc8e78d0a"
+    }
+  ],
+  "series": 181,
+  "source": "https://github.com/Izzat2712/mpl-my-stats",
+  "teams": 15,
+  "upstream": "MPL Malaysia official data / Liquipedia profiles"
+}

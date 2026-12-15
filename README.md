@@ -61,7 +61,7 @@ Optional checks:
 ```powershell
 npm test            # 102 JS unit tests (model, neutral completion, optimizer, prediction, state, pool, strategy, meta, sounds, explanations, server)
 npm run benchmark   # real-bundle optimizer latency check (includes the empty-board strategy scenario)
-.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 84 Python tests
+.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 85 Python tests
 ```
 
 ### How to use it during a draft
@@ -149,6 +149,7 @@ Combined pro-draft coverage is **18,727 games** (1,607 current MPL + 13,611 hist
 | --- | --- | --- |
 | Historical Liquipedia tournament games | [LiTianYeoh/MLBB_Tournament_Analysis](https://github.com/LiTianYeoh/MLBB_Tournament_Analysis), derived from Liquipedia, CC BY-SA 3.0 | 13,971 raw rows → **13,611 valid games / 178 tournaments**, 2017-09-01 → 2024-04-21; side, picks, bans, results, duration, patch, tournament tier |
 | MPL Indonesia S18 relational tables | [strng-fer/MPLAnalisis](https://github.com/strng-fer/MPLAnalisis), data CC BY 4.0 from id-mpl.com | **21 tables / 12,858 rows**: 215 games, 2,150 player-game box scores, draft rows, hero matchups/synergy, head-to-head, team form, standings |
+| MPL Malaysia player/match detail | [Izzat2712/mpl-my-stats](https://github.com/Izzat2712/mpl-my-stats), AGPL-3.0 repository/data | **181 series / 438 games / 4,380 player-game rows / 15 teams** for MPL MY S16?S18; bans, hero picks, K/D/A, items/emblems/runes, rosters, transfers |
 | MLBB static attributes | [p3hndrx/MLBB-API](https://github.com/p3hndrx/MLBB-API), MIT | **134 heroes, 89 items, 7 emblems, 26 talents** with base stats/growth/skill metadata and item/emblem modifiers |
 | Rone expanded live analytics | Rone Arena public endpoints | 133 heroes with stats/trends/relations/skill combos/compatibility/recommended; **35 global endpoints** including 25 rank snapshots (epic/legend/mythic/honor/glory ? 1/3/7/15/30 days); 4 esports leagues with schedules/standings/teams/statistics |
 | Rone Arena OpenAPI catalog | [arena.rone.dev/api/openapi.json](https://arena.rone.dev/api/openapi.json) | **93 paths / 94 operations** (88 GET, 6 POST; 79 public GET, 12 currently consumed by the app); auth endpoints flagged |
@@ -373,7 +374,7 @@ pipeline/                  Python data + model pipeline
   build_dataset.py         assembles data/processed/* from Rone cache + Liquipedia CSV
   train_model.py           features, variant selection, grouped CV, calibration, metrics, CLI
   export_app.py            bundle builder + atomic directory export
-  tests/                   84 unittest tests (fixtures mirror real API/Liquipedia shapes; includes dual-language parity)
+  tests/                   85 unittest tests (fixtures mirror real API/Liquipedia shapes; includes dual-language parity)
 data/
   raw/                     git-ignored raw Rone/Liquipedia caches
   external/                committed Liquipedia CSV + historical/MPL/static sources + SOURCES.md/source_files.json

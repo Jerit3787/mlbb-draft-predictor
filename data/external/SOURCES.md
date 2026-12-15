@@ -45,6 +45,15 @@
 - **Scale:** 80 matches, 215 games, 2,150 player-game rows, 2,150 draft rows, 91 players, 9 teams, 133 hero stat rows. Includes player box scores, items/emblems/runes, hero matchups/synergy, draft slots, standings and team form.
 - **Limitations:** single season/patch; the source publishes pick display order (not official draft order); no per-game bans in this table set (season ban totals only). Do not merge blindly with the main training CSV; it is the same MPL ID S18 population plus richer per-player data.
 
+## `mpl_my/` (MPL Malaysia S16?S18 player/match detail)
+
+- **Source:** https://github.com/Izzat2712/mpl-my-stats, built from MPL Malaysia public data and Liquipedia profiles.
+- **License:** AGPL-3.0; data is unofficial MPL Malaysia content.
+- **Retrieved:** 2026-12-15.
+- **Scale:** 3 seasons, **181 series / 438 games / 4,380 player-game rows / 15 teams**, 113 heroes; includes bans, hero picks, K/D/A, performance icons, items/emblems/runes, rosters and transfers.
+- **Contents:** `data/season{16,17,18}/matches.json`, roster/teamNames/teamLogos/transfers, shared heroes.json, repository README/LICENSE.
+- **Limitations:** only S16?S18; same population as the MPL MY rows in the main training CSV, so it enriches player detail rather than adding new games.
+
 ## `mlbb_api/` (static hero/item/emblem/talent attributes)
 
 - **Dataset:** `hero-meta-final.json`, `item-meta-final.json`, `emblem-meta-final.json`, `talent-meta-final.json`.

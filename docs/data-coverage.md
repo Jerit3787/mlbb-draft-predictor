@@ -19,6 +19,7 @@ Last updated: 2026-12-15.
 | Historical pro tournament drafts | Liquipedia-derived consolidation | 13,611 valid games / 178 tournaments, 2017-09-01 → 2024-04-21 | `data/processed/historical_games.json` / `historical_hero_stats.json` |
 | Liquipedia tournament index | Liquipedia MediaWiki API | 1,504 tournament pages (S 53, A 306, B 617, C 528) | `data/external/liquipedia_tournament_catalog.json` |
 | Current S-Tier stage drafts | Liquipedia MediaWiki scrape | M6/M7/M8, MSC 2024–2026, ESN, women's events and selected S-Tier events | `liquipedia_s_tier_2025_2026_games.csv` + processed summary |
+| MPL Malaysia player/match detail | MPL MY stats repository (AGPL-3.0) | 181 series / 438 games / 4,380 player-game rows / 15 teams; bans, K/D/A, items/emblems/runes, rosters, transfers | `data/external/mpl_my/` |
 | MPL Indonesia S18 player/team box scores, matchups, synergy, standings, draft slots | id-mpl.com via MPLAnalisis | 21 tables / 12,858 rows; 215 games / 2,150 player-game rows | `data/external/mpl_id_s18/` |
 | Static hero/item/emblem/talent attributes | MLBB-API | 134 heroes / 89 items / 7 emblems / 26 talents | `data/external/mlbb_api/` |
 | Rone API endpoint surface | Rone Arena OpenAPI 1.9.12 | 93 paths / 94 operations; 88 GET, 6 POST; 79 public GET; 12 consumed by app; auth endpoints flagged | `data/processed/rone_endpoint_catalog.json` |

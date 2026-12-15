@@ -54,6 +54,17 @@ class ExternalCatalogTests(unittest.TestCase):
         self.assertEqual(summary["rows"]["players"], 91)
         self.assertGreaterEqual(summary["totalRows"], 12000)
 
+    def test_mpl_my_tables_are_complete(self):
+        from pipeline.external_data import build_mpl_my_summary
+
+        summary = build_mpl_my_summary(ROOT / "data" / "external" / "mpl_my")
+        self.assertEqual(summary["series"], 181)
+        self.assertEqual(summary["games"], 438)
+        self.assertEqual(summary["playerRows"], 4380)
+        self.assertEqual(summary["teams"], 15)
+        self.assertEqual(summary["dateRange"]["oldest"], "2025-09-13")
+        self.assertEqual(summary["dateRange"]["latest"], "2026-11-1")
+
     def test_mlbb_static_schema_counts(self):
         from pipeline.external_data import build_mlbb_api_summary
 
@@ -91,6 +102,7 @@ class ExternalCatalogTests(unittest.TestCase):
                 "rone_endpoint_catalog.json",
                 "mpl_id_s18_summary.json",
                 "mlbb_api_summary.json",
+                "mpl_my_summary.json",
             ):
                 self.assertTrue((out / name).is_file(), name)
             games = json.loads((out / "historical_games.json").read_text(encoding="utf-8"))

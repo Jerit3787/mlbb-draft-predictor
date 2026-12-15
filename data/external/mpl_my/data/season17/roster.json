@@ -1,0 +1,432 @@
+[
+    {
+        "name":  "INNOCENT",
+        "team":  "SRG",
+        "lane":  "Gold Laner",
+        "picture":  "https://i.imgur.com/QN1qiW8.png"
+    },
+    {
+        "name":  "SEKYSSS",
+        "team":  "SRG",
+        "lane":  "Jungler",
+        "picture":  "https://i.imgur.com/Sonw6UB.png",
+        "starter": false
+    },
+    {
+        "name":  "STORMIE",
+        "team":  "SRG",
+        "lane":  "Midlaner",
+        "picture":  "https://i.imgur.com/co4ct6o.png"
+    },
+    {
+        "name":  "KRAMM",
+        "team":  "SRG",
+        "lane":  "Exp Laner",
+        "picture":  "https://i.imgur.com/enKl2m2.png"
+    },
+    {
+        "name":  "YUMS",
+        "team":  "SRG",
+        "lane":  "Roamer",
+        "picture":  "https://i.imgur.com/yErVspT.png"
+    },
+    {
+        "name":  "UNII",
+        "team":  "SRG",
+        "lane":  "Jungler",
+        "picture":  "https://i.imgur.com/OSZYv6j.png"
+    },
+    {
+        "name":  "LOLEAL",
+        "team":  "TR",
+        "lane":  "Gold Laner",
+        "picture":  "https://i.imgur.com/ShaDc9h.png"
+    },
+    {
+        "name":  "ZAHYED",
+        "team":  "TR",
+        "lane":  "Jungler",
+        "picture":  "https://i.imgur.com/Qb3GI8e.png",
+        "starter": false
+    },
+    {
+        "name":  "MARTZYYYY",
+        "team":  "TR",
+        "lane":  "Midlaner",
+        "picture":  "https://i.imgur.com/9Yyh0sm.png"
+    },
+    {
+        "name":  "SIZKAA",
+        "team":  "TR",
+        "lane":  "Exp Laner",
+        "picture":  "https://i.imgur.com/TB3QRBT.png"
+    },
+    {
+        "name":  "IVANN",
+        "team":  "TR",
+        "lane":  "Roamer",
+        "picture":  "https://i.imgur.com/3PMNfhp.png"
+    },
+    {
+        "name":  "JUST GARRR",
+        "team":  "TR",
+        "lane":  "Jungler",
+        "picture":  "https://i.imgur.com/Tk2oHXt.png"
+    },
+    {
+        "name":  "ZAY LA NINA",
+        "team":  "TR",
+        "lane":  "Midlaner",
+        "picture":  "https://i.imgur.com/Qk1a4b0.png",
+        "starter": false
+    },    
+    {
+        "name":  "NATCO",
+        "team":  "VMS",
+        "lane":  "Gold Laner",
+        "picture":  "https://i.imgur.com/k5AZDTA.png"
+    },
+    {
+        "name":  "ERROR 404",
+        "team":  "VMS",
+        "lane":  "Jungler",
+        "picture":  "https://i.imgur.com/Z3W50vx.png"
+    },
+    {
+        "name":  "CLAWKUN",
+        "team":  "VMS",
+        "lane":  "Midlaner",
+        "picture":  "https://i.imgur.com/TIEcKEx.png"
+    },
+    {
+        "name":  "ZENO",
+        "team":  "VMS",
+        "lane":  "Exp Laner",
+        "picture":  "https://i.imgur.com/DChiqjU.png"
+    },
+    {
+        "name":  "ZQEEF",
+        "team":  "VMS",
+        "lane":  "Roamer",
+        "picture":  "https://i.imgur.com/ZPzpLxy.png"
+    },
+    {
+        "name":  "SEPAT",
+        "team":  "VMS",
+        "lane":  "Exp Laner",
+        "picture":  "https://i.imgur.com/n9B2tja.png",
+        "starter": false
+    },
+    {
+        "name":  "ROUGH",
+        "team":  "RRQ",
+        "lane":  "Gold Laner",
+        "picture":  "https://i.imgur.com/0VEPFw0.png"
+    },
+    {
+        "name":  "GARYY",
+        "team":  "RRQ",
+        "lane":  "Jungler",
+        "picture":  "https://i.imgur.com/LA2MSKa.png"
+    },
+    {
+        "name":  "KYYM",
+        "team":  "RRQ",
+        "lane":  "Midlaner",
+        "picture":  "https://i.imgur.com/OUZUPfs.png"
+    },
+    {
+        "name":  "DYRENNN",
+        "team":  "RRQ",
+        "lane":  "Exp Laner",
+        "picture":  "https://i.imgur.com/LYlxoaU.png"
+    },
+    {
+        "name":  "SUPERYOSHI",
+        "team":  "RRQ",
+        "lane":  "Roamer",
+        "picture":  "https://i.imgur.com/CcQjqSK.png"
+    },
+    {
+        "name":  "WIDY",
+        "team":  "RRQ",
+        "lane":  "Roamer",
+        "picture":  "https://i.imgur.com/kpBZj2N.png"
+    },
+    {
+        "name":  "AJ",
+        "team":  "RRQ",
+        "lane":  "Midlaner",
+        "picture":  "https://i.imgur.com/oTEsSEH.png",
+        "starter": false
+    },
+    {
+        "name":  "AMZZIQ",
+        "team":  "BTR",
+        "lane":  "Gold Laner",
+        "picture":  "https://i.imgur.com/7IWR5NN.png",
+        "starter": false
+    },
+    {
+        "name":  "ANAVEL",
+        "team":  "BTR",
+        "lane":  "Jungler",
+        "picture":  "https://i.imgur.com/IxvMBiv.png",
+        "starter": false
+    },
+    {
+        "name":  "CHIBII",
+        "team":  "BTR",
+        "lane":  "Jungler",
+        "picture":  "https://i.imgur.com/esOAf1h.png",
+        "starter": true
+    },
+    {
+        "name":  "CIKUGAIS",
+        "team":  "BTR",
+        "lane":  "Gold Laner",
+        "picture":  "https://i.imgur.com/mDQOfu8.png",
+        "starter": true
+    },
+    {
+        "name":  "SMOOTH",
+        "team":  "BTR",
+        "lane":  "Exp Laner",
+        "picture":  "https://i.imgur.com/TUKDa7U.png",
+        "starter": false
+    },
+    {
+        "name":  "LYNCH",
+        "team":  "BTR",
+        "lane":  "Exp Laner",
+        "picture":  "https://i.imgur.com/aetjawl.png",
+        "starter": true
+    },
+
+    {
+        "name":  "RASY",
+        "team":  "BTR",
+        "lane":  "Roamer",
+        "picture":  "https://i.imgur.com/c669Q5w.png",
+        "starter": true
+    },
+    {
+        "name":  "FAKEZ",
+        "team":  "BTR",
+        "lane":  "Midlaner",
+        "picture":  "https://i.imgur.com/XVqjNNp.png",
+        "starter": false,
+        "active": false
+    },
+        {
+        "name":  "ZIEYY",
+        "team":  "BTR",
+        "lane":  "Midlaner",
+        "picture":  "https://i.imgur.com/Q19hnF1.png",
+        "starter": true
+    },
+    {
+        "name":  "KUSEY",
+        "team":  "AC",
+        "lane":  "Gold Laner",
+        "picture":  "https://i.imgur.com/iCfswhQ.png",
+        "starter": false,
+        "active": false
+    },
+    {
+        "name":  "EYYMAL",
+        "team":  "AC",
+        "lane":  "Jungler",
+        "picture":  "https://i.imgur.com/65UBh9z.png",
+        "starter": false
+    },
+    {
+        "name":  "FAVIANN",
+        "team":  "AC",
+        "lane":  "Jungler",
+        "picture":  "https://i.imgur.com/y0DSbi2.png",
+        "starter": true
+    },
+    {
+        "name":  "IZANAMI",
+        "team":  "AC",
+        "lane":  "Midlaner",
+        "picture":  "https://i.imgur.com/iOrOOXX.png",
+        "starter": true
+    },
+    {
+        "name":  "MOMO",
+        "team":  "AC",
+        "lane":  "Exp Laner",
+        "picture":  "https://i.imgur.com/r4LhzTx.png",
+        "starter": true
+    },
+    {
+        "name":  "WIDY",
+        "team":  "AC",
+        "lane":  "Roamer",
+        "picture":  "https://i.imgur.com/xlTa6ov.png",
+        "starter": false,
+        "active": false
+    },
+    {
+        "name":  "YEEPZ",
+        "team":  "AC",
+        "lane":  "Roamer",
+        "picture":  "https://i.imgur.com/XITM68u.png",
+        "starter": false
+    },
+        {
+        "name":  "AERONSHIKII",
+        "team":  "AC",
+        "lane":  "Gold Laner",
+        "picture":  "https://i.imgur.com/jyws2EY.png",
+        "starter": true
+    },
+    {
+        "name":  "VALENZ",
+        "team":  "AC",
+        "lane":  "Roamer",
+        "picture":  "https://i.imgur.com/PQ7gUAD.png",
+        "starter": true
+    },
+    {
+        "name":  "MELQT",
+        "team":  "IG",
+        "lane":  "Gold Laner",
+        "picture":  "https://i.imgur.com/SV9U3oy.png",
+        "starter": true
+    },
+    {
+        "name":  "HAZLE",
+        "team":  "IG",
+        "lane":  "Jungler",
+        "picture":  "https://i.imgur.com/OtuA6dx.png",
+        "starter": true
+    },
+    {
+        "name":  "SPENCER",
+        "team":  "IG",
+        "lane":  "Midlaner",
+        "picture":  "https://i.imgur.com/kmljYAS.png",
+        "starter": false,
+        "active": false
+    },
+    {
+        "name":  "SWAYLOW",
+        "team":  "IG",
+        "lane":  "Midlaner",
+        "picture":  "https://i.imgur.com/IxGI2oi.png",
+        "starter": true
+    },
+    {
+        "name":  "GOJES",
+        "team":  "IG",
+        "lane":  "Exp Laner",
+        "picture":  "https://i.imgur.com/YkqwreW.png",
+        "starter": false
+    },
+    {
+        "name":  "YE3",
+        "team":  "IG",
+        "lane":  "Exp Laner",
+        "picture":  "https://i.imgur.com/jTcNXhW.png",
+        "starter": true
+    },
+    {
+        "name":  "DARMEW",
+        "team":  "IG",
+        "lane":  "Gold Laner",
+        "picture":  "https://i.imgur.com/gfHQKRt.png",
+        "starter": false
+    },
+    
+    {
+        "name":  "NOVAXCOBAR",
+        "team":  "IG",
+        "lane":  "Roamer",
+        "picture":  "https://i.imgur.com/x7682Z4.png",
+        "starter": true
+    },
+    {
+        "name":  "CAYDEN",
+        "team":  "IG",
+        "lane":  "Roamer",
+        "picture":  "https://i.imgur.com/OHPuXJo.png",
+        "starter": false,
+        "active": false
+    },
+    {
+        "name":  "SKYZED",
+        "team":  "TF",
+        "lane":  "Gold Laner",
+        "picture":  "https://i.imgur.com/pNwBwtW.png",
+        "starter": true
+    },
+    {
+        "name":  "RAZINN",
+        "team":  "TF",
+        "lane":  "Roamer",
+        "picture":  "https://i.imgur.com/m4OvkOd.png",
+        "starter": false
+    },
+    {
+        "name":  "KURTTZY",
+        "team":  "TF",
+        "lane":  "Midlaner",
+        "picture":  "https://i.imgur.com/XfPxcFx.png",
+        "starter": true
+    },
+    {
+        "name":  "DIABLO",
+        "team":  "TF",
+        "lane":  "Exp Laner",
+        "picture":  "https://i.imgur.com/sT5c8hQ.png",
+        "starter": false
+    },
+    {
+        "name":  "HADESS",
+        "team":  "TF",
+        "lane":  "Jungler",
+        "picture":  "https://i.imgur.com/pu2W9PH.png",
+        "starter": true
+    },
+    {
+        "name":  "RYZZ",
+        "team":  "TF",
+        "lane":  "Jungler",
+        "picture":  "https://i.imgur.com/34DofN2.png",
+        "starter": false,
+        "active": false
+    },
+    {
+        "name":  "BEARRR",
+        "team":  "TF",
+        "lane":  "Exp Laner",
+        "picture":  "https://i.imgur.com/kKOMBc5.png",
+        "starter": false
+    },
+    {
+        "name":  "XORN",
+        "team":  "TF",
+        "lane":  "Roamer",
+        "picture":  "https://i.imgur.com/T6GVJ6l.png",
+        "starter": true
+    },
+    {
+        "name":  "RIVAL",
+        "team":  "TF",
+        "lane":  "Jungler",
+        "picture":  "https://i.imgur.com/kCfctEz.png",
+        "starter": false
+    },
+    {
+        "name":  "ADAMMIR",
+        "team":  "TF",
+        "lane":  "Exp Laner",
+        "picture":  "https://i.imgur.com/OL874tt.png",
+        "starter": true
+    }
+    
+    
+]

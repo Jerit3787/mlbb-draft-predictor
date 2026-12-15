@@ -1,0 +1,90 @@
+{
+  "window": {
+    "startWeek": 3,
+    "endWeek": 6,
+    "label": ""
+  },
+  "entries": [
+    {
+      "player": "JinZhao",
+      "type": "Transfer In",
+      "week": 3,
+      "fromTeam": "FREE AGENT",
+      "toTeam": "RRQ",
+      "role": "Roamer",
+      "picture": "https://i.imgur.com/uASo3qn.png"
+    },
+    {
+      "player": "Subway",
+      "type": "Transfer In",
+      "week": 3,
+      "fromTeam": "FREE AGENT",
+      "toTeam": "RRQ",
+      "role": "Analyst",
+      "picture": "https://i.imgur.com/cRxFjEz.png"
+    },
+    {
+      "player": "SEPAT",
+      "type": "Transfer In",
+      "week": 3,
+      "fromTeam": "VMS",
+      "toTeam": "TR",
+      "role": "Exp Laner",
+      "picture": "https://i.imgur.com/q0gv4Mo.png"
+    },
+    {
+      "player": "SMOOTH",
+      "type": "Transfer In",
+      "week": 3,
+      "fromTeam": "TR",
+      "toTeam": "FREE AGENT",
+      "role": "Exp Laner",
+      "picture": "https://i.imgur.com/aPevmRO.png"
+    },
+    {
+      "player": "RANSEI",
+      "type": "Transfer In",
+      "week": 3,
+      "fromTeam": "IGNITE GAMING",
+      "toTeam": "TF",
+      "role": "Assistant Coach",
+      "picture": "https://i.imgur.com/ecac24B.png"
+    },
+    {
+      "player": "SMOOTH",
+      "type": "Transfer In",
+      "week": 4,
+      "fromTeam": "FREE AGENT",
+      "toTeam": "RRQ",
+      "role": "Exp Laner",
+      "picture": "https://i.imgur.com/fUUaAzk.png"
+    },
+    {
+      "player": "DEKU",
+      "type": "Transfer Out",
+      "week": 5,
+      "fromTeam": "FREE AGENT",
+      "toTeam": "AC",
+      "role": "Roamer",
+      "picture": "https://i.imgur.com/cJmkqmz.png"
+    },
+    {
+      "player": "SYAF",
+      "type": "Transfer In",
+      "week": 5,
+      "fromTeam": "DX KINGZ",
+      "toTeam": "AC",
+      "role": "Jungler",
+      "picture": "https://i.imgur.com/WCPIG2Q.png"
+    },
+    {
+      "player": "PAK ATAN",
+      "type": "Transfer In",
+      "week": 5,
+      "fromTeam": "FREE AGENT",
+      "toTeam": "VMS",
+      "role": "Analyst",
+      "picture": "https://i.imgur.com/uSPv30g.png"
+    }
+  ]
+}
