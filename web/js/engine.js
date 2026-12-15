@@ -3,7 +3,7 @@
  * bounded lookahead pick/ban recommendations.
  */
 
-import { evaluateBoard } from "./model.js";
+import { evaluateBoard, evaluateIndicesFast, getCompiledModel } from "./model.js";
 
 export const LANES = ["roam", "jungle", "mid", "gold", "exp"];
 export const META_PICK_SHRINK = 0.002;
@@ -49,7 +49,7 @@ function compileBundle(bundle) {
       }
       staticScores.set(lane, prior + laneFit);
     }
-    const compiled = { id, hero, eligibleLanes, laneSet, staticScores };
+    const compiled = { id, modelIdx: idx ?? -1, hero, eligibleLanes, laneSet, staticScores };
     compiledHeroes.push(compiled);
     heroById.set(id, compiled);
   }
@@ -61,22 +61,34 @@ function compileBundle(bundle) {
   }
   // Best static hero for a lane first (score desc, hero ID asc), so nomination only
   // has to scan past unavailable heroes instead of re-sorting every completion step.
-  for (const lane of lanes) {
-    heroesByLane
-      .get(lane)
-      .sort(
-        (a, b) =>
-          b.staticScores.get(lane) - a.staticScores.get(lane) || a.id - b.id
-      );
+  const laneHeroLists = [];
+  const laneScoreLists = [];
+  for (let l = 0; l < lanes.length; l += 1) {
+    const lane = lanes[l];
+    const list = heroesByLane.get(lane);
+    list.sort(
+      (a, b) => b.staticScores.get(lane) - a.staticScores.get(lane) || a.id - b.id
+    );
+    laneHeroLists.push(list);
+    laneScoreLists.push(Float64Array.from(list.map((h) => h.staticScores.get(lane))));
   }
 
+  const heroCount = heroIds.length;
   const ctx = {
     bundle,
     lanes,
     laneIndex,
+    heroCount,
+    modelIndex,
     heroes: compiledHeroes,
     heroById,
     heroesByLane,
+    laneHeroLists,
+    laneScoreLists,
+    // Reusable scratch buffers for zero-allocation neutralCompleteIndices (single-threaded JS).
+    scratchOurs: new Int32Array(lanes.length),
+    scratchTheirs: new Int32Array(lanes.length),
+    scratchUsed: new Uint8Array(heroCount),
   };
   contextCache.set(bundle, ctx);
   return ctx;
@@ -192,6 +204,87 @@ function completedProbability(bundle, ctx, completed, lens = null) {
   return evaluateBoard(bundle, teamA, teamB, { detailed: false, lens }).probability;
 }
 
+function neutralCompleteIndices(ctx, firstPicks, secondPicks, bannedIds) {
+  const { lanes, modelIndex, laneHeroLists, laneScoreLists, scratchOurs, scratchTheirs, scratchUsed } = ctx;
+  const numLanes = lanes.length;
+  scratchUsed.fill(0);
+
+  let firstCount = 0;
+  let secondCount = 0;
+  for (let l = 0; l < numLanes; l += 1) {
+    const lane = lanes[l];
+    const idA = toHeroId(firstPicks?.[lane]);
+    if (idA !== null) {
+      const idxA = modelIndex.get(idA);
+      if (idxA === undefined) return null;
+      scratchOurs[l] = idxA;
+      scratchUsed[idxA] = 1;
+      firstCount += 1;
+    } else {
+      scratchOurs[l] = -1;
+    }
+    const idB = toHeroId(secondPicks?.[lane]);
+    if (idB !== null) {
+      const idxB = modelIndex.get(idB);
+      if (idxB === undefined) return null;
+      scratchTheirs[l] = idxB;
+      scratchUsed[idxB] = 1;
+      secondCount += 1;
+    } else {
+      scratchTheirs[l] = -1;
+    }
+  }
+  if (bannedIds) {
+    for (const raw of bannedIds) {
+      const id = toHeroId(raw);
+      if (id !== null) {
+        const idx = modelIndex.get(id);
+        if (idx !== undefined) scratchUsed[idx] = 1;
+      }
+    }
+  }
+
+  while (firstCount < numLanes || secondCount < numLanes) {
+    const pickFirst =
+      firstCount < numLanes && (secondCount >= numLanes || firstCount <= secondCount);
+    const slots = pickFirst ? scratchOurs : scratchTheirs;
+    let bestLane = -1;
+    let bestScore = -Infinity;
+    let bestHeroId = Infinity;
+    let bestModelIdx = -1;
+
+    for (let l = 0; l < numLanes; l += 1) {
+      if (slots[l] !== -1) continue;
+      const list = laneHeroLists[l];
+      const scores = laneScoreLists[l];
+      for (let i = 0; i < list.length; i += 1) {
+        const hero = list[i];
+        const mIdx = hero.modelIdx;
+        if (mIdx < 0 || scratchUsed[mIdx]) continue;
+        const score = scores[i];
+        if (
+          bestLane === -1 ||
+          score > bestScore ||
+          (score === bestScore && (hero.id < bestHeroId || (hero.id === bestHeroId && l < bestLane)))
+        ) {
+          bestLane = l;
+          bestScore = score;
+          bestHeroId = hero.id;
+          bestModelIdx = mIdx;
+        }
+        break;
+      }
+    }
+    if (bestLane === -1) throw new Error("Cannot complete draft");
+    slots[bestLane] = bestModelIdx;
+    scratchUsed[bestModelIdx] = 1;
+    if (pickFirst) firstCount += 1;
+    else secondCount += 1;
+  }
+
+  return { first: scratchOurs, second: scratchTheirs };
+}
+
 /**
  * Our model win probability after neutrally completing the current partial draft.
  *
@@ -204,6 +297,15 @@ function completedProbability(bundle, ctx, completed, lens = null) {
  */
 export function valueForUs(bundle, ourPicks, enemyPicks, bannedIds = [], { lens = null } = {}) {
   const ctx = compileBundle(bundle);
+  if (ctx.lanes.length === 5 && ctx.heroCount > 0) {
+    const first = neutralCompleteIndices(ctx, ourPicks, enemyPicks, bannedIds);
+    if (first !== null) {
+      const pFirst = evaluateIndicesFast(bundle, first.first, first.second, lens);
+      const mirrored = neutralCompleteIndices(ctx, enemyPicks, ourPicks, bannedIds);
+      const pMirroredFirstSide = evaluateIndicesFast(bundle, mirrored.first, mirrored.second, lens);
+      return 0.5 * (pFirst + (1 - pMirroredFirstSide));
+    }
+  }
   const first = neutralComplete(bundle, ourPicks, enemyPicks, bannedIds);
   const pFirst = completedProbability(bundle, ctx, first, lens);
 

@@ -256,3 +256,69 @@ test("evaluateBoard deriveHeroVectors ignores non-number/null laneCurves and han
   const res = evaluateBoard(bundle, [1, 2, 3, 4, 5], [6, 7, 8, 9, 10], { lens: "ranked" });
   close(res.terms.composition, 0.1, 1e-12);
 });
+
+test("evaluateIndicesFast matches evaluateBoard on legacy and v3 dual-lens bundles", async () => {
+  const { evaluateBoard, evaluateIndicesFast, getCompiledModel } = await import("../js/model.js");
+
+  // 1. Legacy 6-role bundle without lenses
+  const legacy = makeBundle({ heroCount: 16 });
+  const compiledLegacy = getCompiledModel(legacy);
+  const pairs = [
+    [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]],
+    [[11, 2, 13, 4, 15], [16, 7, 14, 9, 12]],
+    [[10, 9, 8, 7, 6], [5, 4, 3, 2, 1]],
+  ];
+  for (const [a, b] of pairs) {
+    const aIdx = a.map((id) => compiledLegacy.indexById.get(id));
+    const bIdx = b.map((id) => compiledLegacy.indexById.get(id));
+    const exact = evaluateBoard(legacy, a, b, { detailed: false }).probability;
+    const fast = evaluateIndicesFast(legacy, aIdx, bIdx);
+    close(fast, exact, 1e-12);
+  }
+
+  // 2. v3 dual-lens bundle with nonlinear composition features
+  const n = 14;
+  const base = makeBundle({ heroCount: n });
+  const v3Bundle = {
+    ...base,
+    model: {
+      ...base.model,
+      heroFrontline: Array.from({ length: n }, (_, i) => (i % 3 === 0 ? 1 : 0)),
+      heroHardCc: Array.from({ length: n }, (_, i) => i % 4),
+      heroEarlyWr: Array.from({ length: n }, (_, i) => 0.47 + (i % 7) * 0.01),
+      heroLateWr: Array.from({ length: n }, (_, i) => 0.53 - (i % 7) * 0.01),
+      otherNames: ["meta", "ally_synergy", "counter_edge", "frontline", "hard_cc", "early_wr", "late_wr"],
+      otherScales: [1, 1, 1, 1, 1, 1, 1],
+      otherWeights: [0.1, 0.2, 0.3, 0.05, 0.04, 0.02, -0.02],
+      temperature: 0.7,
+      defaultLens: "ranked",
+      lenses: {
+        ranked: {
+          heroWeights: Array(n).fill(0),
+          otherWeights: [0.6, 1.8, 2.2, 0.06, 0.04, 0.0, 0.0],
+          otherScales: [1, 1, 1, 1, 1, 1, 1],
+          temperature: 1.0,
+        },
+        pro: {
+          heroWeights: base.model.heroWeights,
+          otherWeights: [0.1, 0.2, 0.3, 0.05, 0.04, 0.02, -0.02],
+          otherScales: [0.2, 0.1, 0.1, 1, 1, 0.05, 0.05],
+          temperature: 0.45,
+        },
+      },
+    },
+  };
+  const compiledV3 = getCompiledModel(v3Bundle);
+  for (const lens of ["ranked", "pro", null]) {
+    for (const [a, b] of [
+      [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]],
+      [[14, 12, 10, 8, 6], [13, 11, 9, 7, 5]],
+    ]) {
+      const aIdx = a.map((id) => compiledV3.indexById.get(id));
+      const bIdx = b.map((id) => compiledV3.indexById.get(id));
+      const exact = evaluateBoard(v3Bundle, a, b, { detailed: false, lens }).probability;
+      const fast = evaluateIndicesFast(v3Bundle, aIdx, bIdx, lens);
+      close(fast, exact, 1e-12);
+    }
+  }
+});

@@ -56,39 +56,84 @@ function deriveHeroVectors(heroes, heroIds) {
   return { frontline, hardCc, earlyWr, lateWr };
 }
 
+function compileLensParams(model, otherIndex, roles, heroCount, rawLens) {
+  const src = rawLens ?? model;
+  const hw = src.heroWeights ?? [];
+  const heroWeightsF64 = new Float64Array(heroCount);
+  for (let i = 0; i < heroCount; i += 1) heroWeightsF64[i] = Number(hw[i] ?? 0);
+
+  const weights = src.otherWeights ?? [];
+  const scales = src.otherScales ?? [];
+  const scaled = (name) => {
+    const i = otherIndex.get(name);
+    if (i === undefined) return 0;
+    const s = Number(scales[i] ?? 1) || 1;
+    return Number(weights[i] ?? 0) / s;
+  };
+
+  const legacyRoleScaleW = new Float64Array(roles.length);
+  for (let r = 0; r < roles.length; r += 1) {
+    legacyRoleScaleW[r] = scaled(roles[r]);
+  }
+  const temperature = Number(src.temperature ?? model.temperature ?? 1) || 1;
+
+  return {
+    heroWeightsF64,
+    metaScaleW: scaled("meta"),
+    allyScaleW: scaled("ally_synergy"),
+    counterScaleW: scaled("counter_edge"),
+    frontScaleW: scaled("frontline"),
+    ccScaleW: scaled("hard_cc"),
+    earlyScaleW: scaled("early_wr"),
+    lateScaleW: scaled("late_wr"),
+    legacyRoleScaleW,
+    temperature,
+    invTemperature: 1 / temperature,
+  };
+}
+
 function indexModel(bundle) {
   const cached = indexCache.get(bundle);
   if (cached) return cached;
   const model = bundle.model ?? {};
   const heroIds = (model.heroIds ?? []).map(Number);
+  const heroCount = heroIds.length;
   const indexById = new Map();
   heroIds.forEach((id, idx) => indexById.set(id, idx));
   const roles = bundle.roles ?? [];
   const roleSlot = new Map(roles.map((role, i) => [role, i]));
   const heroRoleIdx = new Map();
+  const heroRoleMask = new Uint8Array(heroCount);
   for (const hero of bundle.heroes ?? []) {
+    const id = Number(hero.id);
     const indices = [];
+    let mask = 0;
     for (const role of new Set(hero.roles ?? [])) {
       const r = roleSlot.get(role);
-      if (r !== undefined) indices.push(r);
+      if (r !== undefined) {
+        indices.push(r);
+        if (r < 8) mask |= 1 << r;
+      }
     }
-    heroRoleIdx.set(Number(hero.id), indices);
+    heroRoleIdx.set(id, indices);
+    const mIdx = indexById.get(id);
+    if (mIdx !== undefined) heroRoleMask[mIdx] = mask;
   }
   const derived = deriveHeroVectors(bundle.heroes, heroIds);
   const heroFrontline =
-    Array.isArray(model.heroFrontline) && model.heroFrontline.length === heroIds.length
+    Array.isArray(model.heroFrontline) && model.heroFrontline.length === heroCount
       ? model.heroFrontline.map(Number)
       : derived.frontline;
   const heroHardCc =
-    Array.isArray(model.heroHardCc) && model.heroHardCc.length === heroIds.length
+    Array.isArray(model.heroHardCc) && model.heroHardCc.length === heroCount
       ? model.heroHardCc.map(Number)
       : derived.hardCc;
   const heroEarlyWr =
-    Array.isArray(model.heroEarlyWr) && model.heroEarlyWr.length === heroIds.length
+    Array.isArray(model.heroEarlyWr) && model.heroEarlyWr.length === heroCount
       ? model.heroEarlyWr.map(Number)
       : derived.earlyWr;
   const heroLateWr =
-    Array.isArray(model.heroLateWr) && model.heroLateWr.length === heroIds.length
+    Array.isArray(model.heroLateWr) && model.heroLateWr.length === heroCount
       ? model.heroLateWr.map(Number)
       : derived.lateWr;
   const otherNames = model.otherNames ?? [];
@@ -99,21 +144,203 @@ function indexModel(bundle) {
     otherIndex.has("early_wr") ||
     otherIndex.has("late_wr");
 
+  const heroPriorF64 = new Float64Array(heroCount);
+  const heroFrontlineF64 = new Float64Array(heroCount);
+  const heroHardCcF64 = new Float64Array(heroCount);
+  const heroEarlyWrF64 = new Float64Array(heroCount);
+  const heroLateWrF64 = new Float64Array(heroCount);
+  for (let i = 0; i < heroCount; i += 1) {
+    heroPriorF64[i] = Number(model.heroPrior?.[i] ?? 0);
+    heroFrontlineF64[i] = Number(heroFrontline[i] ?? 0);
+    heroHardCcF64[i] = Number(heroHardCc[i] ?? 0);
+    heroEarlyWrF64[i] = Number(heroEarlyWr[i] ?? 0.5);
+    heroLateWrF64[i] = Number(heroLateWr[i] ?? 0.5);
+  }
+
+  const allyFlat = new Float64Array(heroCount * heroCount);
+  const counterFlat = new Float64Array(heroCount * heroCount);
+  const allyMatrix = model.allyMatrix ?? [];
+  const counterMatrix = model.counterMatrix ?? [];
+  for (let i = 0; i < heroCount; i += 1) {
+    const aRow = allyMatrix[i];
+    const cRow = counterMatrix[i];
+    const baseOffset = i * heroCount;
+    for (let j = 0; j < heroCount; j += 1) {
+      allyFlat[baseOffset + j] = Number(aRow?.[j] ?? 0);
+      counterFlat[baseOffset + j] = Number(cRow?.[j] ?? 0);
+    }
+  }
+
+  const fallbackParams = compileLensParams(model, otherIndex, roles, heroCount, model);
+  const lensParamMap = new Map();
+  if (model.lenses && typeof model.lenses === "object") {
+    for (const [key, rawLens] of Object.entries(model.lenses)) {
+      lensParamMap.set(key, compileLensParams(model, otherIndex, roles, heroCount, rawLens));
+    }
+  }
+  const defaultLensKey = model.defaultLens ?? null;
+  const getLensParams = (lens = null) => {
+    const key = lens ?? defaultLensKey;
+    if (key && lensParamMap.has(key)) return lensParamMap.get(key);
+    return fallbackParams;
+  };
+
   const indexed = {
     model,
     heroIds,
+    heroCount,
     indexById,
+    rolesCount: roles.length,
     heroRoleIdx,
+    heroRoleMask,
     heroFrontline,
     heroHardCc,
     heroEarlyWr,
     heroLateWr,
+    heroPriorF64,
+    heroFrontlineF64,
+    heroHardCcF64,
+    heroEarlyWrF64,
+    heroLateWrF64,
+    allyFlat,
+    counterFlat,
     otherNames,
     otherIndex,
     hasV3Comp,
+    getLensParams,
   };
   indexCache.set(bundle, indexed);
   return indexed;
+}
+
+export function getCompiledModel(bundle) {
+  return indexModel(bundle);
+}
+
+/**
+ * Zero-allocation fast probability evaluation for two 5-hero model-index arrays.
+ * Numerically matches evaluateBoard(bundle, teamAIds, teamBIds, { lens }).probability.
+ */
+export function evaluateIndicesFast(bundle, teamAIdx, teamBIdx, lens = null) {
+  const idx = indexModel(bundle);
+  const params = idx.getLensParams(lens);
+  const H = idx.heroCount;
+  const hw = params.heroWeightsF64;
+  const hp = idx.heroPriorF64;
+
+  const a0 = teamAIdx[0];
+  const a1 = teamAIdx[1];
+  const a2 = teamAIdx[2];
+  const a3 = teamAIdx[3];
+  const a4 = teamAIdx[4];
+  const b0 = teamBIdx[0];
+  const b1 = teamBIdx[1];
+  const b2 = teamBIdx[2];
+  const b3 = teamBIdx[3];
+  const b4 = teamBIdx[4];
+
+  let logit =
+    hw[a0] + hw[a1] + hw[a2] + hw[a3] + hw[a4] - (hw[b0] + hw[b1] + hw[b2] + hw[b3] + hw[b4]);
+
+  if (params.metaScaleW !== 0) {
+    const metaRaw =
+      hp[a0] + hp[a1] + hp[a2] + hp[a3] + hp[a4] - (hp[b0] + hp[b1] + hp[b2] + hp[b3] + hp[b4]);
+    logit += params.metaScaleW * metaRaw;
+  }
+
+  if (params.allyScaleW !== 0) {
+    const af = idx.allyFlat;
+    const allyA =
+      af[a0 * H + a1] +
+      af[a0 * H + a2] +
+      af[a0 * H + a3] +
+      af[a0 * H + a4] +
+      af[a1 * H + a2] +
+      af[a1 * H + a3] +
+      af[a1 * H + a4] +
+      af[a2 * H + a3] +
+      af[a2 * H + a4] +
+      af[a3 * H + a4];
+    const allyB =
+      af[b0 * H + b1] +
+      af[b0 * H + b2] +
+      af[b0 * H + b3] +
+      af[b0 * H + b4] +
+      af[b1 * H + b2] +
+      af[b1 * H + b3] +
+      af[b1 * H + b4] +
+      af[b2 * H + b3] +
+      af[b2 * H + b4] +
+      af[b3 * H + b4];
+    logit += params.allyScaleW * (allyA - allyB);
+  }
+
+  if (params.counterScaleW !== 0) {
+    const cf = idx.counterFlat;
+    const ra0 = a0 * H;
+    const ra1 = a1 * H;
+    const ra2 = a2 * H;
+    const ra3 = a3 * H;
+    const ra4 = a4 * H;
+    const counterRaw =
+      cf[ra0 + b0] + cf[ra0 + b1] + cf[ra0 + b2] + cf[ra0 + b3] + cf[ra0 + b4] +
+      cf[ra1 + b0] + cf[ra1 + b1] + cf[ra1 + b2] + cf[ra1 + b3] + cf[ra1 + b4] +
+      cf[ra2 + b0] + cf[ra2 + b1] + cf[ra2 + b2] + cf[ra2 + b3] + cf[ra2 + b4] +
+      cf[ra3 + b0] + cf[ra3 + b1] + cf[ra3 + b2] + cf[ra3 + b3] + cf[ra3 + b4] +
+      cf[ra4 + b0] + cf[ra4 + b1] + cf[ra4 + b2] + cf[ra4 + b3] + cf[ra4 + b4];
+    logit += params.counterScaleW * counterRaw;
+  }
+
+  if (idx.hasV3Comp) {
+    if (params.frontScaleW !== 0) {
+      const hf = idx.heroFrontlineF64;
+      const fa = hf[a0] + hf[a1] + hf[a2] + hf[a3] + hf[a4];
+      const fb = hf[b0] + hf[b1] + hf[b2] + hf[b3] + hf[b4];
+      logit += params.frontScaleW * ((fa > 2 ? 2 : fa) - (fb > 2 ? 2 : fb));
+    }
+    if (params.ccScaleW !== 0) {
+      const hc = idx.heroHardCcF64;
+      const ca = hc[a0] + hc[a1] + hc[a2] + hc[a3] + hc[a4];
+      const cb = hc[b0] + hc[b1] + hc[b2] + hc[b3] + hc[b4];
+      logit += params.ccScaleW * (Math.log1p(ca > 0 ? ca : 0) - Math.log1p(cb > 0 ? cb : 0));
+    }
+    if (params.earlyScaleW !== 0) {
+      const he = idx.heroEarlyWrF64;
+      logit +=
+        params.earlyScaleW *
+        (he[a0] + he[a1] + he[a2] + he[a3] + he[a4] - (he[b0] + he[b1] + he[b2] + he[b3] + he[b4]));
+    }
+    if (params.lateScaleW !== 0) {
+      const hl = idx.heroLateWrF64;
+      logit +=
+        params.lateScaleW *
+        (hl[a0] + hl[a1] + hl[a2] + hl[a3] + hl[a4] - (hl[b0] + hl[b1] + hl[b2] + hl[b3] + hl[b4]));
+    }
+  } else {
+    const masks = idx.heroRoleMask;
+    const roleW = params.legacyRoleScaleW;
+    const ma0 = masks[a0], ma1 = masks[a1], ma2 = masks[a2], ma3 = masks[a3], ma4 = masks[a4];
+    const mb0 = masks[b0], mb1 = masks[b1], mb2 = masks[b2], mb3 = masks[b3], mb4 = masks[b4];
+    for (let r = 0; r < idx.rolesCount; r += 1) {
+      const rw = roleW[r];
+      if (rw === 0) continue;
+      const bit = 1 << r;
+      const diff =
+        ((ma0 & bit) ? 1 : 0) +
+        ((ma1 & bit) ? 1 : 0) +
+        ((ma2 & bit) ? 1 : 0) +
+        ((ma3 & bit) ? 1 : 0) +
+        ((ma4 & bit) ? 1 : 0) -
+        (((mb0 & bit) ? 1 : 0) +
+          ((mb1 & bit) ? 1 : 0) +
+          ((mb2 & bit) ? 1 : 0) +
+          ((mb3 & bit) ? 1 : 0) +
+          ((mb4 & bit) ? 1 : 0));
+      logit += rw * diff;
+    }
+  }
+
+  return sigmoid(logit * params.invTemperature);
 }
 
 function resolveLineup(teamIds, sideLabel, indexById, seen) {
