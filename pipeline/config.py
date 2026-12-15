@@ -49,6 +49,20 @@ SOURCE_NAME = "Rone Arena API (https://arena.rone.dev)"
 ATTRIBUTION = "Data from Rone Arena API (https://arena.rone.dev). Game data © Moonton."
 NON_AFFILIATION = "Not affiliated with Moonton."
 
+# Vendored Liquipedia-derived pro draft dataset (see data/external/SOURCES.md).
+EXTERNAL_DIR = ROOT / "data" / "external"
+LIQUIPEDIA_CSV_URL = (
+    "https://raw.githubusercontent.com/RynLarps/mlbb-draft-predictor/main/data/drafts.csv"
+)
+LIQUIPEDIA_CSV = EXTERNAL_DIR / "liquipedia_mpl_drafts.csv"
+CSV_RETRIEVED_AT = "2026-12-15"
+PRO_DATA_LICENSE = "CC BY-SA 3.0"
+PRO_DATA_ATTRIBUTION = (
+    "Pro draft data from Liquipedia Mobile Legends (https://liquipedia.net/mobilelegends), "
+    "CC BY-SA 3.0."
+)
+PRO_DATA_MIRROR_CREDIT = "CSV mirror: RynLarps/mlbb-draft-predictor (GitHub)."
+
 CV_FOLDS = 5
 TRAIN_SEED = 17
 GAMMA_GRID = (0.5, 1.0, 2.0)

@@ -16,12 +16,10 @@ from .fantasy import (
     parse_pair_matrices,
 )
 from .fetch import load_raw_envelope, raw_exists
+from .names import normalize_name
 from .pro import parse_pro_games
 
-
-def _normalize_name(name: Any) -> str:
-    cleaned = re.sub(r"[^a-z0-9]+", "", str(name or "").lower())
-    return config.HERO_NAME_ALIASES.get(cleaned, cleaned)
+_normalize_name = normalize_name
 
 
 def _write_json(path: Path, payload: Any) -> None:

@@ -15,14 +15,10 @@ from scipy.special import expit
 
 from . import config
 from .fantasy import hero_reliability
+from .names import normalize_name
 
 OTHER_COUNT = len(config.OTHER_FEATURES)
 ROLE_INDEX = {role: i for i, role in enumerate(config.ROLES)}
-
-
-def normalize_name(name: str) -> str:
-    cleaned = re.sub(r"[^a-z0-9]+", "", str(name or "").lower())
-    return config.HERO_NAME_ALIASES.get(cleaned, cleaned)
 
 
 def compute_hero_prior(heroes: list[dict], hero_ids: list[int]) -> np.ndarray:
