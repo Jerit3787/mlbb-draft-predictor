@@ -86,7 +86,15 @@ const app = {
   },
   prediction: null,
   pool: createEmptyPool(),
-  picker: { open: false, purpose: "pick", side: "our", lane: null, search: "", poolOnly: false },
+  picker: {
+    open: false,
+    purpose: "pick",
+    side: "our",
+    lane: null,
+    search: "",
+    poolOnly: false,
+    anyLane: false,
+  },
   metaOpen: false,
   meta: { search: "", lane: "all", role: "all", sortKey: "presence", sortDir: "desc" },
   howOpen: false,
@@ -477,6 +485,11 @@ function renderControls() {
   renderTabOrder();
 }
 
+// Ban rows below the engine's exact top-k are fast estimates; mark them with "≈".
+function banValueText(row) {
+  return `${row.exact === false ? "\u2248" : ""}${formatPp(row.banValuePp)}`;
+}
+
 function laneBadge(lane) {
   return h("span", { class: "lane-badge", text: laneLabel(lane) });
 }
@@ -508,13 +521,17 @@ function renderPicks(side) {
             h("span", { class: "pick-name", text: hero.name }),
             h("span", {
               class: "pick-meta",
-              text: hero.roles.map(roleLabel).join(" · ") || "Flex",
+              text: `${hero.roles.map(roleLabel).join(" · ") || "Flex"}${
+                (hero.lanes ?? []).includes(lane) ? "" : " · Off-lane"
+              }`,
             })
           )
         )
       );
       const swapButtons = [];
-      if (Array.isArray(hero.lanes) && hero.lanes.length >= 2) {
+      // Buttons move a hero to one of its usual lanes; that also covers moving an
+      // off-lane pick back to where the hero is normally played.
+      if (Array.isArray(hero.lanes) && hero.lanes.some((l) => l !== lane)) {
         const enemyFlex = app.draft.enemyFlex ?? [];
         for (const toLane of hero.lanes) {
           if (toLane === lane || !app.bundle.lanes.includes(toLane)) continue;
@@ -989,7 +1006,7 @@ function recommendationButton(mode, row, rank) {
     metric = h(
       "span",
       { class: "rec-metric" },
-      h("span", { class: "rec-prob", text: formatPp(row.banValuePp) }),
+      h("span", { class: "rec-prob", text: banValueText(row) }),
       h("span", { class: "rec-prob-label", text: "Denied edge" })
     );
   }
@@ -1174,7 +1191,7 @@ function renderStrategy(body, read, plan) {
           "span",
           { class: "plan-chip ban" },
           h("strong", { text: hero?.name ?? `Hero ${row.heroId}` }),
-          ` \u00b7 denies ${formatPp(row.banValuePp)}`
+          ` \u00b7 denies ${banValueText(row)}`
         )
       );
     }
@@ -1609,11 +1626,14 @@ function renderDetail() {
       : null;
 
   const fallbackLane = bestLaneForHero(app.bundle, hero.id);
-  const buildLane = isPick ? selected.lane ?? row?.lane ?? fallbackLane : fallbackLane;
+  const placedLane = isPick ? selected.lane ?? row?.lane ?? null : null;
+  // An off-lane pick has no timing curve or build for that lane, so show its usual lane's.
+  const offLane = placedLane !== null && !(hero.lanes ?? []).includes(placedLane);
+  const buildLane = placedLane !== null && !offLane ? placedLane : fallbackLane;
   const build = buildCardFor(app.bundle, hero.id, buildLane);
   const contextLabel = isPick
     ? selected.lane
-      ? `${laneLabel(selected.lane)} pick`
+      ? `${laneLabel(selected.lane)} pick${offLane ? " (off-lane)" : ""}`
       : "Pick target"
     : "Ban target";
 
@@ -1687,7 +1707,7 @@ function renderDetail() {
     nodes.push(
       h("p", {
         class: "detail-note",
-        text: `Denies ${formatPp(row.banValuePp)} of enemy threat-pool value. ${replyText}`,
+        text: `Denies ${banValueText(row)} of enemy threat-pool value. ${replyText}`,
       })
     );
   } else {
@@ -1699,6 +1719,16 @@ function renderDetail() {
     );
   }
 
+  if (offLane) {
+    nodes.push(
+      h("p", {
+        class: "detail-note",
+        text: `${hero.name} is playing off-lane in ${laneLabel(placedLane)}. The win estimate counts the hero as picked; timing and build below use their usual ${
+          fallbackLane ? laneLabel(fallbackLane) : "lane"
+        } data.`,
+      })
+    );
+  }
   nodes.push(poolControl(hero));
   nodes.push(traitsBlock(hero));
   nodes.push(timingBlock(hero, buildLane));
@@ -2206,7 +2236,9 @@ function pickerContext() {
   return {
     eyebrow: `${team} · ${laneLabel(lane)}`,
     title: "Choose a hero",
-    context: `${laneLabel(lane)} pick: only available heroes eligible for this lane are shown.`,
+    context: app.picker.anyLane
+      ? `${laneLabel(lane)} pick: heroes usually played here come first; off-lane heroes are marked. Off-meta lanes are logged as picked.`
+      : `${laneLabel(lane)} pick: heroes usually played in this lane. Turn on Off-lane heroes to log an off-meta pick.`,
   };
 }
 
@@ -2216,6 +2248,9 @@ function renderPickerGrid() {
   const query = app.picker.search.trim().toLowerCase();
   const lane = app.picker.lane;
   const poolOnly = Boolean(app.picker.poolOnly);
+  const laneFiltered = app.picker.purpose === "pick" && Boolean(lane);
+  const anyLane = laneFiltered && Boolean(app.picker.anyLane);
+  const isOffLane = (hero) => laneFiltered && !hero.lanes.includes(lane);
   const enemyFlex = app.draft.enemyFlex ?? [];
   const enemySlotBlockedByFlex =
     app.picker.purpose === "pick" &&
@@ -2229,7 +2264,7 @@ function renderPickerGrid() {
         .filter((hero) => {
           if (blocked.has(Number(hero.id))) return false;
           if (poolOnly && poolTier(app.pool, hero.id) === null) return false;
-          if (app.picker.purpose === "pick" && lane && !hero.lanes.includes(lane)) return false;
+          if (!anyLane && isOffLane(hero)) return false;
           if (
             app.picker.purpose === "flex" &&
             !canAssignFlex(app.bundle, app.draft.enemyPicks, [...enemyFlex, hero.id])
@@ -2239,7 +2274,8 @@ function renderPickerGrid() {
           if (query && !hero.name.toLowerCase().includes(query)) return false;
           return true;
         })
-        .sort((a, b) => a.name.localeCompare(b.name));
+        // Heroes usually played in this lane first, then off-lane heroes, each A-Z.
+        .sort((a, b) => isOffLane(a) - isOffLane(b) || a.name.localeCompare(b.name));
 
   $("picker-count").textContent = `${available.length} available`;
   if (available.length === 0) {
@@ -2248,24 +2284,27 @@ function renderPickerGrid() {
         class: "placeholder hero-grid-empty",
         text: enemySlotBlockedByFlex
           ? "Assign or remove an Enemy Flex pick first — this lane is needed for existing flex picks."
-          : poolOnly
-            ? "No available heroes from your pool match this search."
-            : "No available heroes match your search.",
+          : laneFiltered && !anyLane
+            ? "No available heroes usually played in this lane match. Turn on Off-lane heroes to pick from every hero."
+            : poolOnly
+              ? "No available heroes from your pool match this search."
+              : "No available heroes match your search.",
       })
     );
     return;
   }
   const options = available.map((hero) => {
     const tier = poolTier(app.pool, hero.id);
+    const offLane = isOffLane(hero);
     return h(
       "button",
       {
         type: "button",
-        class: "hero-option",
+        class: offLane ? "hero-option off-lane" : "hero-option",
         dataset: { action: "choose-hero", heroId: String(hero.id) },
         "aria-label": `Choose ${hero.name}${
           app.picker.purpose === "pick" && lane ? ` for ${laneLabel(lane)}` : ""
-        }`,
+        }${offLane ? " (off-lane)" : ""}`,
       },
       portraitEl(hero),
       h(
@@ -2275,7 +2314,8 @@ function renderPickerGrid() {
           "span",
           { class: "hero-option-titlerow" },
           h("span", { class: "hero-option-name", text: hero.name }),
-          tier ? h("span", { class: `pool-badge ${tier}`, text: poolBadge(tier) }) : null
+          tier ? h("span", { class: `pool-badge ${tier}`, text: poolBadge(tier) }) : null,
+          offLane ? h("span", { class: "off-lane-badge", text: "Off-lane" }) : null
         ),
         h("span", {
           class: "hero-option-meta",
@@ -2295,15 +2335,19 @@ function renderPicker() {
   $("picker-eyebrow").textContent = copy.eyebrow;
   $("picker-title").textContent = copy.title;
   $("picker-context").textContent = copy.context;
+  const anyLaneField = $("picker-any-lane-field");
+  if (anyLaneField) anyLaneField.hidden = !(app.picker.purpose === "pick" && app.picker.lane);
   renderPickerGrid();
 }
 
 function openPicker(purpose, side, lane = null) {
   app.lastFocus = document.activeElement;
-  app.picker = { open: true, purpose, side, lane, search: "", poolOnly: false };
+  app.picker = { open: true, purpose, side, lane, search: "", poolOnly: false, anyLane: false };
   $("picker-search").value = "";
   const poolToggle = $("picker-pool-only");
   if (poolToggle) poolToggle.checked = false;
+  const anyLaneToggle = $("picker-any-lane");
+  if (anyLaneToggle) anyLaneToggle.checked = false;
   $("picker-modal").classList.remove("hidden");
   syncModalClass();
   renderPicker();
@@ -2312,7 +2356,7 @@ function openPicker(purpose, side, lane = null) {
 
 function closePicker() {
   if (!app.picker.open) return;
-  app.picker = { ...app.picker, open: false, search: "", poolOnly: false };
+  app.picker = { ...app.picker, open: false, search: "", poolOnly: false, anyLane: false };
   $("picker-modal").classList.add("hidden");
   syncModalClass();
   const target = app.lastFocus;
@@ -2892,6 +2936,11 @@ function handleChange(event) {
   if (target && target.id === "picker-pool-only" && app.picker.open) {
     app.picker = { ...app.picker, poolOnly: Boolean(target.checked) };
     renderPickerGrid();
+    return;
+  }
+  if (target && target.id === "picker-any-lane" && app.picker.open) {
+    app.picker = { ...app.picker, anyLane: Boolean(target.checked) };
+    renderPicker();
     return;
   }
   if (target && target.dataset && target.dataset.pref) {

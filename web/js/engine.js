@@ -537,6 +537,19 @@ function laneCandidatesFor(ctx, lane, activeLens, blocked, perLaneCap, compiled,
  * completion (1 - valueForUs(after the pick)). Ties: hero ID ascending, then lane order.
  */
 export function topEnemyReplies(bundle, state, k = 12, { lens = null } = {}) {
+  return enemyReplyActions(bundle, state, k, lens).map(({ heroId, lane, quickScore }) => ({
+    heroId,
+    lane,
+    quickScore,
+  }));
+}
+
+/**
+ * Ranked enemy replies, each with `resolvedEnemy`: the enemy board after the reply with
+ * any Enemy Flex heroes already placed in their strongest lanes, so callers that need
+ * the leaf board do not have to resolve the flex assignment a second time.
+ */
+function enemyReplyActions(bundle, state, k, lens) {
   const ctx = compileBundle(bundle);
   const { lanes } = ctx;
   const our = normalizePicks(state.ourPicks, lanes);
@@ -617,11 +630,7 @@ export function topEnemyReplies(bundle, state, k = 12, { lens = null } = {}) {
       a.heroId - b.heroId ||
       ctx.laneIndex.get(a.lane) - ctx.laneIndex.get(b.lane)
   );
-  return actions.slice(0, limit).map(({ heroId, lane, quickScore }) => ({
-    heroId,
-    lane,
-    quickScore,
-  }));
+  return actions.slice(0, limit);
 }
 
 function rowBeats(a, b, laneIndex) {
@@ -677,7 +686,7 @@ export function recommendPicks(bundle, state, { k = 12, laneFocus = "all", lens 
         enemyBans: state.enemyBans ?? [],
       };
       try {
-        const replies = topEnemyReplies(bundle, stateAfter, k, { lens: activeLens });
+        const replies = enemyReplyActions(bundle, stateAfter, k, activeLens);
         const preResolved = resolveEnemyFlex(bundle, ourAfter, enemy, enemyFlex, bans, {
           lens: activeLens,
         });
@@ -690,13 +699,7 @@ export function recommendPicks(bundle, state, { k = 12, laneFocus = "all", lens 
           const top = replies[0];
           probability = 1 - top.quickScore;
           worstReply = { heroId: top.heroId, lane: top.lane };
-          const withReply = { ...enemy, [top.lane]: top.heroId };
-          leafEnemy =
-            enemyFlex.length > 0
-              ? resolveEnemyFlex(bundle, ourAfter, withReply, enemyFlex, bans, {
-                  lens: activeLens,
-                }).enemyPicks
-              : withReply;
+          leafEnemy = top.resolvedEnemy;
         }
 
         const row = {
@@ -769,6 +772,10 @@ function dedupeRepliesByHero(replies) {
  * Scores each candidate ban by how much it lowers the enemy's top-M threat-pool
  * score (collapsing to exact max_1 when 1 enemy slot remains), while preserving
  * full denial detection when banning a hero leaves an enemy lane unfillable.
+ *
+ * Every hero first gets a fast estimate (the banned hero is dropped from the no-ban
+ * threat pool); the top `k` rows are then re-scored exactly with the ban in place.
+ * Rows carry `exact` so the UI can mark the estimates below the top `k`.
  */
 export function recommendBans(bundle, state, { k = 12, lens = null } = {}) {
   const ctx = compileBundle(bundle);
@@ -793,12 +800,14 @@ export function recommendBans(bundle, state, { k = 12, lens = null } = {}) {
   const blocked = blockedSetOf(our, enemy, lanes, baseBans, enemyFlex);
   const mCap = openEnemySlots === 1 ? 1 : Math.min(BAN_THREAT_MAX_M, openEnemySlots * 2);
   const poolLimit = Math.max(Number(k) || 12, mCap * 3 + 4, 30);
-  const baseReplies = topEnemyReplies(
-    bundle,
-    { ourPicks: our, enemyPicks: enemy, enemyFlex, ourBans, enemyBans },
-    poolLimit,
-    { lens: activeLens }
-  );
+  const stateWithBan = (heroId) => ({
+    ourPicks: our,
+    enemyPicks: enemy,
+    enemyFlex,
+    ourBans: heroId === null ? ourBans : [...ourBans, heroId],
+    enemyBans,
+  });
+  const baseReplies = enemyReplyActions(bundle, stateWithBan(null), poolLimit, activeLens);
   const baselinePool = dedupeRepliesByHero(baseReplies);
   if (baselinePool.length === 0) {
     return { available: false, reason: "No legal enemy pick is available to deny.", rows: [] };
@@ -809,18 +818,7 @@ export function recommendBans(bundle, state, { k = 12, lens = null } = {}) {
   const top0 = baselinePool[0];
   const noBanOurProb = 1 - top0.quickScore;
   const noBanEnemyProb = 1 - noBanOurProb;
-  const top0Enemy =
-    enemyFlex.length > 0
-      ? resolveEnemyFlex(
-          bundle,
-          our,
-          { ...enemy, [top0.lane]: top0.heroId },
-          enemyFlex,
-          baseBans,
-          { lens: activeLens }
-        ).enemyPicks
-      : { ...enemy, [top0.lane]: top0.heroId };
-  const noBanBreakdown = leafTerms(bundle, our, top0Enemy, baseBans, activeLens);
+  const noBanBreakdown = leafTerms(bundle, our, top0.resolvedEnemy, baseBans, activeLens);
 
   const baseline = {
     ourProbability: noBanOurProb,
@@ -837,34 +835,59 @@ export function recommendBans(bundle, state, { k = 12, lens = null } = {}) {
     }
   }
 
+  // Banning a hero the enemy can no longer replace denies the whole threat pool.
+  const fullDenialRow = (heroId, exact) => ({
+    heroId,
+    banValuePp: noBanThreat * 100,
+    ourProbabilityAfter: 1,
+    enemyProbabilityAfter: 0,
+    enemyThreatAfter: 0,
+    enemyBestReply: null,
+    breakdown: noBanBreakdown,
+    exact,
+  });
+
+  // Exact score: re-run the enemy reply search with the ban in place, so every
+  // remaining threat is valued on boards where the banned hero cannot be completed in.
+  const exactRow = (heroId) => {
+    const nextBans = [...baseBans, heroId];
+    const pool = dedupeRepliesByHero(
+      enemyReplyActions(bundle, stateWithBan(heroId), poolLimit, activeLens)
+    );
+    if (pool.length === 0) return fullDenialRow(heroId, true);
+    const afterThreat = threatPoolScore(pool, mSlots);
+    const nextTop = pool[0];
+    const ourProbAfter = 1 - nextTop.quickScore;
+    return {
+      heroId,
+      banValuePp: Math.max(0, (noBanThreat - afterThreat) * 100),
+      ourProbabilityAfter: ourProbAfter,
+      enemyProbabilityAfter: 1 - ourProbAfter,
+      enemyThreatAfter: afterThreat,
+      enemyBestReply: { heroId: nextTop.heroId, lane: nextTop.lane },
+      breakdown: leafTerms(bundle, our, nextTop.resolvedEnemy, nextBans, activeLens),
+      exact: true,
+    };
+  };
+
+  // Estimate pass: drop the banned hero from the no-ban threat pool without
+  // re-simulating the remaining threats. Cheap enough to run for every hero.
   const rows = [];
   for (const hero of ctx.heroes) {
     if (blocked.has(hero.id)) continue;
     const nextBans = [...baseBans, hero.id];
     const filteredPool = baselinePool.filter((r) => r.heroId !== hero.id);
 
-    let unfillable = filteredPool.length === 0;
-    if (!unfillable && scarceLaneHeroes.has(hero.id)) {
-      const check = topEnemyReplies(
-        bundle,
-        { ourPicks: our, enemyPicks: enemy, enemyFlex, ourBans: [...ourBans, hero.id], enemyBans },
-        1,
-        { lens: activeLens }
-      );
-      if (check.length === 0) unfillable = true;
-    }
-
-    if (unfillable) {
-      rows.push({
-        heroId: hero.id,
-        banValuePp: noBanThreat * 100,
-        ourProbabilityAfter: 1,
-        enemyProbabilityAfter: 0,
-        enemyThreatAfter: 0,
-        enemyBestReply: null,
-        breakdown: noBanBreakdown,
-      });
+    if (filteredPool.length === 0) {
+      rows.push(fullDenialRow(hero.id, false));
       continue;
+    }
+    if (scarceLaneHeroes.has(hero.id)) {
+      const check = topEnemyReplies(bundle, stateWithBan(hero.id), 1, { lens: activeLens });
+      if (check.length === 0) {
+        rows.push(fullDenialRow(hero.id, true));
+        continue;
+      }
     }
 
     const afterThreat = threatPoolScore(filteredPool, mSlots);
@@ -884,15 +907,7 @@ export function recommendBans(bundle, state, { k = 12, lens = null } = {}) {
       }
     } catch (error) {
       if (isCompletionError(error)) {
-        rows.push({
-          heroId: hero.id,
-          banValuePp: noBanThreat * 100,
-          ourProbabilityAfter: 1,
-          enemyProbabilityAfter: 0,
-          enemyThreatAfter: 0,
-          enemyBestReply: null,
-          breakdown: noBanBreakdown,
-        });
+        rows.push(fullDenialRow(hero.id, false));
         continue;
       }
       throw error;
@@ -911,14 +926,31 @@ export function recommendBans(bundle, state, { k = 12, lens = null } = {}) {
       enemyThreatAfter: afterThreat,
       enemyBestReply: { heroId: nextTop.heroId, lane: nextTop.lane },
       breakdown,
+      exact: false,
     });
   }
 
-  rows.sort(
-    (a, b) =>
-      b.banValuePp - a.banValuePp ||
-      b.ourProbabilityAfter - a.ourProbabilityAfter ||
-      heroName(ctx, a.heroId).localeCompare(heroName(ctx, b.heroId))
-  );
+  const sortRows = () =>
+    rows.sort(
+      (a, b) =>
+        b.banValuePp - a.banValuePp ||
+        b.ourProbabilityAfter - a.ourProbabilityAfter ||
+        heroName(ctx, a.heroId).localeCompare(heroName(ctx, b.heroId))
+    );
+
+  // Refine pass: re-score the leading rows exactly until the top `k` are all exact.
+  // Each round converts at least one estimate, so this always terminates.
+  const exactCount = Math.max(1, Math.floor(Number(k)) || 12);
+  sortRows();
+  for (;;) {
+    let refined = false;
+    for (let i = 0; i < Math.min(exactCount, rows.length); i += 1) {
+      if (rows[i].exact) continue;
+      rows[i] = exactRow(rows[i].heroId);
+      refined = true;
+    }
+    if (!refined) break;
+    sortRows();
+  }
   return { available: true, baseline, rows };
 }

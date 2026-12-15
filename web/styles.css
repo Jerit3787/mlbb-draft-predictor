@@ -2726,3 +2726,25 @@ body.modal-open {
 .detail-blind.moderate {
   color: #fde68a;
 }
+
+/* Off-lane picks (heroes logged in a lane they are not usually played in) */
+
+.off-lane-badge {
+  padding: 1px 5px;
+  border-radius: 6px;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.12);
+  color: #fcd34d;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.hero-option.off-lane {
+  border-style: dashed;
+}
+
+#picker-any-lane-field[hidden] {
+  display: none;
+}

@@ -108,8 +108,10 @@ test("addPick auto-assigns the best eligible open lane and respects explicit lan
   assert.equal(tiedResult.ourPicks[earlier], tiedHero.id);
 
   assert.throws(() => addPick(state, bundle, "our", 9999), /unknown hero/i);
-  const ineligibleLane = LANES.find((l) => !flex.lanes.includes(l));
-  assert.throws(() => addPick(state, bundle, "our", flex.id, ineligibleLane), /not eligible/i);
+  // An explicit off-lane choice is accepted (off-meta lanes happen in real matches).
+  const offLane = LANES.find((l) => !flex.lanes.includes(l));
+  const offLanePick = addPick(state, bundle, "our", flex.id, offLane);
+  assert.equal(offLanePick.ourPicks[offLane], flex.id);
   assert.throws(() => addPick(state, bundle, "our", flex.id, "top"), /invalid lane/i);
   assert.throws(() => addPick(state, bundle, "middle", flex.id), /invalid side/i);
 });
@@ -281,6 +283,7 @@ test("deserializeDraft sanitises invalid heroes, lanes, duplicates, bans and enu
   const goldHero = findHeroForLane(bundle, "gold", used);
   used.add(goldHero);
   const ineligibleForExp = bundle.heroes.find((h) => !h.lanes.includes("exp") && !used.has(h.id));
+  used.add(ineligibleForExp.id);
   const banned = [];
   for (const hero of bundle.heroes) {
     if (banned.length === 12) break;
@@ -325,7 +328,8 @@ test("deserializeDraft sanitises invalid heroes, lanes, duplicates, bans and enu
   assert.equal(state.ourPicks.mid, null);
   assert.equal(state.enemyPicks.roam, null);
   assert.equal(state.enemyPicks.gold, goldHero);
-  assert.equal(state.enemyPicks.exp, null);
+  // Off-lane picks survive a reload; only unknown heroes are dropped.
+  assert.equal(state.enemyPicks.exp, ineligibleForExp.id);
   assert.equal(state.enemyPicks.jungle, null);
   assert.deepEqual(state.ourBans, banned.slice(0, 5));
   assert.equal(state.enemyBans.length, 5);
@@ -336,7 +340,8 @@ test("deserializeDraft sanitises invalid heroes, lanes, duplicates, bans and enu
     ...state.ourBans,
     ...state.enemyBans,
   ];
-  assert.equal(new Set(all).size, 12);
+  assert.equal(all.length, 13);
+  assert.equal(new Set(all).size, 13);
 });
 
 test("deserializeDraft tolerates non-object pick maps and non-array bans", () => {
@@ -780,10 +785,44 @@ test("movePick moves and swaps flex heroes and rejects ineligible moves", () => 
   assert.equal(swapped.ourPicks.roam, 1);
   assert.equal(swapped.ourPicks.exp, 2);
 
-  // Reject moving to ineligible lane or swapping when other hero is ineligible
-  assert.throws(() => movePick(state, bundle, "our", "roam", "mid"), /not eligible/i);
+  // Off-lane moves and swaps are explicit user choices and are allowed.
+  const offLane = movePick(state, bundle, "our", "roam", "mid");
+  assert.equal(offLane.ourPicks.mid, 1);
+  assert.equal(offLane.ourPicks.roam, null);
   const withMid = addPick(state, bundle, "our", 3, "mid");
-  assert.throws(() => movePick(withMid, bundle, "our", "roam", "mid"), /not eligible/i);
+  const offSwap = movePick(withMid, bundle, "our", "roam", "mid");
+  assert.equal(offSwap.ourPicks.mid, 1);
+  assert.equal(offSwap.ourPicks.roam, 3);
+  assert.throws(() => movePick(state, bundle, "our", "mid", "roam"), /no pick/i);
+});
+
+test("addPick auto-lane skips lanes Enemy Flex heroes need and falls back to off-lane", () => {
+  const base = makeBundle({ heroCount: 16 });
+  const heroes = base.heroes.map((h, i) => {
+    if (i === 0) return { ...h, lanes: ["roam", "exp"] }; // hero 1: pick under test
+    if (i === 1) return { ...h, lanes: ["exp"] }; // hero 2: enemy flex, needs exp
+    if (i === 2) return { ...h, lanes: ["roam"] }; // hero 3
+    return h;
+  });
+  const bundle = { ...base, heroes };
+  let state = createEmptyDraft(bundle);
+  state = addEnemyFlex(state, bundle, 2);
+
+  // Even if exp scores higher for hero 1, the flex hero needs exp, so roam is chosen.
+  const tuned = structuredClone(bundle);
+  tuned.heroes[0].laneWinRates = { roam: 0.4, exp: 0.6 };
+  const auto = addPick(state, tuned, "enemy", 1);
+  assert.equal(auto.enemyPicks.roam, 1);
+  assert.equal(auto.enemyPicks.exp, null);
+
+  // With both of hero 1's lanes unusable, auto-lane places it in another open lane.
+  let crowded = addPick(state, bundle, "enemy", 3, "roam");
+  const fallback = addPick(crowded, bundle, "enemy", 1);
+  const lane = LANES.find((l) => fallback.enemyPicks[l] === 1);
+  assert.ok(lane && lane !== "roam" && lane !== "exp", `placed off-lane, got ${lane}`);
+
+  // An explicit lane the flex hero needs is still refused.
+  assert.throws(() => addPick(state, bundle, "enemy", 1, "exp"), /cannot assign/i);
 });
 
 test("enemyFlex add/assign/remove, backtracking constraints, v4 deserialization and Undo/Reset", () => {

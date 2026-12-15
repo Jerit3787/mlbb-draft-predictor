@@ -55,6 +55,8 @@ function pickedHeroIds(state, lanes) {
 /**
  * Exact backtracking check: can all hero IDs in `enemyFlexIds` be placed into distinct
  * open lanes of `enemyPicks` such that every hero is eligible for its assigned lane?
+ * Unplaced flex heroes are only ever guessed into their usual lanes; an off-lane
+ * placement needs an explicit lock (assignEnemyFlex) or a direct pick.
  */
 export function canAssignFlex(bundle, enemyPicks, enemyFlexIds) {
   const flex = (enemyFlexIds ?? []).map(Number).filter(Number.isFinite);
@@ -177,32 +179,35 @@ export function addPick(state, bundle, side, heroId, lane = null) {
   if (blocked.has(id)) throw new Error("Hero is already picked or banned");
 
   const picks = { ...state[field] };
+  const enemyFlex = side === "enemy" ? state.enemyFlex ?? [] : [];
+  const flexFits = (candidateLane) =>
+    enemyFlex.length === 0 || canAssignFlex(bundle, { ...picks, [candidateLane]: id }, enemyFlex);
+
   let chosenLane = lane;
   if (chosenLane === null || chosenLane === undefined) {
-    let best = null;
-    for (const candidateLane of lanes) {
-      if (picks[candidateLane] !== null && picks[candidateLane] !== undefined) continue;
-      if (!hero.lanes.includes(candidateLane)) continue;
-      const score = staticLaneScore(bundle, id, candidateLane);
-      // Iterating in lane order means ties keep the earlier lane.
-      if (best === null || score > best.score) {
-        best = { lane: candidateLane, score };
-      }
-    }
-    if (best === null) throw new Error("No open eligible lane for this hero");
-    chosenLane = best.lane;
+    // Auto-lane: the hero's own lanes by static score (ties keep lane order), then any
+    // other open lane, skipping lanes that unplaced Enemy Flex heroes still need.
+    const open = lanes.filter((l) => picks[l] === null || picks[l] === undefined);
+    if (open.length === 0) throw new Error("No open lane for this hero");
+    const ranked = open
+      .map((l, order) => ({ lane: l, order, score: staticLaneScore(bundle, id, l) }))
+      .sort((a, b) => b.score - a.score || a.order - b.order);
+    const fit = ranked.find((candidate) => flexFits(candidate.lane));
+    if (!fit) throw new Error("Cannot assign existing enemy flex picks if this lane is filled");
+    chosenLane = fit.lane;
   } else {
+    // An explicit lane is trusted even when the hero is not usually played there:
+    // off-meta lanes do happen in real matches and must be loggable.
     if (!lanes.includes(chosenLane)) throw new Error(`Invalid lane: ${chosenLane}`);
-    if (!hero.lanes.includes(chosenLane)) throw new Error("Hero is not eligible for this lane");
     if (picks[chosenLane] !== null && picks[chosenLane] !== undefined) {
       throw new Error(`Lane is already filled: ${chosenLane}`);
+    }
+    if (!flexFits(chosenLane)) {
+      throw new Error("Cannot assign existing enemy flex picks if this lane is filled");
     }
   }
 
   picks[chosenLane] = id;
-  if (side === "enemy" && !canAssignFlex(bundle, picks, state.enemyFlex ?? [])) {
-    throw new Error("Cannot assign existing enemy flex picks if this lane is filled");
-  }
   return { ...state, [field]: picks, selected: null };
 }
 
@@ -218,17 +223,9 @@ export function movePick(state, bundle, side, fromLane, toLane) {
   if (fromId === null || fromId === undefined) {
     throw new Error(`No pick in ${fromLane} to move`);
   }
-  const heroMap = new Map(bundle.heroes.map((hero) => [Number(hero.id), hero]));
-  const fromHero = heroMap.get(Number(fromId));
-  if (!fromHero || !fromHero.lanes.includes(toLane)) {
-    throw new Error(`Hero is not eligible for ${toLane}`);
-  }
+  // Moves and swaps are explicit user actions, so off-lane placements are allowed.
   const toId = picks[toLane];
   if (toId !== null && toId !== undefined) {
-    const toHero = heroMap.get(Number(toId));
-    if (!toHero || !toHero.lanes.includes(fromLane)) {
-      throw new Error(`Cannot swap: hero in ${toLane} is not eligible for ${fromLane}`);
-    }
     picks[fromLane] = toId;
     picks[toLane] = fromId;
   } else {
@@ -270,11 +267,7 @@ export function assignEnemyFlex(state, bundle, heroId, lane) {
     throw new Error("Hero is not in enemy flex picks");
   }
   if (!lanes.includes(lane)) throw new Error(`Invalid lane: ${lane}`);
-  const heroMap = new Map(bundle.heroes.map((hero) => [Number(hero.id), hero]));
-  const hero = heroMap.get(id);
-  if (!hero || !hero.lanes.includes(lane)) {
-    throw new Error("Hero is not eligible for this lane");
-  }
+  // Locking a flex hero is an explicit choice, so an off-lane lock is allowed.
   if (state.enemyPicks?.[lane] !== null && state.enemyPicks?.[lane] !== undefined) {
     throw new Error(`Lane is already filled: ${lane}`);
   }
@@ -503,8 +496,8 @@ export function deserializeDraft(json, bundle) {
       for (const lane of lanes) {
         const id = validHeroId(source[lane]);
         if (id === null || picked.has(id)) continue;
-        const hero = heroMap.get(id);
-        if (!hero || !hero.lanes.includes(lane)) continue;
+        // Off-lane picks are valid user input, so only unknown heroes are dropped.
+        if (!heroMap.has(id)) continue;
         target[lane] = id;
         picked.add(id);
       }

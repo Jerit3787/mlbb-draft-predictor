@@ -348,8 +348,20 @@ test("ban rows rank threat-pool reductions and collapse to exact max_1 at 1 open
     const row = result.rows[i];
     assert.ok(!blockedBefore.has(row.heroId));
     assert.equal(row.enemyProbabilityAfter, 1 - row.ourProbabilityAfter);
-    const filtered = basePool.filter((r) => r.heroId !== row.heroId);
-    const expectedThreatAfter = threatPoolScore(filtered, mSlots);
+    // k covers every row, so each row must be re-scored with the ban actually in place.
+    assert.equal(row.exact, true, `row ${row.heroId} should be exact`);
+    const afterPool = [];
+    const afterSeen = new Set();
+    for (const r of topEnemyReplies(
+      bundle,
+      { ...state, ourBans: [...(state.ourBans ?? []), row.heroId] },
+      k
+    )) {
+      if (afterSeen.has(r.heroId)) continue;
+      afterSeen.add(r.heroId);
+      afterPool.push(r);
+    }
+    const expectedThreatAfter = threatPoolScore(afterPool, mSlots);
     close(row.enemyThreatAfter, expectedThreatAfter, 1e-12);
     close(
       row.banValuePp,
@@ -373,6 +385,7 @@ test("ban rows rank threat-pool reductions and collapse to exact max_1 at 1 open
       "enemyBestReply",
       "enemyProbabilityAfter",
       "enemyThreatAfter",
+      "exact",
       "heroId",
       "ourProbabilityAfter",
     ]
@@ -395,6 +408,32 @@ test("ban rows rank threat-pool reductions and collapse to exact max_1 at 1 open
     (oneSlotBans.baseline.enemyProbability - topRow.enemyThreatAfter) * 100,
     1e-9
   );
+});
+
+test("ban rows are exact for the top k and marked as estimates below it", () => {
+  const bundle = makeBundle({ heroCount: 20 });
+  const state = makeState(bundle);
+  const k = 3;
+  const result = recommendBans(bundle, state, { k });
+  assert.ok(result.rows.length > k);
+  for (const row of result.rows.slice(0, k)) assert.equal(row.exact, true);
+
+  const poolLimit = 30;
+  const dedupe = (replies) => {
+    const seen = new Set();
+    return replies.filter((r) => (seen.has(r.heroId) ? false : (seen.add(r.heroId), true)));
+  };
+  const basePool = dedupe(topEnemyReplies(bundle, state, poolLimit));
+  const openEnemyLanes = bundle.lanes.filter((l) => state.enemyPicks[l] === null).length;
+  const mSlots = Math.min(Math.min(BAN_THREAT_MAX_M, openEnemyLanes * 2), basePool.length);
+  for (const row of result.rows) {
+    if (row.exact || row.enemyBestReply === null) continue;
+    const estimate = threatPoolScore(
+      basePool.filter((r) => r.heroId !== row.heroId),
+      mSlots
+    );
+    close(row.enemyThreatAfter, estimate, 1e-12, `estimate row ${row.heroId}`);
+  }
 });
 
 test("ban suggestions are unavailable with a reason when bans or enemy picks are full", () => {

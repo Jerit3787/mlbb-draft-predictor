@@ -94,7 +94,9 @@ export function teamProfile(bundle, picksMap, extraFlexIds = []) {
     hardCcSkills += Number(hero.traits?.hardCcSkills) || 0;
     for (const type of hero.traits?.hardCcTypes ?? []) hardCcTypes.add(type);
 
-    const effectiveLane = lane ?? bestLaneForHero(bundle, hero.id);
+    // Off-lane picks have no curve for that lane, so use the hero's usual lane instead.
+    const effectiveLane =
+      lane && (hero.lanes ?? []).includes(lane) ? lane : bestLaneForHero(bundle, hero.id);
     const timing = effectiveLane ? timingSummary(curveForHeroLane(hero, effectiveLane)) : { earlyWinRate: null, lateWinRate: null };
     let contributes = false;
     if (timing.earlyWinRate !== null) {
