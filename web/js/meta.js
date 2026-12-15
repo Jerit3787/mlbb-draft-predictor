@@ -2,6 +2,7 @@
  * Meta & pool table helpers: Hero row extraction, filtering and sorting.
  */
 
+import { matchHeroes } from "./heroSearch.js";
 import { bestLaneForHero, shapeSummary } from "./strategy.js";
 
 export const META_SORT_KEYS = [
@@ -74,7 +75,7 @@ export function filterAndSortMetaHeroes(
   const key = META_SORT_KEYS.includes(sortKey) ? sortKey : "presence";
   const direction = sortDir === "asc" ? 1 : -1;
   const rows = metaRows(bundle).filter(({ hero }) => {
-    if (query && !String(hero.name ?? "").toLowerCase().includes(query)) return false;
+    if (query && matchHeroes([hero], query).length === 0) return false;
     if (lane !== "all" && !(hero.lanes ?? []).includes(lane)) return false;
     if (role !== "all" && !(hero.roles ?? []).includes(role)) return false;
     return true;

@@ -1,0 +1,224 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { makeBundle } from "./helpers.mjs";
+import {
+  RESULTS_STORAGE_KEY,
+  MAX_RESULTS,
+  MIN_GAMES_TO_JUDGE,
+  ESTIMATE_BANDS,
+  createEmptyResults,
+  boardSignature,
+  logResult,
+  latestEntryFor,
+  removeResult,
+  summarizeResults,
+  resultsToCsv,
+  serializeResults,
+  deserializeResults,
+  updateStoredResults,
+} from "../js/results.js";
+
+const LANES = ["roam", "jungle", "mid", "gold", "exp"];
+
+function board(our, enemy = [], { side = "blue", ourBans = [], enemyBans = [] } = {}) {
+  const picks = (ids) => Object.fromEntries(LANES.map((lane, i) => [lane, ids[i] ?? null]));
+  return { ourSide: side, ourPicks: picks(our), enemyPicks: picks(enemy), ourBans, enemyBans };
+}
+
+const BOARD = board([1, 2, 3, 4, 5], [6, 7, 8, 9, 10], { ourBans: [11, 12], enemyBans: [13] });
+
+let counter = 0;
+const log = (results, draft, result, probability = 0.55) =>
+  logResult(results, draft, {
+    result,
+    probability,
+    lens: "ranked",
+    now: `2026-12-16T10:00:${String(counter % 60).padStart(2, "0")}Z`,
+    id: `id-${counter++}`,
+  });
+
+test("constants", () => {
+  assert.equal(RESULTS_STORAGE_KEY, "mlbb-draft-assistant:results:v1");
+  assert.equal(MAX_RESULTS, 500);
+  assert.equal(MIN_GAMES_TO_JUDGE, 20);
+  assert.deepEqual(
+    ESTIMATE_BANDS.map((band) => [band.key, band.label, band.min, band.max]),
+    [
+      ["lt45", "< 45%", -Infinity, 0.45],
+      ["45to50", "45–50%", 0.45, 0.5],
+      ["50to55", "50–55%", 0.5, 0.55],
+      ["gte55", "≥ 55%", 0.55, Infinity],
+    ]
+  );
+  assert.deepEqual(createEmptyResults(), { version: 1, entries: [] });
+});
+
+test("signature ignores ban order but not side or picks", () => {
+  const reordered = board([1, 2, 3, 4, 5], [6, 7, 8, 9, 10], { ourBans: [12, 11], enemyBans: [13] });
+  assert.equal(boardSignature(reordered), boardSignature(BOARD));
+  const red = { ...BOARD, ourSide: "red" };
+  assert.notEqual(boardSignature(red), boardSignature(BOARD));
+  const changed = board([1, 2, 3, 4, 14], [6, 7, 8, 9, 10], { ourBans: [11, 12], enemyBans: [13] });
+  assert.notEqual(boardSignature(changed), boardSignature(BOARD));
+});
+
+test("logging the same board again changes its entry", () => {
+  let results = log(createEmptyResults(), BOARD, "won");
+  results = log(results, BOARD, "lost");
+  assert.equal(results.entries.length, 1);
+  assert.equal(results.entries[0].result, "lost");
+  assert.equal(latestEntryFor(results, BOARD).result, "lost");
+  const next = board([1, 2, 3, 4, 14], [6, 7, 8, 9, 10]);
+  assert.equal(latestEntryFor(results, next), null);
+  results = log(results, next, "won");
+  assert.equal(results.entries.length, 2);
+  assert.equal(latestEntryFor(results, next).result, "won");
+  assert.equal(latestEntryFor(results, BOARD), null);
+  const entry = results.entries[1];
+  assert.deepEqual(
+    Object.keys(entry).sort(),
+    [
+      "at",
+      "enemyBans",
+      "enemyPicks",
+      "id",
+      "lens",
+      "ourBans",
+      "ourPicks",
+      "ourSide",
+      "probability",
+      "result",
+      "signature",
+    ]
+  );
+});
+
+test("log is capped, oldest dropped", () => {
+  let results = createEmptyResults();
+  for (let i = 0; i < 501; i += 1) {
+    results = log(results, board([i + 1], []), "won");
+  }
+  assert.equal(results.entries.length, 500);
+  assert.equal(results.entries[0].ourPicks.roam, 2);
+});
+
+test("only won or lost", () => {
+  assert.throws(() => log(createEmptyResults(), BOARD, "draw"));
+});
+
+test("remove", () => {
+  const results = log(createEmptyResults(), BOARD, "won");
+  assert.equal(removeResult(results, results.entries[0].id).entries.length, 0);
+  assert.equal(removeResult(results, "missing").entries.length, 1);
+});
+
+test("summary: record, calls and bands", () => {
+  let results = createEmptyResults();
+  const plays = [
+    [0.6, "won"],
+    [0.4, "lost"],
+    [0.55, "lost"],
+    [0.5, "won"],
+    [null, "won"],
+  ];
+  plays.forEach(([p, r], i) => {
+    results = log(results, board([i + 1]), r, p);
+  });
+  const s = summarizeResults(results);
+  assert.equal(s.games, 5);
+  assert.equal(s.wins, 3);
+  assert.equal(s.losses, 2);
+  assert.equal(s.called, 3);
+  assert.equal(s.callsRight, 2);
+  assert.ok(Math.abs(s.callRate - 2 / 3) < 1e-12);
+  assert.equal(s.enoughGames, false);
+  const band = Object.fromEntries(s.bands.map((b) => [b.key, b]));
+  assert.equal(band.gte55.games, 2);
+  assert.ok(Math.abs(band.gte55.avgEstimate - 0.575) < 1e-12);
+  assert.equal(band.gte55.winRate, 0.5);
+  assert.equal(band["50to55"].games, 1);
+  assert.equal(band.lt45.games, 1);
+  assert.equal(band["45to50"].games, 0);
+  assert.equal(band["45to50"].avgEstimate, null);
+  assert.equal(band["45to50"].winRate, null);
+  assert.equal(s.bands.reduce((sum, b) => sum + b.games, 0), 4);
+});
+
+test("summary: enough games and empty", () => {
+  let results = createEmptyResults();
+  for (let i = 0; i < 20; i += 1) results = log(results, board([i + 1]), "won");
+  assert.equal(summarizeResults(results).enoughGames, true);
+  const empty = summarizeResults(createEmptyResults());
+  assert.equal(empty.games, 0);
+  assert.equal(empty.callRate, null);
+  assert.ok(empty.bands.every((b) => b.avgEstimate === null && b.winRate === null));
+});
+
+test("csv", () => {
+  const bundle = makeBundle();
+  bundle.heroes[0].name = "Lapu, Lapu";
+  let results = log(createEmptyResults(), BOARD, "won", 0.5234);
+  results = log(results, board([99], [], { ourBans: [] }), "lost", null);
+  const lines = resultsToCsv(results, bundle).trim().split("\n");
+  assert.equal(
+    lines[0],
+    "date,side,lens,estimate,result,our_roam,our_jungle,our_mid,our_gold,our_exp," +
+      "enemy_roam,enemy_jungle,enemy_mid,enemy_gold,enemy_exp,our_bans,enemy_bans"
+  );
+  assert.equal(lines.length, 3);
+  assert.ok(lines[1].includes('"Lapu, Lapu"'), lines[1]);
+  assert.ok(lines[1].includes(",0.523,won,"), lines[1]);
+  assert.ok(lines[1].includes("Hero 11; Hero 12"), lines[1]);
+  assert.ok(lines[2].includes(",,lost,#99,"), lines[2]);
+});
+
+test("serialize round trip and sanitising", () => {
+  const results = log(createEmptyResults(), BOARD, "won");
+  assert.deepEqual(deserializeResults(serializeResults(results)), results);
+  assert.deepEqual(deserializeResults("not json"), createEmptyResults());
+  assert.deepEqual(deserializeResults(null), createEmptyResults());
+  const bad = JSON.stringify({
+    version: 1,
+    entries: [
+      { ...results.entries[0], id: "bad-result", result: "draw" },
+      { ...results.entries[0], id: "no-picks", ourPicks: null },
+      results.entries[0],
+    ],
+  });
+  assert.deepEqual(
+    deserializeResults(bad).entries.map((e) => e.id),
+    [results.entries[0].id]
+  );
+});
+
+test("two tabs logging games keep each other's entries", () => {
+  const data = new Map();
+  const storage = {
+    getItem: (key) => (data.has(key) ? data.get(key) : null),
+    setItem: (key, value) => data.set(key, String(value)),
+  };
+  const tabA = updateStoredResults(storage, (r) => log(r, board([1]), "won"));
+  const tabB = updateStoredResults(storage, (r) => log(r, board([2]), "lost"));
+  assert.equal(tabA.entries.length, 1);
+  assert.equal(tabB.entries.length, 2);
+  const stored = deserializeResults(data.get(RESULTS_STORAGE_KEY));
+  assert.deepEqual(stored.entries.map((e) => e.ourPicks.roam), [1, 2]);
+  const afterDelete = updateStoredResults(storage, (r) => removeResult(r, stored.entries[0].id));
+  assert.deepEqual(afterDelete.entries.map((e) => e.ourPicks.roam), [2]);
+});
+
+test("updateStoredResults survives broken storage", () => {
+  const broken = {
+    getItem: () => {
+      throw new Error("denied");
+    },
+    setItem: () => {
+      throw new Error("quota");
+    },
+  };
+  const result = updateStoredResults(broken, (r) => log(r, board([3]), "won"), createEmptyResults());
+  assert.equal(result.entries.length, 1);
+  const fallback = log(createEmptyResults(), board([4]), "won");
+  const kept = updateStoredResults(broken, (r) => log(r, board([5]), "won"), fallback);
+  assert.deepEqual(kept.entries.map((e) => e.ourPicks.roam), [4, 5]);
+});

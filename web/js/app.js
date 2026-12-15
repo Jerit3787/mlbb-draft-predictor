@@ -53,6 +53,27 @@ import {
   filterAndSortMetaHeroes,
 } from "./meta.js";
 import { draftPrediction } from "./prediction.js";
+import { orderPickerHeroes } from "./heroSearch.js";
+import { parseCommand, commandRows, applyCommand, shouldOpenCommandBar } from "./command.js";
+import {
+  encodeBoard,
+  decodeBoard,
+  applySharedBoard,
+  shareTextFromHash,
+  shareUndoSnapshot,
+} from "./share.js";
+import {
+  RESULTS_STORAGE_KEY,
+  MIN_GAMES_TO_JUDGE,
+  createEmptyResults,
+  logResult,
+  latestEntryFor,
+  removeResult,
+  summarizeResults,
+  resultsToCsv,
+  deserializeResults,
+  updateStoredResults,
+} from "./results.js";
 import { recommendPicks, recommendBans } from "./engine.js";
 import {
   formatPercent,
@@ -100,6 +121,9 @@ const app = {
   metaOpen: false,
   meta: { search: "", lane: "all", role: "all", sortKey: "presence", sortDir: "desc" },
   howOpen: false,
+  resultsOpen: false,
+  results: createEmptyResults(),
+  command: { open: false, text: "", highlight: 0, rows: [], status: "", statusError: false },
   toastTimer: null,
   lastFocus: null,
 };
@@ -246,6 +270,31 @@ function persistPool() {
   }
 }
 
+function loadResults() {
+  try {
+    return deserializeResults(window.localStorage.getItem(RESULTS_STORAGE_KEY));
+  } catch {
+    return createEmptyResults();
+  }
+}
+
+function changeResults(mutate) {
+  let storage = null;
+  try {
+    storage = window.localStorage;
+  } catch {
+    storage = null;
+  }
+  app.results = storage ? updateStoredResults(storage, mutate, app.results) : mutate(app.results);
+}
+
+function handleStorage(event) {
+  if (event.key !== RESULTS_STORAGE_KEY) return;
+  app.results = loadResults();
+  renderPredictionBar();
+  if (app.resultsOpen) renderResultsBody();
+}
+
 function poolTierCount(pool) {
   return Object.keys(pool?.tiers ?? {}).length;
 }
@@ -332,6 +381,7 @@ function render() {
   computeRecommendations();
   renderRecommendations();
   renderDetail();
+  renderCommand();
 }
 
 function activeLensKey() {
@@ -415,8 +465,235 @@ function renderPredictionBar() {
       h("div", { class: "prediction-inner bar none" }, h("span", {
         class: "prediction-wait",
         text: "Add picks or bans to see a WIN/LOSE call.",
-      }))
+      })),
+    ...[resultLogNode()].filter(Boolean)
   );
+}
+
+function boardReadyToLog() {
+  return Boolean(app.prediction?.complete) && (app.draft?.enemyFlex ?? []).length === 0;
+}
+
+function resultLogNode() {
+  if (!boardReadyToLog()) return null;
+  const logged = latestEntryFor(app.results, app.draft);
+  const button = (result, text) =>
+    h("button", {
+      class: `btn btn-ghost result-btn ${result}`,
+      type: "button",
+      "data-action": "log-result",
+      "data-result": result,
+      "aria-pressed": logged?.result === result ? "true" : "false",
+      text,
+    });
+  return h(
+    "div",
+    { class: "result-log" },
+    h("span", { class: "result-log-label", text: logged ? "Logged:" : "Result:" }),
+    button("won", "Won"),
+    button("lost", "Lost")
+  );
+}
+
+function formatResultDate(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return String(iso ?? "");
+  return date.toLocaleString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function teamNames(picks) {
+  return (app.bundle?.lanes ?? Object.keys(picks ?? {}))
+    .map((lane) => picks?.[lane])
+    .filter((id) => id !== null && id !== undefined)
+    .map((id) => app.heroById.get(Number(id))?.name ?? `#${id}`)
+    .join(", ");
+}
+
+function renderResultsBody() {
+  const body = $("results-body");
+  if (!body) return;
+  const summary = summarizeResults(app.results);
+  if (summary.games === 0) {
+    body.replaceChildren(
+      h("p", {
+        class: "placeholder",
+        text: "No games logged yet. When both teams have 5 picks, tap Won or Lost under the board.",
+      })
+    );
+    return;
+  }
+  const children = [];
+  children.push(
+    h("p", {
+      class: "results-record",
+      text: `${summary.games} game${summary.games === 1 ? "" : "s"} \u00b7 ${summary.wins} won \u00b7 ${summary.losses} lost`,
+    })
+  );
+  children.push(
+    h("p", {
+      class: "results-calls",
+      text:
+        summary.callRate === null
+          ? "No calls yet."
+          : `App's call: right ${summary.callsRight} of ${summary.called} (${Math.round(summary.callRate * 100)}%)`,
+    })
+  );
+  if (!summary.enoughGames) {
+    children.push(
+      h("p", {
+        class: "results-warning",
+        text: `Too few games to judge the app yet (${summary.games} of ${MIN_GAMES_TO_JUDGE}).`,
+      })
+    );
+  }
+  const pct = (value) => (value === null ? "\u2014" : `${Math.round(value * 100)}%`);
+  children.push(
+    h(
+      "table",
+      { class: "results-table" },
+      h(
+        "thead",
+        {},
+        h(
+          "tr",
+          {},
+          h("th", { text: "Estimate" }),
+          h("th", { text: "Games" }),
+          h("th", { text: "Avg estimate" }),
+          h("th", { text: "Won" })
+        )
+      ),
+      h(
+        "tbody",
+        {},
+        ...summary.bands.map((band) =>
+          h(
+            "tr",
+            {},
+            h("td", { text: band.label }),
+            h("td", { text: String(band.games) }),
+            h("td", { text: pct(band.avgEstimate) }),
+            h("td", { text: pct(band.winRate) })
+          )
+        )
+      )
+    )
+  );
+  const recent = [...app.results.entries].slice(-20).reverse();
+  children.push(h("h3", { text: "Last games" }));
+  children.push(
+    h(
+      "table",
+      { class: "results-table results-games" },
+      h(
+        "thead",
+        {},
+        h(
+          "tr",
+          {},
+          h("th", { text: "When" }),
+          h("th", { text: "Your team" }),
+          h("th", { text: "Enemy" }),
+          h("th", { text: "Estimate" }),
+          h("th", { text: "Result" }),
+          h("th", { text: "" })
+        )
+      ),
+      h(
+        "tbody",
+        {},
+        ...recent.map((entry) =>
+          h(
+            "tr",
+            {},
+            h("td", { text: formatResultDate(entry.at) }),
+            h("td", { text: teamNames(entry.ourPicks) }),
+            h("td", { text: teamNames(entry.enemyPicks) }),
+            h("td", { text: pct(entry.probability) }),
+            h("td", { class: `result-cell ${entry.result}`, text: entry.result === "won" ? "Won" : "Lost" }),
+            h(
+              "td",
+              {},
+              h("button", {
+                class: "icon-btn",
+                type: "button",
+                "data-action": "delete-result",
+                "data-id": entry.id,
+                "aria-label": "Delete this game",
+                text: "\u00d7",
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+  children.push(
+    h(
+      "div",
+      { class: "results-actions" },
+      h("button", {
+        class: "btn btn-ghost",
+        type: "button",
+        "data-action": "export-results",
+        text: "Export CSV",
+      }),
+      h("button", {
+        class: "btn btn-ghost",
+        type: "button",
+        "data-action": "clear-results",
+        text: "Clear all",
+      })
+    )
+  );
+  body.replaceChildren(...children);
+}
+
+function openResults() {
+  app.lastFocus = document.activeElement;
+  app.resultsOpen = true;
+  renderResultsBody();
+  $("results-modal").classList.remove("hidden");
+  syncModalClass();
+  const closeBtn = $("results-modal").querySelector(".icon-btn");
+  if (closeBtn) closeBtn.focus();
+}
+
+function closeResults() {
+  if (!app.resultsOpen) return;
+  app.resultsOpen = false;
+  $("results-modal").classList.add("hidden");
+  syncModalClass();
+  const target = app.lastFocus;
+  app.lastFocus = null;
+  if (target && typeof target.focus === "function" && document.contains(target)) {
+    target.focus();
+  }
+}
+
+function localDateStamp(date) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function exportResultsCsv() {
+  const csv = resultsToCsv(app.results, app.bundle);
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = h("a", {
+    href: url,
+    download: `mlbb-results-${localDateStamp(new Date())}.csv`,
+  });
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function renderHeader() {
@@ -2345,7 +2622,7 @@ function renderHowBody() {
 function syncModalClass() {
   document.body.classList.toggle(
     "modal-open",
-    app.picker.open || app.howOpen || app.metaOpen
+    app.picker.open || app.howOpen || app.metaOpen || app.resultsOpen
   );
 }
 
@@ -2396,8 +2673,8 @@ function renderPickerGrid() {
     !canAssignFlex(app.bundle, { ...app.draft.enemyPicks, [lane]: -1 }, enemyFlex);
   const available = enemySlotBlockedByFlex
     ? []
-    : app.bundle.heroes
-        .filter((hero) => {
+    : orderPickerHeroes(
+        app.bundle.heroes.filter((hero) => {
           if (blocked.has(Number(hero.id))) return false;
           if (poolOnly && poolTier(app.pool, hero.id) === null) return false;
           if (!anyLane && isOffLane(hero)) return false;
@@ -2407,11 +2684,12 @@ function renderPickerGrid() {
           ) {
             return false;
           }
-          if (query && !hero.name.toLowerCase().includes(query)) return false;
           return true;
-        })
-        // Heroes usually played in this lane first, then off-lane heroes, each A-Z.
-        .sort((a, b) => isOffLane(a) - isOffLane(b) || a.name.localeCompare(b.name));
+        }),
+        // Fuzzy name/nickname match first, then heroes usually played in this lane, then A-Z.
+        query,
+        isOffLane
+      );
 
   $("picker-count").textContent = `${available.length} available`;
   if (available.length === 0) {
@@ -2817,6 +3095,220 @@ function closeHow() {
   }
 }
 
+/* Quick entry */
+
+function performUndo() {
+  if (app.history.length === 0) return false;
+  const snapshot = app.history.pop();
+  app.draft = undoDraft(app.draft, snapshot, app.autoTab);
+  syncSounds();
+  persistDraft();
+  render();
+  app.sounds?.play("undo");
+  return true;
+}
+
+function firstEnabledRow(rows, from = 0, step = 1) {
+  for (let i = from; i >= 0 && i < rows.length; i += step) {
+    if (!rows[i].disabled) return i;
+  }
+  return -1;
+}
+
+function setCommandStatus(text, isError = false) {
+  app.command.status = text;
+  app.command.statusError = isError;
+}
+
+function renderCommand() {
+  const bar = $("command-bar");
+  if (!bar) return;
+  bar.classList.toggle("hidden", !app.command.open);
+  if (!app.command.open || !app.bundle || !app.draft) return;
+  const parsed = parseCommand(app.command.text);
+  const rows = commandRows(app.bundle, app.draft, parsed);
+  app.command.rows = rows;
+  const current = app.command.highlight;
+  if (current < 0 || current >= rows.length || rows[current]?.disabled) {
+    app.command.highlight = firstEnabledRow(rows);
+  }
+  const list = $("command-results");
+  if (parsed?.kind === "undo") {
+    list.replaceChildren(
+      h(
+        "li",
+        { class: "command-row highlight", role: "option", "aria-selected": "true" },
+        h("span", { class: "command-row-name", text: "Undo" }),
+        h("span", { class: "command-row-label", text: "Enter: undo the last change" })
+      )
+    );
+  } else {
+    list.replaceChildren(
+      ...rows.map((row, index) => {
+        const selected = index === app.command.highlight;
+        return h(
+          "li",
+          {
+            class: `command-row${selected ? " highlight" : ""}`,
+            role: "option",
+            "aria-selected": selected ? "true" : "false",
+            "aria-disabled": row.disabled ? "true" : "false",
+            dataset: row.disabled
+              ? { heroId: String(row.hero.id) }
+              : { action: "command-choose", heroId: String(row.hero.id) },
+          },
+          portraitEl(row.hero, "small"),
+          h("span", { class: "command-row-name", text: row.hero.name }),
+          h("span", { class: "command-row-label", text: row.disabled ?? row.label })
+        );
+      })
+    );
+  }
+  const status = $("command-status");
+  status.textContent = app.command.status;
+  status.classList.toggle("error", app.command.statusError);
+}
+
+function openCommand(text = "") {
+  app.command.open = true;
+  app.command.text = text;
+  app.command.highlight = 0;
+  setCommandStatus("");
+  renderCommand();
+  const input = $("command-input");
+  input.value = text;
+  input.focus();
+  input.setSelectionRange(text.length, text.length);
+}
+
+function closeCommand() {
+  if (!app.command.open) return;
+  app.command = { ...app.command, open: false, text: "", rows: [], highlight: 0 };
+  setCommandStatus("");
+  $("command-input").value = "";
+  renderCommand();
+  $("command-input").blur();
+}
+
+function commandConfirmation(parsed, hero, lane) {
+  if (parsed.action === "ban") {
+    return parsed.side === "enemy" ? `Enemy banned ${hero.name}` : `Banned ${hero.name}`;
+  }
+  if (parsed.action === "flex") return `${hero.name} → Enemy flex`;
+  const where = laneLabel(lane);
+  return parsed.side === "enemy" ? `Enemy ${hero.name} → ${where}` : `${hero.name} → ${where}`;
+}
+
+function commitCommand() {
+  const parsed = parseCommand(app.command.text);
+  if (!parsed) return;
+  const input = $("command-input");
+  if (parsed.kind === "undo") {
+    const undone = performUndo();
+    setCommandStatus(undone ? "Undone." : "Nothing to undo.", !undone);
+    app.command.text = "";
+    input.value = "";
+    renderCommand();
+    input.focus();
+    return;
+  }
+  const row = app.command.rows[app.command.highlight];
+  if (!row || row.disabled) return;
+  try {
+    const before = app.draft;
+    const heroId = Number(row.hero.id);
+    const { next, lane, cueAction } = applyCommand(app.bundle, before, parsed, heroId);
+    const cue = soundForAction(before, cueAction, { side: parsed.side, heroId, lane });
+    setCommandStatus(commandConfirmation(parsed, row.hero, lane));
+    app.command.text = "";
+    app.command.highlight = 0;
+    input.value = "";
+    commit(next, { pushHistory: true, allowAutoTab: true });
+    if (cue) app.sounds?.play(cue);
+  } catch (error) {
+    setCommandStatus(error instanceof Error ? error.message : String(error), true);
+  }
+  renderCommand();
+  input.focus();
+}
+
+function moveCommandHighlight(step) {
+  const rows = app.command.rows;
+  if (rows.length === 0) return;
+  const start = app.command.highlight < 0 ? (step > 0 ? 0 : rows.length - 1) : app.command.highlight + step;
+  const next = firstEnabledRow(rows, start, step);
+  if (next >= 0) {
+    app.command.highlight = next;
+    renderCommand();
+  }
+}
+
+function handleCommandKeydown(event) {
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    moveCommandHighlight(event.key === "ArrowDown" ? 1 : -1);
+  } else if (event.key === "Enter") {
+    event.preventDefault();
+    commitCommand();
+  } else if (event.key === "Escape") {
+    event.preventDefault();
+    closeCommand();
+  }
+}
+
+/* Share links */
+
+function shareLink() {
+  const text = encodeBoard(app.draft, app.bundle);
+  return `${window.location.origin}${window.location.pathname}#d=${encodeURIComponent(text)}`;
+}
+
+function showShareFallback(link) {
+  const box = $("share-fallback");
+  const input = $("share-fallback-input");
+  input.value = link;
+  box.classList.remove("hidden");
+  input.focus();
+  input.select();
+}
+
+function hideShareFallback() {
+  $("share-fallback").classList.add("hidden");
+}
+
+async function copyShareLink() {
+  const link = shareLink();
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+    await navigator.clipboard.writeText(link);
+    hideShareFallback();
+    showToast("Link copied.");
+  } catch {
+    showShareFallback(link);
+  }
+}
+
+function loadSharedFromHash() {
+  if (!app.bundle || !app.draft) return;
+  const text = shareTextFromHash(window.location.hash);
+  if (text === null) return;
+  window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  const decoded = decodeBoard(text, app.bundle);
+  if (!decoded) {
+    showToast("This draft link could not be read.");
+    return;
+  }
+  // Undo must bring back the side and lens too, not only picks and bans.
+  app.history.push(shareUndoSnapshot(app.draft));
+  if (app.history.length > MAX_HISTORY) app.history.shift();
+  commit(applySharedBoard(app.draft, decoded.board), { allowAutoTab: true });
+  const skipped =
+    decoded.dropped > 0
+      ? ` ${decoded.dropped} unknown hero${decoded.dropped === 1 ? "" : "es"} skipped.`
+      : "";
+  showToast(`Loaded shared draft. Undo to go back.${skipped}`);
+}
+
 function showToast(message) {
   const toast = $("toast");
   toast.textContent = message;
@@ -2859,15 +3351,61 @@ function handleClick(event) {
         if (target.dataset.modal === "picker") closePicker();
         else if (target.dataset.modal === "how") closeHow();
         else if (target.dataset.modal === "meta") closeMeta();
+        else if (target.dataset.modal === "results") closeResults();
         break;
-      case "undo": {
-        if (app.history.length === 0) break;
-        const snapshot = app.history.pop();
-        app.draft = undoDraft(app.draft, snapshot, app.autoTab);
-        syncSounds();
-        persistDraft();
-        render();
-        app.sounds?.play("undo");
+      case "open-results":
+        openResults();
+        break;
+      case "copy-link":
+        copyShareLink();
+        break;
+      case "close-share-fallback":
+        hideShareFallback();
+        break;
+      case "log-result": {
+        if (!boardReadyToLog()) break;
+        const result = target.dataset.result;
+        const probability = app.prediction?.ok ? app.prediction.probability : null;
+        changeResults((current) =>
+          logResult(current, app.draft, { result, probability, lens: app.draft.modelLens })
+        );
+        renderPredictionBar();
+        break;
+      }
+      case "delete-result":
+        changeResults((current) => removeResult(current, target.dataset.id));
+        renderResultsBody();
+        renderPredictionBar();
+        break;
+      case "export-results":
+        exportResultsCsv();
+        break;
+      case "clear-results": {
+        const count = app.results.entries.length;
+        if (count === 0) break;
+        if (!window.confirm(`Delete all ${count} logged games? This cannot be undone.`)) break;
+        changeResults(() => createEmptyResults());
+        renderResultsBody();
+        renderPredictionBar();
+        break;
+      }
+      case "undo":
+        performUndo();
+        break;
+      case "open-command":
+        openCommand(app.command.open ? app.command.text : "");
+        break;
+      case "close-command":
+        closeCommand();
+        break;
+      case "command-choose": {
+        const index = app.command.rows.findIndex(
+          (row) => Number(row.hero.id) === Number(target.dataset.heroId)
+        );
+        if (index >= 0) {
+          app.command.highlight = index;
+          commitCommand();
+        }
         break;
       }
       case "reset": {
@@ -3107,17 +3645,61 @@ function handleInput(event) {
     renderMetaResults();
     return;
   }
+  if (event.target && event.target.id === "command-input" && app.command.open) {
+    app.command.text = event.target.value;
+    app.command.highlight = 0;
+    if (app.command.statusError) setCommandStatus("");
+    renderCommand();
+    return;
+  }
   if (event.target && event.target.id === "picker-search" && app.picker.open) {
     app.picker = { ...app.picker, search: event.target.value };
     renderPickerGrid();
   }
 }
 
+function anyModalOpen() {
+  return app.picker.open || app.metaOpen || app.howOpen || Boolean(app.resultsOpen);
+}
+
 function handleKeydown(event) {
-  if (event.key !== "Escape") return;
-  if (app.picker.open) closePicker();
-  else if (app.metaOpen) closeMeta();
-  else if (app.howOpen) closeHow();
+  const target = event.target instanceof Element ? event.target : null;
+  if (target && target.id === "command-input") {
+    handleCommandKeydown(event);
+    return;
+  }
+  if (event.key === "Escape") {
+    if (app.picker.open) closePicker();
+    else if (app.metaOpen) closeMeta();
+    else if (app.howOpen) closeHow();
+    else if (app.resultsOpen) closeResults();
+    else if (app.command.open) closeCommand();
+    return;
+  }
+  if (!app.draft || !app.bundle) return;
+  // The bar's own input is handled above, so a key that reaches here with the bar
+  // open came from elsewhere on the page: refocus the bar and keep typing into it.
+  const decision = shouldOpenCommandBar({
+    key: event.key,
+    ctrlKey: event.ctrlKey,
+    metaKey: event.metaKey,
+    altKey: event.altKey,
+    targetTag: target?.tagName ?? "",
+    targetType: target?.getAttribute?.("type") ?? "",
+    targetEditable: Boolean(target?.isContentEditable),
+    modalOpen: anyModalOpen(),
+    barOpen: false,
+  });
+  if (decision === "letter") {
+    event.preventDefault();
+    openCommand((app.command.open ? app.command.text : "") + event.key);
+  } else if (decision === "slash") {
+    event.preventDefault();
+    openCommand(app.command.open ? app.command.text : "");
+  } else if (decision === "undo") {
+    event.preventDefault();
+    performUndo();
+  }
 }
 
 function attachEvents() {
@@ -3125,6 +3707,8 @@ function attachEvents() {
   document.addEventListener("change", handleChange);
   document.addEventListener("input", handleInput);
   document.addEventListener("keydown", handleKeydown);
+  window.addEventListener("hashchange", loadSharedFromHash);
+  window.addEventListener("storage", handleStorage);
 }
 
 /* Startup */
@@ -3141,6 +3725,7 @@ async function init() {
     app.bundle = bundle;
     app.heroById = new Map(bundle.heroes.map((hero) => [Number(hero.id), hero]));
     app.pool = loadPool();
+    app.results = loadResults();
     const loaded = loadDraft();
     app.draft = loaded.restored ? loaded.draft : applyAutoTab(loaded.draft, true);
     app.autoTab = !loaded.restored;
@@ -3154,7 +3739,9 @@ async function init() {
     const fatal = $("fatal");
     fatal.textContent = "Could not load draft data. Run the refresh command first.";
     fatal.classList.remove("hidden");
+    return;
   }
+  loadSharedFromHash();
 }
 
 init();
