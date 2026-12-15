@@ -43,8 +43,7 @@ def build_bundle(processed_dir: str | Path = config.DATA_PROCESSED) -> dict:
         "heroCount": int(summary.get("heroCount", len(heroes))),
         "proGameCount": int(summary.get("proGameCount", 0)),
         "proSeriesCount": int(summary.get("proSeriesCount", 0)),
-        "leagues": summary.get("leagues", {}),
-        "winnerSources": summary.get("winnerSources", {}),
+        "proData": summary.get("proData", {}),
     }
     bundle_model = dict(model)
     bundle_model["metrics"] = metrics

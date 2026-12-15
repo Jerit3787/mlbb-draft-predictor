@@ -23,6 +23,29 @@ def make_processed(processed: Path):
             "winRate": 0.5,
             "pickRate": 0.03,
             "banRate": 0.05,
+            "traits": {
+                "ccSkills": 1,
+                "hardCcSkills": 1,
+                "softCcSkills": 0,
+                "hardCcTypes": ["stun"],
+                "ccSkillDetails": [],
+                "speciality": ["Finisher"],
+            },
+            "laneCurves": {
+                "gold": [
+                    {"min": 10, "max": 12, "winRate": 0.45},
+                    {"min": 20, "max": None, "winRate": 0.54},
+                ]
+            },
+            "pro": {
+                "picks": 2,
+                "wins": 1,
+                "winRate": 0.5,
+                "pickRate": 0.66,
+                "bans": 1,
+                "banRate": 0.33,
+                "presence": 0.99,
+            },
         },
         {
             "id": 2,
@@ -34,8 +57,44 @@ def make_processed(processed: Path):
             "winRate": 0.52,
             "pickRate": 0.02,
             "banRate": 0.01,
+            "traits": {
+                "ccSkills": 0,
+                "hardCcSkills": 0,
+                "softCcSkills": 0,
+                "hardCcTypes": [],
+                "ccSkillDetails": [],
+                "speciality": [],
+            },
+            "laneCurves": {},
+            "pro": {
+                "picks": 0,
+                "wins": 0,
+                "winRate": None,
+                "pickRate": 0.0,
+                "bans": 3,
+                "banRate": 1.0,
+                "presence": 1.0,
+            },
         },
     ]
+    pro_data = {
+        "source": "Liquipedia Mobile Legends",
+        "mirrorUrl": config.LIQUIPEDIA_CSV_URL,
+        "license": "CC BY-SA 3.0",
+        "attribution": config.PRO_DATA_ATTRIBUTION,
+        "seasons": {"16": 2, "17": 1},
+        "leagues": {"Philippines": 2, "Indonesia": 1},
+        "games": 3,
+        "series": 2,
+        "skippedRows": 1,
+        "skippedReasons": {"pick_and_ban": 1},
+        "unresolvedBanNames": ["val"],
+        "unresolvedPicks": [],
+        "dateRange": {"oldest": "2025-08-22", "latest": "2026-09-06"},
+        "blueWinRate": 0.66666667,
+        "csvSha256": "a" * 64,
+        "csvRetrievedAt": "2026-12-15",
+    }
     summary = {
         "builtAt": "2026-12-15T04:05:06Z",
         "snapshotDate": "2026-12-14",
@@ -44,9 +103,8 @@ def make_processed(processed: Path):
         "heroCount": 2,
         "proGameCount": 3,
         "proSeriesCount": 2,
-        "leagues": {"id": 2, "my": 0, "ph": 1},
-        "winnerSources": {"team_flag": 2, "series_inference": 1},
-        "skippedGames": 0,
+        "proData": pro_data,
+        "skippedGames": 1,
         "unresolvedHeroes": [],
     }
     model = {
@@ -59,12 +117,17 @@ def make_processed(processed: Path):
         "otherScales": [1.0] * 9,
         "otherWeights": [0.0] * 9,
         "temperature": 1.2,
-        "training": {"nGames": 3, "nSeries": 2, "seed": 17, "folds": 2, "gamma": 1.0, "l2Hero": 3.0, "l2Other": 10.0},
+        "training": {"nGames": 3, "nSeries": 2, "seed": 17, "folds": 2, "gamma": 1.0, "l2Hero": 3.0, "l2Other": 10.0, "dataSource": "liquipedia-mpl-s16-s18", "modelKind": "full"},
     }
     metrics = {
         "nGames": 3,
         "nSeries": 2,
+        "modelKind": "full",
         "cv": {"logLoss": 0.6, "brier": 0.2, "accuracy": 0.66, "n": 3},
+        "variants": {
+            "full": {"logLoss": 0.6, "brier": 0.2, "accuracy": 0.66, "n": 3},
+            "tunedHeroOnly": {"logLoss": 0.61, "brier": 0.21, "accuracy": 0.66, "n": 3},
+        },
         "baselines": {
             "constant50": {"logLoss": 0.693, "brier": 0.25, "accuracy": 0.5, "n": 3},
             "metaOnly": {"logLoss": 0.65, "brier": 0.23, "accuracy": 0.6, "n": 3},
@@ -72,9 +135,10 @@ def make_processed(processed: Path):
         },
         "chronological": {"nTrain": 2, "nTest": 1, "logLoss": 0.5, "brier": 0.2, "accuracy": 1.0},
         "calibration": [],
-        "selected": {"gamma": 1.0, "l2Hero": 3.0, "l2Other": 10.0},
+        "selected": {"kind": "full", "gamma": 1.0, "l2Hero": 3.0, "l2Other": 10.0},
         "temperature": 1.2,
         "heroCoverage": {"heroesWithAnyPick": 2, "totalHeroes": 2},
+        "blueWinRate": 0.66666667,
     }
     builds = {"1": {"gold": {"items": [], "emblem": {"name": "Marksman", "attrs": "", "icon": ""}, "spell": {"id": "1", "name": "Inspire", "icon": ""}, "runes": [], "pickRate": 0.1, "winRate": 0.55}}}
     for name, payload in (
@@ -155,8 +219,7 @@ class ExportBundleTests(unittest.TestCase):
                 "heroCount",
                 "proGameCount",
                 "proSeriesCount",
-                "leagues",
-                "winnerSources",
+                "proData",
             },
         )
         self.assertEqual(meta["generatedAt"], "2026-12-15T04:05:06Z")
@@ -171,8 +234,9 @@ class ExportBundleTests(unittest.TestCase):
         self.assertEqual(meta["heroCount"], 2)
         self.assertEqual(meta["proGameCount"], 3)
         self.assertEqual(meta["proSeriesCount"], 2)
-        self.assertEqual(meta["leagues"], {"id": 2, "my": 0, "ph": 1})
-        self.assertEqual(meta["winnerSources"], {"team_flag": 2, "series_inference": 1})
+        self.assertEqual(meta["proData"], self.fixture["summary"]["proData"])
+        self.assertEqual(meta["proData"]["attribution"], config.PRO_DATA_ATTRIBUTION)
+        self.assertEqual(meta["proData"]["license"], "CC BY-SA 3.0")
         self.assertEqual(bundle["lanes"], list(config.LANES))
         self.assertEqual(bundle["laneLabels"], dict(config.LANE_LABELS))
         self.assertEqual(bundle["roles"], list(config.ROLES))
@@ -271,19 +335,8 @@ def fetch_bodies():
         ),
         "hero_002_mid_timeline": api_records([]),
         "hero_002_mid_builds": api_records([]),
-        "esports_id_schedule": schedule(
-            match("1", "AAA", "BBB", 2, 0, "team1"),
-            match("upcoming", "CCC", "DDD", 0, 0, None, status="upcoming"),
-            match(None, "PRO", "GXL", 2, 0, "team1"),
-        ),
-        "esports_id_playoffs": schedule(match("1", "AAA", "BBB", 2, 0, "team1")),
-        "esports_id_match_1": {"games": []},
-        "esports_ph_schedule": schedule(match("ph-1", "RORA", "ONIC", 0, 2, "team2")),
-        "esports_ph_playoffs": empty_playoffs(),
-        "esports_ph_match_ph_1": {"games": []},
-        "esports_my_schedule": schedule(match("278", "AC", "BTRM", 1, 2, "team2")),
-        "esports_my_playoffs": empty_playoffs(),
-        "esports_my_match_278": {"games": []},
+        "hero_001_detail": {"code": 0, "data": {"records": []}},
+        "hero_002_detail": {"code": 0, "data": {"records": []}},
     }
 
 
@@ -337,21 +390,17 @@ class FetchAllTests(unittest.TestCase):
         self.assertIn("hero_002_mid_builds", by_name)
         self.assertNotIn("hero_002_gold_timeline", by_name)
 
-        # Pro calls: three leagues, details deduped, upcoming/null matches skipped, KH omitted.
-        for league in ("id", "ph", "my"):
-            self.assertEqual(by_name[f"esports_{league}_schedule"]["path"], f"/esports/{league}/schedule")
-            self.assertEqual(by_name[f"esports_{league}_playoffs"]["path"], f"/esports/{league}/playoffs")
-        self.assertEqual(by_name["esports_id_match_1"]["path"], "/esports/id/matches/1")
-        self.assertEqual(by_name["esports_ph_match_ph_1"]["path"], "/esports/ph/matches/ph-1")
-        self.assertEqual(by_name["esports_my_match_278"]["path"], "/esports/my/matches/278")
-        self.assertFalse(any("kh" in c["path"] or "kh" in c["cache_name"] for c in calls))
-        self.assertEqual(sum(1 for c in calls if c["cache_name"].startswith("esports_") and "_match_" in c["cache_name"]), 3)
+        # Hero detail calls (one per hero) and no Rone esports calls at all.
+        self.assertEqual(by_name["hero_001_detail"]["path"], "/heroes/1")
+        self.assertEqual(by_name["hero_001_detail"]["params"], None)
+        self.assertEqual(by_name["hero_002_detail"]["path"], "/heroes/2")
+        self.assertEqual(by_name["hero_002_detail"]["params"], None)
+        self.assertFalse(any("/esports" in c["path"] or c["cache_name"].startswith("esports_") for c in calls))
 
-        self.assertEqual(set(summary), {"requests", "cached", "fetched", "gamesPlanned"})
+        self.assertEqual(set(summary), {"requests", "cached", "fetched"})
         self.assertEqual(summary["requests"], len(calls))
         self.assertEqual(summary["cached"], 0)
         self.assertEqual(summary["fetched"], len(calls))
-        self.assertEqual(summary["gamesPlanned"], 3)
 
     def test_fetch_all_counts_cached_items_and_honours_force(self):
         from pipeline.fetch import write_raw
@@ -399,7 +448,7 @@ class RunRefreshTests(unittest.TestCase):
 
         def fetch_fn():
             calls.append("fetch")
-            return {"requests": 1, "cached": 0, "fetched": 1, "gamesPlanned": 1}
+            return {"requests": 1, "cached": 0, "fetched": 1}
 
         def build_fn():
             calls.append("build")

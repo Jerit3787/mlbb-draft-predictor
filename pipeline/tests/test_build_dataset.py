@@ -1,3 +1,5 @@
+import csv
+import hashlib
 import json
 import math
 import tempfile
@@ -17,10 +19,23 @@ HERO_NAMES = [
     "Atlas",
     "Nolan",
     "Novaria",
+    "Zetian",
+    "Akai",
+    "Baxia",
+    "Fanny",
+    "Zilong",
 ]
 SIDE_A = HERO_NAMES[:5]
-SIDE_B = HERO_NAMES[5:]
+SIDE_B = HERO_NAMES[5:10]
+BAN_HEROES = HERO_NAMES[10:]
 LANE_TITLES = ["Roam", "Jungle", "Mid", "Gold", "Exp"]
+CSV_COLUMNS = (
+    ["league", "season", "page", "date", "game", "blue_team", "red_team", "length", "blue_win"]
+    + [f"blue_h{i}" for i in range(1, 6)]
+    + [f"red_h{i}" for i in range(1, 6)]
+    + [f"blue_b{i}" for i in range(1, 6)]
+    + [f"red_b{i}" for i in range(1, 6)]
+)
 
 
 def heroes_body():
@@ -73,45 +88,53 @@ def rank_body():
     return api_records(records)
 
 
-def game(number, team1, heroes1, team2, heroes2, flags=(None, None)):
+def detail_body(skills, speciality):
     return {
-        "number": number,
-        "duration": "15:00",
-        "teams": [
-            {
-                "team": {"name": team1},
-                "winner": flags[0],
-                "players": [{"hero": {"name": h}} for h in heroes1],
-            },
-            {
-                "team": {"name": team2},
-                "winner": flags[1],
-                "players": [{"hero": {"name": h}} for h in heroes2],
-            },
-        ],
+        "code": 0,
+        "data": {
+            "records": [
+                {
+                    "data": {
+                        "hero": {
+                            "data": {
+                                "name": "Fixture",
+                                "speciality": speciality,
+                                "heroskilllist": [{"skilllistid": 1, "skilllist": skills}],
+                            }
+                        }
+                    }
+                }
+            ]
+        },
     }
 
 
-def schedule_match(match_id, team1, team2, score1, score2, winner, start_at):
+def skill(name, tags, desc):
     return {
-        "match_id": match_id,
-        "start_at": start_at,
-        "team1": {"name": team1},
-        "team2": {"name": team2},
-        "score1": score1,
-        "score2": score2,
-        "best_of": 3,
-        "status": "finished",
-        "winner": winner,
+        "skillname": name,
+        "skilldesc": desc,
+        "skilltag": [{"tagid": idx + 1, "tagname": tag} for idx, tag in enumerate(tags)],
     }
 
 
-def schedule_body(*matches):
-    return {"weeks": [{"week": 1, "days": [{"day": 1, "matches": list(matches)}]}]}
-
-
-def detail_body(*games):
-    return {"match_id": "x", "games": list(games)}
+def timeline_body():
+    return api_records(
+        [
+            {
+                "data": {
+                    "total_win_rate": 0.52,
+                    "time_win_rate": [
+                        {"time_min": 10, "time_max": 12, "win_rate": 0.45},
+                        {"time_min": 12, "time_max": 14, "win_rate": 0.47},
+                        {"time_min": 14, "time_max": 16, "win_rate": 0.50},
+                        {"time_min": 16, "time_max": 18, "win_rate": 0.51},
+                        {"time_min": 18, "time_max": 20, "win_rate": 0.53},
+                        {"time_min": 20, "win_rate": 0.54},
+                    ],
+                }
+            }
+        ]
+    )
 
 
 def build_entry():
@@ -136,6 +159,81 @@ def build_entry():
     }
 
 
+def csv_row(
+    *,
+    league="Philippines",
+    season="16",
+    page="MPL/PH/S16/Regular",
+    date="August 22, 2025 - 17:00",
+    game="1",
+    blue_team="AAA",
+    red_team="BBB",
+    length="15:00",
+    blue_win="1",
+    blue_heroes=None,
+    red_heroes=None,
+    blue_bans=None,
+    red_bans=None,
+):
+    blue_heroes = blue_heroes or [h.lower() for h in SIDE_A]
+    red_heroes = red_heroes or [h.lower() for h in SIDE_B]
+    blue_bans = blue_bans or [h.lower() for h in BAN_HEROES]
+    red_bans = red_bans or [h.lower() for h in BAN_HEROES]
+    row = {
+        "league": league,
+        "season": season,
+        "page": page,
+        "date": date,
+        "game": game,
+        "blue_team": blue_team,
+        "red_team": red_team,
+        "length": length,
+        "blue_win": blue_win,
+    }
+    for i in range(5):
+        row[f"blue_h{i + 1}"] = blue_heroes[i]
+        row[f"red_h{i + 1}"] = red_heroes[i]
+        row[f"blue_b{i + 1}"] = blue_bans[i]
+        row[f"red_b{i + 1}"] = red_bans[i]
+    return row
+
+
+def write_fixture_csv(path: Path):
+    side_a = [h.lower() for h in SIDE_A]
+    side_b = [h.lower() for h in SIDE_B]
+    rows = [
+        csv_row(),
+        csv_row(
+            date="August 23, 2025 - 17:00",
+            game="2",
+            blue_team="BBB",
+            red_team="AAA",
+            length="12:30",
+            blue_win="0",
+            blue_heroes=side_b,
+            red_heroes=side_a,
+        ),
+        csv_row(
+            league="Indonesia",
+            season="17",
+            page="MPL/ID/S17/Regular",
+            date="September 6,2026 - 17:00",
+            blue_team="CCC",
+            red_team="DDD",
+            length="bad",
+            blue_win="1",
+        ),
+    ]
+    conflict = csv_row(game="3")
+    conflict["blue_b1"] = conflict["blue_h1"]
+    rows.append(conflict)
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=CSV_COLUMNS)
+        writer.writeheader()
+        writer.writerows(rows)
+    return path
+
+
 def write_fixture_tree(raw_dir: Path):
     write_raw(raw_dir, "heroes", heroes_body())
     write_raw(raw_dir, "positions", positions_body())
@@ -156,11 +254,7 @@ def write_fixture_tree(raw_dir: Path):
         api_records([{"data": {"giftid": 1211, "emblemskill": {"skillname": "Fatal", "skillicon": "fatal.png"}}}]),
     )
 
-    write_raw(
-        raw_dir,
-        "hero_001_gold_timeline",
-        api_records([{"data": {"total_win_rate": 0.52}}]),
-    )
+    write_raw(raw_dir, "hero_001_gold_timeline", timeline_body())
     write_raw(
         raw_dir,
         "hero_001_gold_builds",
@@ -186,66 +280,20 @@ def write_fixture_tree(raw_dir: Path):
         "hero_002_counters",
         api_records([{"data": {"main_heroid": 2, "sub_hero": [{"heroid": 1, "increase_win_rate": -0.01}]}}]),
     )
-
-    # MPL ID: two valid team-flag games, two invalid-lineup games and one unknown-hero game.
     write_raw(
         raw_dir,
-        "esports_id_schedule",
-        schedule_body(
-            schedule_match("101", "AAA", "BBB", 2, 0, "team1", "2026-08-01T09:00:00+00:00"),
-            schedule_match("102", "CCC", "DDD", 2, 1, "team1", "2026-08-02T09:00:00+00:00"),
-            schedule_match("103", "EEE", "FFF", 1, 0, "team1", "2026-08-03T09:00:00+00:00"),
-        ),
-    )
-    write_raw(raw_dir, "esports_id_playoffs", {"days": []})
-    write_raw(
-        raw_dir,
-        "esports_id_match_101",
+        "hero_001_detail",
         detail_body(
-            game(1, "AAA", SIDE_A, "BBB", SIDE_B, flags=(True, False)),
-            game(2, "BBB", SIDE_B, "AAA", SIDE_A, flags=(True, False)),
-        ),
-    )
-    write_raw(
-        raw_dir,
-        "esports_id_match_102",
-        detail_body(
-            game(1, "CCC", SIDE_A[:4], "DDD", SIDE_B, flags=(True, False)),
-            game(2, "CCC", SIDE_A[:4] + [SIDE_A[0]], "DDD", SIDE_B, flags=(True, False)),
-            game(3, "CCC", SIDE_B, "DDD", SIDE_A, flags=(True, False)),
-        ),
-    )
-    write_raw(
-        raw_dir,
-        "esports_id_match_103",
-        detail_body(game(1, "EEE", ["Mystery Hero", *SIDE_A[1:]], "FFF", SIDE_B, flags=(True, False))),
-    )
-
-    # MPL PH: one sweep (2 inferable games) and one 1-2 series (only game 3 inferable).
-    write_raw(
-        raw_dir,
-        "esports_ph_schedule",
-        schedule_body(
-            schedule_match("p1", "RORA", "ONIC", 0, 2, "team2", "2026-08-04T09:00:00+00:00"),
-            schedule_match("p2", "TLPH", "FLCN", 1, 2, "team2", "2026-08-05T09:00:00+00:00"),
-        ),
-    )
-    write_raw(raw_dir, "esports_ph_playoffs", {"days": []})
-    write_raw(
-        raw_dir,
-        "esports_ph_match_p1",
-        detail_body(
-            game(1, "RORA", SIDE_A, "ONIC", SIDE_B),
-            game(2, "RORA", SIDE_A, "ONIC", SIDE_B),
-        ),
-    )
-    write_raw(
-        raw_dir,
-        "esports_ph_match_p2",
-        detail_body(
-            game(1, "TLPH", SIDE_A, "FLCN", SIDE_B),
-            game(2, "FLCN", SIDE_B, "TLPH", SIDE_A),
-            game(3, "FLCN", SIDE_B, "TLPH", SIDE_A),
+            [
+                skill("Moon Blessing", ["Buff"], "Gains attack speed."),
+                skill(
+                    "Arrow of Eclipse",
+                    ["CC", "AOE"],
+                    "Deals damage and <font color=\"fb1f1f\">immobilizing</font> them for 1.2s.",
+                ),
+                skill("Frost Shot", ["CC"], "Fires an arrow that slows enemies by 20%."),
+            ],
+            ["Finisher", "Damage"],
         ),
     )
 
@@ -262,15 +310,25 @@ class BuildAllTests(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.raw_dir = Path(self._tmp.name) / "raw"
         self.out_dir = Path(self._tmp.name) / "processed"
+        self.csv_path = Path(self._tmp.name) / "fixture_drafts.csv"
         self.raw_dir.mkdir(parents=True)
         self.addCleanup(self._tmp.cleanup)
         write_fixture_tree(self.raw_dir)
+        write_fixture_csv(self.csv_path)
 
     def test_build_all_writes_files_and_summary(self):
+        from pipeline import config
         from pipeline.build_dataset import build_all
 
-        summary = build_all(self.raw_dir, self.out_dir)
-        expected_files = {"heroes.json", "meta.json", "builds.json", "pro_games.json", "dataset_summary.json"}
+        summary = build_all(self.raw_dir, self.out_dir, external_csv=self.csv_path)
+        expected_files = {
+            "heroes.json",
+            "meta.json",
+            "builds.json",
+            "pro_games.json",
+            "pro_hero_stats.json",
+            "dataset_summary.json",
+        }
         self.assertEqual({p.name for p in self.out_dir.iterdir()}, expected_files)
         on_disk = json.loads((self.out_dir / "dataset_summary.json").read_text(encoding="utf-8"))
         self.assertEqual(on_disk, summary)
@@ -285,8 +343,7 @@ class BuildAllTests(unittest.TestCase):
                 "heroCount",
                 "proGameCount",
                 "proSeriesCount",
-                "leagues",
-                "winnerSources",
+                "proData",
                 "skippedGames",
                 "unresolvedHeroes",
             },
@@ -294,25 +351,110 @@ class BuildAllTests(unittest.TestCase):
         self.assertEqual(summary["snapshotDate"], "2026-12-15")
         self.assertEqual(summary["dataFetchedOldest"], "2026-12-15T00:00:00Z")
         self.assertEqual(summary["dataFetchedLatest"], "2026-12-15T00:00:00Z")
-        self.assertEqual(summary["heroCount"], 10)
-        self.assertEqual(summary["proGameCount"], 6)
-        self.assertEqual(summary["proSeriesCount"], 4)
-        self.assertEqual(summary["leagues"], {"id": 3, "my": 0, "ph": 3})
-        self.assertEqual(summary["winnerSources"], {"team_flag": 3, "series_inference": 3})
-        self.assertEqual(summary["skippedGames"], 5)
-        self.assertEqual(summary["unresolvedHeroes"], ["Mystery Hero"])
+        self.assertEqual(summary["heroCount"], 15)
+        self.assertEqual(summary["proGameCount"], 3)
+        self.assertEqual(summary["proSeriesCount"], 3)
+        self.assertEqual(summary["skippedGames"], 1)
+        self.assertEqual(summary["unresolvedHeroes"], [])
+
+        pro_data = summary["proData"]
+        self.assertEqual(
+            set(pro_data.keys()),
+            {
+                "source",
+                "mirrorUrl",
+                "license",
+                "attribution",
+                "seasons",
+                "leagues",
+                "games",
+                "series",
+                "skippedRows",
+                "skippedReasons",
+                "unresolvedBanNames",
+                "unresolvedPicks",
+                "dateRange",
+                "blueWinRate",
+                "csvSha256",
+                "csvRetrievedAt",
+            },
+        )
+        self.assertEqual(pro_data["source"], "Liquipedia Mobile Legends")
+        self.assertEqual(pro_data["mirrorUrl"], config.LIQUIPEDIA_CSV_URL)
+        self.assertEqual(pro_data["license"], "CC BY-SA 3.0")
+        self.assertEqual(pro_data["attribution"], config.PRO_DATA_ATTRIBUTION)
+        self.assertEqual(pro_data["seasons"], {"16": 2, "17": 1})
+        self.assertEqual(pro_data["leagues"], {"Philippines": 2, "Indonesia": 1})
+        self.assertEqual(pro_data["games"], 3)
+        self.assertEqual(pro_data["series"], 3)
+        self.assertEqual(pro_data["skippedRows"], 1)
+        self.assertEqual(pro_data["skippedReasons"], {"pick_and_ban": 1})
+        self.assertEqual(pro_data["unresolvedBanNames"], [])
+        self.assertEqual(pro_data["unresolvedPicks"], [])
+        self.assertEqual(pro_data["dateRange"], {"oldest": "2025-08-22", "latest": "2026-09-06"})
+        self.assertAlmostEqual(pro_data["blueWinRate"], 2 / 3)
+        self.assertEqual(pro_data["csvSha256"], hashlib.sha256(self.csv_path.read_bytes()).hexdigest())
+        self.assertEqual(pro_data["csvRetrievedAt"], config.CSV_RETRIEVED_AT)
 
         heroes = json.loads((self.out_dir / "heroes.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(heroes), 10)
+        self.assertEqual(len(heroes), 15)
         self.assertEqual(
             set(heroes[0].keys()),
-            {"id", "name", "roles", "lanes", "laneWinRates", "portrait", "winRate", "pickRate", "banRate"},
+            {
+                "id",
+                "name",
+                "roles",
+                "lanes",
+                "laneWinRates",
+                "portrait",
+                "winRate",
+                "pickRate",
+                "banRate",
+                "traits",
+                "laneCurves",
+                "pro",
+            },
         )
-        self.assertEqual(heroes[0]["name"], "Miya")
-        self.assertEqual(heroes[0]["laneWinRates"], {"gold": 0.52})
-        self.assertEqual(heroes[0]["lanes"], ["roam", "jungle", "mid", "gold", "exp"])
-        self.assertAlmostEqual(heroes[0]["winRate"], 0.501)
-        self.assertEqual(set(heroes[0]["roles"]), {"marksman"})
+        miya = heroes[0]
+        self.assertEqual(miya["name"], "Miya")
+        self.assertEqual(miya["laneWinRates"], {"gold": 0.52})
+        self.assertEqual(miya["lanes"], ["roam", "jungle", "mid", "gold", "exp"])
+        self.assertAlmostEqual(miya["winRate"], 0.501)
+        self.assertEqual(set(miya["roles"]), {"marksman"})
+        self.assertEqual(miya["traits"]["ccSkills"], 2)
+        self.assertEqual(miya["traits"]["hardCcSkills"], 1)
+        self.assertEqual(miya["traits"]["softCcSkills"], 1)
+        self.assertEqual(miya["traits"]["hardCcTypes"], ["immobilize"])
+        self.assertEqual(miya["traits"]["speciality"], ["Finisher", "Damage"])
+        self.assertEqual(list(miya["laneCurves"].keys()), ["gold"])
+        gold_curve = miya["laneCurves"]["gold"]
+        self.assertEqual(len(gold_curve), 6)
+        self.assertEqual(gold_curve[0], {"min": 10, "max": 12, "winRate": 0.45})
+        self.assertEqual(gold_curve[-1], {"min": 20, "max": None, "winRate": 0.54})
+        self.assertEqual(
+            miya["pro"],
+            {"picks": 3, "wins": 3, "winRate": 1.0, "pickRate": 1.0, "bans": 0, "banRate": 0.0, "presence": 1.0},
+        )
+
+        estes = heroes[1]
+        self.assertEqual(estes["traits"]["ccSkills"], 0)
+        self.assertEqual(estes["traits"]["hardCcTypes"], [])
+        self.assertEqual(estes["traits"]["speciality"], [])
+        self.assertEqual(estes["laneCurves"], {})
+
+        akai = heroes[11]
+        self.assertEqual(akai["name"], "Akai")
+        self.assertEqual(akai["traits"]["hardCcSkills"], 0)
+        self.assertEqual(akai["pro"]["picks"], 0)
+        self.assertIsNone(akai["pro"]["winRate"])
+        self.assertEqual(akai["pro"]["bans"], 3)
+        self.assertAlmostEqual(akai["pro"]["banRate"], 1.0)
+        self.assertAlmostEqual(akai["pro"]["presence"], 1.0)
+
+        pro_stats = json.loads((self.out_dir / "pro_hero_stats.json").read_text(encoding="utf-8"))
+        self.assertEqual(pro_stats["1"]["picks"], 3)
+        self.assertEqual(pro_stats["6"]["wins"], 0)
+        self.assertAlmostEqual(pro_stats["6"]["winRate"], 0.0)
 
         builds = json.loads((self.out_dir / "builds.json").read_text(encoding="utf-8"))
         self.assertIn("1", builds)
@@ -322,9 +464,9 @@ class BuildAllTests(unittest.TestCase):
 
         meta = json.loads((self.out_dir / "meta.json").read_text(encoding="utf-8"))
         self.assertEqual(set(meta.keys()), {"heroIds", "allyMatrix", "counterMatrix"})
-        self.assertEqual(meta["heroIds"], list(range(1, 11)))
-        self.assertEqual(len(meta["allyMatrix"]), 10)
-        self.assertEqual(len(meta["allyMatrix"][0]), 10)
+        self.assertEqual(meta["heroIds"], list(range(1, 16)))
+        self.assertEqual(len(meta["allyMatrix"]), 15)
+        self.assertEqual(len(meta["allyMatrix"][0]), 15)
         r1 = 0.02 / 0.04
         r2 = 0.08 / 0.10
         expected_ally = ((0.02 + 0.04) / 2) * math.sqrt(r1 * r2)
@@ -334,43 +476,45 @@ class BuildAllTests(unittest.TestCase):
         self.assertAlmostEqual(meta["counterMatrix"][1][0], -expected_counter)
 
         games = json.loads((self.out_dir / "pro_games.json").read_text(encoding="utf-8"))
-        self.assertEqual(
-            [g["game_id"] for g in games],
-            ["id:101:1", "id:101:2", "id:102:3", "ph:p1:1", "ph:p1:2", "ph:p2:3"],
-        )
+        self.assertEqual(len(games), 3)
         self.assertEqual(
             set(games[0].keys()),
             {
                 "game_id",
+                "source",
                 "league",
-                "series_id",
-                "game_number",
+                "season",
+                "page",
                 "date",
-                "team1",
-                "team2",
-                "team1_heroes",
-                "team2_heroes",
-                "winner_side",
-                "winner_source",
+                "game_number",
+                "blue_team",
+                "red_team",
+                "blue_heroes",
+                "red_heroes",
+                "blue_bans",
+                "red_bans",
+                "blue_win",
                 "duration_seconds",
-                "source_match_id",
+                "series_id",
             },
         )
-        self.assertEqual(games[0]["team1_heroes"], SIDE_A)
-        self.assertEqual(games[0]["winner_side"], 1)
-        self.assertEqual(games[0]["winner_source"], "team_flag")
+        self.assertEqual(games[0]["blue_heroes"], SIDE_A)
+        self.assertEqual(games[0]["red_heroes"], SIDE_B)
+        self.assertEqual(games[0]["blue_bans"], BAN_HEROES)
+        self.assertEqual(games[0]["red_bans"], BAN_HEROES)
+        self.assertEqual(games[0]["blue_win"], 1)
         self.assertEqual(games[0]["duration_seconds"], 900)
-        ph_decider = games[-1]
-        self.assertEqual((ph_decider["team1"], ph_decider["team2"]), ("FLCN", "TLPH"))
-        self.assertEqual(ph_decider["winner_side"], 1)
-        self.assertEqual(ph_decider["winner_source"], "series_inference")
+        self.assertEqual(games[0]["date"], "2025-08-22")
+        self.assertEqual(games[1]["blue_heroes"], SIDE_B)
+        self.assertEqual(games[1]["red_heroes"], SIDE_A)
+        self.assertEqual(games[1]["blue_win"], 0)
+        self.assertEqual(games[2]["date"], "2026-09-06")
+        self.assertIsNone(games[2]["duration_seconds"])
 
     def test_build_all_snapshot_date_comes_from_raw_fetch_times(self):
         from pipeline.build_dataset import build_all
         from pipeline.fetch import load_raw, write_raw as raw_write
 
-        # A used raw response fetched on an older day must set the snapshot date,
-        # even though the dataset is rebuilt today.
         old_fetched = "2026-12-10T08:30:00Z"
         raw_write(
             self.raw_dir,
@@ -379,7 +523,7 @@ class BuildAllTests(unittest.TestCase):
             body=load_raw(self.raw_dir, "hero_001_gold_builds"),
             fetched_at=old_fetched,
         )
-        summary = build_all(self.raw_dir, self.out_dir)
+        summary = build_all(self.raw_dir, self.out_dir, external_csv=self.csv_path)
         self.assertEqual(summary["snapshotDate"], "2026-12-10")
         self.assertEqual(summary["dataFetchedOldest"], old_fetched)
         self.assertEqual(summary["dataFetchedLatest"], "2026-12-15T00:00:00Z")
@@ -388,12 +532,13 @@ class BuildAllTests(unittest.TestCase):
     def test_build_all_missing_optional_hero_files_is_fine(self):
         from pipeline.build_dataset import build_all
 
-        # Most heroes have no per-hero raw files at all.
-        summary = build_all(self.raw_dir, self.out_dir)
-        self.assertEqual(summary["heroCount"], 10)
+        summary = build_all(self.raw_dir, self.out_dir, external_csv=self.csv_path)
+        self.assertEqual(summary["heroCount"], 15)
         heroes = json.loads((self.out_dir / "heroes.json").read_text(encoding="utf-8"))
         self.assertEqual(heroes[3]["laneWinRates"], {})
         self.assertEqual(heroes[3]["roles"], ["fighter"])
+        self.assertEqual(heroes[3]["traits"]["ccSkills"], 0)
+        self.assertEqual(heroes[3]["laneCurves"], {})
 
 
 if __name__ == "__main__":

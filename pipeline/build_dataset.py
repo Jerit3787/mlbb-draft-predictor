@@ -1,9 +1,8 @@
-"""Assemble processed datasets from cached Rone Arena raw responses."""
+"""Assemble processed datasets from cached Rone responses and Liquipedia CSV."""
 
 from __future__ import annotations
 
 import json
-import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -16,8 +15,9 @@ from .fantasy import (
     parse_pair_matrices,
 )
 from .fetch import load_raw_envelope, raw_exists
+from .hero_insights import parse_hero_traits, parse_lane_curves
+from .liquipedia import compute_pro_hero_stats, load_liquipedia_games
 from .names import normalize_name
-from .pro import parse_pro_games
 
 _normalize_name = normalize_name
 
@@ -32,10 +32,15 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def build_all(raw_dir: str | Path, processed_dir: str | Path) -> dict:
+def build_all(
+    raw_dir: str | Path,
+    processed_dir: str | Path,
+    external_csv: str | Path | None = None,
+) -> dict:
     raw_dir = Path(raw_dir)
     processed_dir = Path(processed_dir)
     processed_dir.mkdir(parents=True, exist_ok=True)
+    csv_path = Path(external_csv) if external_csv is not None else config.LIQUIPEDIA_CSV
 
     fetched_times: list[str] = []
 
@@ -61,6 +66,7 @@ def build_all(raw_dir: str | Path, processed_dir: str | Path) -> dict:
     builds_bodies: dict[tuple[int, str], Any] = {}
     teammates_bodies: dict[int, Any] = {}
     counters_bodies: dict[int, Any] = {}
+    detail_bodies: dict[int, Any] = {}
 
     for base in base_heroes:
         hero_id = int(base["id"])
@@ -90,6 +96,9 @@ def build_all(raw_dir: str | Path, processed_dir: str | Path) -> dict:
         counters_cache = f"hero_{code}_counters"
         if raw_exists(raw_dir, counters_cache):
             counters_bodies[hero_id] = read_body(counters_cache)
+        detail_cache = f"hero_{code}_detail"
+        if raw_exists(raw_dir, detail_cache):
+            detail_bodies[hero_id] = read_body(detail_cache)
 
     heroes = parse_heroes(
         heroes_body,
@@ -104,50 +113,25 @@ def build_all(raw_dir: str | Path, processed_dir: str | Path) -> dict:
     )
     builds = parse_builds(heroes, builds_bodies, equipment_body, spells_body, emblems_body)
 
-    stats: dict[str, int] = {}
-    raw_games = parse_pro_games(raw_dir, stats=stats, fetched_times=fetched_times)
-    for key in ("no_winner", "invalid_lineup", "duplicate"):
-        stats.setdefault(key, 0)
-    stats.setdefault("unknown_hero", 0)
+    pro_result = load_liquipedia_games(csv_path, heroes)
+    pro_games = pro_result["games"]
+    liq_summary = pro_result["summary"]
+    pro_stats = compute_pro_hero_stats(pro_games, heroes)
 
-    lookup = {_normalize_name(hero["name"]): int(hero["id"]) for hero in heroes}
-    valid_games: list[dict] = []
-    unresolved: set[str] = set()
-    for game in raw_games:
-        names = list(game["team1_heroes"]) + list(game["team2_heroes"])
-        ids: list[int] = []
-        unknown = False
-        for name in names:
-            hero_id = lookup.get(_normalize_name(name))
-            if hero_id is None:
-                unresolved.add(name)
-                unknown = True
-            else:
-                ids.append(hero_id)
-        if unknown:
-            stats["unknown_hero"] += 1
-            continue
-        if len(set(ids[:5])) != 5 or len(set(ids[5:])) != 5 or len(set(ids)) != 10:
-            stats["invalid_lineup"] += 1
-            continue
-        valid_games.append(game)
+    for hero in heroes:
+        hero_id = int(hero["id"])
+        hero["traits"] = parse_hero_traits(detail_bodies.get(hero_id, {}))
+        curves: dict[str, list[dict]] = {}
+        for lane in hero.get("lanes") or []:
+            timeline_body = lane_timelines.get((hero_id, lane))
+            if timeline_body is None:
+                continue
+            parsed_curve = parse_lane_curves(timeline_body)
+            if parsed_curve:
+                curves[lane] = parsed_curve
+        hero["laneCurves"] = curves
+        hero["pro"] = pro_stats[str(hero_id)]
 
-    leagues = {league: 0 for league in config.LEAGUES}
-    winner_sources = {"team_flag": 0, "series_inference": 0}
-    for game in valid_games:
-        league = game["league"]
-        if league in leagues:
-            leagues[league] += 1
-        source = game.get("winner_source")
-        if source in winner_sources:
-            winner_sources[source] += 1
-
-    skipped_games = (
-        stats.get("no_winner", 0)
-        + stats.get("invalid_lineup", 0)
-        + stats.get("duplicate", 0)
-        + stats.get("unknown_hero", 0)
-    )
     built_at = _utc_now()
     if fetched_times:
         ordered_fetches = sorted(fetched_times)
@@ -159,18 +143,35 @@ def build_all(raw_dir: str | Path, processed_dir: str | Path) -> dict:
         fetched_latest = built_at
         snapshot_date = built_at[:10]
 
+    pro_data = {
+        "source": "Liquipedia Mobile Legends",
+        "mirrorUrl": config.LIQUIPEDIA_CSV_URL,
+        "license": config.PRO_DATA_LICENSE,
+        "attribution": config.PRO_DATA_ATTRIBUTION,
+        "seasons": liq_summary["seasons"],
+        "leagues": liq_summary["leagues"],
+        "games": liq_summary["games"],
+        "series": liq_summary["series"],
+        "skippedRows": liq_summary["skippedRows"],
+        "skippedReasons": liq_summary["skippedReasons"],
+        "unresolvedBanNames": liq_summary["unresolvedBanNames"],
+        "unresolvedPicks": liq_summary["unresolvedPicks"],
+        "dateRange": liq_summary["dateRange"],
+        "blueWinRate": liq_summary["blueWinRate"],
+        "csvSha256": liq_summary["csvSha256"],
+        "csvRetrievedAt": liq_summary["csvRetrievedAt"],
+    }
     summary = {
         "builtAt": built_at,
         "snapshotDate": snapshot_date,
         "dataFetchedOldest": fetched_oldest,
         "dataFetchedLatest": fetched_latest,
         "heroCount": len(heroes),
-        "proGameCount": len(valid_games),
-        "proSeriesCount": len({game["series_id"] for game in valid_games}),
-        "leagues": leagues,
-        "winnerSources": winner_sources,
-        "skippedGames": skipped_games,
-        "unresolvedHeroes": sorted(unresolved),
+        "proGameCount": len(pro_games),
+        "proSeriesCount": liq_summary["series"],
+        "proData": pro_data,
+        "skippedGames": liq_summary["skippedRows"],
+        "unresolvedHeroes": liq_summary["unresolvedPicks"],
     }
 
     _write_json(processed_dir / "heroes.json", heroes)
@@ -183,6 +184,7 @@ def build_all(raw_dir: str | Path, processed_dir: str | Path) -> dict:
         },
     )
     _write_json(processed_dir / "builds.json", builds)
-    _write_json(processed_dir / "pro_games.json", valid_games)
+    _write_json(processed_dir / "pro_games.json", pro_games)
+    _write_json(processed_dir / "pro_hero_stats.json", pro_stats)
     _write_json(processed_dir / "dataset_summary.json", summary)
     return summary

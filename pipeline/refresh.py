@@ -12,7 +12,6 @@ from .build_dataset import build_all
 from .export_app import build_bundle, export_bundle
 from .fantasy import _normalize_lane
 from .fetch import RoneClient, raw_exists
-from .pro import collect_series, match_cache_name
 from .train_model import train_and_validate
 
 
@@ -61,7 +60,7 @@ def _lanes_from_lane_body(lane_body: Any) -> list[str]:
 def fetch_all(raw_dir: str | Path = config.DATA_RAW, client: RoneClient | None = None, force: bool = False) -> dict:
     raw_path = Path(raw_dir)
     client = client or RoneClient(raw_dir=raw_path)
-    counts = {"requests": 0, "cached": 0, "fetched": 0, "gamesPlanned": 0}
+    counts = {"requests": 0, "cached": 0, "fetched": 0}
 
     def get(path: str, params: dict | None, cache_name: str) -> Any:
         existed = raw_exists(raw_path, cache_name)
@@ -104,6 +103,7 @@ def fetch_all(raw_dir: str | Path = config.DATA_RAW, client: RoneClient | None =
             {"rank": config.RANK, "size": 300},
             f"hero_{code}_counters",
         )
+        get(f"/heroes/{hero_id}", None, f"hero_{code}_detail")
         lanes = lanes_by_hero[hero_id]
         if not lanes:
             lane_body = get(
@@ -123,14 +123,6 @@ def fetch_all(raw_dir: str | Path = config.DATA_RAW, client: RoneClient | None =
                 {"lane": lane, "rank": config.RANK, "size": 3},
                 f"hero_{code}_{lane}_builds",
             )
-
-    for league in config.LEAGUES:
-        schedule_body = get(f"/esports/{league}/schedule", None, f"esports_{league}_schedule")
-        playoffs_body = get(f"/esports/{league}/playoffs", None, f"esports_{league}_playoffs")
-        for series in collect_series(league, schedule_body, playoffs_body):
-            cache_name = match_cache_name(league, series["match_id"])
-            get(f"/esports/{league}/matches/{series['match_id']}", None, cache_name)
-            counts["gamesPlanned"] += 1
 
     return counts
 
@@ -156,11 +148,10 @@ def run_refresh(
             fetch_summary = fetch() or {}
             print(
                 "Fetched {fetched} / cached {cached} Rone Arena responses "
-                "({requests} total, {gamesPlanned} pro series planned).".format(
+                "({requests} total).".format(
                     fetched=fetch_summary.get("fetched", 0),
                     cached=fetch_summary.get("cached", 0),
                     requests=fetch_summary.get("requests", 0),
-                    gamesPlanned=fetch_summary.get("gamesPlanned", 0),
                 )
             )
 

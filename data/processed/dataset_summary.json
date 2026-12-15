@@ -1,20 +1,46 @@
 {
-  "builtAt": "2026-12-15T06:03:30Z",
-  "dataFetchedLatest": "2026-12-15T05:22:10Z",
+  "builtAt": "2026-12-15T06:40:55Z",
+  "dataFetchedLatest": "2026-12-15T06:40:54Z",
   "dataFetchedOldest": "2026-12-15T05:08:23Z",
   "heroCount": 133,
-  "leagues": {
-    "id": 215,
-    "my": 135,
-    "ph": 102
+  "proData": {
+    "attribution": "Pro draft data from Liquipedia Mobile Legends (https://liquipedia.net/mobilelegends), CC BY-SA 3.0.",
+    "blueWinRate": 0.5245799626633478,
+    "csvRetrievedAt": "2026-12-15",
+    "csvSha256": "1b926cfc2e580dbc196ed7a5691f7f3e323099042472d81073027f31718f7bdc",
+    "dateRange": {
+      "latest": "2026-11-08",
+      "oldest": "2025-06-29"
+    },
+    "games": 1607,
+    "leagues": {
+      "Indonesia": 624,
+      "Malaysia": 468,
+      "Philippines": 515
+    },
+    "license": "CC BY-SA 3.0",
+    "mirrorUrl": "https://raw.githubusercontent.com/RynLarps/mlbb-draft-predictor/main/data/drafts.csv",
+    "seasons": {
+      "16": 513,
+      "17": 538,
+      "18": 556
+    },
+    "series": 614,
+    "skippedReasons": {
+      "dup_ban_same_team": 3,
+      "dup_pick_team": 2,
+      "pick_and_ban": 8
+    },
+    "skippedRows": 13,
+    "source": "Liquipedia Mobile Legends",
+    "unresolvedBanNames": [
+      "val"
+    ],
+    "unresolvedPicks": []
   },
-  "proGameCount": 452,
-  "proSeriesCount": 200,
-  "skippedGames": 70,
+  "proGameCount": 1607,
+  "proSeriesCount": 614,
+  "skippedGames": 13,
   "snapshotDate": "2026-12-15",
-  "unresolvedHeroes": [],
-  "winnerSources": {
-    "series_inference": 102,
-    "team_flag": 350
-  }
+  "unresolvedHeroes": []
 }
