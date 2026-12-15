@@ -158,44 +158,44 @@ class BuildTrainingDataTests(unittest.TestCase):
                 "game_id": "g1",
                 "series_id": "s1",
                 "date": "2026-08-01",
-                "team1_heroes": valid_a,
-                "team2_heroes": valid_b,
-                "winner_side": 1,
+                "blue_heroes": valid_a,
+                "red_heroes": valid_b,
+                "blue_win": 1,
             },
             {
                 "game_id": "bad_len",
                 "series_id": "s1",
-                "team1_heroes": valid_a[:4],
-                "team2_heroes": valid_b,
-                "winner_side": 1,
+                "blue_heroes": valid_a[:4],
+                "red_heroes": valid_b,
+                "blue_win": 1,
             },
             {
                 "game_id": "bad_dup",
                 "series_id": "s1",
-                "team1_heroes": [*valid_a[:4], "Miya"],
-                "team2_heroes": valid_b,
-                "winner_side": 1,
+                "blue_heroes": [*valid_a[:4], "Miya"],
+                "red_heroes": valid_b,
+                "blue_win": 1,
             },
             {
                 "game_id": "bad_overlap",
                 "series_id": "s1",
-                "team1_heroes": valid_a,
-                "team2_heroes": ["Miya", *valid_b[1:]],
-                "winner_side": 1,
+                "blue_heroes": valid_a,
+                "red_heroes": ["Miya", *valid_b[1:]],
+                "blue_win": 1,
             },
             {
                 "game_id": "bad_unknown",
                 "series_id": "s1",
-                "team1_heroes": [*valid_a[:4], "Mystery Man"],
-                "team2_heroes": valid_b,
-                "winner_side": 0,
+                "blue_heroes": [*valid_a[:4], "Mystery Man"],
+                "red_heroes": valid_b,
+                "blue_win": 0,
             },
             {
                 "game_id": "bad_winner",
                 "series_id": "s1",
-                "team1_heroes": valid_a,
-                "team2_heroes": valid_b,
-                "winner_side": None,
+                "blue_heroes": valid_a,
+                "red_heroes": valid_b,
+                "blue_win": None,
             },
         ]
         data = build_training_data(heroes, meta, games)
@@ -221,6 +221,64 @@ class BuildTrainingDataTests(unittest.TestCase):
         self.assertEqual(data["X"].shape, (0, 21))
         self.assertEqual(data["skipped"], 0)
         self.assertEqual(len(data["gameIds"]), 0)
+        self.assertIsNone(data["blueWinRate"])
+
+    def test_build_training_data_v2_fields(self):
+        from pipeline.train_model import build_training_data
+
+        heroes = self.make_heroes()
+        meta = self.make_meta()
+        blue = ["Miya", "Estes", "Tigreal", "Ling", "Lylia"]
+        red = ["Claude", "Mathilda", "Atlas", "Nolan", "Novaria"]
+        games = [
+            {
+                "game_id": "g1",
+                "series_id": "s1",
+                "date": "2026-08-01",
+                "blue_heroes": blue,
+                "red_heroes": red,
+                "blue_win": 0,
+            },
+            {
+                "game_id": "g2",
+                "series_id": "s1",
+                "date": "2026-08-01",
+                "blue_heroes": blue,
+                "red_heroes": red,
+                "blue_win": 1,
+            },
+            {
+                "game_id": "bad_bool",
+                "series_id": "s1",
+                "date": "2026-08-01",
+                "blue_heroes": blue,
+                "red_heroes": red,
+                "blue_win": True,
+            },
+            {
+                "game_id": "bad_str",
+                "series_id": "s1",
+                "date": "2026-08-01",
+                "blue_heroes": blue,
+                "red_heroes": red,
+                "blue_win": "1",
+            },
+            {
+                "game_id": "bad_two",
+                "series_id": "s1",
+                "date": "2026-08-01",
+                "blue_heroes": blue,
+                "red_heroes": red,
+                "blue_win": 2,
+            },
+        ]
+        data = build_training_data(heroes, meta, games)
+        self.assertEqual(data["gameIds"], ["g1", "g2"])
+        self.assertEqual(list(data["y"]), [0.0, 1.0])
+        self.assertEqual(data["skipped"], 3)
+        self.assertAlmostEqual(data["blueWinRate"], 0.5)
+        # Blue -> A (+1), Red -> B (-1).
+        self.assertEqual(list(data["X"][0, :12]), [1, 1, 1, 1, 1, -1, -1, -1, -1, -1, 0, 0])
 
 
 class FoldTests(unittest.TestCase):
@@ -352,6 +410,17 @@ class TemperatureAndMetricTests(unittest.TestCase):
         self.assertEqual(calibration_bins(np.array([]), np.array([])), [])
 
 
+class VariantSelectionTests(unittest.TestCase):
+    def test_select_variant_parsimony(self):
+        from pipeline.train_model import select_variant
+
+        self.assertEqual(select_variant(0.6900, 0.6898), "hero_only")
+        self.assertEqual(select_variant(0.6898, 0.6900), "hero_only")
+        self.assertEqual(select_variant(0.6890, 0.6898), "full")
+        self.assertEqual(select_variant(0.6895, 0.6900), "hero_only")
+        self.assertEqual(select_variant(0.6894, 0.6900), "full")
+
+
 class EndToEndTrainingTests(unittest.TestCase):
     def _write_fixture(self, processed: Path, n_games: int = 60, n_series: int = 12):
         heroes = BuildTrainingDataTests().make_heroes()
@@ -381,9 +450,9 @@ class EndToEndTrainingTests(unittest.TestCase):
                         "game_id": f"ph:s{s:02d}:{g + 1}",
                         "series_id": f"ph:s{s:02d}",
                         "date": f"2026-{1 + s // 4:02d}-{1 + (s % 4) * 7:02d}",
-                        "team1_heroes": [heroes[i]["name"] for i in a_idx],
-                        "team2_heroes": [heroes[i]["name"] for i in b_idx],
-                        "winner_side": winner,
+                        "blue_heroes": [heroes[i]["name"] for i in a_idx],
+                        "red_heroes": [heroes[i]["name"] for i in b_idx],
+                        "blue_win": winner,
                     }
                 )
         processed.mkdir(parents=True, exist_ok=True)
@@ -406,8 +475,27 @@ class EndToEndTrainingTests(unittest.TestCase):
             model = json.loads((out / "model.json").read_text(encoding="utf-8"))
             self.assertEqual(on_disk_metrics["nGames"], 60)
             self.assertEqual(on_disk_metrics["nSeries"], 12)
-            for key in ("cv", "baselines", "chronological", "calibration", "selected", "temperature", "heroCoverage"):
-                self.assertIn(key, on_disk_metrics)
+            self.assertEqual(
+                set(on_disk_metrics),
+                {
+                    "nGames",
+                    "nSeries",
+                    "modelKind",
+                    "cv",
+                    "variants",
+                    "baselines",
+                    "chronological",
+                    "calibration",
+                    "selected",
+                    "temperature",
+                    "heroCoverage",
+                    "blueWinRate",
+                },
+            )
+            self.assertEqual(set(on_disk_metrics["variants"]), {"full", "tunedHeroOnly"})
+            for name, block in on_disk_metrics["variants"].items():
+                self.assertEqual(set(block), {"logLoss", "brier", "accuracy", "n"})
+                self.assertEqual(block["n"], 60)
             self.assertEqual(set(on_disk_metrics["baselines"]), {"constant50", "metaOnly", "heroOnly"})
             for name, block in on_disk_metrics["baselines"].items():
                 self.assertEqual(set(block), {"logLoss", "brier", "accuracy", "n"})
@@ -421,7 +509,16 @@ class EndToEndTrainingTests(unittest.TestCase):
             self.assertEqual(chrono["nTrain"] + chrono["nTest"], 60)
             self.assertEqual(on_disk_metrics["cv"]["n"], 60)
             self.assertGreater(on_disk_metrics["temperature"], 0)
-            self.assertEqual(set(on_disk_metrics["selected"]), {"gamma", "l2Hero", "l2Other"})
+            self.assertEqual(
+                set(on_disk_metrics["selected"]), {"kind", "gamma", "l2Hero", "l2Other"}
+            )
+            self.assertEqual(on_disk_metrics["modelKind"], on_disk_metrics["selected"]["kind"])
+            self.assertIn(on_disk_metrics["modelKind"], {"full", "hero_only"})
+            self.assertAlmostEqual(
+                on_disk_metrics["blueWinRate"],
+                float(np.mean([g["blue_win"] for g in games])),
+                places=6,
+            )
             self.assertIsInstance(on_disk_metrics["calibration"], list)
 
             expected_model_keys = {
@@ -451,7 +548,15 @@ class EndToEndTrainingTests(unittest.TestCase):
             self.assertEqual(model["training"]["nGames"], 60)
             self.assertEqual(model["training"]["nSeries"], 12)
             self.assertEqual(model["training"]["gamma"], on_disk_metrics["selected"]["gamma"])
+            self.assertEqual(model["training"]["dataSource"], "liquipedia-mpl-s16-s18")
+            self.assertEqual(model["training"]["modelKind"], on_disk_metrics["modelKind"])
             self.assertAlmostEqual(model["temperature"], on_disk_metrics["temperature"], places=8)
+            if on_disk_metrics["modelKind"] == "hero_only":
+                self.assertEqual(model["otherWeights"], [0.0] * 9)
+                self.assertEqual(model["otherScales"], [1.0] * 9)
+            else:
+                self.assertTrue(np.all(np.isfinite(model["otherWeights"])))
+                self.assertTrue(np.all(np.isfinite(model["otherScales"])))
 
             # Swap symmetry using the exported artifact values.
             from pipeline.train_model import matchup_features, predict_logit
@@ -483,6 +588,53 @@ class EndToEndTrainingTests(unittest.TestCase):
             z_ab = float(predict_logit(fitted, f_ab, 12)[0])
             z_ba = float(predict_logit(fitted, f_ba, 12)[0])
             self.assertAlmostEqual(z_ab, -z_ba, places=5)
+
+    def test_hero_only_winner_artifact_is_evaluable(self):
+        import pipeline.train_model as tm
+
+        with tempfile.TemporaryDirectory() as tmp:
+            processed = Path(tmp) / "processed"
+            out = Path(tmp) / "out"
+            self._write_fixture(processed)
+            original = tm.select_variant
+            original_gammas = tm.config.HERO_ONLY_GAMMA_GRID
+            original_l2s = tm.config.HERO_ONLY_L2_HERO_GRID
+            tm.select_variant = lambda full, hero, tol=0.0005: "hero_only"
+            tm.config.HERO_ONLY_GAMMA_GRID = (1.0,)
+            tm.config.HERO_ONLY_L2_HERO_GRID = (1.0,)
+            try:
+                metrics = tm.train_and_validate(processed, out)
+            finally:
+                tm.select_variant = original
+                tm.config.HERO_ONLY_GAMMA_GRID = original_gammas
+                tm.config.HERO_ONLY_L2_HERO_GRID = original_l2s
+            model = json.loads((out / "model.json").read_text(encoding="utf-8"))
+            self.assertEqual(metrics["modelKind"], "hero_only")
+            self.assertEqual(metrics["selected"]["kind"], "hero_only")
+            self.assertEqual(model["otherWeights"], [0.0] * 9)
+            self.assertEqual(model["otherScales"], [1.0] * 9)
+            self.assertEqual(set(metrics["variants"]), {"full", "tunedHeroOnly"})
+            self.assertEqual(set(metrics["baselines"]), {"constant50", "metaOnly", "heroOnly"})
+            self.assertNotEqual(metrics["variants"]["tunedHeroOnly"], metrics["baselines"]["heroOnly"])
+            expected_baseline = json.loads(
+                (out / "model_metrics.json").read_text(encoding="utf-8")
+            )["baselines"]["heroOnly"]
+            self.assertEqual(metrics["baselines"]["heroOnly"], expected_baseline)
+            self.assertLess(metrics["baselines"]["heroOnly"]["n"], 1e9)
+
+    def test_train_and_validate_rejects_single_series(self):
+        from pipeline.train_model import train_and_validate
+
+        with tempfile.TemporaryDirectory() as tmp:
+            processed = Path(tmp) / "processed"
+            out = Path(tmp) / "out"
+            self._write_fixture(processed)
+            games = json.loads((processed / "pro_games.json").read_text(encoding="utf-8"))
+            for game in games:
+                game["series_id"] = "one-series"
+            (processed / "pro_games.json").write_text(json.dumps(games), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                train_and_validate(processed, out)
 
     def test_train_and_validate_rejects_empty_games(self):
         from pipeline.train_model import train_and_validate

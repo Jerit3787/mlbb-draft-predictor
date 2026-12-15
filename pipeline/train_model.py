@@ -147,13 +147,13 @@ def build_training_data(heroes: list[dict], meta: dict, games: list[dict]) -> di
     skipped = 0
 
     for position, game in enumerate(games):
-        h1 = game.get("team1_heroes")
-        h2 = game.get("team2_heroes")
-        winner = game.get("winner_side")
+        h1 = game.get("blue_heroes")
+        h2 = game.get("red_heroes")
+        winner = game.get("blue_win")
         if not isinstance(h1, list) or not isinstance(h2, list) or len(h1) != 5 or len(h2) != 5:
             skipped += 1
             continue
-        if winner not in (0, 1):
+        if isinstance(winner, bool) or winner not in (0, 1):
             skipped += 1
             continue
         raw_names = [str(name) for name in list(h1) + list(h2)]
@@ -196,6 +196,7 @@ def build_training_data(heroes: list[dict], meta: dict, games: list[dict]) -> di
         "gameIds": game_ids,
         "skipped": skipped,
         "unresolved": sorted(unresolved),
+        "blueWinRate": float(np.mean(y)) if len(y) else None,
     }
 
 
@@ -389,6 +390,56 @@ def _oof_logits(
     return z
 
 
+def select_variant(full_loss: float, hero_loss: float, tol: float = config.PARSIMONY_TOL) -> str:
+    """Pick the hero-only variant when it is better or full is better by at most tol."""
+    if hero_loss <= full_loss + tol:
+        return "hero_only"
+    return "full"
+
+
+def _tune_variant(
+    X: np.ndarray,
+    y: np.ndarray,
+    folds: np.ndarray,
+    prior: np.ndarray,
+    hero_count: int,
+    *,
+    hero_only: bool,
+    grid: list[tuple[float, float, float]],
+) -> dict:
+    best = None
+    for gamma, l2_hero, l2_other in grid:
+        oof_z = _oof_logits(
+            X,
+            y,
+            folds,
+            prior,
+            hero_count,
+            gamma,
+            l2_hero,
+            0.0 if hero_only else l2_other,
+            hero_only=hero_only,
+        )
+        loss = _mean_logloss_logits(oof_z, y)
+        if best is None or loss < best["loss"] - 1e-12:
+            best = {
+                "loss": loss,
+                "oofZ": oof_z,
+                "gamma": float(gamma),
+                "l2Hero": float(l2_hero),
+                "l2Other": 0.0 if hero_only else float(l2_other),
+            }
+    assert best is not None
+    temperature = fit_temperature(best["oofZ"], y)
+    p = expit(best["oofZ"] / temperature)
+    return {
+        **best,
+        "temperature": temperature,
+        "p": p,
+        "metrics": metrics_from_probs(y, p),
+    }
+
+
 def _fit_single_scalar(signal: np.ndarray, y: np.ndarray) -> float:
     if len(y) == 0:
         return 0.0
@@ -459,31 +510,31 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
     folds = make_group_folds(series_ids, n_folds=config.CV_FOLDS, seed=config.TRAIN_SEED)
     actual_folds = int(folds.max()) + 1
 
-    best = None
-    for gamma in config.GAMMA_GRID:
-        for l2_hero in config.L2_HERO_GRID:
-            for l2_other in config.L2_OTHER_GRID:
-                oof_z = _oof_logits(
-                    X, y, folds, prior, hero_count, gamma, l2_hero, l2_other
-                )
-                loss = _mean_logloss_logits(oof_z, y)
-                if best is None or loss < best["loss"] - 1e-12:
-                    best = {
-                        "loss": loss,
-                        "oof_z": oof_z,
-                        "gamma": float(gamma),
-                        "l2Hero": float(l2_hero),
-                        "l2Other": float(l2_other),
-                    }
-    assert best is not None
-    gamma = best["gamma"]
-    l2_hero = best["l2Hero"]
-    l2_other = best["l2Other"]
-
-    oof_z = best["oof_z"]
-    temperature = fit_temperature(oof_z, y)
-    p_oof = expit(oof_z / temperature)
-    cv_metrics = metrics_from_probs(y, p_oof)
+    full_grid = [
+        (gamma, l2_hero, l2_other)
+        for gamma in config.FULL_GAMMA_GRID
+        for l2_hero in config.FULL_L2_HERO_GRID
+        for l2_other in config.FULL_L2_OTHER_GRID
+    ]
+    hero_grid = [
+        (gamma, l2_hero, 0.0)
+        for gamma in config.HERO_ONLY_GAMMA_GRID
+        for l2_hero in config.HERO_ONLY_L2_HERO_GRID
+    ]
+    full = _tune_variant(
+        X, y, folds, prior, hero_count, hero_only=False, grid=full_grid
+    )
+    hero_only = _tune_variant(
+        X, y, folds, prior, hero_count, hero_only=True, grid=hero_grid
+    )
+    kind = select_variant(full["metrics"]["logLoss"], hero_only["metrics"]["logLoss"])
+    selected = hero_only if kind == "hero_only" else full
+    gamma = selected["gamma"]
+    l2_hero = selected["l2Hero"]
+    l2_other = selected["l2Other"]
+    temperature = selected["temperature"]
+    p_oof = selected["p"]
+    cv_metrics = selected["metrics"]
     calibration = calibration_bins(y, p_oof, bins=10)
 
     # Baselines on identical folds.
@@ -502,11 +553,21 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
     meta_temperature = fit_temperature(meta_oof_z, y)
     meta_metrics = metrics_from_probs(y, expit(meta_oof_z / meta_temperature))
 
-    hero_oof_z = _oof_logits(
-        X, y, folds, prior, hero_count, 0.0, 3.0, 0.0, hero_only=True
+    fixed_hero_oof_z = _oof_logits(
+        X,
+        y,
+        folds,
+        prior,
+        hero_count,
+        config.FIXED_HERO_ONLY_GAMMA,
+        config.FIXED_HERO_ONLY_L2_HERO,
+        0.0,
+        hero_only=True,
     )
-    hero_temperature = fit_temperature(hero_oof_z, y)
-    hero_metrics = metrics_from_probs(y, expit(hero_oof_z / hero_temperature))
+    fixed_hero_temperature = fit_temperature(fixed_hero_oof_z, y)
+    fixed_hero_metrics = metrics_from_probs(
+        y, expit(fixed_hero_oof_z / fixed_hero_temperature)
+    )
 
     # Chronological holdout: last 20% of series by date.
     first_date: dict[str, str] = {}
@@ -515,21 +576,39 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
             first_date[sid] = date
     ordered_series = sorted(unique_series, key=lambda s: (first_date.get(s, ""), s))
     holdout_count = max(1, int(round(0.2 * len(ordered_series))))
-    chronological: dict[str, Any] = {"nTrain": int(len(y)), "nTest": 0, "logLoss": None, "brier": None, "accuracy": None}
+    chronological: dict[str, Any] = {
+        "nTrain": int(len(y)),
+        "nTest": 0,
+        "logLoss": None,
+        "brier": None,
+        "accuracy": None,
+    }
     if len(ordered_series) - holdout_count >= 1:
         test_series = set(ordered_series[-holdout_count:])
         test_mask = np.asarray([sid in test_series for sid in series_ids], dtype=bool)
         train_mask = ~test_mask
-        fitted_chrono = fit_model(
-            X[train_mask],
-            y[train_mask],
-            prior,
-            hero_count=hero_count,
-            gamma=gamma,
-            l2_hero=l2_hero,
-            l2_other=l2_other,
-        )
-        z_test = predict_logit(fitted_chrono, X[test_mask], hero_count)
+        if kind == "hero_only":
+            fitted_chrono = fit_model(
+                X[train_mask, :hero_count],
+                y[train_mask],
+                prior,
+                hero_count=hero_count,
+                gamma=gamma,
+                l2_hero=l2_hero,
+                l2_other=0.0,
+            )
+            z_test = predict_logit(fitted_chrono, X[test_mask, :hero_count], hero_count)
+        else:
+            fitted_chrono = fit_model(
+                X[train_mask],
+                y[train_mask],
+                prior,
+                hero_count=hero_count,
+                gamma=gamma,
+                l2_hero=l2_hero,
+                l2_other=l2_other,
+            )
+            z_test = predict_logit(fitted_chrono, X[test_mask], hero_count)
         chrono_metrics = metrics_from_probs(y[test_mask], expit(z_test / temperature))
         chronological = {
             "nTrain": int(train_mask.sum()),
@@ -539,9 +618,31 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
             "accuracy": chrono_metrics["accuracy"],
         }
 
-    final = fit_model(
-        X, y, prior, hero_count=hero_count, gamma=gamma, l2_hero=l2_hero, l2_other=l2_other
-    )
+    if kind == "hero_only":
+        fitted_final = fit_model(
+            X[:, :hero_count],
+            y,
+            prior,
+            hero_count=hero_count,
+            gamma=gamma,
+            l2_hero=l2_hero,
+            l2_other=0.0,
+        )
+        final = {
+            "wHero": fitted_final["wHero"],
+            "wOther": np.zeros(OTHER_COUNT, dtype=float),
+            "scales": np.ones(OTHER_COUNT, dtype=float),
+        }
+    else:
+        final = fit_model(
+            X,
+            y,
+            prior,
+            hero_count=hero_count,
+            gamma=gamma,
+            l2_hero=l2_hero,
+            l2_other=l2_other,
+        )
     n_games = int(len(y))
     used_heroes = int(np.count_nonzero(np.any(X[:, :hero_count] != 0, axis=0)))
 
@@ -569,22 +670,37 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
             "gamma": gamma,
             "l2Hero": l2_hero,
             "l2Other": l2_other,
+            "dataSource": config.DATA_SOURCE,
+            "modelKind": kind,
         },
     }
     metrics = {
         "nGames": n_games,
         "nSeries": len(unique_series),
+        "modelKind": kind,
         "cv": _round_metrics(cv_metrics),
+        "variants": {
+            "full": _round_metrics(full["metrics"]),
+            "tunedHeroOnly": _round_metrics(hero_only["metrics"]),
+        },
         "baselines": {
             "constant50": _round_metrics(constant_metrics),
             "metaOnly": _round_metrics(meta_metrics),
-            "heroOnly": _round_metrics(hero_metrics),
+            "heroOnly": _round_metrics(fixed_hero_metrics),
         },
-        "chronological": {k: (_round(v) if v is not None else None) for k, v in chronological.items()},
+        "chronological": {
+            k: (_round(v) if v is not None else None) for k, v in chronological.items()
+        },
         "calibration": _round_calibration(calibration),
-        "selected": {"gamma": gamma, "l2Hero": l2_hero, "l2Other": l2_other},
+        "selected": {
+            "kind": kind,
+            "gamma": gamma,
+            "l2Hero": l2_hero,
+            "l2Other": l2_other,
+        },
         "temperature": float(round(temperature, 8)),
         "heroCoverage": {"heroesWithAnyPick": used_heroes, "totalHeroes": hero_count},
+        "blueWinRate": float(round(data["blueWinRate"], 8)),
     }
 
     _write_json(output_dir / "model.json", model)
@@ -595,14 +711,20 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
 def main() -> None:
     metrics = train_and_validate(config.DATA_PROCESSED, config.DATA_PROCESSED)
     cv = metrics["cv"]
+    selected = metrics["selected"]
     print(
         f"Trained on {metrics['nGames']} games / {metrics['nSeries']} series "
-        f"(selected gamma={metrics['selected']['gamma']}, "
-        f"l2Hero={metrics['selected']['l2Hero']}, l2Other={metrics['selected']['l2Other']})"
+        f"(modelKind={metrics['modelKind']}, selected gamma={selected['gamma']}, "
+        f"l2Hero={selected['l2Hero']}, l2Other={selected['l2Other']})"
     )
     print(
         f"CV log loss {cv['logLoss']:.4f} | Brier {cv['brier']:.4f} | accuracy {cv['accuracy']:.4f}"
     )
+    for name, block in metrics["variants"].items():
+        print(
+            f"  variant {name}: log loss {block['logLoss']:.4f} | Brier {block['brier']:.4f} | "
+            f"accuracy {block['accuracy']:.4f}"
+        )
     for name, block in metrics["baselines"].items():
         print(
             f"  {name}: log loss {block['logLoss']:.4f} | Brier {block['brier']:.4f} | "
