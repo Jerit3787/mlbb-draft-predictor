@@ -21,7 +21,8 @@ ROLE_INDEX = {role: i for i, role in enumerate(config.ROLES)}
 
 
 def normalize_name(name: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "", str(name or "").lower())
+    cleaned = re.sub(r"[^a-z0-9]+", "", str(name or "").lower())
+    return config.HERO_NAME_ALIASES.get(cleaned, cleaned)
 
 
 def compute_hero_prior(heroes: list[dict], hero_ids: list[int]) -> np.ndarray:

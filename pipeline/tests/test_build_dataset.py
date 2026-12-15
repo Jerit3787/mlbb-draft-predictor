@@ -250,6 +250,13 @@ def write_fixture_tree(raw_dir: Path):
     )
 
 
+class DatasetNameAliasTests(unittest.TestCase):
+    def test_dataset_normalize_name_matches_wu_zetian_alias(self):
+        from pipeline.build_dataset import _normalize_name
+
+        self.assertEqual(_normalize_name("Wu/Zetian"), _normalize_name("Zetian"))
+
+
 class BuildAllTests(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()

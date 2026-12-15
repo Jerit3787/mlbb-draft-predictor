@@ -34,6 +34,12 @@ OTHER_FEATURES = (
 )
 LEAGUES = ("id", "ph", "my")
 
+# Pro match details sometimes use an older or alternate hero name. Keys are normalized
+# (lowercase alphanumeric only) and values are the canonical normalized hero name.
+HERO_NAME_ALIASES = {
+    "wuzetian": "zetian",
+}
+
 META_PICK_SHRINK = 0.02
 LANE_FIT_CLAMP = 0.03
 K_REPLIES = 12

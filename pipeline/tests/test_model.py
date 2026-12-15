@@ -31,6 +31,15 @@ def mean_logloss(z, y):
     return float(np.mean(np.logaddexp(0.0, z) - y * z))
 
 
+class NameAliasTests(unittest.TestCase):
+    def test_normalize_name_aliases_pro_name_to_canonical_hero(self):
+        from pipeline.train_model import normalize_name
+
+        self.assertEqual(normalize_name("Zetian"), "zetian")
+        self.assertEqual(normalize_name("Wu/Zetian"), "zetian")
+        self.assertEqual(normalize_name("wu zetian"), "zetian")
+
+
 class FeatureTests(unittest.TestCase):
     def test_matchup_features_antisymmetric(self):
         from pipeline.train_model import matchup_features

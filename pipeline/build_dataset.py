@@ -20,7 +20,8 @@ from .pro import parse_pro_games
 
 
 def _normalize_name(name: Any) -> str:
-    return re.sub(r"[^a-z0-9]+", "", str(name or "").lower())
+    cleaned = re.sub(r"[^a-z0-9]+", "", str(name or "").lower())
+    return config.HERO_NAME_ALIASES.get(cleaned, cleaned)
 
 
 def _write_json(path: Path, payload: Any) -> None:

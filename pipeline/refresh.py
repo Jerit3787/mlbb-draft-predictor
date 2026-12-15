@@ -1,0 +1,224 @@
+"""One-command refresh: fetch Rone Arena data, build datasets, train, export."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+from typing import Any
+
+from . import config
+from .build_dataset import build_all
+from .export_app import build_bundle, export_bundle
+from .fantasy import _normalize_lane
+from .fetch import RoneClient, raw_exists
+from .pro import collect_series, match_cache_name
+from .train_model import train_and_validate
+
+
+def _lanes_from_positions(positions_body: Any) -> dict[int, list[str]]:
+    lanes_by_hero: dict[int, list[str]] = {}
+    if not isinstance(positions_body, dict):
+        return lanes_by_hero
+    data = positions_body.get("data") if isinstance(positions_body.get("data"), dict) else {}
+    records = data.get("records") if isinstance(data.get("records"), list) else []
+    for record in records:
+        if not isinstance(record, dict):
+            continue
+        rec_data = record.get("data") if isinstance(record.get("data"), dict) else {}
+        hero_id = rec_data.get("hero_id")
+        if hero_id is None:
+            continue
+        hero_data = (rec_data.get("hero") or {}).get("data") or {}
+        lanes: list[str] = []
+        for item in hero_data.get("roadsort") or []:
+            if isinstance(item, dict):
+                lane = _normalize_lane((item.get("data") or {}).get("road_sort_title"))
+                if lane and lane not in lanes:
+                    lanes.append(lane)
+        lanes_by_hero[int(hero_id)] = [lane for lane in config.LANES if lane in lanes]
+    return lanes_by_hero
+
+
+def _lanes_from_lane_body(lane_body: Any) -> list[str]:
+    lanes: list[str] = []
+    if not isinstance(lane_body, dict):
+        return lanes
+    data = lane_body.get("data") if isinstance(lane_body.get("data"), dict) else {}
+    for record in data.get("records") or []:
+        if not isinstance(record, dict):
+            continue
+        rec_data = record.get("data") if isinstance(record.get("data"), dict) else {}
+        hero_data = (rec_data.get("hero") or {}).get("data") or {}
+        for item in hero_data.get("roadsort") or []:
+            if isinstance(item, dict):
+                lane = _normalize_lane((item.get("data") or {}).get("road_sort_title"))
+                if lane and lane not in lanes:
+                    lanes.append(lane)
+    return [lane for lane in config.LANES if lane in lanes]
+
+
+def fetch_all(raw_dir: str | Path = config.DATA_RAW, client: RoneClient | None = None, force: bool = False) -> dict:
+    raw_path = Path(raw_dir)
+    client = client or RoneClient(raw_dir=raw_path)
+    counts = {"requests": 0, "cached": 0, "fetched": 0, "gamesPlanned": 0}
+
+    def get(path: str, params: dict | None, cache_name: str) -> Any:
+        existed = raw_exists(raw_path, cache_name)
+        body = client.get_json(path, params=params, cache_name=cache_name, force=force)
+        counts["requests"] += 1
+        if existed and not force:
+            counts["cached"] += 1
+        else:
+            counts["fetched"] += 1
+        return body
+
+    heroes_body = get("/heroes", {"size": 300, "order": "asc"}, "heroes")
+    positions_body = get("/heroes/positions", {"size": 300, "order": "asc"}, "positions")
+    get(
+        "/heroes/rank",
+        {
+            "days": config.DAYS,
+            "rank": config.RANK,
+            "sort_field": "win_rate",
+            "sort_order": "desc",
+            "size": 300,
+        },
+        "rank_mythic",
+    )
+    get("/academy/equipment", {"size": 300}, "equipment")
+    get("/academy/spells", {"size": 100}, "spells")
+    get("/academy/emblems", {"size": 100}, "emblems")
+    _ = heroes_body  # kept for clarity: hero IDs and lanes come from positions
+
+    lanes_by_hero = _lanes_from_positions(positions_body)
+    for hero_id in sorted(lanes_by_hero):
+        code = f"{hero_id:03d}"
+        get(
+            f"/academy/heroes/{hero_id}/teammates",
+            {"rank": config.RANK, "size": 300},
+            f"hero_{code}_teammates",
+        )
+        get(
+            f"/academy/heroes/{hero_id}/counters",
+            {"rank": config.RANK, "size": 300},
+            f"hero_{code}_counters",
+        )
+        lanes = lanes_by_hero[hero_id]
+        if not lanes:
+            lane_body = get(
+                f"/academy/heroes/{hero_id}/lane",
+                {"size": 1},
+                f"hero_{code}_lane",
+            )
+            lanes = _lanes_from_lane_body(lane_body)
+        for lane in lanes:
+            get(
+                f"/academy/heroes/{hero_id}/win-rate/timeline",
+                {"lane": lane, "rank": config.RANK, "size": 1},
+                f"hero_{code}_{lane}_timeline",
+            )
+            get(
+                f"/academy/heroes/{hero_id}/builds",
+                {"lane": lane, "rank": config.RANK, "size": 3},
+                f"hero_{code}_{lane}_builds",
+            )
+
+    for league in config.LEAGUES:
+        schedule_body = get(f"/esports/{league}/schedule", None, f"esports_{league}_schedule")
+        playoffs_body = get(f"/esports/{league}/playoffs", None, f"esports_{league}_playoffs")
+        for series in collect_series(league, schedule_body, playoffs_body):
+            cache_name = match_cache_name(league, series["match_id"])
+            get(f"/esports/{league}/matches/{series['match_id']}", None, cache_name)
+            counts["gamesPlanned"] += 1
+
+    return counts
+
+
+def run_refresh(
+    *,
+    skip_fetch: bool = False,
+    skip_train: bool = False,
+    allow_stale: bool = False,
+    force: bool = False,
+    fetch_fn: Any = None,
+    build_fn: Any = None,
+    train_fn: Any = None,
+    export_fn: Any = None,
+) -> int:
+    fetch = fetch_fn or (lambda: fetch_all(force=force))
+    build = build_fn or (lambda: build_all(config.DATA_RAW, config.DATA_PROCESSED))
+    train = train_fn or (lambda: train_and_validate(config.DATA_PROCESSED, config.DATA_PROCESSED))
+    export = export_fn or export_bundle
+
+    try:
+        if not skip_fetch:
+            fetch_summary = fetch() or {}
+            print(
+                "Fetched {fetched} / cached {cached} Rone Arena responses "
+                "({requests} total, {gamesPlanned} pro series planned).".format(
+                    fetched=fetch_summary.get("fetched", 0),
+                    cached=fetch_summary.get("cached", 0),
+                    requests=fetch_summary.get("requests", 0),
+                    gamesPlanned=fetch_summary.get("gamesPlanned", 0),
+                )
+            )
+
+        dataset = build() or {}
+        print(
+            "Dataset: {heroes} heroes, {games} pro games from {series} series.".format(
+                heroes=dataset.get("heroCount", 0),
+                games=dataset.get("proGameCount", 0),
+                series=dataset.get("proSeriesCount", 0),
+            )
+        )
+
+        if not skip_train:
+            train_result = train() or {}
+        else:
+            train_result = {}
+
+        bundle = build_bundle(config.DATA_PROCESSED)
+        export(bundle)
+
+        metrics = (bundle.get("model") or {}).get("metrics") or train_result or {}
+        cv = metrics.get("cv") or {}
+        if "logLoss" in cv:
+            prefix = "Trained" if not skip_train else "Reused model"
+            print(
+                f"{prefix}: {metrics.get('nGames', bundle['model'].get('training', {}).get('nGames', '?'))} games | "
+                f"CV log loss {cv['logLoss']:.4f} | Brier {cv['brier']:.4f} | accuracy {cv['accuracy']:.4f}"
+            )
+        print(
+            "Exported: {heroes} heroes | {games} pro games | snapshot {snapshot}".format(
+                heroes=bundle["meta"]["heroCount"],
+                games=bundle["meta"]["proGameCount"],
+                snapshot=bundle["meta"]["snapshotDate"],
+            )
+        )
+        return 0
+    except Exception as exc:  # noqa: BLE001 - CLI must report any stage failure clearly
+        print(f"Refresh failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+        if allow_stale:
+            print("Keeping the previous bundle (--allow-stale).", file=sys.stderr)
+            return 0
+        return 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Refresh Rone Arena data, retrain and export the web bundle.")
+    parser.add_argument("--no-fetch", action="store_true", help="Use cached raw data only.")
+    parser.add_argument("--no-train", action="store_true", help="Reuse the existing model artifact.")
+    parser.add_argument("--allow-stale", action="store_true", help="Keep the previous bundle on failure.")
+    parser.add_argument("--force", action="store_true", help="Ignore the raw response cache when fetching.")
+    args = parser.parse_args(argv)
+    return run_refresh(
+        skip_fetch=args.no_fetch,
+        skip_train=args.no_train,
+        allow_stale=args.allow_stale,
+        force=args.force,
+    )
+
+
+if __name__ == "__main__":
+    sys.exit(main())

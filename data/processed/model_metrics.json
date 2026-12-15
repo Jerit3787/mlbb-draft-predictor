@@ -1,0 +1,77 @@
+{
+  "baselines": {
+    "constant50": {
+      "accuracy": 0.55973451,
+      "brier": 0.25,
+      "logLoss": 0.69314718,
+      "n": 452
+    },
+    "heroOnly": {
+      "accuracy": 0.48230088,
+      "brier": 0.25000663,
+      "logLoss": 0.69316045,
+      "n": 452
+    },
+    "metaOnly": {
+      "accuracy": 0.54867257,
+      "brier": 0.24761524,
+      "logLoss": 0.6883785,
+      "n": 452
+    }
+  },
+  "calibration": [
+    {
+      "hi": 0.4,
+      "lo": 0.3,
+      "n": 26,
+      "observed": 0.38461538,
+      "predicted": 0.38112767
+    },
+    {
+      "hi": 0.5,
+      "lo": 0.4,
+      "n": 202,
+      "observed": 0.54455446,
+      "predicted": 0.459003
+    },
+    {
+      "hi": 0.6,
+      "lo": 0.5,
+      "n": 194,
+      "observed": 0.58247423,
+      "predicted": 0.54215026
+    },
+    {
+      "hi": 0.7,
+      "lo": 0.6,
+      "n": 30,
+      "observed": 0.66666667,
+      "predicted": 0.62150641
+    }
+  ],
+  "chronological": {
+    "accuracy": 0.5462963,
+    "brier": 0.25244151,
+    "logLoss": 0.69816914,
+    "nTest": 108,
+    "nTrain": 344
+  },
+  "cv": {
+    "accuracy": 0.53318584,
+    "brier": 0.24601931,
+    "logLoss": 0.68504686,
+    "n": 452
+  },
+  "heroCoverage": {
+    "heroesWithAnyPick": 99,
+    "totalHeroes": 133
+  },
+  "nGames": 452,
+  "nSeries": 200,
+  "selected": {
+    "gamma": 2.0,
+    "l2Hero": 10.0,
+    "l2Other": 30.0
+  },
+  "temperature": 0.6808571
+}
