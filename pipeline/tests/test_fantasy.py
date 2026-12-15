@@ -276,13 +276,20 @@ def equipment_body():
 
 
 def spells_body():
+    # Real responses wrap the usable values in __data and put "@..." placeholders on the
+    # outer fields; parsers must resolve the nested values.
     return api_records(
         [
             {
                 "data": {
                     "battleskillid": 20030,
-                    "skillname": "Inspire",
-                    "skillicon": "inspire.png",
+                    "skillname": "@__data.skillname1",
+                    "skillicon": "@__data.skillicon",
+                    "__data": {
+                        "skillname": "Inspire",
+                        "skillicon": "inspire.png",
+                        "skilldesc": "Enhance Basic Attacks",
+                    },
                 }
             }
         ]
@@ -335,7 +342,9 @@ def build_entry(
         "battleskill": {
             "data": {
                 "battleskillid": spell_id,
-                "data": {"__data": {"skillname": spell_name, "skillicon": spell_icon if icons else ""}},
+                "__data": {"skillname": spell_name, "skillicon": spell_icon if icons else ""},
+                "skillname": "@__data.skillname1",
+                "skillicon": "@__data.skillicon",
             }
         },
     }
@@ -431,6 +440,30 @@ class ParseBuildsTests(unittest.TestCase):
         self.assertEqual(gold["spell"]["icon"], "")
         self.assertEqual(gold["spell"]["name"], "Mystery")
         self.assertEqual(gold["runes"], [{"id": "7777", "name": "Talent 7777"}])
+
+    def test_parse_builds_never_leaks_placeholder_spell_strings(self):
+        from pipeline.fantasy import parse_builds
+
+        builds = {
+            (1, "gold"): builds_body(
+                [
+                    build_entry(
+                        pick_rate=0.2,
+                        win_rate=0.5,
+                        equipids=[3003],
+                        runes=[],
+                        spell_id=12345,
+                        spell_name="@__data.skillname1",
+                        spell_icon="@__data.skillicon",
+                    )
+                ]
+            )
+        }
+        result = parse_builds([{"id": 1}], builds, api_records([]), spells_body(), api_records([]))
+        spell = result["1"]["gold"]["spell"]
+        self.assertEqual(spell["name"], "Spell 12345")
+        self.assertEqual(spell["icon"], "")
+        self.assertFalse(spell["name"].startswith("@"))
 
     def test_parse_builds_ignores_malformed_build_payload(self):
         from pipeline.fantasy import parse_builds

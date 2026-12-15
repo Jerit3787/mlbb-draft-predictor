@@ -296,6 +296,39 @@ def _id_key(value: Any) -> str:
     return str(value).strip()
 
 
+def _clean_localized(value: Any) -> str | None:
+    """Return a usable string, ignoring Rone's unresolved '@__data...' placeholders."""
+    if not isinstance(value, str):
+        return None
+    text = value.strip()
+    if not text or text.startswith("@"):
+        return None
+    return text
+
+
+def _nested_skill(container: Any) -> dict:
+    """Real spell payloads keep usable values in __data (sometimes under data)."""
+    if not isinstance(container, dict):
+        return {}
+    nested = container.get("__data")
+    if isinstance(nested, dict):
+        return nested
+    inner = container.get("data")
+    if isinstance(inner, dict):
+        if isinstance(inner.get("__data"), dict):
+            return inner["__data"]
+        return inner
+    return {}
+
+
+def _first_clean(*values: Any) -> str | None:
+    for value in values:
+        cleaned = _clean_localized(value)
+        if cleaned is not None:
+            return cleaned
+    return None
+
+
 def _build_lookups(equipment_body: Any, spells_body: Any, emblems_body: Any):
     equipment: dict[str, dict] = {}
     for record in _records(equipment_body):
@@ -314,10 +347,14 @@ def _build_lookups(equipment_body: Any, spells_body: Any, emblems_body: Any):
         spell_id = data.get("battleskillid")
         if spell_id is None:
             continue
-        inner = data.get("data", {}) if isinstance(data.get("data"), dict) else {}
-        inner = inner.get("__data", {}) if isinstance(inner.get("__data"), dict) else {}
-        name = data.get("skillname") or inner.get("skillname") or f"Spell {spell_id}"
-        icon = data.get("skillicon") or inner.get("skillicon") or ""
+        nested = _nested_skill(data)
+        name = _first_clean(
+            nested.get("skillname"),
+            data.get("skillname"),
+            data.get("skillshortdesc"),
+            f"Spell {spell_id}",
+        )
+        icon = _first_clean(nested.get("skillicon"), data.get("skillicon")) or ""
         spells[_id_key(spell_id)] = {"name": str(name), "icon": str(icon)}
 
     emblems: dict[str, dict] = {}
@@ -403,8 +440,7 @@ def parse_builds(
         spell_data = best.get("battleskill", {}) if isinstance(best.get("battleskill"), dict) else {}
         spell_data = spell_data.get("data", {}) if isinstance(spell_data.get("data"), dict) else {}
         spell_id = spell_data.get("battleskillid")
-        inner = spell_data.get("data", {}) if isinstance(spell_data.get("data"), dict) else {}
-        inner = inner.get("__data", {}) if isinstance(inner.get("__data"), dict) else {}
+        nested = _nested_skill(spell_data)
         if spell_id is not None and _id_key(spell_id) in spells:
             spell_info = spells[_id_key(spell_id)]
             spell = {
@@ -413,11 +449,14 @@ def parse_builds(
                 "icon": spell_info["icon"],
             }
         else:
-            fallback_name = inner.get("skillname") or (f"Spell {spell_id}" if spell_id is not None else "")
+            fallback_name = _first_clean(nested.get("skillname"), spell_data.get("skillname"))
+            if fallback_name is None:
+                fallback_name = f"Spell {spell_id}" if spell_id is not None else ""
+            fallback_icon = _first_clean(nested.get("skillicon"), spell_data.get("skillicon")) or ""
             spell = {
                 "id": _id_key(spell_id) if spell_id is not None else "",
                 "name": str(fallback_name),
-                "icon": str(inner.get("skillicon") or ""),
+                "icon": str(fallback_icon),
             }
 
         runes = []

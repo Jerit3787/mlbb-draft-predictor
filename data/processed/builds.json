@@ -39,9 +39,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_f9116e3da94ac115e66a5097ff9fd224.png",
         "id": "20030",
-        "name": "@__data.skillname1"
+        "name": "Inspire"
       },
       "winRate": 0.5642894822778769
     }
@@ -86,9 +86,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.4905241226969225
     }
@@ -133,9 +133,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5471545768237597
     }
@@ -180,9 +180,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5368802902055623
     }
@@ -227,9 +227,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3377a32a4db8d4009b37cfdbe29ed586.png",
         "id": "20050",
-        "name": "@__data.skillname1"
+        "name": "Revitalize"
       },
       "winRate": 0.5243530780739181
     }
@@ -274,9 +274,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5409423913925009
     },
@@ -319,9 +319,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5678135262175098
     }
@@ -366,9 +366,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_a2d0e62185a90ed78b530f15bc27549d.png",
         "id": "20140",
-        "name": "@__data.skillname1"
+        "name": "Flameshot"
       },
       "winRate": 0.5841425332591864
     },
@@ -411,9 +411,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_a2d0e62185a90ed78b530f15bc27549d.png",
         "id": "20140",
-        "name": "@__data.skillname1"
+        "name": "Flameshot"
       },
       "winRate": 0.5956372352069161
     }
@@ -458,9 +458,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5027272727272727
     }
@@ -505,9 +505,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_b9bccc6a8b4634cf64ef2829d72dba85.png",
         "id": "20190",
-        "name": "@__data.skillname1"
+        "name": "Vengeance"
       },
       "winRate": 0.5570605635995641
     }
@@ -552,9 +552,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_673b9e3969e25204fe65e424845b1fcc.png",
         "id": "20060",
-        "name": "@__data.skillname1"
+        "name": "Aegis"
       },
       "winRate": 0.5409393962094539
     }
@@ -599,9 +599,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_b9bccc6a8b4634cf64ef2829d72dba85.png",
         "id": "20190",
-        "name": "@__data.skillname1"
+        "name": "Vengeance"
       },
       "winRate": 0.521875
     },
@@ -644,9 +644,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5901514522247141
     }
@@ -691,9 +691,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5386331887361223
     }
@@ -738,9 +738,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5519678492239468
     },
@@ -783,9 +783,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5888669186293894
     }
@@ -830,9 +830,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.4546420507371497
     }
@@ -877,9 +877,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_f9116e3da94ac115e66a5097ff9fd224.png",
         "id": "20030",
-        "name": "@__data.skillname1"
+        "name": "Inspire"
       },
       "winRate": 0.5956894954610017
     }
@@ -924,9 +924,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5351944761810143
     }
@@ -971,9 +971,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_33a462bb35fc71817ecd8017ea4fea1d.png",
         "id": "20070",
-        "name": "@__data.skillname1"
+        "name": "Petrify"
       },
       "winRate": 0.5296417687309528
     },
@@ -1016,9 +1016,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5526514589908147
     }
@@ -1063,9 +1063,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_f9116e3da94ac115e66a5097ff9fd224.png",
         "id": "20030",
-        "name": "@__data.skillname1"
+        "name": "Inspire"
       },
       "winRate": 0.5251906959224032
     }
@@ -1110,9 +1110,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5127210751306194
     }
@@ -1157,9 +1157,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_f9116e3da94ac115e66a5097ff9fd224.png",
         "id": "20030",
-        "name": "@__data.skillname1"
+        "name": "Inspire"
       },
       "winRate": 0.523180323775438
     },
@@ -1202,9 +1202,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5523605035025095
     }
@@ -1249,9 +1249,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5809421981714635
     }
@@ -1296,9 +1296,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5041236037164631
     }
@@ -1343,9 +1343,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_a2d0e62185a90ed78b530f15bc27549d.png",
         "id": "20140",
-        "name": "@__data.skillname1"
+        "name": "Flameshot"
       },
       "winRate": 0.533130259070483
     }
@@ -1390,9 +1390,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_d4fefd7da2cc6c1e6ddf41d788176e98.png",
         "id": "20080",
-        "name": "@__data.skillname1"
+        "name": "Purify"
       },
       "winRate": 0.5919143054595715
     }
@@ -1437,9 +1437,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_33a462bb35fc71817ecd8017ea4fea1d.png",
         "id": "20070",
-        "name": "@__data.skillname1"
+        "name": "Petrify"
       },
       "winRate": 0.5188878969519194
     }
@@ -1484,9 +1484,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5283413702119916
     }
@@ -1531,9 +1531,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5220204765631944
     }
@@ -1578,9 +1578,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_b9bccc6a8b4634cf64ef2829d72dba85.png",
         "id": "20190",
-        "name": "@__data.skillname1"
+        "name": "Vengeance"
       },
       "winRate": 0.5712559506460702
     }
@@ -1625,9 +1625,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.518738692168519
     }
@@ -1672,9 +1672,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5366989802341685
     }
@@ -1719,9 +1719,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5351061588039082
     }
@@ -1766,9 +1766,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_b9bccc6a8b4634cf64ef2829d72dba85.png",
         "id": "20190",
-        "name": "@__data.skillname1"
+        "name": "Vengeance"
       },
       "winRate": 0.5479859553301473
     },
@@ -1811,9 +1811,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5893749042997659
     }
@@ -1858,9 +1858,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.546141592920354
     }
@@ -1905,9 +1905,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5762021495497945
     }
@@ -1952,9 +1952,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.535686926474663
     }
@@ -1999,9 +1999,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_673b9e3969e25204fe65e424845b1fcc.png",
         "id": "20060",
-        "name": "@__data.skillname1"
+        "name": "Aegis"
       },
       "winRate": 0.5777976114582005
     }
@@ -2046,9 +2046,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5292810914815463
     }
@@ -2093,9 +2093,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5813651556586835
     }
@@ -2140,9 +2140,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5581595124963088
     }
@@ -2187,9 +2187,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3377a32a4db8d4009b37cfdbe29ed586.png",
         "id": "20050",
-        "name": "@__data.skillname1"
+        "name": "Revitalize"
       },
       "winRate": 0.6119211456202343
     }
@@ -2234,9 +2234,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5648280299052704
     }
@@ -2281,9 +2281,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_f9116e3da94ac115e66a5097ff9fd224.png",
         "id": "20030",
-        "name": "@__data.skillname1"
+        "name": "Inspire"
       },
       "winRate": 0.5248387333480091
     }
@@ -2328,9 +2328,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.445552994664225
     }
@@ -2375,9 +2375,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5509969975945641
     }
@@ -2422,9 +2422,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3377a32a4db8d4009b37cfdbe29ed586.png",
         "id": "20050",
-        "name": "@__data.skillname1"
+        "name": "Revitalize"
       },
       "winRate": 0.6010443928694879
     }
@@ -2469,9 +2469,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5301810865191147
     },
@@ -2514,9 +2514,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.56755289532294
     }
@@ -2561,9 +2561,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3377a32a4db8d4009b37cfdbe29ed586.png",
         "id": "20050",
-        "name": "@__data.skillname1"
+        "name": "Revitalize"
       },
       "winRate": 0.6515837104072398
     }
@@ -2608,9 +2608,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5061564084643181
     }
@@ -2655,9 +2655,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_b9bccc6a8b4634cf64ef2829d72dba85.png",
         "id": "20190",
-        "name": "@__data.skillname1"
+        "name": "Vengeance"
       },
       "winRate": 0.5823329524713983
     },
@@ -2700,9 +2700,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5335165084699578
     }
@@ -2747,9 +2747,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5614528385192759
     }
@@ -2794,9 +2794,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5524979962596847
     },
@@ -2839,9 +2839,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_f0ac7e581a9686198cdcff4918cd6dae.png",
         "id": "20150",
-        "name": "@__data.skillname1"
+        "name": "Execute"
       },
       "winRate": 0.5654786130976607
     }
@@ -2886,9 +2886,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_a2d0e62185a90ed78b530f15bc27549d.png",
         "id": "20140",
-        "name": "@__data.skillname1"
+        "name": "Flameshot"
       },
       "winRate": 0.541033593078106
     }
@@ -2933,9 +2933,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.4796591747214782
     },
@@ -2978,9 +2978,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.498257413634974
     }
@@ -3025,9 +3025,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_33a462bb35fc71817ecd8017ea4fea1d.png",
         "id": "20070",
-        "name": "@__data.skillname1"
+        "name": "Petrify"
       },
       "winRate": 0.6307074408117249
     },
@@ -3070,9 +3070,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.6397538992930002
     }
@@ -3117,9 +3117,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_b9bccc6a8b4634cf64ef2829d72dba85.png",
         "id": "20190",
-        "name": "@__data.skillname1"
+        "name": "Vengeance"
       },
       "winRate": 0.5352572145545798
     },
@@ -3162,9 +3162,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5814560953116822
     }
@@ -3209,9 +3209,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5554038828219795
     }
@@ -3256,9 +3256,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5831783067035253
     },
@@ -3301,9 +3301,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_f0ac7e581a9686198cdcff4918cd6dae.png",
         "id": "20150",
-        "name": "@__data.skillname1"
+        "name": "Execute"
       },
       "winRate": 0.45466401014309
     }
@@ -3348,9 +3348,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5375939134569662
     }
@@ -3395,9 +3395,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_673b9e3969e25204fe65e424845b1fcc.png",
         "id": "20060",
-        "name": "@__data.skillname1"
+        "name": "Aegis"
       },
       "winRate": 0.5185851318944844
     }
@@ -3442,9 +3442,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_d8e877b4f4c6cac4467fdd2ae6ba61a0.png",
         "id": "20040",
-        "name": "@__data.skillname1"
+        "name": "Sprint"
       },
       "winRate": 0.579652633353943
     }
@@ -3489,9 +3489,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5773153175340595
     }
@@ -3536,9 +3536,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3377a32a4db8d4009b37cfdbe29ed586.png",
         "id": "20050",
-        "name": "@__data.skillname1"
+        "name": "Revitalize"
       },
       "winRate": 0.5870777051421529
     }
@@ -3583,9 +3583,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3377a32a4db8d4009b37cfdbe29ed586.png",
         "id": "20050",
-        "name": "@__data.skillname1"
+        "name": "Revitalize"
       },
       "winRate": 0.5903452186857588
     },
@@ -3628,9 +3628,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3377a32a4db8d4009b37cfdbe29ed586.png",
         "id": "20050",
-        "name": "@__data.skillname1"
+        "name": "Revitalize"
       },
       "winRate": 0.6102785775239857
     }
@@ -3675,9 +3675,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5380171131859292
     }
@@ -3722,9 +3722,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5356239809060189
     }
@@ -3769,9 +3769,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5516251361878621
     }
@@ -3816,9 +3816,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5627383117264035
     }
@@ -3863,9 +3863,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_b9bccc6a8b4634cf64ef2829d72dba85.png",
         "id": "20190",
-        "name": "@__data.skillname1"
+        "name": "Vengeance"
       },
       "winRate": 0.5716012084592145
     },
@@ -3908,9 +3908,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5945665917392526
     }
@@ -3955,9 +3955,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5564349089560083
     }
@@ -4002,9 +4002,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_b9bccc6a8b4634cf64ef2829d72dba85.png",
         "id": "20190",
-        "name": "@__data.skillname1"
+        "name": "Vengeance"
       },
       "winRate": 0.5491582702296764
     },
@@ -4047,9 +4047,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3377a32a4db8d4009b37cfdbe29ed586.png",
         "id": "20050",
-        "name": "@__data.skillname1"
+        "name": "Revitalize"
       },
       "winRate": 0.5030018344543888
     }
@@ -4094,9 +4094,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5438790008973975
     },
@@ -4139,9 +4139,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_a2d0e62185a90ed78b530f15bc27549d.png",
         "id": "20140",
-        "name": "@__data.skillname1"
+        "name": "Flameshot"
       },
       "winRate": 0.4499603309531905
     }
@@ -4186,9 +4186,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_d8e877b4f4c6cac4467fdd2ae6ba61a0.png",
         "id": "20040",
-        "name": "@__data.skillname1"
+        "name": "Sprint"
       },
       "winRate": 0.5936205252665337
     }
@@ -4233,9 +4233,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5144211485870556
     }
@@ -4285,9 +4285,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_33a462bb35fc71817ecd8017ea4fea1d.png",
         "id": "20070",
-        "name": "@__data.skillname1"
+        "name": "Petrify"
       },
       "winRate": 0.6570256670472324
     }
@@ -4332,9 +4332,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5139372003384413
     }
@@ -4379,9 +4379,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.4697534630420536
     }
@@ -4426,9 +4426,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3377a32a4db8d4009b37cfdbe29ed586.png",
         "id": "20050",
-        "name": "@__data.skillname1"
+        "name": "Revitalize"
       },
       "winRate": 0.5958363047890723
     }
@@ -4473,9 +4473,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3377a32a4db8d4009b37cfdbe29ed586.png",
         "id": "20050",
-        "name": "@__data.skillname1"
+        "name": "Revitalize"
       },
       "winRate": 0.5553729716064403
     }
@@ -4520,9 +4520,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_a2d0e62185a90ed78b530f15bc27549d.png",
         "id": "20140",
-        "name": "@__data.skillname1"
+        "name": "Flameshot"
       },
       "winRate": 0.5097829925203043
     }
@@ -4567,9 +4567,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_a2d0e62185a90ed78b530f15bc27549d.png",
         "id": "20140",
-        "name": "@__data.skillname1"
+        "name": "Flameshot"
       },
       "winRate": 0.5906920204914474
     }
@@ -4614,9 +4614,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5498336335052963
     },
@@ -4659,9 +4659,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_33a462bb35fc71817ecd8017ea4fea1d.png",
         "id": "20070",
-        "name": "@__data.skillname1"
+        "name": "Petrify"
       },
       "winRate": 0.5164700603839898
     }
@@ -4706,9 +4706,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5135149558395816
     }
@@ -4753,9 +4753,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5579985303305461
     }
@@ -4800,9 +4800,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5012365219111683
     },
@@ -4845,9 +4845,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.514899630106812
     }
@@ -4892,9 +4892,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5663823229783228
     }
@@ -4939,9 +4939,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5438970401280268
     },
@@ -4984,9 +4984,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_33a462bb35fc71817ecd8017ea4fea1d.png",
         "id": "20070",
-        "name": "@__data.skillname1"
+        "name": "Petrify"
       },
       "winRate": 0.5346322607605516
     }
@@ -5031,9 +5031,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5962736717895585
     }
@@ -5078,9 +5078,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5627017885512223
     },
@@ -5123,9 +5123,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5116626653485854
     }
@@ -5170,9 +5170,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3377a32a4db8d4009b37cfdbe29ed586.png",
         "id": "20050",
-        "name": "@__data.skillname1"
+        "name": "Revitalize"
       },
       "winRate": 0.5934237805986979
     }
@@ -5217,9 +5217,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.4767622567010048
     }
@@ -5264,9 +5264,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_673b9e3969e25204fe65e424845b1fcc.png",
         "id": "20060",
-        "name": "@__data.skillname1"
+        "name": "Aegis"
       },
       "winRate": 0.6055666126351642
     }
@@ -5311,9 +5311,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.561784306363807
     }
@@ -5358,9 +5358,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5306169218076817
     }
@@ -5405,9 +5405,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5185355480200011
     }
@@ -5452,9 +5452,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5900745050010207
     }
@@ -5499,9 +5499,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_b9bccc6a8b4634cf64ef2829d72dba85.png",
         "id": "20190",
-        "name": "@__data.skillname1"
+        "name": "Vengeance"
       },
       "winRate": 0.5073925082284102
     }
@@ -5546,9 +5546,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5571353158543023
     }
@@ -5593,9 +5593,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5521111319475499
     }
@@ -5640,9 +5640,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5327528851287527
     }
@@ -5687,9 +5687,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5136252425546275
     }
@@ -5734,9 +5734,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.6054177446355197
     }
@@ -5781,9 +5781,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5896291434197571
     }
@@ -5828,9 +5828,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_d4fefd7da2cc6c1e6ddf41d788176e98.png",
         "id": "20080",
-        "name": "@__data.skillname1"
+        "name": "Purify"
       },
       "winRate": 0.4725288709318232
     },
@@ -5873,9 +5873,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_d4fefd7da2cc6c1e6ddf41d788176e98.png",
         "id": "20080",
-        "name": "@__data.skillname1"
+        "name": "Purify"
       },
       "winRate": 0.5071513347146507
     }
@@ -5920,9 +5920,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_b9bccc6a8b4634cf64ef2829d72dba85.png",
         "id": "20190",
-        "name": "@__data.skillname1"
+        "name": "Vengeance"
       },
       "winRate": 0.5514132425300874
     },
@@ -5965,9 +5965,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5746686999291222
     }
@@ -6012,9 +6012,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_d4fefd7da2cc6c1e6ddf41d788176e98.png",
         "id": "20080",
-        "name": "@__data.skillname1"
+        "name": "Purify"
       },
       "winRate": 0.5123977291701453
     }
@@ -6059,9 +6059,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.6003563681437868
     }
@@ -6106,9 +6106,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_33a462bb35fc71817ecd8017ea4fea1d.png",
         "id": "20070",
-        "name": "@__data.skillname1"
+        "name": "Petrify"
       },
       "winRate": 0.5535475592150992
     }
@@ -6153,9 +6153,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_d4fefd7da2cc6c1e6ddf41d788176e98.png",
         "id": "20080",
-        "name": "@__data.skillname1"
+        "name": "Purify"
       },
       "winRate": 0.5202360876897133
     },
@@ -6198,9 +6198,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.536522633744856
     }
@@ -6245,9 +6245,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5281972265023112
     },
@@ -6290,9 +6290,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5875018702309112
     }
@@ -6337,9 +6337,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5946655944243399
     }
@@ -6384,9 +6384,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.4383911271463887
     }
@@ -6431,9 +6431,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5622591206474391
     }
@@ -6478,9 +6478,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5476256518362365
     }
@@ -6525,9 +6525,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_b9bccc6a8b4634cf64ef2829d72dba85.png",
         "id": "20190",
-        "name": "@__data.skillname1"
+        "name": "Vengeance"
       },
       "winRate": 0.5535976232476093
     }
@@ -6572,9 +6572,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5717205585155245
     }
@@ -6619,9 +6619,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5419410301434006
     }
@@ -6666,9 +6666,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5806705034000857
     }
@@ -6713,9 +6713,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_b9bccc6a8b4634cf64ef2829d72dba85.png",
         "id": "20190",
-        "name": "@__data.skillname1"
+        "name": "Vengeance"
       },
       "winRate": 0.5321310464660053
     },
@@ -6758,9 +6758,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5465017722299276
     }
@@ -6805,9 +6805,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_a2d0e62185a90ed78b530f15bc27549d.png",
         "id": "20140",
-        "name": "@__data.skillname1"
+        "name": "Flameshot"
       },
       "winRate": 0.5217610316340923
     }
@@ -6852,9 +6852,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.5271393643031785
     },
@@ -6897,9 +6897,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_b9bccc6a8b4634cf64ef2829d72dba85.png",
         "id": "20190",
-        "name": "@__data.skillname1"
+        "name": "Vengeance"
       },
       "winRate": 0.5073720728534258
     }
@@ -6944,9 +6944,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_33a462bb35fc71817ecd8017ea4fea1d.png",
         "id": "20070",
-        "name": "@__data.skillname1"
+        "name": "Petrify"
       },
       "winRate": 0.5926191329272662
     }
@@ -6996,9 +6996,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_f9116e3da94ac115e66a5097ff9fd224.png",
         "id": "20030",
-        "name": "@__data.skillname1"
+        "name": "Inspire"
       },
       "winRate": 0.4864090648672735
     }
@@ -7043,9 +7043,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_33a462bb35fc71817ecd8017ea4fea1d.png",
         "id": "20070",
-        "name": "@__data.skillname1"
+        "name": "Petrify"
       },
       "winRate": 0.5554671968190855
     }
@@ -7090,9 +7090,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_33a462bb35fc71817ecd8017ea4fea1d.png",
         "id": "20070",
-        "name": "@__data.skillname1"
+        "name": "Petrify"
       },
       "winRate": 0.5725807777686426
     }
@@ -7137,9 +7137,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5258273896196846
     }
@@ -7184,9 +7184,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_33a462bb35fc71817ecd8017ea4fea1d.png",
         "id": "20070",
-        "name": "@__data.skillname1"
+        "name": "Petrify"
       },
       "winRate": 0.5774770862380288
     }
@@ -7231,9 +7231,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.573153240281614
     }
@@ -7278,9 +7278,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5472417995866674
     },
@@ -7323,9 +7323,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
         "id": "20020",
-        "name": "@__data.skillname1"
+        "name": "Retribution"
       },
       "winRate": 0.6035584390052099
     }
@@ -7370,9 +7370,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_33a462bb35fc71817ecd8017ea4fea1d.png",
         "id": "20070",
-        "name": "@__data.skillname1"
+        "name": "Petrify"
       },
       "winRate": 0.5472238122495707
     }
@@ -7417,9 +7417,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.4790604158493527
     }
@@ -7464,9 +7464,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_33a462bb35fc71817ecd8017ea4fea1d.png",
         "id": "20070",
-        "name": "@__data.skillname1"
+        "name": "Petrify"
       },
       "winRate": 0.5506598730370865
     }
@@ -7511,9 +7511,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3377a32a4db8d4009b37cfdbe29ed586.png",
         "id": "20050",
-        "name": "@__data.skillname1"
+        "name": "Revitalize"
       },
       "winRate": 0.5471458773784355
     },
@@ -7556,9 +7556,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3377a32a4db8d4009b37cfdbe29ed586.png",
         "id": "20050",
-        "name": "@__data.skillname1"
+        "name": "Revitalize"
       },
       "winRate": 0.5949247485995816
     }
@@ -7603,9 +7603,9 @@
         }
       ],
       "spell": {
-        "icon": "@__data.skillicon",
+        "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
         "id": "20100",
-        "name": "@__data.skillname1"
+        "name": "Flicker"
       },
       "winRate": 0.5894542823675326
     }
