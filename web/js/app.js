@@ -3050,8 +3050,9 @@ function formatDeltaCell(value) {
     return tableCell("\u2014", "num");
   }
   const n = Number(value);
-  const text = `${n > 0 ? "+" : ""}${n.toFixed(1)} pp`;
-  const cls = n > 0.05 ? "num delta-pos" : n < -0.05 ? "num delta-neg" : "num";
+  const rounded = Math.abs(n) < 0.05 ? 0 : n;
+  const text = `${rounded > 0 ? "+" : ""}${rounded.toFixed(1)} pp`;
+  const cls = rounded > 0 ? "num delta-pos" : rounded < 0 ? "num delta-neg" : "num";
   return tableCell(text, cls);
 }
 

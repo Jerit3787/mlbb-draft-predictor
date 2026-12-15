@@ -193,10 +193,13 @@ class MetaWeeklyTests(unittest.TestCase):
             self.assertIsNone(out["momentumByHero"][2]["glory"]["pickDeltaPp"])
 
     def test_load_rank_meta_empty_dir_returns_none(self):
-        from pipeline.meta_weekly import load_rank_meta
+        from pipeline.meta_weekly import _safe_rate, load_rank_meta
 
         with tempfile.TemporaryDirectory() as tmp:
             self.assertIsNone(load_rank_meta(Path(tmp), []))
+        self.assertIsNone(_safe_rate(float("inf")))
+        self.assertIsNone(_safe_rate(float("-inf")))
+        self.assertIsNone(_safe_rate(float("nan")))
 
 
 if __name__ == "__main__":

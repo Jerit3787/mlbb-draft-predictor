@@ -54,19 +54,21 @@ export function logResult(results, draft, { result, probability, lens, rankTier,
   const entries = [...(results?.entries ?? [])];
   const signature = boardSignature(draft);
   const at = now ?? new Date().toISOString();
-  const storedRankTier = lens === "pro" ? null : rankTier ?? null;
   const last = entries[entries.length - 1];
   if (last && last.signature === signature) {
+    const effectiveLens = lens ?? last.lens ?? null;
+    const storedRankTier = effectiveLens === "pro" ? null : rankTier ?? last.rankTier ?? null;
     entries[entries.length - 1] = {
       ...last,
       at,
       result,
-      lens: lens ?? last.lens ?? null,
+      lens: effectiveLens,
       rankTier: storedRankTier,
       probability: validProbability(probability),
     };
     return { version: 1, entries };
   }
+  const storedRankTier = lens === "pro" ? null : rankTier ?? null;
   entries.push({
     id: id ?? newId(),
     at,

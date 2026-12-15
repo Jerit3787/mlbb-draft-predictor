@@ -244,6 +244,15 @@ test("logResult stores rankTier for ranked games, null for pro games, and export
   });
   assert.equal(results.entries[0].rankTier, "glory");
   assert.equal(results.entries[1].rankTier, null);
+  // Updating the same pro board without passing lens must keep rankTier null
+  const updatedPro = logResult(results, board([1, 2, 3, 4, 14], [6, 7, 8, 9, 10]), {
+    result: "won",
+    probability: 0.44,
+    rankTier: "glory",
+    now: "2026-12-16T10:06:00Z",
+  });
+  assert.equal(updatedPro.entries[1].lens, "pro");
+  assert.equal(updatedPro.entries[1].rankTier, null);
   const lines = resultsToCsv(results, bundle).trim().split("\n");
   assert.ok(lines[0].endsWith(",enemy_bans,rank_tier"), lines[0]);
   assert.ok(lines[1].endsWith(",glory"), lines[1]);

@@ -19,6 +19,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -380,7 +381,7 @@ def _safe_rate(value: Any) -> float | None:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
     f = float(value)
-    return round(f, 6) if f == f else None
+    return round(f, 6) if math.isfinite(f) else None
 
 
 def _delta_pp(after: Any, before: Any) -> float | None:
