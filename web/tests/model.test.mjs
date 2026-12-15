@@ -222,3 +222,37 @@ test("evaluateBoard supports dual lenses and v3 nonlinear composition features",
   const defaulted = evaluateBoard(bundle, a, b);
   close(defaulted.probability, ranked.probability, 1e-12);
 });
+
+test("evaluateBoard deriveHeroVectors ignores non-number/null laneCurves and handles legacy lens fallback", async () => {
+  const { evaluateBoard } = await import("../js/model.js");
+  const base = makeBundle({ heroCount: 10 });
+  const heroes = base.heroes.map((hero, i) => ({
+    ...hero,
+    roles: i === 0 ? ["tank"] : ["mage"],
+    traits: { hardCcSkills: i === 0 ? 2 : 0 },
+    laneCurves:
+      i === 0
+        ? {
+            roam: [
+              { min: 10, max: 12, winRate: null },
+              { min: 12, max: 14, winRate: "" },
+              { min: 12, max: 14, winRate: false },
+              { min: 12, max: 14, winRate: 0.6 },
+              { min: 18, max: 20, winRate: 0.5 },
+            ],
+          }
+        : {},
+  }));
+  const model = {
+    ...base.model,
+    heroWeights: Array(10).fill(0),
+    otherNames: ["meta", "ally_synergy", "counter_edge", "frontline", "hard_cc", "early_wr", "late_wr"],
+    otherScales: [1, 1, 1, 1, 1, 1, 1],
+    otherWeights: [0, 0, 0, 0, 0, 1, 0],
+    temperature: 1.0,
+  };
+  const bundle = { ...base, heroes, model };
+  // Hero 1 earlyWr should be 0.6 (ignoring null/""/false), all others fallback 0.5 -> earlyDiff = +0.1
+  const res = evaluateBoard(bundle, [1, 2, 3, 4, 5], [6, 7, 8, 9, 10], { lens: "ranked" });
+  close(res.terms.composition, 0.1, 1e-12);
+});

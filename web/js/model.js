@@ -41,10 +41,11 @@ function deriveHeroVectors(heroes, heroIds) {
       const eb = [];
       const lb = [];
       for (const b of buckets) {
-        const rate = Number(b?.winRate);
-        if (!Number.isFinite(rate)) continue;
-        if (b?.max !== null && b?.max !== undefined && Number(b.max) <= 14) eb.push(rate);
-        if (b?.min !== null && b?.min !== undefined && Number(b.min) >= 18) lb.push(rate);
+        if (!b || typeof b !== "object") continue;
+        const rate = b.winRate;
+        if (typeof rate !== "number" || !Number.isFinite(rate)) continue;
+        if (typeof b.max === "number" && Number.isFinite(b.max) && b.max <= 14) eb.push(rate);
+        if (typeof b.min === "number" && Number.isFinite(b.min) && b.min >= 18) lb.push(rate);
       }
       if (eb.length) laneEarly.push(eb.reduce((s, v) => s + v, 0) / eb.length);
       if (lb.length) laneLate.push(lb.reduce((s, v) => s + v, 0) / lb.length);
@@ -283,10 +284,6 @@ export function evaluateBoard(bundle, teamAIds, teamBIds, { detailed = true, len
   };
 
   if (detailed) {
-    const scaleFor = (name) => {
-      const i = otherIndex.get(name);
-      return i === undefined ? 1 : Number(otherScales[i] ?? 1) || 1;
-    };
     const heroes = [];
     for (const idx of teamA.indices) {
       const weight = Number(heroWeights[idx] ?? 0);
@@ -299,7 +296,6 @@ export function evaluateBoard(bundle, teamAIds, teamBIds, { detailed = true, len
 
     const allyPairs = [];
     const pushAllyPairs = (sorted, side) => {
-      const scale = scaleFor("ally_synergy");
       for (let i = 0; i < sorted.length; i += 1) {
         for (let j = i + 1; j < sorted.length; j += 1) {
           const ia = sorted[i];
@@ -313,7 +309,6 @@ export function evaluateBoard(bundle, teamAIds, teamBIds, { detailed = true, len
           });
         }
       }
-      void scale;
     };
     pushAllyPairs(sortedA, 1);
     pushAllyPairs(sortedB, -1);
