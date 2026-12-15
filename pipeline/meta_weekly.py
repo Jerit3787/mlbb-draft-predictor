@@ -19,6 +19,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -374,6 +375,123 @@ def build_meta_summary(snapshot_dir: str | Path, processed_dir: str | Path) -> d
     target = processed_dir / "rone_weekly_meta_summary.json"
     target.write_bytes((json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8"))
     return summary
+
+
+def _safe_rate(value: Any) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    f = float(value)
+    return round(f, 6) if math.isfinite(f) else None
+
+
+def _delta_pp(after: Any, before: Any) -> float | None:
+    a = _safe_rate(after)
+    b = _safe_rate(before)
+    if a is None or b is None:
+        return None
+    return round((a - b) * 100.0, 2)
+
+
+def load_rank_meta(snapshot_dir: str | Path, heroes: list[dict]) -> dict | None:
+    """Build per-tier rankStats, momentum deltas and rankMeta from committed weekly snapshots.
+
+    Mythic 7d rankStats are pinned to each hero's existing ``winRate``/``pickRate``/``banRate``
+    so Mythic mode stays bit-for-bit identical to ``rank_mythic``. Momentum deltas always compare
+    two windows inside the weekly snapshot series: ``latest_7`` vs ``prev_7`` when >= 2 snapshots
+    exist (strictly ``None`` for heroes/tiers missing in ``prev_7``), or ``latest_7`` vs
+    ``latest_30`` when only 1 snapshot exists.
+    """
+    snap_path = Path(snapshot_dir)
+    if not snap_path.is_dir():
+        return None
+    items = _snapshot_files(snap_path)
+    if not items:
+        return None
+
+    latest_date, latest = items[-1]
+    prev_date, previous = items[-2] if len(items) >= 2 else (None, None)
+    latest_idx = _window_index(latest)
+    prev_idx = _window_index(previous) if previous is not None else None
+
+    if previous is not None:
+        momentum_basis = {
+            "mode": "weekly",
+            "currentDate": latest_date,
+            "previousDate": prev_date,
+            "label": f"7d vs prev week ({prev_date})",
+        }
+    else:
+        momentum_basis = {
+            "mode": "window",
+            "currentDate": latest_date,
+            "previousDate": None,
+            "label": "7d vs 30d",
+        }
+
+    rank_stats_by_hero: dict[int, dict[str, dict[str, float]]] = {}
+    momentum_by_hero: dict[int, dict[str, dict[str, float | None]]] = {}
+
+    for hero in heroes:
+        hero_id = int(hero["id"])
+        hero_key = str(hero_id)
+        mythic_fallback = {
+            "winRate": round(float(hero.get("winRate", 0.0) or 0.0), 6),
+            "pickRate": round(float(hero.get("pickRate", 0.0) or 0.0), 6),
+            "banRate": round(float(hero.get("banRate", 0.0) or 0.0), 6),
+        }
+        tier_stats: dict[str, dict[str, float]] = {}
+        tier_momentum: dict[str, dict[str, float | None]] = {}
+
+        for tier in config.RANK_TIERS:
+            curr_7 = latest_idx.get((tier, 7, hero_key))
+            if tier == config.DEFAULT_RANK_TIER:
+                tier_stats[tier] = dict(mythic_fallback)
+            elif curr_7 is not None:
+                wr = _safe_rate(curr_7.get("winRate"))
+                pr = _safe_rate(curr_7.get("pickRate"))
+                br = _safe_rate(curr_7.get("banRate"))
+                tier_stats[tier] = {
+                    "winRate": wr if wr is not None else mythic_fallback["winRate"],
+                    "pickRate": pr if pr is not None else mythic_fallback["pickRate"],
+                    "banRate": br if br is not None else mythic_fallback["banRate"],
+                }
+            else:
+                tier_stats[tier] = dict(mythic_fallback)
+
+            if prev_idx is not None:
+                baseline = prev_idx.get((tier, 7, hero_key))
+            else:
+                baseline = latest_idx.get((tier, 30, hero_key))
+
+            if curr_7 is not None and baseline is not None:
+                tier_momentum[tier] = {
+                    "wrDeltaPp": _delta_pp(curr_7.get("winRate"), baseline.get("winRate")),
+                    "banDeltaPp": _delta_pp(curr_7.get("banRate"), baseline.get("banRate")),
+                    "pickDeltaPp": _delta_pp(curr_7.get("pickRate"), baseline.get("pickRate")),
+                }
+            else:
+                tier_momentum[tier] = {
+                    "wrDeltaPp": None,
+                    "banDeltaPp": None,
+                    "pickDeltaPp": None,
+                }
+
+        rank_stats_by_hero[hero_id] = tier_stats
+        momentum_by_hero[hero_id] = tier_momentum
+
+    rank_meta = {
+        "tiers": list(config.RANK_TIERS),
+        "tierLabels": dict(config.RANK_TIER_LABELS),
+        "defaultTier": config.DEFAULT_RANK_TIER,
+        "snapshotDate": latest_date,
+        "latestVersion": latest.get("latestVersion"),
+        "momentumBasis": momentum_basis,
+    }
+    return {
+        "rankMeta": rank_meta,
+        "rankStatsByHero": rank_stats_by_hero,
+        "momentumByHero": momentum_by_hero,
+    }
 
 
 def _upsert_manifest_entry(external_dir: Path, rel_path: str, *, url: str) -> None:

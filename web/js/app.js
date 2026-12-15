@@ -14,6 +14,9 @@ import {
   setPreference,
   setOurSide,
   setModelLens,
+  RANK_TIERS,
+  DEFAULT_RANK_TIER,
+  setRankTier,
   selectCandidate,
   resetBoard,
   desiredTab,
@@ -49,8 +52,13 @@ import {
 import { enemyProfileText, placeCandidate, teamSwaps } from "./counterbuild.js";
 import {
   META_SORT_KEYS,
+  MOMENTUM_WR_BADGE_PP,
+  MOMENTUM_BAN_BADGE_PP,
+  heroRankStats,
+  heroMomentum,
   metaRows,
   filterAndSortMetaHeroes,
+  metaMovers,
 } from "./meta.js";
 import { draftPrediction } from "./prediction.js";
 import { orderPickerHeroes } from "./heroSearch.js";
@@ -119,7 +127,14 @@ const app = {
     anyLane: false,
   },
   metaOpen: false,
-  meta: { search: "", lane: "all", role: "all", sortKey: "presence", sortDir: "desc" },
+  meta: {
+    search: "",
+    lane: "all",
+    role: "all",
+    rankTier: DEFAULT_RANK_TIER,
+    sortKey: "presence",
+    sortDir: "desc",
+  },
   howOpen: false,
   resultsOpen: false,
   results: createEmptyResults(),
@@ -384,18 +399,50 @@ function render() {
   renderCommand();
 }
 
+const FALLBACK_TIER_LABELS = {
+  epic: "Epic",
+  legend: "Legend",
+  mythic: "Mythic",
+  honor: "Honor",
+  glory: "Glory",
+};
+
+function hasRankMeta() {
+  return Boolean(app.bundle?.meta?.rankMeta || app.bundle?.model?.rankPriors);
+}
+
+function activeRankTier() {
+  if (!hasRankMeta()) return DEFAULT_RANK_TIER;
+  const tier = app.draft?.rankTier;
+  return RANK_TIERS.includes(tier) ? tier : DEFAULT_RANK_TIER;
+}
+
+function rankTierLabel(tier = activeRankTier()) {
+  return (
+    app.bundle?.meta?.rankMeta?.tierLabels?.[tier] ??
+    FALLBACK_TIER_LABELS[tier] ??
+    capitalize(tier)
+  );
+}
+
+function momentumBasisLabel() {
+  return app.bundle?.meta?.rankMeta?.momentumBasis?.label ?? "7d vs 30d";
+}
+
 function activeLensKey() {
   return app.draft?.modelLens === "pro" ? "pro" : "ranked";
 }
 
-function activeLensLabel(lens = activeLensKey()) {
-  return lens === "pro" ? "Pro · MPL" : "Ranked · Mythic";
+function activeLensLabel(lens = activeLensKey(), rankTier = activeRankTier()) {
+  if (lens === "pro") return "Pro · MPL";
+  return `Ranked · ${rankTierLabel(rankTier)}`;
 }
 
 function predictionNode(prediction, variant = "bar") {
   if (!prediction) return null;
   const lens = prediction.lens === "pro" ? "pro" : activeLensKey();
-  const lensText = activeLensLabel(lens);
+  const tier = hasRankMeta() ? prediction.rankTier ?? activeRankTier() : DEFAULT_RANK_TIER;
+  const lensText = activeLensLabel(lens, tier);
   const wrap = h("div", {
     class: `prediction-inner ${variant} ${prediction.ok ? prediction.verdict : "error"}`,
   });
@@ -450,7 +497,7 @@ function predictionNode(prediction, variant = "bar") {
       text:
         lens === "pro"
           ? "Pro MPL calibrated draft estimate (equal-skill teams), not a guarantee."
-          : "Current-patch Mythic empirical draft estimate, not a guarantee.",
+          : `Current-patch ${rankTierLabel(tier)} empirical draft estimate, not a guarantee.`,
     })
   );
   return wrap;
@@ -698,7 +745,9 @@ function exportResultsCsv() {
 
 function renderHeader() {
   const meta = app.bundle.meta ?? {};
-  $("meta-chip").textContent = `Mythic · snapshot ${meta.snapshotDate ?? "—"}`;
+  const patch = meta.rankMeta?.latestVersion ? ` · Patch ${meta.rankMeta.latestVersion}` : "";
+  const chipScope = activeLensKey() === "pro" ? "Pro · MPL" : rankTierLabel(activeRankTier());
+  $("meta-chip").textContent = `${chipScope}${patch} · snapshot ${meta.snapshotDate ?? "—"}`;
   $("attribution").textContent =
     meta.attribution ??
     "Data from Rone Arena API (https://arena.rone.dev). Game data © Moonton.";
@@ -757,6 +806,24 @@ function renderControls() {
     button.disabled = !hasLenses;
     const field = button.closest(".control-field");
     if (field) field.hidden = !hasLenses;
+  }
+  const rankField = $("rank-tier-field");
+  const rankSelect = $("rank-tier");
+  if (rankField && rankSelect) {
+    const showRank = hasRankMeta();
+    rankField.hidden = !showRank;
+    if (showRank) {
+      const tiers = app.bundle?.meta?.rankMeta?.tiers ?? RANK_TIERS;
+      rankSelect.replaceChildren(
+        ...tiers.map((tier) => h("option", { value: tier, text: rankTierLabel(tier) }))
+      );
+      rankSelect.value = activeRankTier();
+      const inPro = currentLens === "pro";
+      rankSelect.disabled = inPro;
+      rankSelect.title = inPro
+        ? "Applies to the Ranked lens; Pro · MPL uses Liquipedia pro data"
+        : "Ranked bracket used for hero priors, ban threat context, and Meta & pool";
+    }
   }
   for (const input of document.querySelectorAll("input[data-pref]")) {
     input.checked = Boolean(app.draft[input.dataset.pref]);
@@ -1076,18 +1143,20 @@ function reconcileSelection() {
 function computeRecommendations() {
   const tab = app.draft.tab;
   const lens = activeLensKey();
+  const rankTier = activeRankTier();
   try {
     if (tab === "strategy") {
       const picksResult = recommendPicks(app.bundle, app.draft, {
         k: 12,
         laneFocus: "all",
         lens,
+        rankTier,
       });
       const rankedPickRows = rankPickRows(app.bundle, picksResult.rows, app.pool, {
         preferPool: app.draft.preferPool,
         poolOnly: false,
       });
-      const banRecs = recommendBans(app.bundle, app.draft, { k: 12, lens });
+      const banRecs = recommendBans(app.bundle, app.draft, { k: 12, lens, rankTier });
       const read = buildStrategyRead(app.bundle, app.draft, {
         pool: app.pool,
         rankedPickRows,
@@ -1116,6 +1185,7 @@ function computeRecommendations() {
         k: 12,
         laneFocus: app.draft.laneFocus,
         lens,
+        rankTier,
       });
       const rows = rankPickRows(app.bundle, result.rows, app.pool, {
         preferPool: app.draft.preferPool,
@@ -1132,7 +1202,7 @@ function computeRecommendations() {
         strategy: null,
       };
     } else {
-      const result = recommendBans(app.bundle, app.draft, { k: 12, lens });
+      const result = recommendBans(app.bundle, app.draft, { k: 12, lens, rankTier });
       app.recs = {
         mode: "ban",
         rows: result.rows ?? [],
@@ -1183,7 +1253,24 @@ function recommendationButton(mode, row, rank) {
   };
   const primary = rank <= 3;
   const selected = isRowSelected(mode, row);
+  const lens = activeLensKey();
+  const rankTier = activeRankTier();
   const blindInfo = mode === "pick" && primary ? blindSafetyInfo(row) : null;
+  const momentum = lens === "ranked" ? heroMomentum(hero, rankTier) : null;
+  const pickTrendBadge =
+    mode === "pick" &&
+    primary &&
+    momentum &&
+    momentum.wrDeltaPp !== null &&
+    Math.abs(momentum.wrDeltaPp) >= MOMENTUM_WR_BADGE_PP
+      ? h("span", {
+          class: `trend-badge ${momentum.wrDeltaPp > 0 ? "up" : "down"}`,
+          title: `${rankTierLabel(rankTier)} win-rate trend (${momentumBasisLabel()})`,
+          text: `${momentum.wrDeltaPp > 0 ? "\u25b2" : "\u25bc"} ${
+            momentum.wrDeltaPp > 0 ? "+" : ""
+          }${momentum.wrDeltaPp.toFixed(1)} pp`,
+        })
+      : null;
   const priorityTier = mode === "ban" ? banPriorityTier(rank) : null;
   const priorityClass =
     priorityTier === "Top priority"
@@ -1225,6 +1312,7 @@ function recommendationButton(mode, row, rank) {
           text: blindInfo.label,
         })
       : null,
+    pickTrendBadge,
     mode === "ban" && priorityTier
       ? h("span", { class: `priority-badge ${priorityClass}`, text: priorityTier })
       : null
@@ -1237,10 +1325,11 @@ function recommendationButton(mode, row, rank) {
       ? `Worst reply: ${heroName(row.worstReply.heroId)} — edge falls to ${formatPercent(row.probability)}`
       : "No enemy picks left";
     main.appendChild(h("span", { class: "rec-reply", text: replyCopy }));
+    const explainTier = lens === "pro" ? DEFAULT_RANK_TIER : rankTier;
     main.appendChild(
       h("span", {
         class: "rec-reason",
-        text: `Why: ${explanationSummary(app.bundle, row.breakdown)}`,
+        text: `Why: ${explanationSummary(app.bundle, row.breakdown, { rankTier: explainTier })}`,
       })
     );
     metric = h(
@@ -1268,18 +1357,26 @@ function recommendationButton(mode, row, rank) {
         )})`,
       })
     );
+    const threatTier = lens === "pro" ? DEFAULT_RANK_TIER : rankTier;
+    const threatStats = heroRankStats(hero, threatTier);
+    const banDelta = lens === "ranked" ? momentum?.banDeltaPp ?? null : null;
+    const banTrendText =
+      banDelta !== null && Math.abs(banDelta) >= MOMENTUM_BAN_BADGE_PP
+        ? ` \u00b7 ${banDelta > 0 ? "\u25b2 +" : "\u25bc "}${banDelta.toFixed(1)} pp ban`
+        : "";
     main.appendChild(
       h("span", {
         class: "rec-reason ban-threat",
-        text: `Mythic ban ${formatPercent(hero.banRate ?? 0)} \u00b7 pick ${formatPercent(
-          hero.pickRate ?? 0
-        )}`,
+        title: banTrendText ? `Ban trend (${momentumBasisLabel()})` : "",
+        text: `${rankTierLabel(threatTier)} ban ${formatPercent(
+          threatStats.banRate
+        )} \u00b7 pick ${formatPercent(threatStats.pickRate)}${banTrendText}`,
       })
     );
     main.appendChild(
       h("span", {
         class: "rec-reason",
-        text: `Why: ${explanationSummary(app.bundle, row.breakdown)}`,
+        text: `Why: ${explanationSummary(app.bundle, row.breakdown, { rankTier: threatTier })}`,
       })
     );
     metric = h(
@@ -1906,7 +2003,8 @@ function renderDetail() {
         ) ?? null
       : null;
 
-  const fallbackLane = bestLaneForHero(app.bundle, hero.id);
+  const rankTier = activeRankTier();
+  const fallbackLane = bestLaneForHero(app.bundle, hero.id, { rankTier });
   const placedLane = isPick ? selected.lane ?? row?.lane ?? null : null;
   // An off-lane pick has no timing curve or build for that lane, so show its usual lane's.
   const offLane = placedLane !== null && !(hero.lanes ?? []).includes(placedLane);
@@ -2000,6 +2098,34 @@ function renderDetail() {
     );
   }
 
+  if (hero.rankStats && typeof hero.rankStats === "object") {
+    const detailTier = activeLensKey() === "pro" ? DEFAULT_RANK_TIER : rankTier;
+    const stats = heroRankStats(hero, detailTier);
+    const mom = heroMomentum(hero, detailTier);
+    const momBits = [];
+    if (mom.wrDeltaPp !== null) {
+      momBits.push(`${mom.wrDeltaPp >= 0 ? "+" : ""}${mom.wrDeltaPp.toFixed(1)} pp WR`);
+    }
+    if (mom.banDeltaPp !== null) {
+      momBits.push(`${mom.banDeltaPp >= 0 ? "+" : ""}${mom.banDeltaPp.toFixed(1)} pp ban`);
+    }
+    const allTiersTip = (app.bundle?.meta?.rankMeta?.tiers ?? RANK_TIERS)
+      .map((t) => {
+        const s = heroRankStats(hero, t);
+        return `${rankTierLabel(t)}: ${formatPercent(s.winRate)} WR, ${formatPercent(s.banRate)} ban`;
+      })
+      .join(" | ");
+    nodes.push(
+      h("p", {
+        class: "detail-rank-line",
+        title: allTiersTip,
+        text: `${rankTierLabel(detailTier)}: ${formatPercent(stats.winRate)} WR \u00b7 ${formatPercent(
+          stats.banRate
+        )} ban${momBits.length ? ` (${momBits.join(", ")} \u00b7 ${momentumBasisLabel()})` : ""}`,
+      })
+    );
+  }
+
   if (offLane) {
     nodes.push(
       h("p", {
@@ -2016,7 +2142,11 @@ function renderDetail() {
 
   if (row) {
     nodes.push(h("p", { class: "detail-section-title", text: "Why (worst-case reply board)" }));
-    const described = describeBreakdown(app.bundle, row.breakdown, { maxPerSide: 4 });
+    const explainTier = activeLensKey() === "pro" ? DEFAULT_RANK_TIER : rankTier;
+    const described = describeBreakdown(app.bundle, row.breakdown, {
+      maxPerSide: 4,
+      rankTier: explainTier,
+    });
     const entries = [...described.positives, ...described.negatives];
     if (entries.length === 0) {
       nodes.push(
@@ -2591,6 +2721,7 @@ function renderHowBody() {
     "Pool tiers (Main +2.0, Comfort +1.0, Learning +0.5 pp) and Prefer my pool change pick ordering only; the displayed calibrated estimate never changes. Pool-only filtering and lane focus apply to Pick for me only; Draft strategy always covers all lanes.",
     "Ranked bans are blind, so the same hero can be banned by both teams; duplicate bans consume one slot per side, are marked wasted, and remove the hero once.",
     "Reference builds are published Rone Arena build data, not produced by the draft model. Sound cues are original synthesized Web Audio tones, not Moonton audio.",
+    "In Ranked mode, the selected Rank tier swaps hero priors and neutral-completion lane scores using Rone's 7-day bracket stats (Epic through Glory); teammate synergy, counter matchups, and lane timelines remain Mythic-wide because Rone publishes academy pairs for Mythic only. Pro · MPL ignores Rank tier. Momentum badges compare 7-day rates against the previous weekly snapshot when available, or against the 30-day window otherwise.",
     "Every probability shown is a model estimate of draft strength, not a guarantee or an official win rate.",
   ];
   nodes.push(h("ul", { class: "how-list" }, ...limits.map((text) => h("li", { text }))));
@@ -2781,10 +2912,12 @@ function closePicker() {
 }
 
 const META_SORT_LABELS = {
-  presence: "Mythic presence (pick + ban)",
-  winRate: "Mythic win rate",
-  pickRate: "Mythic pick rate",
-  banRate: "Mythic ban rate",
+  presence: "Ranked presence (pick + ban)",
+  winRate: "Ranked win rate",
+  pickRate: "Ranked pick rate",
+  banRate: "Ranked ban rate",
+  wrDeltaPp: "\u0394 WR (pp)",
+  banDeltaPp: "\u0394 Ban (pp)",
   proWinRate: "Pro win rate",
   proPickRate: "Pro pick rate",
   proBanRate: "Pro ban rate",
@@ -2836,6 +2969,23 @@ function renderMetaBody() {
       search
     )
   );
+
+  if (hasRankMeta()) {
+    const rankSelect = h("select", { id: "meta-rank", "aria-label": "Rank tier" });
+    const tiers = bundle.meta?.rankMeta?.tiers ?? RANK_TIERS;
+    for (const tier of tiers) {
+      rankSelect.appendChild(h("option", { value: tier, text: rankTierLabel(tier) }));
+    }
+    rankSelect.value = app.meta.rankTier ?? activeRankTier();
+    controls.appendChild(
+      h(
+        "label",
+        { class: "meta-control" },
+        h("span", { class: "meta-control-label", text: "Rank" }),
+        rankSelect
+      )
+    );
+  }
 
   const laneSelect = h("select", { id: "meta-lane", "aria-label": "Filter by lane" });
   laneSelect.appendChild(h("option", { value: "all", text: "All lanes" }));
@@ -2895,25 +3045,119 @@ function renderMetaBody() {
   renderMetaResults();
 }
 
+function formatDeltaCell(value) {
+  if (value === null || value === undefined || !Number.isFinite(Number(value))) {
+    return tableCell("\u2014", "num");
+  }
+  const n = Number(value);
+  const rounded = Math.abs(n) < 0.05 ? 0 : n;
+  const text = `${rounded > 0 ? "+" : ""}${rounded.toFixed(1)} pp`;
+  const cls = rounded > 0 ? "num delta-pos" : rounded < 0 ? "num delta-neg" : "num";
+  return tableCell(text, cls);
+}
+
 function renderMetaResults() {
   const container = $("meta-results");
   if (!container) return;
   const bundle = app.bundle;
-  const metricsById = new Map(metaRows(bundle).map((row) => [Number(row.hero.id), row]));
+  const viewTier = hasRankMeta() ? app.meta.rankTier ?? activeRankTier() : DEFAULT_RANK_TIER;
+  const tierName = rankTierLabel(viewTier);
+  const metricsById = new Map(
+    metaRows(bundle, { rankTier: viewTier }).map((row) => [Number(row.hero.id), row])
+  );
   const heroes = filterAndSortMetaHeroes(bundle, {
     search: app.meta.search,
     lane: app.meta.lane,
     role: app.meta.role,
+    rankTier: viewTier,
     sortKey: app.meta.sortKey,
     sortDir: app.meta.sortDir,
   });
+
+  const topNodes = [];
+  if (hasRankMeta()) {
+    const movers = metaMovers(bundle, viewTier, 3);
+    if (
+      movers.risingWr.length > 0 ||
+      movers.fallingWr.length > 0 ||
+      movers.risingBan.length > 0
+    ) {
+      const patch = bundle.meta?.rankMeta?.latestVersion
+        ? ` \u00b7 Patch ${bundle.meta.rankMeta.latestVersion}`
+        : "";
+      const strip = h(
+        "div",
+        { class: "meta-movers", "aria-label": `${tierName} meta movers` },
+        h("span", {
+          class: "meta-movers-head",
+          text: `${tierName} movers${patch} \u00b7 ${momentumBasisLabel()}`,
+        })
+      );
+      if (movers.risingWr.length > 0) {
+        strip.appendChild(
+          h(
+            "span",
+            { class: "meta-movers-group" },
+            h("span", { class: "meta-movers-label", text: "Rising WR:" }),
+            ...movers.risingWr.map((m) =>
+              h(
+                "span",
+                { class: "mover-chip up" },
+                m.hero.name,
+                h("strong", { text: `+${m.wrDeltaPp.toFixed(1)}` })
+              )
+            )
+          )
+        );
+      }
+      if (movers.fallingWr.length > 0) {
+        strip.appendChild(
+          h(
+            "span",
+            { class: "meta-movers-group" },
+            h("span", { class: "meta-movers-label", text: "Falling WR:" }),
+            ...movers.fallingWr.map((m) =>
+              h(
+                "span",
+                { class: "mover-chip down" },
+                m.hero.name,
+                h("strong", { text: `${m.wrDeltaPp.toFixed(1)}` })
+              )
+            )
+          )
+        );
+      }
+      if (movers.risingBan.length > 0) {
+        strip.appendChild(
+          h(
+            "span",
+            { class: "meta-movers-group" },
+            h("span", { class: "meta-movers-label", text: "Ban surge:" }),
+            ...movers.risingBan.slice(0, 2).map((m) =>
+              h(
+                "span",
+                { class: "mover-chip up" },
+                m.hero.name,
+                h("strong", { text: `+${m.banDeltaPp.toFixed(1)}` })
+              )
+            )
+          )
+        );
+      }
+      topNodes.push(strip);
+    }
+  }
+
   const summary = h("p", {
     class: "meta-summary muted",
-    text: `${heroes.length} of ${bundle.heroes.length} heroes`,
+    text: `${heroes.length} of ${bundle.heroes.length} heroes${
+      hasRankMeta() ? ` \u00b7 Viewing ${tierName}` : ""
+    }`,
   });
+  topNodes.push(summary);
   if (heroes.length === 0) {
     container.replaceChildren(
-      summary,
+      ...topNodes,
       h("p", { class: "placeholder", text: "No heroes match these filters." })
     );
     return;
@@ -2924,9 +3168,11 @@ function renderMetaResults() {
     ["Hero", ""],
     ["Lanes", ""],
     ["Roles", ""],
-    ["Mythic WR", "num"],
-    ["Mythic Pick", "num"],
-    ["Mythic Ban", "num"],
+    [`${tierName} WR`, "num"],
+    [`${tierName} Pick`, "num"],
+    [`${tierName} Ban`, "num"],
+    ["\u0394 WR", "num"],
+    ["\u0394 Ban", "num"],
     ["Pro WR (picks)", "num"],
     ["Pro Pick", "num"],
     ["Pro Ban", "num"],
@@ -2999,9 +3245,11 @@ function renderMetaResults() {
         ),
         h("td", { text: (hero.lanes ?? []).map(laneLabel).join(", ") || "\u2014" }),
         h("td", { text: (hero.roles ?? []).map(roleLabel).join(", ") || "\u2014" }),
-        tableCell(formatPercent(hero.winRate ?? 0), "num"),
-        tableCell(formatPercent(hero.pickRate ?? 0), "num"),
-        tableCell(formatPercent(hero.banRate ?? 0), "num"),
+        tableCell(formatPercent(row.winRate ?? 0), "num"),
+        tableCell(formatPercent(row.pickRate ?? 0), "num"),
+        tableCell(formatPercent(row.banRate ?? 0), "num"),
+        formatDeltaCell(row.wrDeltaPp),
+        formatDeltaCell(row.banDeltaPp),
         tableCell(proWinRate, "num"),
         tableCell(formatPercent(pro.pickRate ?? 0), "num"),
         tableCell(formatPercent(pro.banRate ?? 0), "num"),
@@ -3023,7 +3271,9 @@ function renderMetaResults() {
     "div",
     { class: "meta-notes" },
     h("p", {
-      text: `Mythic snapshot ${meta.snapshotDate ?? "\u2014"} \u00b7 ${meta.rank ?? "mythic"} aggregate rates from Rone Arena.`,
+      text: hasRankMeta()
+        ? `${tierName} snapshot ${meta.rankMeta?.snapshotDate ?? meta.snapshotDate ?? "\u2014"} \u00b7 7-day ${tierName.toLowerCase()} aggregate rates from Rone Arena.`
+        : `Mythic snapshot ${meta.snapshotDate ?? "\u2014"} \u00b7 ${meta.rank ?? "mythic"} aggregate rates from Rone Arena.`,
     }),
     h("p", {
       text: `Pro stats from Liquipedia MPL S16\u2013S18: ${proData.games ?? meta.proGameCount ?? "\u2014"} valid games, ${
@@ -3048,12 +3298,13 @@ function renderMetaResults() {
       text: `${proData.attribution ?? PRO_ATTRIBUTION} ${PRO_MIRROR_CREDIT}`,
     })
   );
-  container.replaceChildren(summary, h("div", { class: "meta-table-wrap" }, table), notes);
+  container.replaceChildren(...topNodes, h("div", { class: "meta-table-wrap" }, table), notes);
 }
 
 function openMeta() {
   app.lastFocus = document.activeElement;
   app.metaOpen = true;
+  app.meta = { ...app.meta, rankTier: activeRankTier() };
   renderMetaBody();
   $("meta-modal").classList.remove("hidden");
   syncModalClass();
@@ -3367,7 +3618,12 @@ function handleClick(event) {
         const result = target.dataset.result;
         const probability = app.prediction?.ok ? app.prediction.probability : null;
         changeResults((current) =>
-          logResult(current, app.draft, { result, probability, lens: app.draft.modelLens })
+          logResult(current, app.draft, {
+            result,
+            probability,
+            lens: app.draft.modelLens,
+            rankTier: activeRankTier(),
+          })
         );
         renderPredictionBar();
         break;
@@ -3597,12 +3853,33 @@ function handleChange(event) {
     }
     return;
   }
+  if (target && target.id === "rank-tier") {
+    try {
+      commit(setRankTier(app.draft, target.value), {
+        pushHistory: false,
+        allowAutoTab: false,
+      });
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : String(error));
+      renderControls();
+    }
+    return;
+  }
   if (
     target &&
-    (target.id === "meta-lane" || target.id === "meta-role" || target.id === "meta-sort")
+    (target.id === "meta-rank" ||
+      target.id === "meta-lane" ||
+      target.id === "meta-role" ||
+      target.id === "meta-sort")
   ) {
     const key =
-      target.id === "meta-lane" ? "lane" : target.id === "meta-role" ? "role" : "sortKey";
+      target.id === "meta-rank"
+        ? "rankTier"
+        : target.id === "meta-lane"
+          ? "lane"
+          : target.id === "meta-role"
+            ? "role"
+            : "sortKey";
     app.meta = { ...app.meta, [key]: target.value };
     renderMetaResults();
     return;

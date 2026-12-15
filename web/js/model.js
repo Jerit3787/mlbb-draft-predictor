@@ -157,6 +157,16 @@ function indexModel(bundle) {
     heroLateWrF64[i] = Number(heroLateWr[i] ?? 0.5);
   }
 
+  const rankPriorsF64 = new Map();
+  if (model.rankPriors && typeof model.rankPriors === "object") {
+    for (const [tierKey, rawPrior] of Object.entries(model.rankPriors)) {
+      if (!Array.isArray(rawPrior) || rawPrior.length !== heroCount) continue;
+      const arr = new Float64Array(heroCount);
+      for (let i = 0; i < heroCount; i += 1) arr[i] = Number(rawPrior[i] ?? heroPriorF64[i]);
+      rankPriorsF64.set(tierKey, arr);
+    }
+  }
+
   const allyFlat = new Float64Array(heroCount * heroCount);
   const counterFlat = new Float64Array(heroCount * heroCount);
   const allyMatrix = model.allyMatrix ?? [];
@@ -184,6 +194,12 @@ function indexModel(bundle) {
     if (key && lensParamMap.has(key)) return lensParamMap.get(key);
     return fallbackParams;
   };
+  const getHeroPriorF64 = (lens = null, rankTier = null) => {
+    const resolvedLens = lens ?? defaultLensKey;
+    if (resolvedLens === "pro") return heroPriorF64;
+    if (rankTier && rankPriorsF64.has(rankTier)) return rankPriorsF64.get(rankTier);
+    return heroPriorF64;
+  };
 
   const indexed = {
     model,
@@ -198,6 +214,7 @@ function indexModel(bundle) {
     heroEarlyWr,
     heroLateWr,
     heroPriorF64,
+    rankPriorsF64,
     heroFrontlineF64,
     heroHardCcF64,
     heroEarlyWrF64,
@@ -208,6 +225,7 @@ function indexModel(bundle) {
     otherIndex,
     hasV3Comp,
     getLensParams,
+    getHeroPriorF64,
   };
   indexCache.set(bundle, indexed);
   return indexed;
@@ -221,12 +239,12 @@ export function getCompiledModel(bundle) {
  * Zero-allocation fast probability evaluation for two 5-hero model-index arrays.
  * Numerically matches evaluateBoard(bundle, teamAIds, teamBIds, { lens }).probability.
  */
-export function evaluateIndicesFast(bundle, teamAIdx, teamBIdx, lens = null) {
+export function evaluateIndicesFast(bundle, teamAIdx, teamBIdx, lens = null, rankTier = null) {
   const idx = indexModel(bundle);
   const params = idx.getLensParams(lens);
   const H = idx.heroCount;
   const hw = params.heroWeightsF64;
-  const hp = idx.heroPriorF64;
+  const hp = idx.getHeroPriorF64(lens, rankTier);
 
   const a0 = teamAIdx[0];
   const a1 = teamAIdx[1];
@@ -385,7 +403,13 @@ function pairSum(indices, matrix) {
  * @param {{detailed?: boolean}} options
  * @returns {{probability:number, logit:number, terms:{hero:number,meta:number,ally:number,counter:number,composition:number}, details?:object}}
  */
-export function evaluateBoard(bundle, teamAIds, teamBIds, { detailed = true, lens = null } = {}) {
+export function evaluateBoard(
+  bundle,
+  teamAIds,
+  teamBIds,
+  { detailed = true, lens = null, rankTier = null } = {}
+) {
+  const indexed = indexModel(bundle);
   const {
     model,
     heroIds,
@@ -397,7 +421,7 @@ export function evaluateBoard(bundle, teamAIds, teamBIds, { detailed = true, len
     heroLateWr,
     otherIndex,
     hasV3Comp,
-  } = indexModel(bundle);
+  } = indexed;
   const seen = new Set();
   const teamA = resolveLineup(teamAIds, "team A", indexById, seen);
   const teamB = resolveLineup(teamBIds, "team B", indexById, seen);
@@ -405,7 +429,7 @@ export function evaluateBoard(bundle, teamAIds, teamBIds, { detailed = true, len
   const lensKey = lens ?? model.defaultLens ?? null;
   const activeLens = lensKey && model.lenses?.[lensKey] ? model.lenses[lensKey] : null;
   const heroWeights = activeLens?.heroWeights ?? model.heroWeights ?? [];
-  const heroPrior = model.heroPrior ?? [];
+  const heroPrior = indexed.getHeroPriorF64(lensKey, rankTier);
   const allyMatrix = model.allyMatrix ?? [];
   const counterMatrix = model.counterMatrix ?? [];
   const otherScales = activeLens?.otherScales ?? model.otherScales ?? [];

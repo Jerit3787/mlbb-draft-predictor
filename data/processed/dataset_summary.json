@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-15T16:05:19Z",
+  "builtAt": "2026-12-15T19:20:07Z",
   "dataFetchedLatest": "2026-12-15T06:40:54Z",
   "dataFetchedOldest": "2026-12-15T05:08:23Z",
   "heroCount": 133,
@@ -15,7 +15,7 @@
     "blueWinRate": 0.522370848708487,
     "csvGames": 1607,
     "csvRetrievedAt": "2026-12-15",
-    "csvSha256": "1b926cfc2e580dbc196ed7a5691f7f3e323099042472d81073027f31718f7bdc",
+    "csvSha256": "0bd26396f1737c776c8a307309d85c815cae12e9aa1881ec9b098e2ad117d997",
     "dateRange": {
       "latest": "2026-11-15",
       "oldest": "2024-03-08"
@@ -54,7 +54,7 @@
     "source": "Liquipedia Mobile Legends",
     "supplement": {
       "candidateGames": 3509,
-      "csvSha256": "8cd372531dfdfe872b5c621247f3deb244a39ad68ec49006d18633e34e9fdb02",
+      "csvSha256": "0f9b09a776de6bc49ee04120ecef8be00dab6a96ad102a3c1fb8e8afc8fa605c",
       "dateRange": {
         "latest": "2026-11-15",
         "oldest": "2024-03-08"
@@ -87,6 +87,31 @@
   },
   "proGameCount": 4336,
   "proSeriesCount": 1681,
+  "rankMeta": {
+    "defaultTier": "mythic",
+    "latestVersion": "2.1.18",
+    "momentumBasis": {
+      "currentDate": "2026-12-15",
+      "label": "7d vs 30d",
+      "mode": "window",
+      "previousDate": null
+    },
+    "snapshotDate": "2026-12-15",
+    "tierLabels": {
+      "epic": "Epic",
+      "glory": "Glory",
+      "honor": "Honor",
+      "legend": "Legend",
+      "mythic": "Mythic"
+    },
+    "tiers": [
+      "epic",
+      "legend",
+      "mythic",
+      "honor",
+      "glory"
+    ]
+  },
   "skippedGames": 13,
   "snapshotDate": "2026-12-15",
   "unresolvedHeroes": []

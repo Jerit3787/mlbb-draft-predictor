@@ -25,6 +25,7 @@ from .item_insights import (
 )
 from .liquipedia import compute_pro_hero_stats, load_liquipedia_games
 from .liquipedia_scrape import load_scraped_games, select_pro_supplement
+from .meta_weekly import load_rank_meta
 from .names import normalize_name
 
 _normalize_name = normalize_name
@@ -86,6 +87,7 @@ def build_all(
     processed_dir: str | Path,
     external_csv: str | Path | None = None,
     supplement_csv: str | Path | None = None,
+    weekly_meta_dir: str | Path | None = None,
 ) -> dict:
     """Build processed datasets.
 
@@ -99,6 +101,8 @@ def build_all(
     csv_path = Path(external_csv) if external_csv is not None else config.LIQUIPEDIA_CSV
     if supplement_csv is None and external_csv is None and config.PRO_SUPPLEMENT_CSV.is_file():
         supplement_csv = config.PRO_SUPPLEMENT_CSV
+    if weekly_meta_dir is None and external_csv is None and config.WEEKLY_META_DIR.is_dir():
+        weekly_meta_dir = config.WEEKLY_META_DIR
 
     fetched_times: list[str] = []
 
@@ -208,6 +212,19 @@ def build_all(
 
     item_data = _build_item_data(raw_dir, heroes)
 
+    rank_meta_bundle = load_rank_meta(weekly_meta_dir, heroes) if weekly_meta_dir is not None else None
+    rank_meta = None
+    if rank_meta_bundle is not None:
+        rank_meta = rank_meta_bundle["rankMeta"]
+        stats_by_hero = rank_meta_bundle["rankStatsByHero"]
+        momentum_by_hero = rank_meta_bundle["momentumByHero"]
+        for hero in heroes:
+            hero_id = int(hero["id"])
+            if hero_id in stats_by_hero:
+                hero["rankStats"] = stats_by_hero[hero_id]
+            if hero_id in momentum_by_hero:
+                hero["momentum"] = momentum_by_hero[hero_id]
+
     built_at = _utc_now()
     if fetched_times:
         ordered_fetches = sorted(fetched_times)
@@ -266,6 +283,8 @@ def build_all(
         "unresolvedHeroes": liq_summary["unresolvedPicks"],
         "itemData": item_data["summary"],
     }
+    if rank_meta is not None:
+        summary["rankMeta"] = rank_meta
 
     _write_json(processed_dir / "heroes.json", heroes)
     _write_json(

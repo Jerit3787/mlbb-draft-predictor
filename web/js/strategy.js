@@ -57,13 +57,13 @@ export function shapeSummary(hero, lane) {
   };
 }
 
-export function bestLaneForHero(bundle, heroId) {
+export function bestLaneForHero(bundle, heroId, { rankTier = null } = {}) {
   const hero = (bundle?.heroes ?? []).find((item) => Number(item.id) === Number(heroId));
   if (!hero) return null;
   let best = null;
   for (const lane of bundle?.lanes ?? []) {
     if (!hero.lanes?.includes(lane)) continue;
-    const score = staticLaneScore(bundle, Number(heroId), lane);
+    const score = staticLaneScore(bundle, Number(heroId), lane, { rankTier });
     if (best === null || score > best.score) best = { lane, score };
   }
   return best?.lane ?? null;

@@ -628,3 +628,24 @@ test("Build swaps bullet names the anti-heal holder when nothing else is needed"
     "No build swaps needed yet \u00b7 anti-heal: covered by Dominance Ice (Tigreal)"
   );
 });
+
+test("bestLaneForHero forwards optional rankTier to staticLaneScore", () => {
+  const base = makeBundle({ heroCount: 12 });
+  const heroes = base.heroes.map((h, i) =>
+    i === 0
+      ? {
+          ...h,
+          lanes: ["roam", "exp"],
+          winRate: 0.5,
+          pickRate: 0.02,
+          laneWinRates: { roam: 0.52, exp: 0.5 },
+          rankStats: {
+            glory: { winRate: 0.55, pickRate: 0.02, banRate: 0.1 },
+            mythic: { winRate: 0.5, pickRate: 0.02, banRate: 0.05 },
+          },
+        }
+      : h
+  );
+  const bundle = { ...base, heroes };
+  assert.equal(bestLaneForHero(bundle, 1, { rankTier: "glory" }), "roam");
+});

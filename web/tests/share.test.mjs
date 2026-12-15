@@ -40,6 +40,7 @@ test("round trip", () => {
   assert.deepEqual(decoded.board, {
     ourSide: "blue",
     modelLens: "ranked",
+    rankTier: "mythic",
     ourPicks: FULL.ourPicks,
     enemyPicks: FULL.enemyPicks,
     enemyFlex: [9],
@@ -173,4 +174,29 @@ test("trailing empty sections may be cut off by chat apps", () => {
   assert.deepEqual(withBans.board.ourBans, [12]);
   assert.deepEqual(withBans.board.enemyBans, []);
   assert.equal(decodeBoard(`1.b.ranked.${EMPTY}`, bundle), null);
+});
+
+test("share links omit 9th section for mythic and roundtrip non-mythic rankTier with undo", () => {
+  const gloryDraft = draftWith({
+    ourSide: "red",
+    modelLens: "ranked",
+    rankTier: "glory",
+    ourPicks: { roam: 1, jungle: null, mid: null, gold: null, exp: null },
+  });
+  const encoded = encodeBoard(gloryDraft, bundle);
+  assert.ok(encoded.endsWith(".glory"), encoded);
+  const decoded = decodeBoard(encoded, bundle);
+  assert.equal(decoded.dropped, 0);
+  assert.equal(decoded.board.rankTier, "glory");
+
+  // Corrupt 9th section is rejected
+  assert.equal(decodeBoard(`1.b.ranked.${EMPTY}.${EMPTY}....bronze`, bundle), null);
+
+  // Applying and undoing restores previous rankTier
+  const mine = draftWith({ ourSide: "blue", modelLens: "ranked", rankTier: "epic", ourBans: [20] });
+  const loaded = applySharedBoard(mine, decoded.board);
+  assert.equal(loaded.rankTier, "glory");
+  const undone = undoDraft(loaded, shareUndoSnapshot(mine), false);
+  assert.equal(undone.rankTier, "epic");
+  assert.deepEqual(undone.ourBans, [20]);
 });

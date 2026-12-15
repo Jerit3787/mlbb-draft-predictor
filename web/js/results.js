@@ -49,27 +49,33 @@ function validProbability(value) {
   return value === null || value === undefined || !Number.isFinite(p) ? null : p;
 }
 
-export function logResult(results, draft, { result, probability, lens, now, id } = {}) {
+export function logResult(results, draft, { result, probability, lens, rankTier, now, id } = {}) {
   if (!RESULT_VALUES.has(result)) throw new Error(`Unknown result: ${result}`);
   const entries = [...(results?.entries ?? [])];
   const signature = boardSignature(draft);
   const at = now ?? new Date().toISOString();
   const last = entries[entries.length - 1];
   if (last && last.signature === signature) {
+    const effectiveLens = lens ?? last.lens ?? null;
+    const storedRankTier = effectiveLens === "pro" ? null : rankTier ?? last.rankTier ?? null;
     entries[entries.length - 1] = {
       ...last,
       at,
       result,
+      lens: effectiveLens,
+      rankTier: storedRankTier,
       probability: validProbability(probability),
     };
     return { version: 1, entries };
   }
+  const storedRankTier = lens === "pro" ? null : rankTier ?? null;
   entries.push({
     id: id ?? newId(),
     at,
     signature,
     ourSide: draft?.ourSide ?? "blue",
     lens: lens ?? null,
+    rankTier: storedRankTier,
     ourPicks: { ...(draft?.ourPicks ?? {}) },
     enemyPicks: { ...(draft?.enemyPicks ?? {}) },
     ourBans: [...(draft?.ourBans ?? [])],
@@ -151,6 +157,7 @@ export function resultsToCsv(results, bundle) {
     ...lanes.map((lane) => `enemy_${lane}`),
     "our_bans",
     "enemy_bans",
+    "rank_tier",
   ];
   const rows = (results?.entries ?? []).map((entry) => [
     entry.at,
@@ -162,6 +169,7 @@ export function resultsToCsv(results, bundle) {
     ...lanes.map((lane) => heroName(entry.enemyPicks?.[lane])),
     (entry.ourBans ?? []).map(heroName).join("; "),
     (entry.enemyBans ?? []).map(heroName).join("; "),
+    entry.rankTier ?? "",
   ]);
   return `${[header, ...rows].map((row) => row.map(csvField).join(",")).join("\n")}\n`;
 }

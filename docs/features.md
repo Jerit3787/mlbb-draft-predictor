@@ -50,13 +50,13 @@ For each of your heroes (and pick suggestions as if placed), the hero panel show
 
 Top published Rone Arena build per hero-lane (by pick rate, then win rate), labelled `Reference build from Rone Arena — not produced by the draft model.` Ban targets show the build for the hero's best lane.
 
-## Draft state (v4)
+## Draft state (v5)
 
-- Fields: `{version, ourSide, ourPicks, enemyPicks, enemyFlex, ourBans, enemyBans, laneFocus, modelLens, tab, selected, preferPool, poolOnly, prioritizeBan, soundsEnabled}`.
+- Fields: `{version, ourSide, ourPicks, enemyPicks, enemyFlex, ourBans, enemyBans, laneFocus, modelLens, rankTier, tab, selected, preferPool, poolOnly, prioritizeBan, soundsEnabled}`.
 - Explicit lanes are trusted (`addPick` with a lane, `movePick`, `assignEnemyFlex`) because off-meta lanes happen. `addPick` without a lane picks the best usual lane, skipping lanes unplaced flex heroes still need. Unplaced flex heroes are only guessed into their usual lanes (`canAssignFlex`, exact backtracking).
 - `addBan` allows a hero the other team banned; rejects same-side duplicates, picked/flexed heroes and a sixth ban.
-- Deserialiser: picks → flex → our bans → enemy bans; drops invalid/duplicate entries; migrates v1–v3; unknown versions load an empty draft.
-- Undo snapshots board fields only (max 50).
+- Deserialiser: picks → flex → our bans → enemy bans; drops invalid/duplicate entries; migrates v1–v4 (`rankTier` defaults to `"mythic"`); unknown versions load an empty draft.
+- Undo snapshots board fields only (max 50); share-link undo snapshots also carry `ourSide`, `modelLens`, and `rankTier`.
 
 ## Performance
 
@@ -64,11 +64,11 @@ Top published Rone Arena build per hero-lane (by pick rate, then win rate), labe
 
 | Case | Median |
 | --- | ---: |
-| Pick — empty board (all lanes) | 41.5 ms |
-| Pick — mid-draft (2v2 picks, 3v3 bans) | 18.0 ms |
-| Pick — mid-draft, Mid focus | 5.4 ms |
-| Ban — mid-draft (3 of 5 ban slots used) | 4.4 ms |
-| Strategy — empty board | 47.6 ms |
+| Pick — empty board (all lanes) | 45.8 ms |
+| Pick — mid-draft (2v2 picks, 3v3 bans) | 18.4 ms |
+| Pick — mid-draft, Mid focus | 4.9 ms |
+| Ban — mid-draft (3 of 5 ban slots used) | 5.6 ms |
+| Strategy — empty board | 49.1 ms |
 
 Timings vary by machine. Pool edits re-rank rows without recomputing the engine.
 

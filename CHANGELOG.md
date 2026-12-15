@@ -4,6 +4,13 @@ Notable changes to Draft Room, newest first. Versions follow the project's desig
 
 ## [Unreleased]
 
+### Added
+- **Rank-aware meta & momentum (`Epic`, `Legend`, `Mythic`, `Honor`, `Glory`):**
+  - Pipeline exports `meta.rankMeta` (with live patch version, e.g. `Patch 2.1.18`), per-hero `rankStats` and `momentum` (`7d vs prev week` when ≥ 2 weekly snapshots exist, `7d vs 30d` otherwise), and per-tier `model.rankPriors` (Mythic pinned for exact v3.4 parity).
+  - Fast `Float64Array` rank-tier evaluation and lazy per-tier lane tables across `model.js`, `engine.js`, `prediction.js` and `strategy.js` (`Pro · MPL` strictly invariant; verified across all 5 tiers in `test_parity.py`).
+  - Draft state **v5** (`rankTier`, auto-migrating v1–v4), backward-compatible share links (9th section for non-Mythic tiers, undo-restorable), and `rank_tier` column 18 in results CSV export.
+  - UI: `Rank tier` control (disabled in `Pro · MPL`), patch version in header chip, tier-aware Ban threat & momentum tags, Primary Pick WR trend chips, Hero detail rank summary, and `Meta & pool` rank picker + **Movers** strip + sortable `Δ WR` / `Δ Ban` columns.
+
 ### Changed
 - README shortened to a quick overview; full documentation moved to [docs/](docs/README.md).
 - Added this changelog.

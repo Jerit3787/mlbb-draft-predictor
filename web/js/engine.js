@@ -102,6 +102,77 @@ function compileBundle(bundle) {
     }
   }
 
+  const defaultTierView = {
+    staticScoresByHeroId: new Map(compiledHeroes.map((h) => [h.id, h.staticScores])),
+    heroesByLane,
+    laneHeroLists,
+    laneScoreLists,
+  };
+  const tierViews = new Map([["mythic", defaultTierView]]);
+  const getTierView = (rankTier = null) => {
+    if (!rankTier || rankTier === "mythic") return defaultTierView;
+    const cachedView = tierViews.get(rankTier);
+    if (cachedView) return cachedView;
+    const rankPriorVec = model.rankPriors?.[rankTier];
+    const hasTierStats = compiledHeroes.some((h) => h.hero.rankStats?.[rankTier]);
+    if (!Array.isArray(rankPriorVec) && !hasTierStats) {
+      tierViews.set(rankTier, defaultTierView);
+      return defaultTierView;
+    }
+    const staticScoresByHeroId = new Map();
+    for (const h of compiledHeroes) {
+      const idx = h.modelIdx;
+      const prior =
+        idx >= 0 && Array.isArray(rankPriorVec)
+          ? Number(rankPriorVec[idx] ?? heroPrior[idx] ?? 0)
+          : idx >= 0
+            ? Number(heroPrior[idx] ?? 0)
+            : 0;
+      const mythicWin = Number(h.hero.winRate ?? 0);
+      const tierPickRate = Number(h.hero.rankStats?.[rankTier]?.pickRate ?? h.hero.pickRate ?? 0);
+      const reliability =
+        tierPickRate > 0 ? tierPickRate / (tierPickRate + META_PICK_SHRINK) : 0;
+      const scores = new Map();
+      for (const lane of h.eligibleLanes) {
+        const laneWin = Number(h.hero.laneWinRates?.[lane]);
+        let laneFit = 0;
+        if (Number.isFinite(laneWin)) {
+          const delta = Math.max(-LANE_FIT_CLAMP, Math.min(LANE_FIT_CLAMP, laneWin - mythicWin));
+          laneFit = delta * reliability;
+        }
+        scores.set(lane, prior + laneFit);
+      }
+      staticScoresByHeroId.set(h.id, scores);
+    }
+    const tierHeroesByLane = new Map(lanes.map((lane) => [lane, []]));
+    for (const h of compiledHeroes) {
+      for (const lane of h.eligibleLanes) tierHeroesByLane.get(lane).push(h);
+    }
+    const tierLaneHeroLists = [];
+    const tierLaneScoreLists = [];
+    for (let l = 0; l < lanes.length; l += 1) {
+      const lane = lanes[l];
+      const list = tierHeroesByLane.get(lane);
+      list.sort(
+        (a, b) =>
+          staticScoresByHeroId.get(b.id).get(lane) - staticScoresByHeroId.get(a.id).get(lane) ||
+          a.id - b.id
+      );
+      tierLaneHeroLists.push(list);
+      tierLaneScoreLists.push(
+        Float64Array.from(list.map((h) => staticScoresByHeroId.get(h.id).get(lane)))
+      );
+    }
+    const view = {
+      staticScoresByHeroId,
+      heroesByLane: tierHeroesByLane,
+      laneHeroLists: tierLaneHeroLists,
+      laneScoreLists: tierLaneScoreLists,
+    };
+    tierViews.set(rankTier, view);
+    return view;
+  };
+
   const heroCount = heroIds.length;
   const ctx = {
     bundle,
@@ -115,6 +186,7 @@ function compileBundle(bundle) {
     lensHeroesByLane,
     laneHeroLists,
     laneScoreLists,
+    getTierView,
     // Reusable scratch buffers for zero-allocation neutralCompleteIndices (single-threaded JS).
     scratchOurs: new Int32Array(lanes.length),
     scratchTheirs: new Int32Array(lanes.length),
@@ -129,11 +201,12 @@ function compileBundle(bundle) {
  *   heroPrior + clamp(laneWinRate - winRate, ±0.03) * reliability
  * Ineligible lane -> -Infinity.
  */
-export function staticLaneScore(bundle, heroId, lane) {
+export function staticLaneScore(bundle, heroId, lane, { rankTier = null } = {}) {
   const ctx = compileBundle(bundle);
   const hero = ctx.heroById.get(Number(heroId));
   if (!hero || !hero.laneSet.has(lane)) return -Infinity;
-  return hero.staticScores.get(lane);
+  const view = ctx.getTierView(rankTier);
+  return view.staticScoresByHeroId.get(hero.id).get(lane);
 }
 
 function normalizePicks(picks, lanes) {
@@ -149,14 +222,19 @@ function hasOpenSlot(slots, lanes) {
   return lanes.some((lane) => slots[lane] === null);
 }
 
-function bestNomination(ctx, slots, used) {
+function bestNomination(ctx, slots, used, tierView) {
   let best = null;
-  const { lanes, laneIndex, heroesByLane } = ctx;
+  const { lanes, laneIndex } = ctx;
+  const { heroesByLane, staticScoresByHeroId } = tierView;
   for (const lane of lanes) {
     if (slots[lane] !== null) continue;
     for (const hero of heroesByLane.get(lane) ?? []) {
       if (used.has(hero.id)) continue;
-      const nomination = { heroId: hero.id, lane, score: hero.staticScores.get(lane) };
+      const nomination = {
+        heroId: hero.id,
+        lane,
+        score: staticScoresByHeroId.get(hero.id).get(lane),
+      };
       if (best === null || nominationBeats(nomination, best, laneIndex)) {
         best = nomination;
       }
@@ -191,9 +269,16 @@ function countPicks(slots, lanes) {
  * Always starting the first side on ties would give it a small first-mover edge, so
  * valueForUs averages this completion with the same rule started from the other side.
  */
-export function neutralComplete(bundle, ourPicks, enemyPicks, bannedIds = []) {
+export function neutralComplete(
+  bundle,
+  ourPicks,
+  enemyPicks,
+  bannedIds = [],
+  { rankTier = null } = {}
+) {
   const ctx = compileBundle(bundle);
   const { lanes } = ctx;
+  const tierView = ctx.getTierView(rankTier);
 
   const ours = normalizePicks(ourPicks, lanes);
   const theirs = normalizePicks(enemyPicks, lanes);
@@ -219,7 +304,7 @@ export function neutralComplete(bundle, ourPicks, enemyPicks, bannedIds = []) {
       side = oursOpen ? "ours" : "theirs";
     }
     const slots = side === "ours" ? ours : theirs;
-    const nomination = bestNomination(ctx, slots, used);
+    const nomination = bestNomination(ctx, slots, used, tierView);
     if (nomination === null) throw new Error("Cannot complete draft");
     slots[nomination.lane] = nomination.heroId;
     used.add(nomination.heroId);
@@ -228,14 +313,15 @@ export function neutralComplete(bundle, ourPicks, enemyPicks, bannedIds = []) {
   return { ours, theirs };
 }
 
-function completedProbability(bundle, ctx, completed, lens = null) {
+function completedProbability(bundle, ctx, completed, lens = null, rankTier = null) {
   const teamA = ctx.lanes.map((lane) => completed.ours[lane]);
   const teamB = ctx.lanes.map((lane) => completed.theirs[lane]);
-  return evaluateBoard(bundle, teamA, teamB, { detailed: false, lens }).probability;
+  return evaluateBoard(bundle, teamA, teamB, { detailed: false, lens, rankTier }).probability;
 }
 
-function neutralCompleteIndices(ctx, firstPicks, secondPicks, bannedIds) {
-  const { lanes, modelIndex, laneHeroLists, laneScoreLists, scratchOurs, scratchTheirs, scratchUsed } = ctx;
+function neutralCompleteIndices(ctx, firstPicks, secondPicks, bannedIds, rankTier = null) {
+  const { lanes, modelIndex, scratchOurs, scratchTheirs, scratchUsed } = ctx;
+  const { laneHeroLists, laneScoreLists } = ctx.getTierView(rankTier);
   const numLanes = lanes.length;
   scratchUsed.fill(0);
 
@@ -325,22 +411,41 @@ function neutralCompleteIndices(ctx, firstPicks, secondPicks, bannedIds) {
  *   0.5 * (p(us wins | us-first) + 1 - p(enemy wins | enemy-first)).
  * This makes value(A, B) = 1 - value(B, A) for every state and an empty board 50%.
  */
-export function valueForUs(bundle, ourPicks, enemyPicks, bannedIds = [], { lens = null } = {}) {
+function effectiveRankTierFor(bundle, lens, rankTier) {
+  const resolvedLens = lens ?? bundle?.model?.defaultLens ?? null;
+  if (resolvedLens === "pro") return null;
+  return rankTier ?? null;
+}
+
+export function valueForUs(
+  bundle,
+  ourPicks,
+  enemyPicks,
+  bannedIds = [],
+  { lens = null, rankTier = null } = {}
+) {
   const ctx = compileBundle(bundle);
+  const tier = effectiveRankTierFor(bundle, lens, rankTier);
   if (ctx.lanes.length === 5 && ctx.heroCount > 0) {
-    const first = neutralCompleteIndices(ctx, ourPicks, enemyPicks, bannedIds);
+    const first = neutralCompleteIndices(ctx, ourPicks, enemyPicks, bannedIds, tier);
     if (first !== null) {
-      const pFirst = evaluateIndicesFast(bundle, first.first, first.second, lens);
-      const mirrored = neutralCompleteIndices(ctx, enemyPicks, ourPicks, bannedIds);
-      const pMirroredFirstSide = evaluateIndicesFast(bundle, mirrored.first, mirrored.second, lens);
+      const pFirst = evaluateIndicesFast(bundle, first.first, first.second, lens, tier);
+      const mirrored = neutralCompleteIndices(ctx, enemyPicks, ourPicks, bannedIds, tier);
+      const pMirroredFirstSide = evaluateIndicesFast(
+        bundle,
+        mirrored.first,
+        mirrored.second,
+        lens,
+        tier
+      );
       return 0.5 * (pFirst + (1 - pMirroredFirstSide));
     }
   }
-  const first = neutralComplete(bundle, ourPicks, enemyPicks, bannedIds);
-  const pFirst = completedProbability(bundle, ctx, first, lens);
+  const first = neutralComplete(bundle, ourPicks, enemyPicks, bannedIds, { rankTier: tier });
+  const pFirst = completedProbability(bundle, ctx, first, lens, tier);
 
-  const mirrored = neutralComplete(bundle, enemyPicks, ourPicks, bannedIds);
-  const pMirroredFirstSide = completedProbability(bundle, ctx, mirrored, lens);
+  const mirrored = neutralComplete(bundle, enemyPicks, ourPicks, bannedIds, { rankTier: tier });
+  const pMirroredFirstSide = completedProbability(bundle, ctx, mirrored, lens, tier);
 
   return 0.5 * (pFirst + (1 - pMirroredFirstSide));
 }
@@ -414,7 +519,7 @@ export function resolveEnemyFlex(
   enemyPicks,
   enemyFlex = [],
   bannedIds = [],
-  { lens = null } = {}
+  { lens = null, rankTier = null } = {}
 ) {
   const ctx = compileBundle(bundle);
   const our = normalizePicks(ourPicks, ctx.lanes);
@@ -423,7 +528,7 @@ export function resolveEnemyFlex(
   if (flex.length === 0) {
     return {
       enemyPicks: enemy,
-      probability: valueForUs(bundle, our, enemy, bannedIds, { lens }),
+      probability: valueForUs(bundle, our, enemy, bannedIds, { lens, rankTier }),
     };
   }
   const assignments = enumerateFlexAssignments(ctx, enemy, flex);
@@ -434,7 +539,7 @@ export function resolveEnemyFlex(
   for (const assigned of assignments) {
     let prob;
     try {
-      prob = valueForUs(bundle, our, assigned, bannedIds, { lens });
+      prob = valueForUs(bundle, our, assigned, bannedIds, { lens, rankTier });
     } catch (error) {
       if (isCompletionError(error)) continue;
       throw error;
@@ -455,16 +560,17 @@ function isCompletionError(error) {
   return error instanceof Error && error.message === "Cannot complete draft";
 }
 
-function leafTerms(bundle, ourPicks, enemyPicks, bans, lens = null) {
+function leafTerms(bundle, ourPicks, enemyPicks, bans, lens = null, rankTier = null) {
   const ctx = compileBundle(bundle);
+  const tier = effectiveRankTierFor(bundle, lens, rankTier);
   const termsFor = (completed) => {
     const teamA = ctx.lanes.map((lane) => completed.ours[lane]);
     const teamB = ctx.lanes.map((lane) => completed.theirs[lane]);
-    return evaluateBoard(bundle, teamA, teamB, { detailed: true, lens }).terms;
+    return evaluateBoard(bundle, teamA, teamB, { detailed: true, lens, rankTier: tier }).terms;
   };
   // Average component terms across both starting orders, from our perspective.
-  const first = termsFor(neutralComplete(bundle, ourPicks, enemyPicks, bans));
-  const mirrored = termsFor(neutralComplete(bundle, enemyPicks, ourPicks, bans));
+  const first = termsFor(neutralComplete(bundle, ourPicks, enemyPicks, bans, { rankTier: tier }));
+  const mirrored = termsFor(neutralComplete(bundle, enemyPicks, ourPicks, bans, { rankTier: tier }));
   const averaged = {};
   for (const key of Object.keys(first)) {
     averaged[key] = 0.5 * (first[key] - mirrored[key]);
@@ -472,9 +578,25 @@ function leafTerms(bundle, ourPicks, enemyPicks, bans, lens = null) {
   return averaged;
 }
 
-function laneCandidatesFor(ctx, lane, activeLens, blocked, perLaneCap, compiled, lensParams, ourLockedIdx, enemyLockedIdx) {
+function laneCandidatesFor(
+  ctx,
+  lane,
+  activeLens,
+  rankTier,
+  blocked,
+  perLaneCap,
+  compiled,
+  lensParams,
+  ourLockedIdx,
+  enemyLockedIdx
+) {
   const effectiveLens = activeLens ?? ctx.bundle.model?.defaultLens ?? null;
-  const byLane = (effectiveLens && ctx.lensHeroesByLane.get(effectiveLens)) || ctx.heroesByLane;
+  const byLane =
+    effectiveLens === "pro"
+      ? ctx.lensHeroesByLane.get("pro") || ctx.heroesByLane
+      : effectiveLens && effectiveLens !== "ranked" && ctx.lensHeroesByLane.has(effectiveLens)
+        ? ctx.lensHeroesByLane.get(effectiveLens)
+        : ctx.getTierView(rankTier).heroesByLane;
   const baseList = byLane.get(lane) ?? [];
 
   const chosen = [];
@@ -536,8 +658,8 @@ function laneCandidatesFor(ctx, lane, activeLens, blocked, perLaneCap, compiled,
  * Legal opponent pick actions ranked by their quick win probability after neutral
  * completion (1 - valueForUs(after the pick)). Ties: hero ID ascending, then lane order.
  */
-export function topEnemyReplies(bundle, state, k = 12, { lens = null } = {}) {
-  return enemyReplyActions(bundle, state, k, lens).map(({ heroId, lane, quickScore }) => ({
+export function topEnemyReplies(bundle, state, k = 12, { lens = null, rankTier = null } = {}) {
+  return enemyReplyActions(bundle, state, k, lens, rankTier).map(({ heroId, lane, quickScore }) => ({
     heroId,
     lane,
     quickScore,
@@ -549,7 +671,7 @@ export function topEnemyReplies(bundle, state, k = 12, { lens = null } = {}) {
  * any Enemy Flex heroes already placed in their strongest lanes, so callers that need
  * the leaf board do not have to resolve the flex assignment a second time.
  */
-function enemyReplyActions(bundle, state, k, lens) {
+function enemyReplyActions(bundle, state, k, lens, rankTier = null) {
   const ctx = compileBundle(bundle);
   const { lanes } = ctx;
   const our = normalizePicks(state.ourPicks, lanes);
@@ -558,6 +680,7 @@ function enemyReplyActions(bundle, state, k, lens) {
   const bans = banListOf(state);
   const blocked = blockedSetOf(our, enemy, lanes, bans, enemyFlex);
   const activeLens = lens ?? state?.modelLens ?? null;
+  const activeRankTier = effectiveRankTierFor(bundle, activeLens, rankTier ?? state?.rankTier ?? null);
   const limit = Math.max(0, Math.floor(Number(k)));
   if (limit === 0) return [];
 
@@ -596,6 +719,7 @@ function enemyReplyActions(bundle, state, k, lens) {
       ctx,
       lane,
       activeLens,
+      activeRankTier,
       blocked,
       perLaneCap,
       compiled,
@@ -611,11 +735,13 @@ function enemyReplyActions(bundle, state, k, lens) {
         if (enemyFlex.length > 0) {
           const resolved = resolveEnemyFlex(bundle, our, enemyAfter, enemyFlex, bans, {
             lens: activeLens,
+            rankTier: activeRankTier,
           });
           quickScore = 1 - resolved.probability;
           resolvedEnemy = resolved.enemyPicks;
         } else {
-          quickScore = 1 - valueForUs(bundle, our, enemyAfter, bans, { lens: activeLens });
+          quickScore =
+            1 - valueForUs(bundle, our, enemyAfter, bans, { lens: activeLens, rankTier: activeRankTier });
         }
       } catch (error) {
         if (isCompletionError(error)) continue;
@@ -650,7 +776,11 @@ function rowBeats(a, b, laneIndex) {
  * are evaluated. The candidate's probability is the worst (minimum) of those replies;
  * when the enemy has no open pick slot it is the neutral-completion value.
  */
-export function recommendPicks(bundle, state, { k = 12, laneFocus = "all", lens = null } = {}) {
+export function recommendPicks(
+  bundle,
+  state,
+  { k = 12, laneFocus = "all", lens = null, rankTier = null } = {}
+) {
   const ctx = compileBundle(bundle);
   const { lanes } = ctx;
   const our = normalizePicks(state.ourPicks, lanes);
@@ -659,10 +789,12 @@ export function recommendPicks(bundle, state, { k = 12, laneFocus = "all", lens 
   const bans = banListOf(state);
   const blocked = blockedSetOf(our, enemy, lanes, bans, enemyFlex);
   const activeLens = lens ?? state?.modelLens ?? null;
+  const activeRankTier = effectiveRankTierFor(bundle, activeLens, rankTier ?? state?.rankTier ?? null);
   const compiled = getCompiledModel(bundle);
   const counterAware = Math.abs(compiled.getLensParams(activeLens).counterScaleW) > 1e-12;
   const baseline = resolveEnemyFlex(bundle, our, enemy, enemyFlex, bans, {
     lens: activeLens,
+    rankTier: activeRankTier,
   }).probability;
 
   if (laneFocus !== "all" && !ctx.laneIndex.has(laneFocus)) {
@@ -686,9 +818,10 @@ export function recommendPicks(bundle, state, { k = 12, laneFocus = "all", lens 
         enemyBans: state.enemyBans ?? [],
       };
       try {
-        const replies = enemyReplyActions(bundle, stateAfter, k, activeLens);
+        const replies = enemyReplyActions(bundle, stateAfter, k, activeLens, activeRankTier);
         const preResolved = resolveEnemyFlex(bundle, ourAfter, enemy, enemyFlex, bans, {
           lens: activeLens,
+          rankTier: activeRankTier,
         });
         const preReplyProbability = preResolved.probability;
 
@@ -711,7 +844,7 @@ export function recommendPicks(bundle, state, { k = 12, laneFocus = "all", lens 
           counterDropPp: worstReply ? Math.max(0, (preReplyProbability - probability) * 100) : 0,
           counterAware,
           worstReply,
-          breakdown: leafTerms(bundle, ourAfter, leafEnemy, bans, activeLens),
+          breakdown: leafTerms(bundle, ourAfter, leafEnemy, bans, activeLens, activeRankTier),
         };
         const existing = bestByHero.get(hero.id);
         if (!existing || rowBeats(row, existing, ctx.laneIndex)) {
@@ -777,7 +910,7 @@ function dedupeRepliesByHero(replies) {
  * threat pool); the top `k` rows are then re-scored exactly with the ban in place.
  * Rows carry `exact` so the UI can mark the estimates below the top `k`.
  */
-export function recommendBans(bundle, state, { k = 12, lens = null } = {}) {
+export function recommendBans(bundle, state, { k = 12, lens = null, rankTier = null } = {}) {
   const ctx = compileBundle(bundle);
   const { lanes } = ctx;
   const our = normalizePicks(state.ourPicks, lanes);
@@ -786,6 +919,7 @@ export function recommendBans(bundle, state, { k = 12, lens = null } = {}) {
   const ourBans = (state.ourBans ?? []).map(Number).filter(Number.isFinite);
   const enemyBans = (state.enemyBans ?? []).map(Number).filter(Number.isFinite);
   const activeLens = lens ?? state?.modelLens ?? null;
+  const activeRankTier = effectiveRankTierFor(bundle, activeLens, rankTier ?? state?.rankTier ?? null);
 
   if (ourBans.length >= 5) {
     return { available: false, reason: "Your five ban slots are full.", rows: [] };
@@ -807,7 +941,13 @@ export function recommendBans(bundle, state, { k = 12, lens = null } = {}) {
     ourBans: heroId === null ? ourBans : [...ourBans, heroId],
     enemyBans,
   });
-  const baseReplies = enemyReplyActions(bundle, stateWithBan(null), poolLimit, activeLens);
+  const baseReplies = enemyReplyActions(
+    bundle,
+    stateWithBan(null),
+    poolLimit,
+    activeLens,
+    activeRankTier
+  );
   const baselinePool = dedupeRepliesByHero(baseReplies);
   if (baselinePool.length === 0) {
     return { available: false, reason: "No legal enemy pick is available to deny.", rows: [] };
@@ -818,7 +958,14 @@ export function recommendBans(bundle, state, { k = 12, lens = null } = {}) {
   const top0 = baselinePool[0];
   const noBanOurProb = 1 - top0.quickScore;
   const noBanEnemyProb = 1 - noBanOurProb;
-  const noBanBreakdown = leafTerms(bundle, our, top0.resolvedEnemy, baseBans, activeLens);
+  const noBanBreakdown = leafTerms(
+    bundle,
+    our,
+    top0.resolvedEnemy,
+    baseBans,
+    activeLens,
+    activeRankTier
+  );
 
   const baseline = {
     ourProbability: noBanOurProb,
@@ -852,7 +999,7 @@ export function recommendBans(bundle, state, { k = 12, lens = null } = {}) {
   const exactRow = (heroId) => {
     const nextBans = [...baseBans, heroId];
     const pool = dedupeRepliesByHero(
-      enemyReplyActions(bundle, stateWithBan(heroId), poolLimit, activeLens)
+      enemyReplyActions(bundle, stateWithBan(heroId), poolLimit, activeLens, activeRankTier)
     );
     if (pool.length === 0) return fullDenialRow(heroId, true);
     const afterThreat = threatPoolScore(pool, mSlots);
@@ -865,7 +1012,14 @@ export function recommendBans(bundle, state, { k = 12, lens = null } = {}) {
       enemyProbabilityAfter: 1 - ourProbAfter,
       enemyThreatAfter: afterThreat,
       enemyBestReply: { heroId: nextTop.heroId, lane: nextTop.lane },
-      breakdown: leafTerms(bundle, our, nextTop.resolvedEnemy, nextBans, activeLens),
+      breakdown: leafTerms(
+        bundle,
+        our,
+        nextTop.resolvedEnemy,
+        nextBans,
+        activeLens,
+        activeRankTier
+      ),
       exact: true,
     };
   };
@@ -883,7 +1037,10 @@ export function recommendBans(bundle, state, { k = 12, lens = null } = {}) {
       continue;
     }
     if (scarceLaneHeroes.has(hero.id)) {
-      const check = topEnemyReplies(bundle, stateWithBan(hero.id), 1, { lens: activeLens });
+      const check = topEnemyReplies(bundle, stateWithBan(hero.id), 1, {
+        lens: activeLens,
+        rankTier: activeRankTier,
+      });
       if (check.length === 0) {
         rows.push(fullDenialRow(hero.id, true));
         continue;
@@ -899,11 +1056,15 @@ export function recommendBans(bundle, state, { k = 12, lens = null } = {}) {
       if (enemyFlex.length > 0) {
         const res = resolveEnemyFlex(bundle, our, enemyAfterTop, enemyFlex, nextBans, {
           lens: activeLens,
+          rankTier: activeRankTier,
         });
         ourProbAfter = res.probability;
         resolvedAfterTop = res.enemyPicks;
       } else {
-        ourProbAfter = valueForUs(bundle, our, enemyAfterTop, nextBans, { lens: activeLens });
+        ourProbAfter = valueForUs(bundle, our, enemyAfterTop, nextBans, {
+          lens: activeLens,
+          rankTier: activeRankTier,
+        });
       }
     } catch (error) {
       if (isCompletionError(error)) {
@@ -916,7 +1077,7 @@ export function recommendBans(bundle, state, { k = 12, lens = null } = {}) {
     const breakdown =
       nextTop.heroId === top0.heroId
         ? noBanBreakdown
-        : leafTerms(bundle, our, resolvedAfterTop, nextBans, activeLens);
+        : leafTerms(bundle, our, resolvedAfterTop, nextBans, activeLens, activeRankTier);
 
     rows.push({
       heroId: hero.id,

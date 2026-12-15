@@ -10,6 +10,15 @@ WEB_DATA = ROOT / "web" / "data"
 BASE_URLS = ("https://arena.rone.dev/api", "https://arena.fastapicloud.dev/api")
 RANK = "mythic"
 DAYS = 7
+RANK_TIERS = ("epic", "legend", "mythic", "honor", "glory")
+RANK_TIER_LABELS = {
+    "epic": "Epic",
+    "legend": "Legend",
+    "mythic": "Mythic",
+    "honor": "Honor",
+    "glory": "Glory",
+}
+DEFAULT_RANK_TIER = "mythic"
 
 # Canonical lane order doubles as the tie-break / completion order.
 LANES = ("roam", "jungle", "mid", "gold", "exp")
@@ -167,6 +176,7 @@ HISTORICAL_SOURCE = "liquipedia-historical-20240505"
 HISTORICAL_RETRIEVED_AT = "2026-12-15"
 MPL_ID_S18_DIR = EXTERNAL_DIR / "mpl_id_s18"
 MLBB_API_DIR = EXTERNAL_DIR / "mlbb_api"
+WEEKLY_META_DIR = EXTERNAL_DIR / "rone_weekly_meta"
 
 CV_FOLDS = 5
 TRAIN_SEED = 17

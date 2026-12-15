@@ -38,6 +38,40 @@ def compute_hero_prior(heroes: list[dict], hero_ids: list[int]) -> np.ndarray:
     return np.asarray(prior, dtype=float)
 
 
+def compute_rank_priors(
+    heroes: list[dict],
+    hero_ids: list[int],
+    mythic_prior: list[float],
+) -> dict[str, list[float]] | None:
+    """Compute per-tier shrunk Mythic-formula hero priors aligned to ``hero_ids``.
+
+    Pins ``mythic`` to ``mythic_prior`` for exact identity. Returns ``None`` when
+    no hero carries ``rankStats`` (e.g. legacy fixtures).
+    """
+    by_id = {int(h["id"]): h for h in heroes}
+    if not any(isinstance(h.get("rankStats"), dict) for h in heroes):
+        return None
+    priors: dict[str, list[float]] = {}
+    for tier in config.RANK_TIERS:
+        if tier == config.DEFAULT_RANK_TIER:
+            priors[tier] = [float(v) for v in mythic_prior]
+            continue
+        vec: list[float] = []
+        for idx, hero_id in enumerate(hero_ids):
+            hero = by_id.get(int(hero_id))
+            stats = (hero.get("rankStats") or {}).get(tier) if isinstance(hero, dict) else None
+            if not isinstance(stats, dict):
+                vec.append(float(mythic_prior[idx]) if idx < len(mythic_prior) else 0.0)
+                continue
+            win_rate = float(stats.get("winRate", 0.0) or 0.0)
+            pick_rate = max(0.0, float(stats.get("pickRate", 0.0) or 0.0))
+            p = min(max(win_rate, 0.01), 0.99)
+            strength = math.log(p / (1.0 - p))
+            vec.append(float(round(strength * hero_reliability(pick_rate), 10)))
+        priors[tier] = vec
+    return priors
+
+
 def hero_feature_vectors(heroes: list[dict], hero_ids: list[int]) -> dict[str, np.ndarray]:
     """Derive per-hero frontline, hard-CC, and early/late win-rate vectors aligned to hero_ids."""
     by_id = {int(h["id"]): h for h in heroes}
@@ -1038,9 +1072,12 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
     n_games = int(len(y))
     used_heroes = int(np.count_nonzero(pick_counts > 0))
 
+    hero_prior_rounded = [float(round(v, 10)) for v in prior]
+    rank_priors = compute_rank_priors(heroes, hero_ids, hero_prior_rounded)
+
     model = {
         "heroIds": hero_ids,
-        "heroPrior": [float(round(v, 10)) for v in prior],
+        "heroPrior": hero_prior_rounded,
         "heroFrontline": [float(round(v, 6)) for v in vectors["frontline"]],
         "heroHardCc": [float(round(v, 6)) for v in vectors["hardCc"]],
         "heroEarlyWr": [float(round(v, 10)) for v in vectors["earlyWr"]],
@@ -1079,6 +1116,8 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
             "modelKind": kind,
         },
     }
+    if rank_priors is not None:
+        model["rankPriors"] = rank_priors
     metrics = {
         "nGames": n_games,
         "nSeries": len(unique_series),

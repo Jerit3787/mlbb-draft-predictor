@@ -48,7 +48,7 @@ function countPicks(picksMap) {
   ).length;
 }
 
-export function draftPrediction(bundle, draft, { lens = null } = {}) {
+export function draftPrediction(bundle, draft, { lens = null, rankTier = null } = {}) {
   const ourPicks = draft?.ourPicks ?? {};
   const enemyPicks = draft?.enemyPicks ?? {};
   const enemyFlex = (draft?.enemyFlex ?? []).map(Number).filter(Number.isFinite);
@@ -58,12 +58,14 @@ export function draftPrediction(bundle, draft, { lens = null } = {}) {
     .map(Number)
     .filter(Number.isFinite);
   const activeLens = lens ?? draft?.modelLens ?? bundle?.model?.defaultLens ?? null;
+  const activeRankTier = rankTier ?? draft?.rankTier ?? "mythic";
   const base = {
     ourPicks: ourPickCount,
     enemyPicks: enemyPickCount,
     complete: ourPickCount === 5 && enemyPickCount === 5,
     empty: ourPickCount === 0 && enemyPickCount === 0 && banned.length === 0,
     lens: activeLens,
+    rankTier: activeRankTier,
     error: null,
   };
 
@@ -84,8 +86,12 @@ export function draftPrediction(bundle, draft, { lens = null } = {}) {
       enemyFlex.length > 0
         ? resolveEnemyFlex(bundle, ourPicks, enemyPicks, enemyFlex, banned, {
             lens: activeLens,
+            rankTier: activeRankTier,
           }).probability
-        : valueForUs(bundle, ourPicks, enemyPicks, banned, { lens: activeLens });
+        : valueForUs(bundle, ourPicks, enemyPicks, banned, {
+            lens: activeLens,
+            rankTier: activeRankTier,
+          });
     const classified = classifyDraftPrediction(probability);
     if (!classified) {
       return {
