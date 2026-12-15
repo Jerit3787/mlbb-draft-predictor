@@ -1,0 +1,71 @@
+# Data sources & commands
+
+For the full multi-source coverage inventory (29,160 deduplicated pro games, endpoint classification, deliberate gaps, and deduplication counts), see [data-coverage.md](data-coverage.md) and [`data/external/SOURCES.md`](../data/external/SOURCES.md).
+
+## Commands
+
+Run from the repository root in PowerShell. `npm run refresh` and `npm run train` invoke `.venv\Scripts\python` automatically.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Serves `web/` on `127.0.0.1:5173` (set `PORT` to override). |
+| `npm run refresh` | Runs `pipeline.refresh`: fetch missing Rone live/hero responses (cache-first) → build datasets from Rone + committed Liquipedia CSVs → train/validate → export bundle atomically. |
+| `npm run refresh -- --no-fetch` | Rebuild, train, and export from cached Rone raw data and committed Liquipedia CSVs. |
+| `npm run refresh -- --no-train` | Reuse the existing processed model artifact while re-exporting the bundle. |
+| `npm run refresh -- --allow-stale` | On failure, keep the previous `web/data` bundle and exit 0 with the error printed. |
+| `npm run refresh -- --force` | Ignore cached Rone responses and refetch them (Liquipedia CSVs are committed inputs, not fetched by `refresh`). |
+| `npm run train` | Re-run training and validation only on existing `data/processed/` inputs. |
+| `npm test` | Runs Node's built-in test runner over `web/tests/*.test.mjs` (**179 JS tests**). |
+| `npm run benchmark` | Times optimizer calls (including empty-board Strategy) on the real bundle against the 300 ms median budget. |
+| `npm run data:build` | Validates `data/external/source_files.json`, parses historical Liquipedia + MPL ID S18 + MPL MY + static attributes + Rone OpenAPI catalog, and updates `data/processed/external_data_summary.json` and overlap reports. |
+| `npm run data:rones` | Fetches unused public Rone Arena hero/academy/esports endpoints cache-first into `data/raw/` and writes `data/processed/rone_extras_summary.json`. Supports `--scope all\|global\|heroes\|esports`, `--league id\|ph\|my\|kh`, `--max-fetches N`. |
+| `npm run data:meta` | Collects a dated weekly meta snapshot (25 rank windows across epic/legend/mythic/honor/glory × 1/3/7/15/30 days + patch versions) into `data/external/rone_weekly_meta/`, updates `history.csv`, and writes week-over-week movers to `data/processed/rone_weekly_meta_summary.json`. |
+| `npm run data:tournaments` | Indexes all Liquipedia S/A/B/C tournament pages via MediaWiki API into `data/external/liquipedia_tournament_catalog.json`. |
+| `npm run data:liquipedia` | Scrapes Liquipedia tournament stage wikitext via MediaWiki API (serialized, ≥3 s gap) into `data/external/liquipedia_*_games.csv`; rerun `npm run data:build` afterwards. |
+| `npm run data:train-history` | Runs the combined historical + current model experiment (not the shipped app model) into `data/processed/model_historical_experiment.json`. |
+
+Python tests:
+
+```powershell
+.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 117 Python tests
+```
+
+### CI & scheduled workflows
+
+- **CI** (`.github/workflows/ci.yml`): runs on every push/PR — Python `unittest` suite, external source-manifest rebuild, and Node test suite.
+- **Weekly meta snapshot** (`.github/workflows/meta-weekly.yml`): runs `npm run data:meta` every Monday at 09:00 Asia/Kuala_Lumpur (01:00 UTC) and commits updated snapshots.
+
+## Live app data sources
+
+| Data | Source / endpoint | Used for |
+| --- | --- | --- |
+| Hero list, roles, lanes, portraits | Rone Arena `/heroes`, `/heroes/positions`, fallback `/academy/heroes/{id}/lane` | Hero metadata, lane eligibility |
+| Mythic ranked rates | Rone Arena `/heroes/rank?rank=mythic&days=7` | Win/pick/ban rates, shrunk hero prior, ban threat context |
+| Hero skills, tags, speciality | Rone Arena `/heroes/{id}` (`hero_{id}_detail`) | CC/hard-CC counts & types, damage type, heal/shield tags, speciality |
+| Teammate + counter pair deltas | Rone Arena `/academy/heroes/{id}/teammates`, `/counters` (Mythic) | Reliability-weighted ally synergy and enemy counter features |
+| Lane win rate + timeline | Rone Arena `/academy/heroes/{id}/win-rate/timeline?lane={lane}&rank=mythic` | Static lane fit, lane total win rate, game-length curves |
+| Recommended builds & guides | Rone Arena `/academy/heroes/{id}/builds?lane={lane}&rank=mythic&size=3` + guides | Reference builds and hero item affinity |
+| Equipment, spells, emblems/talents | Rone Arena `/academy/equipment`, `/academy/spells`, `/academy/emblems` | Resolving build names/icons and item counter tags |
+| Pro match item rows | Rone esports match details (522 games, Aug–Nov 2026) | Empirical counter-build swap evidence |
+| Pro draft outcomes (training + pro hero stats) | Committed `data/external/liquipedia_mpl_drafts.csv` (1,607 games) + Tier-1 S-tier Liquipedia supplement (2,729 games), **CC BY-SA 3.0** | **4,336 valid pro games / 1,681 series** (2024-03-08 → 2026-11-15) |
+
+## Parsing notes
+
+- **Snapshot date vs. generation time.** `snapshotDate` is the calendar date of the **oldest raw Rone response used** (including hero detail files); `generatedAt` is when the bundle was exported. Rebuilding with `--no-fetch` updates `generatedAt` without advancing `snapshotDate`; pass `--force` to refetch upstream Rone data.
+- **Hero names.** `pipeline/names.py` lowercases, strips punctuation, and applies `HERO_NAME_ALIASES` (e.g. `wu zetian` → `zetian`, plus scrape abbreviations).
+- **Spell payloads.** Rone's spell/build payloads store real names/icons under nested `__data` while outer fields hold `@__data...` placeholders; the parser resolves the nested values automatically.
+- **Rone fetch.** Sequential, ≥0.25 s throttle, retries 429/5xx with backoff, falls back between API hosts, and caches every raw response under `data/raw/` (git-ignored).
+- **Liquipedia validation.** Keeps rows with 5 distinct picks per side, disjoint between sides, no hero both picked and banned, and 5 distinct bans per side. Duplicate bans *across* teams (blind ranked bans) are valid. Handles ISO dates, full/abbreviated months, and dot dates.
+- **CC / hard CC.** A skill counts toward `ccSkills` when tagged `CC` (`Remove CC` alone does not count) and toward `hardCcSkills` when its stripped description matches curated patterns in `pipeline/config.py` (`stun`, `airborne`, `knockback`, `pull`/`drag`, `taunt`, `fear`, `charm`, `petrify`, `freeze`, `immobilize`/`root`, `suppress`, `sleep`) with negation guards.
+- **Timing curves.** Buckets `10–12`, `12–14`, `14–16`, `16–18`, `18–20`, `20+`. Early = mean of buckets ending `≤ 14` min; late = mean of buckets starting `≥ 18` min. Shape is the delta vs the lane's total win rate in pp.
+
+## Attribution & licensing
+
+Keep these exact strings with any use:
+
+- `Data from Rone Arena API (https://arena.rone.dev). Game data © Moonton.`
+- `Pro draft data from Liquipedia Mobile Legends (https://liquipedia.net/mobilelegends), CC BY-SA 3.0.`
+- `CSV mirror: RynLarps/mlbb-draft-predictor (GitHub).`
+- `Not affiliated with Moonton.`
+
+Rone Arena is free for personal, non-commercial use. Liquipedia-derived data is **CC BY-SA 3.0** (attribution + share-alike; keep `data/external/SOURCES.md` with the CSVs). Additional vendored sources carry their own licenses (`CC BY 4.0`, `AGPL-3.0`, `MIT`) — see [`data/external/SOURCES.md`](../data/external/SOURCES.md). Sound cues are original synthesized Web Audio tones, not Moonton audio.

@@ -1,0 +1,87 @@
+# Development & troubleshooting
+
+## Requirements
+
+- **Node.js 24+** (uses built-in `node:test`; zero npm runtime dependencies, no frontend build step)
+- **Python 3.14** via `py` on Windows, installed into a local `.venv`
+
+## Project layout
+
+```text
+pipeline/                  Python data + model pipeline
+  config.py                endpoints, constants, attributions, hard-CC patterns, model grids, CSV provenance
+  fetch.py                 cached/throttled RoneClient + raw helpers
+  refresh.py               one-command fetch -> build -> train -> export
+  fantasy.py               hero/rank/lane/pair/build parsers
+  names.py                 shared hero-name normalization + aliases
+  liquipedia.py            external CSV validation, cleaning, series grouping, pro hero stats
+  liquipedia_scrape.py     MediaWiki API scraper/parser for Liquipedia match drafts
+  liquipedia_catalog.py    Liquipedia tournament catalog indexer (S/A/B/C tiers)
+  historical.py            historical Liquipedia-derived tournament game loader + stats
+  external_data.py         source manifest, historical/MPL/static/Rone catalog + overlap builder
+  rone_expand.py           caches expanded public Rone hero/academy/esports endpoints
+  meta_weekly.py           dated weekly meta snapshots + history + week-over-week movers
+  hero_insights.py         CC/hard-CC traits, damage type, skill tags + lane timing curves
+  item_insights.py         item catalogue + counter tags, hero item affinity, pro counter evidence
+  build_dataset.py         assembles data/processed/* from Rone cache + Liquipedia CSVs
+  train_model.py           v3 dual-lens features, variant selection, grouped CV, calibration, metrics
+  train_historical.py      combined historical + current model experiment runner
+  export_app.py            bundle builder + atomic directory export
+  tests/                   117 unittest tests (including dual-language JS/Python parity check)
+data/
+  raw/                     git-ignored raw Rone & Liquipedia API caches
+  external/                committed Liquipedia CSVs, historical/MPL/static datasets, SOURCES.md, source_files.json
+  processed/               committed processed datasets, model artifacts, coverage & overlap reports
+web/
+  index.html, styles.css   static UI (no framework or build step)
+  js/
+    model.js               pure 10-hero evaluator + Float64Array compiled fast path
+    prediction.js          win/lose draft prediction classification + neutral completion
+    engine.js              lane scores, neutral completion, lens/counter shortlist, ban denial, Enemy Flex solver
+    explain.js             formatting, breakdown/summary, build lookup, blind-pick safety
+    state.js               immutable draft state v4, prefs, modelLens, flex swaps, enemyFlex, shared bans, migrations
+    pool.js                hero pool storage, pool bonuses + ranking-only overlay
+    strategy.js            timing curves, team profiles, ban priority, damage profile, strategy read
+    counterbuild.js        enemy threats, pro-evidenced counter-item swaps, team anti-heal check
+    meta.js                Meta & pool table extraction, filtering and sorting
+    aliases.js             hero nickname & abbreviation table
+    heroSearch.js          fuzzy hero matcher (nicknames, initials, substrings, typos)
+    command.js             quick-entry command parser
+    results.js             personal match-result log + calibration summary + CSV export
+    share.js               URL hash board encoder/decoder
+    sounds.js              original Web Audio synth cues + action mapping
+    app.js                 DOM rendering, modals, events, keyboard shortcuts
+  data/draft-data.json     exported bundle consumed by the browser
+  tests/                   179 node:test unit tests + synthetic bundle helper
+scripts/
+  serve.mjs                dependency-free static server
+  benchmark.mjs            real-bundle optimizer latency check (300 ms median budget)
+docs/                      user guide, model, features, data coverage, design specs & plans
+```
+
+## Refresh & export flow
+
+`fetch_all` → `build_all` → `train_and_validate` → `build_bundle` → `export_bundle`.
+
+`export_bundle` writes to a staging directory (`web/data.tmp-*`), swaps it with `web/data`, and restores the previous directory if the swap fails — so a fetch or training error never leaves the app with a half-written bundle.
+
+## Verification
+
+```powershell
+npm test                                                       # 179 JS tests
+.venv\Scripts\python -m unittest discover -s pipeline\tests -v # 117 Python tests
+npm run benchmark                                              # all 5 medians < 300 ms
+```
+
+## Troubleshooting
+
+- **`Could not load draft data. Run the refresh command first.`** — `web/data/draft-data.json` is missing or invalid. Run `npm run refresh` and start `npm run dev` from the repository root.
+- **First refresh takes minutes / data looks stale** — a full Rone fetch makes ~731 throttled sequential requests; raw responses are cached under `data/raw/`. Reruns skip HTTP unless `--force` is passed. If upstream returns 429/503, the client backs off and retries; an interrupted run resumes from cache.
+- **Refresh failed mid-way / keep old bundle** — run `npm run refresh -- --allow-stale` to retain the previous `web/data` and report the error.
+- **`py` cannot find numpy/scipy/requests** — invoke `.venv\Scripts\python` directly or use `npm run refresh` / `npm run train`.
+- **Port 5173 in use** — override in PowerShell: `$env:PORT=5174; npm run dev`.
+- **Portraits or item icons do not load** — images come from remote Rone Arena/Moonton URLs via `wsrv.nl`; offline or blocked hosts show fallback initials while recommendations and builds still work.
+- **Slow recommendations on an older laptop** — recomputation runs synchronously on a compiled `Float64Array` fast path (~4–48 ms median on the test machine). Run `npm run benchmark` to check your machine against the 300 ms budget.
+- **Sound toggle is On but silent** — browsers suspend audio until the first user gesture; blocked/missing Web Audio APIs fail silently without affecting drafting.
+- **Saved draft opens on a different tab** — saved drafts restore their saved tab and pause auto-tab until Reset; fresh boards start on Ban with auto-tab active.
+- **New heroes or changed names** — run `npm run refresh -- --force`, check `data/processed/dataset_summary.json` (`proData.unresolvedPicks` / `unresolvedBanNames`), and add normalized aliases in `pipeline/config.py` (`HERO_NAME_ALIASES`).

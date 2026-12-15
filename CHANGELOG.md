@@ -1,0 +1,86 @@
+# Changelog
+
+Notable changes to Draft Room, newest first. Versions follow the project's design phases (there are no git tags); dates are commit dates. Design specs and plans for each phase are in [docs/superpowers/](docs/superpowers/).
+
+## [Unreleased]
+
+### Changed
+- README shortened to a quick overview; full documentation moved to [docs/](docs/README.md).
+- Added this changelog.
+
+## v3.4 — Live-draft UX (Phase 4) · 2026-12-16
+
+### Added
+- **Quick entry bar** (`/` or just start typing): log picks, enemy picks, flex picks, bans and undo from the keyboard (`fanny jungle`, `e kagura`, `f chou`, `b lolita`, `u`).
+- **Fuzzy hero search** with nicknames, initials and typo tolerance, shared by quick entry, the lane picker and Meta & pool.
+- `Ctrl+Z` / `Cmd+Z` undo outside text fields.
+- **My results:** log Won/Lost on a completed board with the app's estimate at that moment; record, call accuracy, estimate-band table, last 20 games, CSV export.
+- **Copy link:** share a board (side, lens, picks, flex, bans) via URL; opening it keeps your previous board one Undo away.
+
+### Data
+- Liquipedia scrape completed for **all S-tier (53/53) and A-tier (306/306)** catalog pages plus most B/C-tier 2022–2026 events; canonical deduplication across sources → **29,160 unique pro games**.
+- GitHub Actions CI (Python + Node tests) and a weekly Rone meta snapshot workflow (Mondays 09:00 Asia/Kuala_Lumpur).
+- Rone endpoint coverage finished (79 public GETs classified, 0 gaps).
+
+## v3.3 — Strategy & counter-builds (Phase 3) · 2026-12-15
+
+### Added
+- **Counter-build swaps:** up to two pro-evidenced core-item swaps per hero against the current enemy picks, with the evidence shown (`Pro tanks facing a marksman build it 59% of games (33% without)`).
+- Team **anti-heal check** when the enemy has healers/shielders.
+- Strategy tab: enemy damage profile (physical / magic / mixed), **Damage mix** row and **Build swaps** bullet.
+- Pipeline: item catalogue with counter tags, hero damage type and skill tags, hero item affinity, pro match item rows (522 games).
+
+### Changed
+- **Pro lens retrained on 4,336 games** (MPL S16–S18 CSV + 2,729 tier-1 Liquipedia games: MPL regional seasons, MSC, M-series), 2024-03 → 2026-11.
+
+### Data
+- Historical Liquipedia tournament games (13,611, 2017–2024), MPL Indonesia S18 relational tables, MPL Malaysia S16–S18 player/match detail, MLBB static attributes, expanded Rone analytics and 25 rank-window snapshots, Liquipedia tournament catalog (1,504 pages), and a historical model experiment (16,591 games).
+
+## v3.2 — Engine upgrade (Phase 2) · 2026-12-15
+
+### Added
+- **Enemy Flex** tray (lane TBD) with exact lane assignment across recommendations, prediction and strategy.
+- **Lane swaps** on filled pick slots, and **off-lane picks** via the picker toggle.
+- **Blind-pick safety** badges (`Safe blind` / `Counterable`) and `Counter drop` in hero detail.
+- Draft state **v4** (`enemyFlex`), migrating v1–v3 saves.
+
+### Changed
+- **5–6× faster engine:** compiled `Float64Array` evaluator and allocation-free neutral completion (empty-board Strategy 232 ms → ~45 ms).
+- Enemy reply shortlist is lens-aware and adds direct counters and synergy partners.
+- **Ban scoring** uses weighted denial across the enemy's top threats, with exact re-scoring of the top 12.
+
+### Fixed
+- Blind-pick badge field mismatch; `addPick` auto-lane now respects unplaced flex heroes.
+
+## v3.1 — Model v3 (Phase 1) · 2026-12-15
+
+### Added
+- **Dual model lens:** `Ranked · Mythic` (default, current-patch Mythic model) and `Pro · MPL` (Elo de-confounded pro model), with a header toggle and state v3 (`modelLens`).
+- Non-linear composition features (frontline, hard CC, early/late win rate), pre-series Team Elo de-confounding, recency weighting, unseen-hero fallback.
+
+### Fixed
+- `META_PICK_SHRINK` corrected from `0.02` to `0.002` to match Rone's per-slot pick rates, restoring niche counters (e.g. Diggie vs Atlas).
+- Non-numeric lane-curve values no longer coerce to `0`.
+
+## v2.1 — Win/lose prediction · 2026-12-15
+
+### Added
+- Live **WIN / LOSE / EVEN** prediction bar with strength labels, also shown in the Strategy tab.
+
+## v2.0 — Pro data, pool and strategy · 2026-12-15
+
+### Added
+- Liquipedia MPL S16–S18 dataset (1,607 games / 614 series, CC BY-SA 3.0) replacing Rone esports ingestion.
+- **Duplicate (blind) bans** marked WASTED; ban priority tiers and threat context; `Prioritise ban` auto-tab flow.
+- **My pool** (Main / Comfort / Learning) with ranking-only bonuses and pool-only filter.
+- **Meta & pool** modal; **Draft strategy** tab; hero CC / hard-CC traits and game-length timing curves.
+- Original synthesized Web Audio sound cues with a mute toggle.
+- Draft state v2 with preferences and undo snapshots.
+
+## v1.0 — First release · 2026-12-15
+
+### Added
+- Cached, throttled Rone Arena client and parsers for heroes, Mythic rates, pair synergy/counters and builds.
+- Symmetric logistic draft model with grouped validation and calibration.
+- Neutral completion averaged over both starting orders; pick and ban optimizer with bounded enemy lookahead.
+- Static web app (no build step): draft board, recommendations, explanations and reference builds; one-command `npm run refresh`.
