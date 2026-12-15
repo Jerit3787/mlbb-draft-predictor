@@ -1,0 +1,308 @@
+{
+  "games": 5778,
+  "generatedAt": "2026-12-15T17:22:56Z",
+  "license": "CC BY-SA 3.0",
+  "scope": "MPL Indonesia S1-S6 and S16-S18, MPL Philippines S1-S12 and S16-S18, MPL Malaysia S7-S12 and S16-S18, MPL Singapore S1-S9",
+  "series": 2328,
+  "source": "https://liquipedia.net/mobilelegends",
+  "summaries": [
+    {
+      "error": null,
+      "games": 121,
+      "tier": "A-Tier",
+      "tournament": "MPL/Indonesia/Season 1"
+    },
+    {
+      "error": null,
+      "games": 126,
+      "tier": "A-Tier",
+      "tournament": "MPL/Indonesia/Season 2"
+    },
+    {
+      "error": null,
+      "games": 172,
+      "tier": "A-Tier",
+      "tournament": "MPL/Indonesia/Season 3"
+    },
+    {
+      "error": null,
+      "games": 154,
+      "tier": "A-Tier",
+      "tournament": "MPL/Indonesia/Season 4"
+    },
+    {
+      "error": null,
+      "games": 156,
+      "tier": "A-Tier",
+      "tournament": "MPL/Indonesia/Season 5"
+    },
+    {
+      "error": null,
+      "games": 156,
+      "tier": "A-Tier",
+      "tournament": "MPL/Indonesia/Season 6"
+    },
+    {
+      "error": null,
+      "games": 205,
+      "tier": "A-Tier",
+      "tournament": "MPL/Indonesia/Season 16"
+    },
+    {
+      "error": null,
+      "games": 205,
+      "tier": "A-Tier",
+      "tournament": "MPL/Indonesia/Season 17"
+    },
+    {
+      "error": null,
+      "games": 214,
+      "tier": "A-Tier",
+      "tournament": "MPL/Indonesia/Season 18"
+    },
+    {
+      "error": null,
+      "games": 15,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 1"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 2"
+    },
+    {
+      "error": null,
+      "games": 28,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 3"
+    },
+    {
+      "error": null,
+      "games": 136,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 4"
+    },
+    {
+      "error": null,
+      "games": 126,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 5"
+    },
+    {
+      "error": null,
+      "games": 178,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 6"
+    },
+    {
+      "error": null,
+      "games": 204,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 7"
+    },
+    {
+      "error": null,
+      "games": 161,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 8"
+    },
+    {
+      "error": null,
+      "games": 159,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 9"
+    },
+    {
+      "error": null,
+      "games": 168,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 10"
+    },
+    {
+      "error": null,
+      "games": 165,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 11"
+    },
+    {
+      "error": null,
+      "games": 157,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 12"
+    },
+    {
+      "error": null,
+      "games": 174,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 16"
+    },
+    {
+      "error": null,
+      "games": 169,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 17"
+    },
+    {
+      "error": null,
+      "games": 172,
+      "tier": "A-Tier",
+      "tournament": "MPL/Philippines/Season 18"
+    },
+    {
+      "error": null,
+      "games": 184,
+      "tier": "A-Tier",
+      "tournament": "MPL/Malaysia/Season 7"
+    },
+    {
+      "error": null,
+      "games": 183,
+      "tier": "A-Tier",
+      "tournament": "MPL/Malaysia/Season 8"
+    },
+    {
+      "error": null,
+      "games": 189,
+      "tier": "A-Tier",
+      "tournament": "MPL/Malaysia/Season 9"
+    },
+    {
+      "error": null,
+      "games": 186,
+      "tier": "A-Tier",
+      "tournament": "MPL/Malaysia/Season 10"
+    },
+    {
+      "error": null,
+      "games": 137,
+      "tier": "A-Tier",
+      "tournament": "MPL/Malaysia/Season 11"
+    },
+    {
+      "error": null,
+      "games": 143,
+      "tier": "A-Tier",
+      "tournament": "MPL/Malaysia/Season 12"
+    },
+    {
+      "error": null,
+      "games": 128,
+      "tier": "A-Tier",
+      "tournament": "MPL/Malaysia/Season 16"
+    },
+    {
+      "error": null,
+      "games": 164,
+      "tier": "A-Tier",
+      "tournament": "MPL/Malaysia/Season 17"
+    },
+    {
+      "error": null,
+      "games": 170,
+      "tier": "A-Tier",
+      "tournament": "MPL/Malaysia/Season 18"
+    },
+    {
+      "error": null,
+      "games": 85,
+      "tier": "A-Tier",
+      "tournament": "MPL/Singapore/Season 1"
+    },
+    {
+      "error": null,
+      "games": 88,
+      "tier": "A-Tier",
+      "tournament": "MPL/Singapore/Season 2"
+    },
+    {
+      "error": null,
+      "games": 73,
+      "tier": "A-Tier",
+      "tournament": "MPL/Singapore/Season 3"
+    },
+    {
+      "error": null,
+      "games": 93,
+      "tier": "A-Tier",
+      "tournament": "MPL/Singapore/Season 4"
+    },
+    {
+      "error": null,
+      "games": 91,
+      "tier": "A-Tier",
+      "tournament": "MPL/Singapore/Season 5"
+    },
+    {
+      "error": null,
+      "games": 98,
+      "tier": "A-Tier",
+      "tournament": "MPL/Singapore/Season 6"
+    },
+    {
+      "error": null,
+      "games": 85,
+      "tier": "A-Tier",
+      "tournament": "MPL/Singapore/Season 7"
+    },
+    {
+      "error": null,
+      "games": 86,
+      "tier": "A-Tier",
+      "tournament": "MPL/Singapore/Season 8"
+    },
+    {
+      "error": null,
+      "games": 74,
+      "tier": "A-Tier",
+      "tournament": "MPL/Singapore/Season 9"
+    }
+  ],
+  "tier": "A-Tier",
+  "titles": [
+    "MPL/Indonesia/Season 1",
+    "MPL/Indonesia/Season 2",
+    "MPL/Indonesia/Season 3",
+    "MPL/Indonesia/Season 4",
+    "MPL/Indonesia/Season 5",
+    "MPL/Indonesia/Season 6",
+    "MPL/Indonesia/Season 16",
+    "MPL/Indonesia/Season 17",
+    "MPL/Indonesia/Season 18",
+    "MPL/Philippines/Season 1",
+    "MPL/Philippines/Season 2",
+    "MPL/Philippines/Season 3",
+    "MPL/Philippines/Season 4",
+    "MPL/Philippines/Season 5",
+    "MPL/Philippines/Season 6",
+    "MPL/Philippines/Season 7",
+    "MPL/Philippines/Season 8",
+    "MPL/Philippines/Season 9",
+    "MPL/Philippines/Season 10",
+    "MPL/Philippines/Season 11",
+    "MPL/Philippines/Season 12",
+    "MPL/Philippines/Season 16",
+    "MPL/Philippines/Season 17",
+    "MPL/Philippines/Season 18",
+    "MPL/Malaysia/Season 7",
+    "MPL/Malaysia/Season 8",
+    "MPL/Malaysia/Season 9",
+    "MPL/Malaysia/Season 10",
+    "MPL/Malaysia/Season 11",
+    "MPL/Malaysia/Season 12",
+    "MPL/Malaysia/Season 16",
+    "MPL/Malaysia/Season 17",
+    "MPL/Malaysia/Season 18",
+    "MPL/Singapore/Season 1",
+    "MPL/Singapore/Season 2",
+    "MPL/Singapore/Season 3",
+    "MPL/Singapore/Season 4",
+    "MPL/Singapore/Season 5",
+    "MPL/Singapore/Season 6",
+    "MPL/Singapore/Season 7",
+    "MPL/Singapore/Season 8",
+    "MPL/Singapore/Season 9"
+  ],
+  "tournaments": 41
+}

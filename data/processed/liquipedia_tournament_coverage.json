@@ -3,11 +3,11 @@
     "byTier": {
       "A": {
         "catalogTitles": 306,
-        "gameRows": 8499,
-        "scrapedTitles": 93,
-        "titlesWithGames": 80,
-        "titlesWithoutGames": 13,
-        "unscrapedTitles": 213
+        "gameRows": 14277,
+        "scrapedTitles": 135,
+        "titlesWithGames": 121,
+        "titlesWithoutGames": 14,
+        "unscrapedTitles": 171
       },
       "B": {
         "catalogTitles": 617,
@@ -41,9 +41,9 @@
       "S": 53
     },
     "catalogTotal": 1504,
-    "scrapedTitles": 265,
-    "scrapedTitlesWithGames": 164,
-    "scrapedTitlesWithoutGames": 101,
+    "scrapedTitles": 307,
+    "scrapedTitlesWithGames": 205,
+    "scrapedTitlesWithoutGames": 102,
     "sources": [
       {
         "games": 1051,
@@ -53,6 +53,15 @@
         "series": 373,
         "summary": "liquipedia_a_tier_2025_2026_summary.json",
         "titlesAttempted": 35
+      },
+      {
+        "games": 5778,
+        "gamesCsv": "liquipedia_a_tier_leagues_games.csv",
+        "license": "CC BY-SA 3.0",
+        "name": "a-tier-leagues",
+        "series": 2328,
+        "summary": "liquipedia_a_tier_leagues_summary.json",
+        "titlesAttempted": 42
       },
       {
         "games": 4228,
@@ -100,7 +109,7 @@
         "titlesAttempted": 39
       }
     ],
-    "unscrapedTitles": 1239
+    "unscrapedTitles": 1197
   },
   "tournaments": [
     {
@@ -919,9 +928,11 @@
       "title": "MPL/Cambodia/Season 9/Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 121,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Indonesia/Season 1"
     },
@@ -1001,30 +1012,38 @@
       "title": "MPL/Indonesia/Season 15"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 205,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Indonesia/Season 16"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 205,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Indonesia/Season 17"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 214,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Indonesia/Season 18"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 126,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Indonesia/Season 2"
     },
@@ -1036,9 +1055,11 @@
       "title": "MPL/Indonesia/Season 2/Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 172,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Indonesia/Season 3"
     },
@@ -1050,23 +1071,29 @@
       "title": "MPL/Indonesia/Season 3/Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 154,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Indonesia/Season 4"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 156,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Indonesia/Season 5"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 156,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Indonesia/Season 6"
     },
@@ -1447,9 +1474,11 @@
       "title": "MPL/MYSG/Season 6/Singapore"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 186,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Malaysia/Season 10"
     },
@@ -1461,9 +1490,11 @@
       "title": "MPL/Malaysia/Season 10/Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 137,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Malaysia/Season 11"
     },
@@ -1475,9 +1506,11 @@
       "title": "MPL/Malaysia/Season 11/Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 143,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Malaysia/Season 12"
     },
@@ -1537,9 +1570,11 @@
       "title": "MPL/Malaysia/Season 15/Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 128,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Malaysia/Season 16"
     },
@@ -1551,23 +1586,29 @@
       "title": "MPL/Malaysia/Season 16/Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 164,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Malaysia/Season 17"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 170,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Malaysia/Season 18"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 184,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Malaysia/Season 7"
     },
@@ -1579,9 +1620,11 @@
       "title": "MPL/Malaysia/Season 7/Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 183,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Malaysia/Season 8"
     },
@@ -1593,9 +1636,11 @@
       "title": "MPL/Malaysia/Season 8/Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 189,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Malaysia/Season 9"
     },
@@ -1642,9 +1687,11 @@
       "title": "MPL/Myanmar/Season 5"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 15,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Philippines/Season 1"
     },
@@ -1670,23 +1717,29 @@
       "title": "MPL/Philippines/Season 1/Qualifier 3"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 168,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Philippines/Season 10"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 165,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Philippines/Season 11"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 157,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Philippines/Season 12"
     },
@@ -1718,30 +1771,38 @@
       "title": "MPL/Philippines/Season 15"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 174,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Philippines/Season 16"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 169,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Philippines/Season 17"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 172,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Philippines/Season 18"
     },
     {
       "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Philippines/Season 2"
     },
@@ -1767,9 +1828,11 @@
       "title": "MPL/Philippines/Season 2/Qualifier 3"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 28,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Philippines/Season 3"
     },
@@ -1781,9 +1844,11 @@
       "title": "MPL/Philippines/Season 3/Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 136,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Philippines/Season 4"
     },
@@ -1795,9 +1860,11 @@
       "title": "MPL/Philippines/Season 4/Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 126,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Philippines/Season 5"
     },
@@ -1816,9 +1883,11 @@
       "title": "MPL/Philippines/Season 5/Main Qualifier 2"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 178,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Philippines/Season 6"
     },
@@ -1837,9 +1906,11 @@
       "title": "MPL/Philippines/Season 6/Main Qualifier 2"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 204,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Philippines/Season 7"
     },
@@ -1851,23 +1922,29 @@
       "title": "MPL/Philippines/Season 7/Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 161,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Philippines/Season 8"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 159,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Philippines/Season 9"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 85,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Singapore/Season 1"
     },
@@ -1906,23 +1983,29 @@
       "title": "MPL/Singapore/Season 12"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 88,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Singapore/Season 2"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 73,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Singapore/Season 3"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 93,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Singapore/Season 4"
     },
@@ -1934,9 +2017,11 @@
       "title": "MPL/Singapore/Season 4/Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 91,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Singapore/Season 5"
     },
@@ -1948,9 +2033,11 @@
       "title": "MPL/Singapore/Season 5/Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 98,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Singapore/Season 6"
     },
@@ -1962,9 +2049,11 @@
       "title": "MPL/Singapore/Season 6/Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 85,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Singapore/Season 7"
     },
@@ -1976,16 +2065,20 @@
       "title": "MPL/Singapore/Season 7/Qualifier"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 86,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Singapore/Season 8"
     },
     {
-      "gameRows": 0,
-      "scraped": false,
-      "sources": [],
+      "gameRows": 74,
+      "scraped": true,
+      "sources": [
+        "a-tier-leagues"
+      ],
       "tier": "A",
       "title": "MPL/Singapore/Season 9"
     },
@@ -11884,20 +11977,11 @@
     "MPL/Cambodia/Season 8",
     "MPL/Cambodia/Season 8/Qualifier",
     "MPL/Cambodia/Season 9/Qualifier",
-    "MPL/Indonesia/Season 1",
     "MPL/Indonesia/Season 1/Qualifier 1",
     "MPL/Indonesia/Season 1/Qualifier 2",
     "MPL/Indonesia/Season 1/Qualifier 3",
-    "MPL/Indonesia/Season 16",
-    "MPL/Indonesia/Season 17",
-    "MPL/Indonesia/Season 18",
-    "MPL/Indonesia/Season 2",
     "MPL/Indonesia/Season 2/Qualifier",
-    "MPL/Indonesia/Season 3",
     "MPL/Indonesia/Season 3/Qualifier",
-    "MPL/Indonesia/Season 4",
-    "MPL/Indonesia/Season 5",
-    "MPL/Indonesia/Season 6",
     "MPL/LATAM/Season 1/Closed Qualifier",
     "MPL/LATAM/Season 3/Closed Qualifier",
     "MPL/LATAM/Season 4/Qualifier",
@@ -11935,24 +12019,15 @@
     "MPL/MYSG/Season 6",
     "MPL/MYSG/Season 6/Malaysia",
     "MPL/MYSG/Season 6/Singapore",
-    "MPL/Malaysia/Season 10",
     "MPL/Malaysia/Season 10/Qualifier",
-    "MPL/Malaysia/Season 11",
     "MPL/Malaysia/Season 11/Qualifier",
-    "MPL/Malaysia/Season 12",
     "MPL/Malaysia/Season 12/Qualifier",
     "MPL/Malaysia/Season 13/Qualifier",
     "MPL/Malaysia/Season 14/Qualifier",
     "MPL/Malaysia/Season 15/Qualifier",
-    "MPL/Malaysia/Season 16",
     "MPL/Malaysia/Season 16/Qualifier",
-    "MPL/Malaysia/Season 17",
-    "MPL/Malaysia/Season 18",
-    "MPL/Malaysia/Season 7",
     "MPL/Malaysia/Season 7/Qualifier",
-    "MPL/Malaysia/Season 8",
     "MPL/Malaysia/Season 8/Qualifier",
-    "MPL/Malaysia/Season 9",
     "MPL/Malaysia/Season 9/Qualifier",
     "MPL/Myanmar/Season 1",
     "MPL/Myanmar/Season 1/Qualifier",
@@ -11965,49 +12040,25 @@
     "MPL/Myanmar/Season 5",
     "MPL/Myanmar/Season 5/Qualifier",
     "MPL/Myanmar/Season 5/Wild Card",
-    "MPL/Philippines/Season 1",
     "MPL/Philippines/Season 1/Qualifier 1",
     "MPL/Philippines/Season 1/Qualifier 2",
     "MPL/Philippines/Season 1/Qualifier 3",
-    "MPL/Philippines/Season 10",
-    "MPL/Philippines/Season 11",
-    "MPL/Philippines/Season 12",
-    "MPL/Philippines/Season 16",
-    "MPL/Philippines/Season 17",
-    "MPL/Philippines/Season 18",
-    "MPL/Philippines/Season 2",
     "MPL/Philippines/Season 2/Qualifier 1",
     "MPL/Philippines/Season 2/Qualifier 2",
     "MPL/Philippines/Season 2/Qualifier 3",
-    "MPL/Philippines/Season 3",
     "MPL/Philippines/Season 3/Qualifier",
-    "MPL/Philippines/Season 4",
     "MPL/Philippines/Season 4/Qualifier",
-    "MPL/Philippines/Season 5",
     "MPL/Philippines/Season 5/Main Qualifier 1",
     "MPL/Philippines/Season 5/Main Qualifier 2",
-    "MPL/Philippines/Season 6",
     "MPL/Philippines/Season 6/Main Qualifier 1",
     "MPL/Philippines/Season 6/Main Qualifier 2",
-    "MPL/Philippines/Season 7",
     "MPL/Philippines/Season 7/Qualifier",
-    "MPL/Philippines/Season 8",
-    "MPL/Philippines/Season 9",
-    "MPL/Singapore/Season 1",
     "MPL/Singapore/Season 1/Qualifier",
-    "MPL/Singapore/Season 2",
-    "MPL/Singapore/Season 3",
     "MPL/Singapore/Season 3/Qualifier",
-    "MPL/Singapore/Season 4",
     "MPL/Singapore/Season 4/Qualifier",
-    "MPL/Singapore/Season 5",
     "MPL/Singapore/Season 5/Qualifier",
-    "MPL/Singapore/Season 6",
     "MPL/Singapore/Season 6/Qualifier",
-    "MPL/Singapore/Season 7",
     "MPL/Singapore/Season 7/Qualifier",
-    "MPL/Singapore/Season 8",
-    "MPL/Singapore/Season 9",
     "MPLI 4 Nation Cup",
     "MSC/2017/Indonesia",
     "MSC/2017/Malaysia",

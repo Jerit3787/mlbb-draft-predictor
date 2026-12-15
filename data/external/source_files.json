@@ -14,6 +14,18 @@
       "sha256": "3596be6259da62c4774454ebd1ef3ce8d5dc371d82a8ba445c5b8b26dddc835f"
     },
     {
+      "path": "liquipedia_a_tier_leagues_games.csv",
+      "url": "https://liquipedia.net/mobilelegends (MediaWiki API scrape; see pipeline/liquipedia_scrape.py)",
+      "bytes": 3436811,
+      "sha256": "dda1ff22e5e0eae9be1cb91e8773a5bb2332460cd5993e48a22a904e96e0dd56"
+    },
+    {
+      "path": "liquipedia_a_tier_leagues_summary.json",
+      "url": "https://liquipedia.net/mobilelegends (MediaWiki API scrape; see pipeline/liquipedia_scrape.py)",
+      "bytes": 6861,
+      "sha256": "61b2e30d64e4bbb8cb45b9acbcb2f1941fc796a236c5bfb947530a1568187ced"
+    },
+    {
       "path": "liquipedia_a_tier_older_games.csv",
       "url": "https://liquipedia.net/mobilelegends (MediaWiki API scrape; see pipeline/liquipedia_scrape.py)",
       "bytes": 2595518,

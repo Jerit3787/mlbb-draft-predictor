@@ -21,6 +21,16 @@
       "uniqueDraftKeys": 1017
     },
     {
+      "games": 5778,
+      "name": "a-tier-leagues",
+      "overlapAnyExisting": 5355,
+      "overlapCurrent": 1593,
+      "overlapHistorical": 3762,
+      "overlapPriorScraped": 0,
+      "uniqueAdded": 420,
+      "uniqueDraftKeys": 5775
+    },
+    {
       "games": 4228,
       "name": "a-tier-older",
       "overlapAnyExisting": 1917,
@@ -64,16 +74,16 @@
   "summary": {
     "currentProGames": 4336,
     "currentProUniqueKeys": 4334,
-    "deduplicatedCombinedGames": 23745,
+    "deduplicatedCombinedGames": 24165,
     "historicalCurrentOverlap": 0,
     "historicalGames": 13611,
     "historicalUniqueKeys": 13607,
     "key": "date + blue/red sorted 5-hero lineups + blue_win (fallback game_id)",
-    "scrapedGames": 11666,
-    "scrapedNewUniqueGames": 5804,
-    "scrapedOverlapCurrent": 2729,
-    "scrapedOverlapHistorical": 2650,
-    "scrapedUniqueKeys": 11183,
+    "scrapedGames": 17444,
+    "scrapedNewUniqueGames": 6224,
+    "scrapedOverlapCurrent": 4322,
+    "scrapedOverlapHistorical": 6412,
+    "scrapedUniqueKeys": 16958,
     "sources": [
       {
         "games": 3509,
@@ -94,6 +104,16 @@
         "overlapPriorScraped": 0,
         "uniqueAdded": 1017,
         "uniqueDraftKeys": 1017
+      },
+      {
+        "games": 5778,
+        "name": "a-tier-leagues",
+        "overlapAnyExisting": 5355,
+        "overlapCurrent": 1593,
+        "overlapHistorical": 3762,
+        "overlapPriorScraped": 0,
+        "uniqueAdded": 420,
+        "uniqueDraftKeys": 5775
       },
       {
         "games": 4228,
