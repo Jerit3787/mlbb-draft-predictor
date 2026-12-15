@@ -173,6 +173,37 @@ def build_mpl_summary(directory):
     }
 
 
+def build_historical_catalogs(directory):
+    directory = Path(directory)
+    tournaments_path = directory / "tournament_data.csv"
+    hero_info_path = directory / "hero_info.csv"
+    tournaments = []
+    if tournaments_path.is_file():
+        with tournaments_path.open(encoding="utf-8", newline="") as handle:
+            tournaments = list(csv.DictReader(handle))
+    hero_info = []
+    if hero_info_path.is_file():
+        with hero_info_path.open(encoding="utf-8", newline="") as handle:
+            hero_info = list(csv.DictReader(handle))
+    tiers = {}
+    for row in tournaments:
+        tier = str(row.get("tier") or "unknown").strip() or "unknown"
+        tiers[tier] = tiers.get(tier, 0) + 1
+    return {
+        "tournaments": {
+            "rows": len(tournaments),
+            "tiers": dict(sorted(tiers.items())),
+            "sha256": _sha(tournaments_path) if tournaments_path.is_file() else None,
+            "data": tournaments,
+        },
+        "heroInfo": {
+            "rows": len(hero_info),
+            "sha256": _sha(hero_info_path) if hero_info_path.is_file() else None,
+            "data": hero_info,
+        },
+    }
+
+
 def build_mlbb_api_summary(directory):
     directory = Path(directory)
     files = {}
@@ -245,12 +276,15 @@ def build_external_data(
         _write_json(output_dir / "liquipedia_scraped_hero_stats.json", scraped_stats)
         _write_json(output_dir / "liquipedia_scraped_summary.json", scraped)
     mpl = build_mpl_summary(external_dir / "mpl_id_s18")
+    historical_catalogs = build_historical_catalogs(external_dir / "liquipedia_historical")
     static_api = build_mlbb_api_summary(external_dir / "mlbb_api")
     rone = build_rone_catalog(external_dir / "rone_openapi.json")
 
     _write_json(output_dir / "historical_games.json", historical["games"])
     _write_json(output_dir / "historical_hero_stats.json", historical_stats)
     _write_json(output_dir / "historical_team_stats.json", historical_teams)
+    _write_json(output_dir / "historical_tournaments.json", historical_catalogs["tournaments"]["data"])
+    _write_json(output_dir / "historical_hero_info.json", historical_catalogs["heroInfo"]["data"])
     _write_json(output_dir / "historical_summary.json", historical["summary"])
     _write_json(output_dir / "mpl_id_s18_summary.json", mpl)
     _write_json(output_dir / "mlbb_api_summary.json", static_api)
@@ -261,6 +295,12 @@ def build_external_data(
     if current_path.is_file():
         current_summary = json.loads(current_path.read_text(encoding="utf-8"))
     current_pro = current_summary.get("proData", {})
+    tournament_catalog_path = external_dir / "liquipedia_tournament_catalog.json"
+    tournament_catalog = (
+        json.loads(tournament_catalog_path.read_text(encoding="utf-8"))
+        if tournament_catalog_path.is_file()
+        else None
+    )
     rone_extra_path = processed_dir / "rone_extras_summary.json"
     rone_extra = (
         json.loads(rone_extra_path.read_text(encoding="utf-8"))
@@ -275,11 +315,29 @@ def build_external_data(
         "historicalGames": historical["summary"]["games"],
         "historicalTournaments": historical["summary"]["tournaments"],
         "historicalTeams": len(historical_teams),
+        "historicalTournamentCatalog": historical_catalogs["tournaments"]["rows"],
+        "liquipediaTournamentCatalog": (
+            tournament_catalog.get("total") if tournament_catalog else 0
+        ),
+        "liquipediaTournamentCatalogByTier": (
+            tournament_catalog.get("categories") if tournament_catalog else {}
+        ),
+        "historicalHeroInfo": historical_catalogs["heroInfo"]["rows"],
         "historicalDateRange": historical["summary"]["dateRange"],
         "scrapedGames": scraped["games"] if scraped else 0,
         "scrapedTournaments": scraped["tournaments"] if scraped else 0,
         "scrapedSeries": scraped["series"] if scraped else 0,
         "scrapedDateRange": scraped["dateRange"] if scraped else None,
+        "combinedProGames": (
+            (current_summary.get("proGameCount") or 0)
+            + historical["summary"]["games"]
+            + (scraped["games"] if scraped else 0)
+        ),
+        "combinedProSources": [
+            "current-mpl-s16-s18",
+            "historical-liquipedia-2017-2024",
+            *(["liquipedia-s-tier-2024-2026"] if scraped else []),
+        ],
         "currentProGames": current_summary.get("proGameCount"),
         "currentProSeries": current_summary.get("proSeriesCount"),
         "currentProLeagues": current_pro.get("leagues"),
@@ -302,6 +360,14 @@ def build_external_data(
         "roneExtraEsportsLeagues": (
             rone_extra.get("counts", {}).get("esportsLeagues") if rone_extra else 0
         ),
+        "roneExtraGlobalEndpoints": (
+            rone_extra.get("counts", {}).get("globalEndpoints") if rone_extra else 0
+        ),
+        "roneRankSnapshots": (
+            sum(1 for key in rone_extra.get("global", {}) if key.startswith("rank_"))
+            if rone_extra
+            else 0
+        ),
         "unavailableNow": [
             "Official Moonton live telemetry or in-game match history",
             "Rone authenticated user endpoints (/api/user/*) without an account token",
@@ -314,6 +380,8 @@ def build_external_data(
         "sourceManifest": "data/external/source_files.json",
         "sourceFiles": sources,
         "historical": historical["summary"],
+        "historicalCatalogs": historical_catalogs,
+        "liquipediaTournamentCatalog": tournament_catalog,
         "liquipediaScraped": scraped,
         "mplIdS18": mpl,
         "mlbbApi": static_api,

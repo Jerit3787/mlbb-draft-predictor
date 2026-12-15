@@ -17,6 +17,7 @@ from .fetch import RoneClient, load_raw, raw_exists
 
 EXTRA_GLOBAL = [
     ("/heroes/wallpapers", {"size": 300}, "wallpapers"),
+    ("/addon/ip", None, "addon_ip"),
     ("/academy/meta/version", {"size": 50, "order": "desc"}, "academy_meta_version"),
     ("/academy/heroes/catalog", {"size": 300}, "academy_catalog"),
     ("/academy/roles", {"size": 300}, "academy_roles"),
@@ -26,6 +27,22 @@ EXTRA_GLOBAL = [
     ("/academy/heroes", {"size": 300}, "academy_heroes"),
     ("/academy/heroes/ratings", None, "academy_hero_ratings"),
 ]
+# Rank snapshots across every public ladder and time window.
+for _rank in ("epic", "legend", "mythic", "honor", "glory"):
+    for _days in (1, 3, 7, 15, 30):
+        EXTRA_GLOBAL.append(
+            (
+                "/heroes/rank",
+                {
+                    "days": _days,
+                    "rank": _rank,
+                    "sort_field": "win_rate",
+                    "sort_order": "desc",
+                    "size": 300,
+                },
+                f"rank_{_rank}_{_days}",
+            )
+        )
 
 EXTRA_HERO = [
     ("/heroes/{id}/stats", None, "stats"),
@@ -37,6 +54,7 @@ EXTRA_HERO = [
     ("/academy/heroes/{id}/stats", {"size": 50}, "academy_stats"),
     ("/academy/heroes/{id}/trends", {"rank": "all", "days": "7", "size": 50}, "academy_trends"),
     ("/academy/heroes/{id}/recommended", {"size": 50}, "academy_recommended"),
+    ("/heroes/{id}/wallpapers", {"size": 12}, "hero_wallpapers"),
 ]
 
 ESPORTS_BASE = [

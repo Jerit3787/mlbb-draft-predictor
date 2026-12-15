@@ -95,6 +95,7 @@ npm run benchmark   # real-bundle optimizer latency check (includes the empty-bo
 | `npm run benchmark` | Times optimizer calls (and the empty-board strategy path) on the real bundle and checks the 300 ms median budget. |
 | `npm run data:build` | Validates the external source manifest, parses the historical Liquipedia dataset and the MPL ID S18 tables, catalogs the Rone OpenAPI surface, and writes `data/processed/external_data_summary.json` plus the historical/scraped datasets. |
 | `npm run data:rones` | Fetches unused public Rone Arena hero/academy/esports endpoints into `data/raw/` (cached; no app bundle change) and writes a compact `rone_extras_summary.json`. |
+| `npm run data:tournaments` | Indexes all Liquipedia S/A/B/C tournament pages through the MediaWiki API into `data/external/liquipedia_tournament_catalog.json` (does not scrape every page's drafts). |
 | `npm run data:liquipedia` | Scrapes current S-Tier tournament stage wikitext through the Liquipedia MediaWiki API (serialized, ≥3 second gap) into `data/external/liquipedia_s_tier_2025_2026_games.csv`; rerun `data:build` afterwards. |
 
 `py` is only used to create the virtual environment. `npm run refresh` / `npm run train` invoke `.venv\Scripts\python` because system `py` does not have the project dependencies.
@@ -141,12 +142,15 @@ Rone esports ingestion is **retired** in v2: `pipeline/pro.py` and its tests wer
 
 The app's model still trains on the current MPL S16–S18 CSV, while the following extra sources are validated, processed and kept available for analysis/model experiments. All files are hashed in `data/external/source_files.json` and documented in `data/external/SOURCES.md`.
 
+Combined pro-draft coverage is **16,591 games** (1,607 current MPL + 13,611 historical + 1,373 current S-Tier), kept as separate sources until overlap/era effects are evaluated.
+
 | Dataset | Source / license | Scale / use |
 | --- | --- | --- |
 | Historical Liquipedia tournament games | [LiTianYeoh/MLBB_Tournament_Analysis](https://github.com/LiTianYeoh/MLBB_Tournament_Analysis), derived from Liquipedia, CC BY-SA 3.0 | 13,971 raw rows → **13,611 valid games / 178 tournaments**, 2017-09-01 → 2024-04-21; side, picks, bans, results, duration, patch, tournament tier |
 | MPL Indonesia S18 relational tables | [strng-fer/MPLAnalisis](https://github.com/strng-fer/MPLAnalisis), data CC BY 4.0 from id-mpl.com | **21 tables / 12,858 rows**: 215 games, 2,150 player-game box scores, draft rows, hero matchups/synergy, head-to-head, team form, standings |
 | MLBB static attributes | [p3hndrx/MLBB-API](https://github.com/p3hndrx/MLBB-API), MIT | **134 heroes, 89 items, 7 emblems, 26 talents** with base stats/growth/skill metadata and item/emblem modifiers |
 | Rone Arena OpenAPI catalog | [arena.rone.dev/api/openapi.json](https://arena.rone.dev/api/openapi.json) | **93 paths / 94 operations** (88 GET, 6 POST; 79 public GET, 12 currently consumed by the app); auth endpoints flagged |
+| Liquipedia tournament index | Liquipedia MediaWiki API, CC BY-SA 3.0 | **1,504 tournament pages** (S 53, A 306, B 617, C 528) |
 | Current S-Tier Liquipedia scrape | Liquipedia MediaWiki API, CC BY-SA 3.0 | **1,373 valid games / 550 series / 12 tournaments**, 2024-05-09 to 2026-08-09: M6/M7, MSC 2024-2026, Games of the Future, Women's Invitational/International, NACT, Copa da Freya, SILAB; pick/ban/winner per map |
 
 Generated coverage files (see also [docs/data-coverage.md](docs/data-coverage.md)):

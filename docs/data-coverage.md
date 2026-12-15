@@ -1,6 +1,8 @@
 # Data coverage inventory
 
-Last updated: 2026-12-15. Reproduce with `npm run data:build`, `npm run data:rones` and `npm run data:liquipedia`. Checksums and per-file URLs are in `data/external/source_files.json`; detailed provenance/licensing is in `data/external/SOURCES.md`. The generated machine-readable report is `data/processed/external_data_summary.json`.
+Last updated: 2026-12-15.
+
+**Combined pro coverage:** 1,607 current MPL games + 13,611 historical Liquipedia-derived games + 1,373 current S-Tier scraped games = **16,591 pro games** across 2017-09-01 ? 2026-08-09 (sources kept separate; overlaps/era effects still to be evaluated). Reproduce with `npm run data:build`, `npm run data:rones`, `npm run data:liquipedia` and `npm run data:tournaments`. Checksums and per-file URLs are in `data/external/source_files.json`; detailed provenance/licensing is in `data/external/SOURCES.md`. The generated machine-readable report is `data/processed/external_data_summary.json`.
 
 ## Coverage by family
 
@@ -15,6 +17,7 @@ Last updated: 2026-12-15. Reproduce with `npm run data:build`, `npm run data:ron
 | Hero stats/trends/relations/skill combos/compatibility/recommended | Rone Arena expanded endpoints | per-hero payloads cached under `data/raw`; compact summary in `rone_extras_summary.json` | `data/processed/rone_extras_summary.json` |
 | Pro draft outcomes, current MPL S16–S18 | Liquipedia mirror CSV | 1,607 valid games / 614 series; 52.46% blue win rate | app bundle + `pro_games.json` |
 | Historical pro tournament drafts | Liquipedia-derived consolidation | 13,611 valid games / 178 tournaments, 2017-09-01 → 2024-04-21 | `data/processed/historical_games.json` / `historical_hero_stats.json` |
+| Liquipedia tournament index | Liquipedia MediaWiki API | 1,504 tournament pages (S 53, A 306, B 617, C 528) | `data/external/liquipedia_tournament_catalog.json` |
 | Current S-Tier stage drafts | Liquipedia MediaWiki scrape | M6/M7/M8, MSC 2024–2026, ESN, women's events and selected S-Tier events | `liquipedia_s_tier_2025_2026_games.csv` + processed summary |
 | MPL Indonesia S18 player/team box scores, matchups, synergy, standings, draft slots | id-mpl.com via MPLAnalisis | 21 tables / 12,858 rows; 215 games / 2,150 player-game rows | `data/external/mpl_id_s18/` |
 | Static hero/item/emblem/talent attributes | MLBB-API | 134 heroes / 89 items / 7 emblems / 26 talents | `data/external/mlbb_api/` |
@@ -30,7 +33,7 @@ Last updated: 2026-12-15. Reproduce with `npm run data:build`, `npm run data:ron
 - Rone `/api/user/*` needs a bearer token; no account is used here.
 - Kaggle/Apify datasets that require login or payment are not used; only public GitHub mirrors and the public Liquipedia MediaWiki API are ingested.
 - Liquipedia wikitext varies by event. Unfinished maps, incomplete drafts and ambiguous sides are skipped; the supplemental scrape is intentionally separate from the main MPL training CSV until overlap/era effects are evaluated.
-- Historical tournament data contains older patches and formats; it is stored as a separate dataset, not silently mixed into the current app training file. A combined historical+current training experiment (13,611 historical + 1,607 current = 15,218 games) is recorded in `data/processed/model_historical_experiment.json`; it is evidence for future model work, not the shipped model.
+- Historical tournament data contains older patches and formats; it is stored as a separate dataset, not silently mixed into the current app training file. A combined historical+current training experiment (13,611 historical + 1,607 current = 15,218 games, 6,477 series) is recorded in `data/processed/model_historical_experiment.json`: calibrated CV log loss 0.6888 for draft-only and 0.6393 for Elo+draft; it is evidence for future model work, not the shipped model.
 
 ## Verification
 

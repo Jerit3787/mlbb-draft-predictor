@@ -76,12 +76,16 @@ class ExternalCatalogTests(unittest.TestCase):
             )
             self.assertEqual(summary["historical"]["games"], 13611)
             self.assertEqual(summary["historical"]["tournaments"], 178)
+            self.assertEqual(summary["coverage"]["liquipediaTournamentCatalog"], 1504)
+            self.assertEqual(summary["coverage"]["liquipediaTournamentCatalogByTier"], {"A": 306, "B": 617, "C": 528, "S": 53})
             self.assertIn("coverage", summary)
             self.assertGreaterEqual(summary["coverage"]["externalDatasets"], 4)
             for name in (
                 "historical_games.json",
                 "historical_hero_stats.json",
                 "historical_team_stats.json",
+                "historical_tournaments.json",
+                "historical_hero_info.json",
                 "historical_summary.json",
                 "external_data_summary.json",
                 "rone_endpoint_catalog.json",

@@ -10,6 +10,7 @@
     "benchmark": "node scripts/benchmark.mjs",
     "data:build": ".venv\\Scripts\\python -m pipeline.external_data",
     "data:rones": ".venv\\Scripts\\python -m pipeline.rone_expand",
-    "data:liquipedia": ".venv\\Scripts\\python -m pipeline.liquipedia_scrape"
+    "data:liquipedia": ".venv\\Scripts\\python -m pipeline.liquipedia_scrape",
+    "data:tournaments": ".venv\\Scripts\\python -m pipeline.liquipedia_catalog"
   }
 }

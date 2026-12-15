@@ -314,6 +314,35 @@ class LiquipediaClient:
         )
         return [item["title"] for item in body.get("query", {}).get("categorymembers", [])]
 
+    def category_members_all(self, category, limit=500, force=False):
+        titles = []
+        continuation = None
+        page = 0
+        while True:
+            params = {
+                "action": "query",
+                "format": "json",
+                "list": "categorymembers",
+                "cmtitle": f"Category:{category}",
+                "cmlimit": str(limit),
+            }
+            if continuation:
+                params["cmcontinue"] = continuation
+            cache_name = (
+                "category_all_"
+                + re.sub(r"[^a-zA-Z0-9]+", "_", category).strip("_").lower()
+                + f"_{page}"
+            )
+            body = self._api(params, cache_name, force=force)
+            titles.extend(
+                item["title"] for item in body.get("query", {}).get("categorymembers", [])
+            )
+            continuation = body.get("continue", {}).get("cmcontinue")
+            if not continuation:
+                break
+            page += 1
+        return titles
+
     def subpages(self, prefix, limit=500, force=False):
         cache_name = "prefix_" + re.sub(r"[^a-zA-Z0-9]+", "_", prefix).strip("_").lower()
         body = self._api(
