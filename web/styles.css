@@ -2890,3 +2890,71 @@ body.modal-open {
 .command-help code {
   color: var(--text);
 }
+
+/* Result log */
+
+.result-log {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.result-log-label {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.result-btn[aria-pressed="true"].won {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.result-btn[aria-pressed="true"].lost {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.results-record {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.results-warning {
+  color: var(--amber);
+}
+
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.results-table th,
+.results-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.results-table th {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.result-cell.won {
+  color: var(--green);
+}
+
+.result-cell.lost {
+  color: var(--red);
+}
+
+.results-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}

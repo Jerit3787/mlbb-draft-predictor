@@ -36,6 +36,9 @@
             <button id="meta-btn" class="btn btn-ghost" type="button" data-action="open-meta">
               Meta &amp; pool
             </button>
+            <button id="results-btn" class="btn btn-ghost" type="button" data-action="open-results">
+              My results
+            </button>
             <button
               id="sound-btn"
               class="btn btn-ghost"
@@ -357,6 +360,34 @@
         <div id="how-body" class="how-body">
           <p class="placeholder">Model and data notes are loading…</p>
         </div>
+      </div>
+    </div>
+
+    <div
+      id="results-modal"
+      class="modal hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="results-title"
+    >
+      <div class="modal-backdrop" data-action="close-modal" data-modal="results"></div>
+      <div class="modal-card how-card">
+        <header class="modal-head">
+          <div>
+            <p class="eyebrow">Your games</p>
+            <h2 id="results-title">My results</h2>
+          </div>
+          <button
+            type="button"
+            class="icon-btn"
+            data-action="close-modal"
+            data-modal="results"
+            aria-label="Close My results"
+          >
+            ×
+          </button>
+        </header>
+        <div id="results-body" class="how-body results-body"></div>
       </div>
     </div>
 

@@ -55,6 +55,18 @@ import {
 import { draftPrediction } from "./prediction.js";
 import { orderPickerHeroes } from "./heroSearch.js";
 import { parseCommand, commandRows, applyCommand, shouldOpenCommandBar } from "./command.js";
+import {
+  RESULTS_STORAGE_KEY,
+  MIN_GAMES_TO_JUDGE,
+  createEmptyResults,
+  logResult,
+  latestEntryFor,
+  removeResult,
+  summarizeResults,
+  resultsToCsv,
+  serializeResults,
+  deserializeResults,
+} from "./results.js";
 import { recommendPicks, recommendBans } from "./engine.js";
 import {
   formatPercent,
@@ -102,6 +114,8 @@ const app = {
   metaOpen: false,
   meta: { search: "", lane: "all", role: "all", sortKey: "presence", sortDir: "desc" },
   howOpen: false,
+  resultsOpen: false,
+  results: createEmptyResults(),
   command: { open: false, text: "", highlight: 0, rows: [], status: "", statusError: false },
   toastTimer: null,
   lastFocus: null,
@@ -246,6 +260,22 @@ function persistPool() {
     window.localStorage.setItem(POOL_STORAGE_KEY, serializePool(app.pool));
   } catch {
     // Ignore quota/security errors: the pool still works for this session.
+  }
+}
+
+function loadResults() {
+  try {
+    return deserializeResults(window.localStorage.getItem(RESULTS_STORAGE_KEY));
+  } catch {
+    return createEmptyResults();
+  }
+}
+
+function persistResults() {
+  try {
+    window.localStorage.setItem(RESULTS_STORAGE_KEY, serializeResults(app.results));
+  } catch {
+    // Ignore quota/security errors: the log still works for this session.
   }
 }
 
@@ -419,8 +449,235 @@ function renderPredictionBar() {
       h("div", { class: "prediction-inner bar none" }, h("span", {
         class: "prediction-wait",
         text: "Add picks or bans to see a WIN/LOSE call.",
-      }))
+      })),
+    ...[resultLogNode()].filter(Boolean)
   );
+}
+
+function boardReadyToLog() {
+  return Boolean(app.prediction?.complete) && (app.draft?.enemyFlex ?? []).length === 0;
+}
+
+function resultLogNode() {
+  if (!boardReadyToLog()) return null;
+  const logged = latestEntryFor(app.results, app.draft);
+  const button = (result, text) =>
+    h("button", {
+      class: `btn btn-ghost result-btn ${result}`,
+      type: "button",
+      "data-action": "log-result",
+      "data-result": result,
+      "aria-pressed": logged?.result === result ? "true" : "false",
+      text,
+    });
+  return h(
+    "div",
+    { class: "result-log" },
+    h("span", { class: "result-log-label", text: logged ? "Logged:" : "Result:" }),
+    button("won", "Won"),
+    button("lost", "Lost")
+  );
+}
+
+function formatResultDate(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return String(iso ?? "");
+  return date.toLocaleString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function teamNames(picks) {
+  return (app.bundle?.lanes ?? Object.keys(picks ?? {}))
+    .map((lane) => picks?.[lane])
+    .filter((id) => id !== null && id !== undefined)
+    .map((id) => app.heroById.get(Number(id))?.name ?? `#${id}`)
+    .join(", ");
+}
+
+function renderResultsBody() {
+  const body = $("results-body");
+  if (!body) return;
+  const summary = summarizeResults(app.results);
+  if (summary.games === 0) {
+    body.replaceChildren(
+      h("p", {
+        class: "placeholder",
+        text: "No games logged yet. When both teams have 5 picks, tap Won or Lost under the board.",
+      })
+    );
+    return;
+  }
+  const children = [];
+  children.push(
+    h("p", {
+      class: "results-record",
+      text: `${summary.games} game${summary.games === 1 ? "" : "s"} \u00b7 ${summary.wins} won \u00b7 ${summary.losses} lost`,
+    })
+  );
+  children.push(
+    h("p", {
+      class: "results-calls",
+      text:
+        summary.callRate === null
+          ? "No calls yet."
+          : `App's call: right ${summary.callsRight} of ${summary.called} (${Math.round(summary.callRate * 100)}%)`,
+    })
+  );
+  if (!summary.enoughGames) {
+    children.push(
+      h("p", {
+        class: "results-warning",
+        text: `Too few games to judge the app yet (${summary.games} of ${MIN_GAMES_TO_JUDGE}).`,
+      })
+    );
+  }
+  const pct = (value) => (value === null ? "\u2014" : `${Math.round(value * 100)}%`);
+  children.push(
+    h(
+      "table",
+      { class: "results-table" },
+      h(
+        "thead",
+        {},
+        h(
+          "tr",
+          {},
+          h("th", { text: "Estimate" }),
+          h("th", { text: "Games" }),
+          h("th", { text: "Avg estimate" }),
+          h("th", { text: "Won" })
+        )
+      ),
+      h(
+        "tbody",
+        {},
+        ...summary.bands.map((band) =>
+          h(
+            "tr",
+            {},
+            h("td", { text: band.label }),
+            h("td", { text: String(band.games) }),
+            h("td", { text: pct(band.avgEstimate) }),
+            h("td", { text: pct(band.winRate) })
+          )
+        )
+      )
+    )
+  );
+  const recent = [...app.results.entries].slice(-20).reverse();
+  children.push(h("h3", { text: "Last games" }));
+  children.push(
+    h(
+      "table",
+      { class: "results-table results-games" },
+      h(
+        "thead",
+        {},
+        h(
+          "tr",
+          {},
+          h("th", { text: "When" }),
+          h("th", { text: "Your team" }),
+          h("th", { text: "Enemy" }),
+          h("th", { text: "Estimate" }),
+          h("th", { text: "Result" }),
+          h("th", { text: "" })
+        )
+      ),
+      h(
+        "tbody",
+        {},
+        ...recent.map((entry) =>
+          h(
+            "tr",
+            {},
+            h("td", { text: formatResultDate(entry.at) }),
+            h("td", { text: teamNames(entry.ourPicks) }),
+            h("td", { text: teamNames(entry.enemyPicks) }),
+            h("td", { text: pct(entry.probability) }),
+            h("td", { class: `result-cell ${entry.result}`, text: entry.result === "won" ? "Won" : "Lost" }),
+            h(
+              "td",
+              {},
+              h("button", {
+                class: "icon-btn",
+                type: "button",
+                "data-action": "delete-result",
+                "data-id": entry.id,
+                "aria-label": "Delete this game",
+                text: "\u00d7",
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+  children.push(
+    h(
+      "div",
+      { class: "results-actions" },
+      h("button", {
+        class: "btn btn-ghost",
+        type: "button",
+        "data-action": "export-results",
+        text: "Export CSV",
+      }),
+      h("button", {
+        class: "btn btn-ghost",
+        type: "button",
+        "data-action": "clear-results",
+        text: "Clear all",
+      })
+    )
+  );
+  body.replaceChildren(...children);
+}
+
+function openResults() {
+  app.lastFocus = document.activeElement;
+  app.resultsOpen = true;
+  renderResultsBody();
+  $("results-modal").classList.remove("hidden");
+  syncModalClass();
+  const closeBtn = $("results-modal").querySelector(".icon-btn");
+  if (closeBtn) closeBtn.focus();
+}
+
+function closeResults() {
+  if (!app.resultsOpen) return;
+  app.resultsOpen = false;
+  $("results-modal").classList.add("hidden");
+  syncModalClass();
+  const target = app.lastFocus;
+  app.lastFocus = null;
+  if (target && typeof target.focus === "function" && document.contains(target)) {
+    target.focus();
+  }
+}
+
+function localDateStamp(date) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function exportResultsCsv() {
+  const csv = resultsToCsv(app.results, app.bundle);
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = h("a", {
+    href: url,
+    download: `mlbb-results-${localDateStamp(new Date())}.csv`,
+  });
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function renderHeader() {
@@ -2349,7 +2606,7 @@ function renderHowBody() {
 function syncModalClass() {
   document.body.classList.toggle(
     "modal-open",
-    app.picker.open || app.howOpen || app.metaOpen
+    app.picker.open || app.howOpen || app.metaOpen || app.resultsOpen
   );
 }
 
@@ -3025,7 +3282,41 @@ function handleClick(event) {
         if (target.dataset.modal === "picker") closePicker();
         else if (target.dataset.modal === "how") closeHow();
         else if (target.dataset.modal === "meta") closeMeta();
+        else if (target.dataset.modal === "results") closeResults();
         break;
+      case "open-results":
+        openResults();
+        break;
+      case "log-result": {
+        if (!boardReadyToLog()) break;
+        app.results = logResult(app.results, app.draft, {
+          result: target.dataset.result,
+          probability: app.prediction?.ok ? app.prediction.probability : null,
+          lens: app.draft.modelLens,
+        });
+        persistResults();
+        renderPredictionBar();
+        break;
+      }
+      case "delete-result":
+        app.results = removeResult(app.results, target.dataset.id);
+        persistResults();
+        renderResultsBody();
+        renderPredictionBar();
+        break;
+      case "export-results":
+        exportResultsCsv();
+        break;
+      case "clear-results": {
+        const count = app.results.entries.length;
+        if (count === 0) break;
+        if (!window.confirm(`Delete all ${count} logged games? This cannot be undone.`)) break;
+        app.results = createEmptyResults();
+        persistResults();
+        renderResultsBody();
+        renderPredictionBar();
+        break;
+      }
       case "undo":
         performUndo();
         break;
@@ -3309,6 +3600,7 @@ function handleKeydown(event) {
     if (app.picker.open) closePicker();
     else if (app.metaOpen) closeMeta();
     else if (app.howOpen) closeHow();
+    else if (app.resultsOpen) closeResults();
     else if (app.command.open) closeCommand();
     return;
   }
@@ -3358,6 +3650,7 @@ async function init() {
     app.bundle = bundle;
     app.heroById = new Map(bundle.heroes.map((hero) => [Number(hero.id), hero]));
     app.pool = loadPool();
+    app.results = loadResults();
     const loaded = loadDraft();
     app.draft = loaded.restored ? loaded.draft : applyAutoTab(loaded.draft, true);
     app.autoTab = !loaded.restored;
