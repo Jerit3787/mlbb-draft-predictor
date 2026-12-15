@@ -1,0 +1,12 @@
+{
+  "name": "mlbb-draft-assistant",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "test": "node --test web/tests/*.test.mjs",
+    "refresh": ".venv\\Scripts\\python -m pipeline.refresh",
+    "train": ".venv\\Scripts\\python -m pipeline.train_model",
+    "benchmark": "node scripts/benchmark.mjs"
+  }
+}

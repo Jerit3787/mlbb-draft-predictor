@@ -1,0 +1,2358 @@
+[
+  {
+    "banRate": 0.062143,
+    "id": 1,
+    "laneWinRates": {
+      "gold": 0.5070127752675088
+    },
+    "lanes": [
+      "gold"
+    ],
+    "name": "Miya",
+    "pickRate": 0.027868,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_da894b37bfb5cadb32307f371f31918a.png",
+    "roles": [
+      "marksman"
+    ],
+    "winRate": 0.498455
+  },
+  {
+    "banRate": 0.005898,
+    "id": 2,
+    "laneWinRates": {
+      "exp": 0.4684591911108692,
+      "jungle": 0.4923709983326001
+    },
+    "lanes": [
+      "jungle",
+      "exp"
+    ],
+    "name": "Balmond",
+    "pickRate": 0.008627,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_df9a6990b1946d045e4d3a46c90725cf.png",
+    "roles": [
+      "fighter"
+    ],
+    "winRate": 0.476452
+  },
+  {
+    "banRate": 0.48807,
+    "id": 3,
+    "laneWinRates": {
+      "jungle": 0.5344273124582865,
+      "roam": 0.4470583403406303
+    },
+    "lanes": [
+      "jungle",
+      "roam"
+    ],
+    "name": "Saber",
+    "pickRate": 0.012816,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_6bbfac806f29d29f17fea9e98d2d2fee.png",
+    "roles": [
+      "assassin"
+    ],
+    "winRate": 0.51024
+  },
+  {
+    "banRate": 0.23562,
+    "id": 4,
+    "laneWinRates": {
+      "exp": 0.4944784959227377,
+      "jungle": 0.5254582634536735
+    },
+    "lanes": [
+      "exp",
+      "jungle"
+    ],
+    "name": "Alice",
+    "pickRate": 0.005862,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_18300163a5a912a84adb52b8d59b4618.png",
+    "roles": [
+      "tank",
+      "mage"
+    ],
+    "winRate": 0.496748
+  },
+  {
+    "banRate": 0.059995,
+    "id": 5,
+    "laneWinRates": {
+      "mid": 0.4808238541206104
+    },
+    "lanes": [
+      "mid"
+    ],
+    "name": "Nana",
+    "pickRate": 0.021778,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_ee1e0d80d87bb614a0c552ef028f85ce.png",
+    "roles": [
+      "mage"
+    ],
+    "winRate": 0.478441
+  },
+  {
+    "banRate": 0.139226,
+    "id": 6,
+    "laneWinRates": {
+      "roam": 0.4544383972364349
+    },
+    "lanes": [
+      "roam"
+    ],
+    "name": "Tigreal",
+    "pickRate": 0.024879,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_8b30576754be1a4f8bebd09df8d6bec7.png",
+    "roles": [
+      "tank"
+    ],
+    "winRate": 0.453959
+  },
+  {
+    "banRate": 0.004652,
+    "id": 7,
+    "laneWinRates": {
+      "jungle": 0.4987439464083801
+    },
+    "lanes": [
+      "jungle"
+    ],
+    "name": "Alucard",
+    "pickRate": 0.005341,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_0f51b6906e08897aa02330d65b0deeac.png",
+    "roles": [
+      "fighter",
+      "assassin"
+    ],
+    "winRate": 0.495208
+  },
+  {
+    "banRate": 0.122585,
+    "id": 8,
+    "laneWinRates": {
+      "jungle": 0.5021549926948432
+    },
+    "lanes": [
+      "jungle"
+    ],
+    "name": "Karina",
+    "pickRate": 0.012103,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_f49394186dc0e55d545da8377be83280.png",
+    "roles": [
+      "assassin"
+    ],
+    "winRate": 0.49914
+  },
+  {
+    "banRate": 0.016244,
+    "id": 9,
+    "laneWinRates": {
+      "roam": 0.5137791045333931
+    },
+    "lanes": [
+      "roam"
+    ],
+    "name": "Akai",
+    "pickRate": 0.00349,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_28f223447f0174336ff0922d364d81d3.png",
+    "roles": [
+      "tank"
+    ],
+    "winRate": 0.515276
+  },
+  {
+    "banRate": 0.052833,
+    "id": 10,
+    "laneWinRates": {
+      "roam": 0.4385343294201352
+    },
+    "lanes": [
+      "roam"
+    ],
+    "name": "Franco",
+    "pickRate": 0.015359,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_9bed3c0095335606e0ce616c6e5a8553.png",
+    "roles": [
+      "tank"
+    ],
+    "winRate": 0.439947
+  },
+  {
+    "banRate": 0.005675,
+    "id": 11,
+    "laneWinRates": {
+      "exp": 0.4972847959499572,
+      "jungle": 0.5414161154539988
+    },
+    "lanes": [
+      "jungle",
+      "exp"
+    ],
+    "name": "Bane",
+    "pickRate": 0.004454,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_7e4e74bb161da0f477cc0d1819fa39e6.png",
+    "roles": [
+      "fighter",
+      "mage"
+    ],
+    "winRate": 0.520917
+  },
+  {
+    "banRate": 0.003815,
+    "id": 12,
+    "laneWinRates": {
+      "gold": 0.5271871429058339
+    },
+    "lanes": [
+      "gold"
+    ],
+    "name": "Bruno",
+    "pickRate": 0.004227,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_2a733ac5b7d1f97093e82940af6f5008.png",
+    "roles": [
+      "marksman"
+    ],
+    "winRate": 0.522311
+  },
+  {
+    "banRate": 0.010016,
+    "id": 13,
+    "laneWinRates": {
+      "gold": 0.4899354362801164
+    },
+    "lanes": [
+      "gold"
+    ],
+    "name": "Clint",
+    "pickRate": 0.005497,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_fd120c3e9261a233442ee88a1d7c9f58.png",
+    "roles": [
+      "marksman"
+    ],
+    "winRate": 0.487789
+  },
+  {
+    "banRate": 0.099943,
+    "id": 14,
+    "laneWinRates": {
+      "roam": 0.5480782884209857
+    },
+    "lanes": [
+      "roam"
+    ],
+    "name": "Rafaela",
+    "pickRate": 0.006395,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_68277dce415742c4a98883151c693a07.png",
+    "roles": [
+      "support"
+    ],
+    "winRate": 0.546572
+  },
+  {
+    "banRate": 0.491038,
+    "id": 15,
+    "laneWinRates": {
+      "mid": 0.5093660564179844
+    },
+    "lanes": [
+      "mid"
+    ],
+    "name": "Eudora",
+    "pickRate": 0.017856,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_87b2a655b254c136dce8976e21935a80.png",
+    "roles": [
+      "mage"
+    ],
+    "winRate": 0.510561
+  },
+  {
+    "banRate": 0.007396,
+    "id": 16,
+    "laneWinRates": {
+      "exp": 0.4794633370679789
+    },
+    "lanes": [
+      "exp"
+    ],
+    "name": "Zilong",
+    "pickRate": 0.011198,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_9db57da4f0daef6d432676e4f19101ed.png",
+    "roles": [
+      "fighter",
+      "assassin"
+    ],
+    "winRate": 0.470733
+  },
+  {
+    "banRate": 0.024921,
+    "id": 17,
+    "laneWinRates": {
+      "jungle": 0.4223999098913424
+    },
+    "lanes": [
+      "jungle"
+    ],
+    "name": "Fanny",
+    "pickRate": 0.005817,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_3391df36d6dcc54dd1c417098e15ec59.png",
+    "roles": [
+      "assassin"
+    ],
+    "winRate": 0.417562
+  },
+  {
+    "banRate": 0.028501,
+    "id": 18,
+    "laneWinRates": {
+      "gold": 0.5075016120485466
+    },
+    "lanes": [
+      "gold"
+    ],
+    "name": "Layla",
+    "pickRate": 0.021901,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_b2b38e9406ea0de0b866db7674feea0f.png",
+    "roles": [
+      "marksman"
+    ],
+    "winRate": 0.501906
+  },
+  {
+    "banRate": 0.098279,
+    "id": 19,
+    "laneWinRates": {
+      "roam": 0.5507217161307812
+    },
+    "lanes": [
+      "roam"
+    ],
+    "name": "Minotaur",
+    "pickRate": 0.005627,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_3ecd2c0843df7ec85044dafff6bf4553.png",
+    "roles": [
+      "tank",
+      "support"
+    ],
+    "winRate": 0.550995
+  },
+  {
+    "banRate": 0.002523,
+    "id": 20,
+    "laneWinRates": {
+      "roam": 0.5593030919563285
+    },
+    "lanes": [
+      "roam"
+    ],
+    "name": "Lolita",
+    "pickRate": 0.000688,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_474cea36a4bfdc7bf7d94530853a99b2.png",
+    "roles": [
+      "support",
+      "tank"
+    ],
+    "winRate": 0.561936
+  },
+  {
+    "banRate": 0.023601,
+    "id": 21,
+    "laneWinRates": {
+      "jungle": 0.4762885090713049
+    },
+    "lanes": [
+      "jungle"
+    ],
+    "name": "Hayabusa",
+    "pickRate": 0.007506,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_9cc074562291a02644a0ddae28eeaa42.png",
+    "roles": [
+      "assassin"
+    ],
+    "winRate": 0.47519
+  },
+  {
+    "banRate": 0.131061,
+    "id": 22,
+    "laneWinRates": {
+      "exp": 0.4967528586415273,
+      "jungle": 0.4922034676077854
+    },
+    "lanes": [
+      "exp",
+      "jungle"
+    ],
+    "name": "Freya",
+    "pickRate": 0.010334,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_b9c34c88762ca8e66ccd4d84071bf0bc.png",
+    "roles": [
+      "fighter"
+    ],
+    "winRate": 0.496076
+  },
+  {
+    "banRate": 0.01077,
+    "id": 23,
+    "laneWinRates": {
+      "mid": 0.5305054937085252
+    },
+    "lanes": [
+      "mid"
+    ],
+    "name": "Gord",
+    "pickRate": 0.007243,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_9513f5e10ec33f76747732eaf2082259.png",
+    "roles": [
+      "mage"
+    ],
+    "winRate": 0.528551
+  },
+  {
+    "banRate": 0.047712,
+    "id": 24,
+    "laneWinRates": {
+      "jungle": 0.5322947850368543,
+      "roam": 0.5236095776833328
+    },
+    "lanes": [
+      "jungle",
+      "roam"
+    ],
+    "name": "Natalia",
+    "pickRate": 0.004351,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_fbb5065b6ff174d1a20ccf5b7f523514.png",
+    "roles": [
+      "assassin"
+    ],
+    "winRate": 0.522915
+  },
+  {
+    "banRate": 0.01371,
+    "id": 25,
+    "laneWinRates": {
+      "mid": 0.5112837981690441
+    },
+    "lanes": [
+      "mid"
+    ],
+    "name": "Kagura",
+    "pickRate": 0.004625,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_da424b020b8ac8235d64a1b8a09aa749.png",
+    "roles": [
+      "mage"
+    ],
+    "winRate": 0.511015
+  },
+  {
+    "banRate": 0.045641,
+    "id": 26,
+    "laneWinRates": {
+      "exp": 0.4574875085351989,
+      "roam": 0.4331467028502648
+    },
+    "lanes": [
+      "exp",
+      "roam"
+    ],
+    "name": "Chou",
+    "pickRate": 0.011896,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_158209b180032c4564b8f3bde8c48888.png",
+    "roles": [
+      "fighter"
+    ],
+    "winRate": 0.447148
+  },
+  {
+    "banRate": 0.484879,
+    "id": 27,
+    "laneWinRates": {
+      "exp": 0.5462388088662524,
+      "jungle": 0.571786086735669
+    },
+    "lanes": [
+      "exp",
+      "jungle"
+    ],
+    "name": "Sun",
+    "pickRate": 0.019559,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_117b5cdcc13232157075ce7b7f6177e9.png",
+    "roles": [
+      "fighter"
+    ],
+    "winRate": 0.55461
+  },
+  {
+    "banRate": 0.011647,
+    "id": 28,
+    "laneWinRates": {
+      "exp": 0.4734631660735617,
+      "jungle": 0.5015122553336728
+    },
+    "lanes": [
+      "jungle",
+      "exp"
+    ],
+    "name": "Alpha",
+    "pickRate": 0.016627,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_86c9f91f530727db6498f920d19180d1.png",
+    "roles": [
+      "fighter"
+    ],
+    "winRate": 0.486031
+  },
+  {
+    "banRate": 0.008142,
+    "id": 29,
+    "laneWinRates": {
+      "exp": 0.4981592404444781
+    },
+    "lanes": [
+      "exp"
+    ],
+    "name": "Ruby",
+    "pickRate": 0.002553,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_4b96c75b136290576d849309722d4d20.png",
+    "roles": [
+      "fighter"
+    ],
+    "winRate": 0.493165
+  },
+  {
+    "banRate": 0.02447,
+    "id": 30,
+    "laneWinRates": {
+      "jungle": 0.4832769746169767
+    },
+    "lanes": [
+      "jungle"
+    ],
+    "name": "Yi Sun-shin",
+    "pickRate": 0.00726,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_961378be3f498d42c25b3defd1635ad1.png",
+    "roles": [
+      "assassin",
+      "marksman"
+    ],
+    "winRate": 0.482091
+  },
+  {
+    "banRate": 0.003916,
+    "id": 31,
+    "laneWinRates": {
+      "gold": 0.4882768913050803
+    },
+    "lanes": [
+      "gold"
+    ],
+    "name": "Moskov",
+    "pickRate": 0.007033,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_a60a866ab6752a7f66766e720da987ea.png",
+    "roles": [
+      "marksman"
+    ],
+    "winRate": 0.479678
+  },
+  {
+    "banRate": 0.036807,
+    "id": 32,
+    "laneWinRates": {
+      "roam": 0.5177049182461902
+    },
+    "lanes": [
+      "roam"
+    ],
+    "name": "Johnson",
+    "pickRate": 0.010675,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_85ff988c6660b4d04f8dd3d40df988bb.png",
+    "roles": [
+      "tank",
+      "support"
+    ],
+    "winRate": 0.514255
+  },
+  {
+    "banRate": 0.011872,
+    "id": 33,
+    "laneWinRates": {
+      "mid": 0.5228852185452716
+    },
+    "lanes": [
+      "mid"
+    ],
+    "name": "Cyclops",
+    "pickRate": 0.009052,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_6b62c64ce43e682ee7660652d5b057e4.png",
+    "roles": [
+      "mage"
+    ],
+    "winRate": 0.528147
+  },
+  {
+    "banRate": 0.701338,
+    "id": 34,
+    "laneWinRates": {
+      "roam": 0.530932513774324
+    },
+    "lanes": [
+      "roam"
+    ],
+    "name": "Estes",
+    "pickRate": 0.005093,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_ff4de3b0aabd1d2f6e184db1c831f6a9.png",
+    "roles": [
+      "support"
+    ],
+    "winRate": 0.532607
+  },
+  {
+    "banRate": 0.384207,
+    "id": 35,
+    "laneWinRates": {
+      "exp": 0.5194790148600279,
+      "roam": 0.5426946354956819
+    },
+    "lanes": [
+      "roam",
+      "exp"
+    ],
+    "name": "Hilda",
+    "pickRate": 0.007423,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_acd700708dc515f5c63a08f8835a9941.png",
+    "roles": [
+      "fighter",
+      "tank"
+    ],
+    "winRate": 0.538958
+  },
+  {
+    "banRate": 0.007416,
+    "id": 36,
+    "laneWinRates": {
+      "mid": 0.4951115618661258
+    },
+    "lanes": [
+      "mid"
+    ],
+    "name": "Aurora",
+    "pickRate": 0.008278,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_f9b2be0150361018bb98f941b9667c42.png",
+    "roles": [
+      "mage"
+    ],
+    "winRate": 0.494574
+  },
+  {
+    "banRate": 0.006003,
+    "id": 37,
+    "laneWinRates": {
+      "exp": 0.4862574105762193
+    },
+    "lanes": [
+      "exp"
+    ],
+    "name": "Lapu-Lapu",
+    "pickRate": 0.002879,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_28036c4584c914c5aad4d2feeafb2452.png",
+    "roles": [
+      "fighter"
+    ],
+    "winRate": 0.485466
+  },
+  {
+    "banRate": 0.019501,
+    "id": 38,
+    "laneWinRates": {
+      "mid": 0.4995737827210134
+    },
+    "lanes": [
+      "mid"
+    ],
+    "name": "Vexana",
+    "pickRate": 0.017391,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_743edd1702084c4ed247908d698bca77.png",
+    "roles": [
+      "mage"
+    ],
+    "winRate": 0.497668
+  },
+  {
+    "banRate": 0.0015,
+    "id": 39,
+    "laneWinRates": {
+      "jungle": 0.5198828700686148
+    },
+    "lanes": [
+      "jungle"
+    ],
+    "name": "Roger",
+    "pickRate": 0.002596,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_b40e578f13465b3ae99d0a9baac7ecc9.png",
+    "roles": [
+      "fighter",
+      "marksman"
+    ],
+    "winRate": 0.498225
+  },
+  {
+    "banRate": 0.013525,
+    "id": 40,
+    "laneWinRates": {
+      "gold": 0.493477263318553
+    },
+    "lanes": [
+      "gold"
+    ],
+    "name": "Karrie",
+    "pickRate": 0.005752,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_294576f2bd0dcbcc9041031969d0eb09.png",
+    "roles": [
+      "marksman"
+    ],
+    "winRate": 0.489831
+  },
+  {
+    "banRate": 0.005534,
+    "id": 41,
+    "laneWinRates": {
+      "exp": 0.4703889048530424,
+      "roam": 0.4526701011236266
+    },
+    "lanes": [
+      "roam",
+      "exp"
+    ],
+    "name": "Gatotkaca",
+    "pickRate": 0.007925,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_96f9dbbc096e0f0a28f9b9e587d06a9c.png",
+    "roles": [
+      "tank",
+      "fighter"
+    ],
+    "winRate": 0.454557
+  },
+  {
+    "banRate": 0.055328,
+    "id": 42,
+    "laneWinRates": {
+      "jungle": 0.5032175949764853,
+      "mid": 0.4295720626107286
+    },
+    "lanes": [
+      "jungle",
+      "mid"
+    ],
+    "name": "Harley",
+    "pickRate": 0.010846,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_3aa6964c07a70f9b125da447f320e1ac.png",
+    "roles": [
+      "assassin",
+      "mage"
+    ],
+    "winRate": 0.479584
+  },
+  {
+    "banRate": 0.005396,
+    "id": 43,
+    "laneWinRates": {
+      "gold": 0.5364444902426198
+    },
+    "lanes": [
+      "gold"
+    ],
+    "name": "Irithel",
+    "pickRate": 0.003872,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_a65d1e2ced64fbfdfcefdcfba719b3fd.png",
+    "roles": [
+      "marksman"
+    ],
+    "winRate": 0.532579
+  },
+  {
+    "banRate": 0.012082,
+    "id": 44,
+    "laneWinRates": {
+      "roam": 0.4813591654247392
+    },
+    "lanes": [
+      "roam"
+    ],
+    "name": "Grock",
+    "pickRate": 0.004084,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_f8b8c8964d3202b7b762947ac96f1ed3.png",
+    "roles": [
+      "tank",
+      "fighter"
+    ],
+    "winRate": 0.478312
+  },
+  {
+    "banRate": 0.016795,
+    "id": 45,
+    "laneWinRates": {
+      "exp": 0.5873833203707517
+    },
+    "lanes": [
+      "exp"
+    ],
+    "name": "Argus",
+    "pickRate": 0.006017,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_0bd96658e5b8ec578226ea1622bd7231.png",
+    "roles": [
+      "fighter"
+    ],
+    "winRate": 0.57881
+  },
+  {
+    "banRate": 0.004148,
+    "id": 46,
+    "laneWinRates": {
+      "mid": 0.5013727312909826
+    },
+    "lanes": [
+      "mid"
+    ],
+    "name": "Odette",
+    "pickRate": 0.006415,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_d9251718a8894546ba04cfa9ca68dedc.png",
+    "roles": [
+      "mage"
+    ],
+    "winRate": 0.498403
+  },
+  {
+    "banRate": 0.006822,
+    "id": 47,
+    "laneWinRates": {
+      "jungle": 0.4318359493341649
+    },
+    "lanes": [
+      "jungle"
+    ],
+    "name": "Lancelot",
+    "pickRate": 0.004651,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_dc4b821e49b904715172136017798da3.png",
+    "roles": [
+      "assassin"
+    ],
+    "winRate": 0.430233
+  },
+  {
+    "banRate": 0.024081,
+    "id": 48,
+    "laneWinRates": {
+      "roam": 0.5242814477639173
+    },
+    "lanes": [
+      "roam"
+    ],
+    "name": "Diggie",
+    "pickRate": 0.001401,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_b1bdf46136cb8a7903dae6d58e8349cb.png",
+    "roles": [
+      "support"
+    ],
+    "winRate": 0.524572
+  },
+  {
+    "banRate": 0.004071,
+    "id": 49,
+    "laneWinRates": {
+      "roam": 0.5064324460383476
+    },
+    "lanes": [
+      "roam"
+    ],
+    "name": "Hylos",
+    "pickRate": 0.002981,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_195ad9af866afaab415ae23a6be13b45.png",
+    "roles": [
+      "tank"
+    ],
+    "winRate": 0.508246
+  },
+  {
+    "banRate": 0.008221,
+    "id": 50,
+    "laneWinRates": {
+      "mid": 0.5396754267560709
+    },
+    "lanes": [
+      "mid"
+    ],
+    "name": "Zhask",
+    "pickRate": 0.004326,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_d8f170087cb2d5b71bb22a0a4664a927.png",
+    "roles": [
+      "mage"
+    ],
+    "winRate": 0.537004
+  },
+  {
+    "banRate": 0.091571,
+    "id": 51,
+    "laneWinRates": {
+      "jungle": 0.4951458693043156,
+      "roam": 0.483512449977238
+    },
+    "lanes": [
+      "jungle",
+      "roam"
+    ],
+    "name": "Helcurt",
+    "pickRate": 0.00933,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_6abf0c552b59b8ca4cbc1af3662ef176.png",
+    "roles": [
+      "assassin"
+    ],
+    "winRate": 0.487151
+  },
+  {
+    "banRate": 0.002842,
+    "id": 52,
+    "laneWinRates": {
+      "mid": 0.4745536969937625
+    },
+    "lanes": [
+      "mid"
+    ],
+    "name": "Pharsa",
+    "pickRate": 0.003421,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_10151d43910e62f7aa9ce08df481a20f.png",
+    "roles": [
+      "mage"
+    ],
+    "winRate": 0.471418
+  },
+  {
+    "banRate": 0.194901,
+    "id": 53,
+    "laneWinRates": {
+      "gold": 0.4827713906664488
+    },
+    "lanes": [
+      "gold"
+    ],
+    "name": "Lesley",
+    "pickRate": 0.022448,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_08770893183018333f54a98e63c41ee3.png",
+    "roles": [
+      "marksman",
+      "assassin"
+    ],
+    "winRate": 0.478523
+  },
+  {
+    "banRate": 0.008654,
+    "id": 54,
+    "laneWinRates": {
+      "exp": 0.4979175068152856,
+      "roam": 0.4691797682148953
+    },
+    "lanes": [
+      "exp",
+      "roam"
+    ],
+    "name": "Jawhead",
+    "pickRate": 0.005268,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_bd87c30b6c7de6ae3b5aa56162c48c8b.png",
+    "roles": [
+      "fighter"
+    ],
+    "winRate": 0.487459
+  },
+  {
+    "banRate": 0.192202,
+    "id": 55,
+    "laneWinRates": {
+      "roam": 0.5043032499884037
+    },
+    "lanes": [
+      "roam"
+    ],
+    "name": "Angela",
+    "pickRate": 0.015142,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_c7e0183956b2c2fd6d3fa0b18fe46917.png",
+    "roles": [
+      "support"
+    ],
+    "winRate": 0.502815
+  },
+  {
+    "banRate": 0.048778,
+    "id": 56,
+    "laneWinRates": {
+      "jungle": 0.4918277284905058,
+      "mid": 0.461844828910309
+    },
+    "lanes": [
+      "jungle",
+      "mid"
+    ],
+    "name": "Gusion",
+    "pickRate": 0.0144,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_c6cd232de60da5372a7101a203e56554.png",
+    "roles": [
+      "assassin"
+    ],
+    "winRate": 0.481023
+  },
+  {
+    "banRate": 0.085134,
+    "id": 57,
+    "laneWinRates": {
+      "mid": 0.5450203294257308
+    },
+    "lanes": [
+      "mid"
+    ],
+    "name": "Valir",
+    "pickRate": 0.013708,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_bf16690876761b80822df90eb3320d69.png",
+    "roles": [
+      "mage"
+    ],
+    "winRate": 0.540551
+  },
+  {
+    "banRate": 0.00643,
+    "id": 58,
+    "laneWinRates": {
+      "exp": 0.4756339816689088,
+      "jungle": 0.4742909779657356
+    },
+    "lanes": [
+      "jungle",
+      "exp"
+    ],
+    "name": "Martis",
+    "pickRate": 0.006074,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_cc8124b0eb6ca22d950b000744d69fbf.png",
+    "roles": [
+      "fighter"
+    ],
+    "winRate": 0.471802
+  },
+  {
+    "banRate": 0.005422,
+    "id": 59,
+    "laneWinRates": {
+      "exp": 0.5144892612097898
+    },
+    "lanes": [
+      "exp"
+    ],
+    "name": "Uranus",
+    "pickRate": 0.002651,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_2e15a0a506aaecd9b3de40a8cc9f7ec7.png",
+    "roles": [
+      "tank"
+    ],
+    "winRate": 0.509955
+  },
+  {
+    "banRate": 0.080833,
+    "id": 60,
+    "laneWinRates": {
+      "gold": 0.5461720666540525
+    },
+    "lanes": [
+      "gold"
+    ],
+    "name": "Hanabi",
+    "pickRate": 0.034225,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_8a9c1966feb34e85d7bdcc1ed01ffb5d.png",
+    "roles": [
+      "marksman"
+    ],
+    "winRate": 0.54426
+  },
+  {
+    "banRate": 0.005752,
+    "id": 61,
+    "laneWinRates": {
+      "mid": 0.4966202198706177
+    },
+    "lanes": [
+      "mid"
+    ],
+    "name": "Chang'e",
+    "pickRate": 0.007911,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_46cfe9c30e8a14f85b4d022496aca274.png",
+    "roles": [
+      "mage"
+    ],
+    "winRate": 0.494222
+  },
+  {
+    "banRate": 0.064464,
+    "id": 62,
+    "laneWinRates": {
+      "roam": 0.4936538177312474
+    },
+    "lanes": [
+      "roam"
+    ],
+    "name": "Kaja",
+    "pickRate": 0.003268,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_d558bb881e18a070eaeda1e1fdc248a8.png",
+    "roles": [
+      "support"
+    ],
+    "winRate": 0.494748
+  },
+  {
+    "banRate": 0.045036,
+    "id": 63,
+    "laneWinRates": {
+      "mid": 0.4823734910114861
+    },
+    "lanes": [
+      "mid"
+    ],
+    "name": "Selena",
+    "pickRate": 0.009925,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_c3f967121519ae40509c5b2fdf52b19d.png",
+    "roles": [
+      "assassin",
+      "mage"
+    ],
+    "winRate": 0.486626
+  },
+  {
+    "banRate": 0.015449,
+    "id": 64,
+    "laneWinRates": {
+      "exp": 0.5478037392608938
+    },
+    "lanes": [
+      "exp"
+    ],
+    "name": "Aldous",
+    "pickRate": 0.008143,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_0eb32187d08f14779585a8be53b83f01.png",
+    "roles": [
+      "fighter"
+    ],
+    "winRate": 0.536037
+  },
+  {
+    "banRate": 0.003795,
+    "id": 65,
+    "laneWinRates": {
+      "gold": 0.4846226874391431
+    },
+    "lanes": [
+      "gold"
+    ],
+    "name": "Claude",
+    "pickRate": 0.005825,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_e1097b9d3e1d5e9f14600d32e8b18acd.png",
+    "roles": [
+      "marksman"
+    ],
+    "winRate": 0.480754
+  },
+  {
+    "banRate": 0.003701,
+    "id": 66,
+    "laneWinRates": {
+      "mid": 0.5146171939057453
+    },
+    "lanes": [
+      "mid"
+    ],
+    "name": "Vale",
+    "pickRate": 0.007173,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_2a7a8d1531a1c4f8524880413535348d.png",
+    "roles": [
+      "mage"
+    ],
+    "winRate": 0.510378
+  },
+  {
+    "banRate": 0.012432,
+    "id": 67,
+    "laneWinRates": {
+      "jungle": 0.4977865105461545
+    },
+    "lanes": [
+      "jungle"
+    ],
+    "name": "Leomord",
+    "pickRate": 0.001667,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_554cdf13a7587fe08c5deed60132c61c.png",
+    "roles": [
+      "fighter"
+    ],
+    "winRate": 0.498287
+  },
+  {
+    "banRate": 0.018538,
+    "id": 68,
+    "laneWinRates": {
+      "mid": 0.5121280405364255
+    },
+    "lanes": [
+      "mid"
+    ],
+    "name": "Lunox",
+    "pickRate": 0.002983,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_e162688afdcaf3f6498af30badfe31c5.png",
+    "roles": [
+      "mage"
+    ],
+    "winRate": 0.513107
+  },
+  {
+    "banRate": 0.064666,
+    "id": 69,
+    "laneWinRates": {
+      "jungle": 0.5108532112654697
+    },
+    "lanes": [
+      "jungle"
+    ],
+    "name": "Hanzo",
+    "pickRate": 0.003558,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_d2d28d2fcb060726fa27553920ca1a33.png",
+    "roles": [
+      "assassin"
+    ],
+    "winRate": 0.502875
+  },
+  {
+    "banRate": 0.601294,
+    "id": 70,
+    "laneWinRates": {
+      "roam": 0.5437536544611998
+    },
+    "lanes": [
+      "roam"
+    ],
+    "name": "Belerick",
+    "pickRate": 0.013768,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_5f2a9eca0bafd4ed8dc39a93c771b3af.png",
+    "roles": [
+      "tank"
+    ],
+    "winRate": 0.543762
+  },
+  {
+    "banRate": 0.008579,
+    "id": 71,
+    "laneWinRates": {
+      "gold": 0.4580975775275294,
+      "mid": 0.4782875161867481
+    },
+    "lanes": [
+      "mid",
+      "gold"
+    ],
+    "name": "Kimmy",
+    "pickRate": 0.006655,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_61295dfefd369004e5e4a7f4fc86647b.png",
+    "roles": [
+      "marksman",
+      "mage"
+    ],
+    "winRate": 0.470403
+  },
+  {
+    "banRate": 0.032473,
+    "id": 72,
+    "laneWinRates": {
+      "exp": 0.4947877725980816,
+      "jungle": 0.518375611598957
+    },
+    "lanes": [
+      "exp",
+      "jungle"
+    ],
+    "name": "Thamuz",
+    "pickRate": 0.01111,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_b5ad55e408b68acf6a86e7ff76f5f569.png",
+    "roles": [
+      "fighter"
+    ],
+    "winRate": 0.49461
+  },
+  {
+    "banRate": 0.000787,
+    "id": 73,
+    "laneWinRates": {
+      "gold": 0.4429093247358691
+    },
+    "lanes": [
+      "gold"
+    ],
+    "name": "Harith",
+    "pickRate": 0.00098,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_d228a823b477fdf6c458c829c2e62bcf.png",
+    "roles": [
+      "mage"
+    ],
+    "winRate": 0.450541
+  },
+  {
+    "banRate": 0.039115,
+    "id": 74,
+    "laneWinRates": {
+      "exp": 0.5415444825328894
+    },
+    "lanes": [
+      "exp"
+    ],
+    "name": "Minsitthar",
+    "pickRate": 0.006053,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_c5d24a1dad6cef21de2698a4ed1d80ce.png",
+    "roles": [
+      "fighter"
+    ],
+    "winRate": 0.533983
+  },
+  {
+    "banRate": 0.04221,
+    "id": 75,
+    "laneWinRates": {
+      "mid": 0.5038597088204555
+    },
+    "lanes": [
+      "mid"
+    ],
+    "name": "Kadita",
+    "pickRate": 0.006814,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_99c0a77d0e01b06ad3f4351f8ef2869c.png",
+    "roles": [
+      "mage",
+      "assassin"
+    ],
+    "winRate": 0.497232
+  },
+  {
+    "banRate": 0.003177,
+    "id": 76,
+    "laneWinRates": {
+      "mid": 0.4901006263171955,
+      "roam": 0.4845864989957209
+    },
+    "lanes": [
+      "mid",
+      "roam"
+    ],
+    "name": "Faramis",
+    "pickRate": 0.000452,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_04e575d648d7f7ac1174f4369595c3a2.png",
+    "roles": [
+      "support",
+      "mage"
+    ],
+    "winRate": 0.48554
+  },
+  {
+    "banRate": 0.025114,
+    "id": 77,
+    "laneWinRates": {
+      "exp": 0.5004631070361519,
+      "roam": 0.5099036538547271
+    },
+    "lanes": [
+      "roam",
+      "exp"
+    ],
+    "name": "Badang",
+    "pickRate": 0.012088,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_a81815e34246147b672d48209089da9c.png",
+    "roles": [
+      "fighter"
+    ],
+    "winRate": 0.50272
+  },
+  {
+    "banRate": 0.006129,
+    "id": 78,
+    "laneWinRates": {
+      "roam": 0.548702176980028
+    },
+    "lanes": [
+      "roam"
+    ],
+    "name": "Khufra",
+    "pickRate": 0.001584,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_2fe99f4001211d18b3d2b95d0d3dc395.png",
+    "roles": [
+      "tank"
+    ],
+    "winRate": 0.549511
+  },
+  {
+    "banRate": 0.03318,
+    "id": 79,
+    "laneWinRates": {
+      "gold": 0.4102555456484715
+    },
+    "lanes": [
+      "gold"
+    ],
+    "name": "Granger",
+    "pickRate": 0.01338,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_a7729262d5b4abdc34ae5181e964c235.png",
+    "roles": [
+      "marksman"
+    ],
+    "winRate": 0.410709
+  },
+  {
+    "banRate": 0.027105,
+    "id": 80,
+    "laneWinRates": {
+      "exp": 0.5049523883680134
+    },
+    "lanes": [
+      "exp"
+    ],
+    "name": "Guinevere",
+    "pickRate": 0.007095,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_901bdd5d4432a2c0290dfc71df615a5a.png",
+    "roles": [
+      "fighter"
+    ],
+    "winRate": 0.50649
+  },
+  {
+    "banRate": 0.038112,
+    "id": 81,
+    "laneWinRates": {
+      "exp": 0.4860427278225706
+    },
+    "lanes": [
+      "exp"
+    ],
+    "name": "Esmeralda",
+    "pickRate": 0.007112,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_4661a64a2c6b724e7b67032fcbface27.png",
+    "roles": [
+      "tank",
+      "mage"
+    ],
+    "winRate": 0.483236
+  },
+  {
+    "banRate": 0.003193,
+    "id": 82,
+    "laneWinRates": {
+      "exp": 0.5209367394262279
+    },
+    "lanes": [
+      "exp"
+    ],
+    "name": "Terizla",
+    "pickRate": 0.003287,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_c4bb270c28c7be663f57e993b0d6d3d8.png",
+    "roles": [
+      "fighter",
+      "tank"
+    ],
+    "winRate": 0.516957
+  },
+  {
+    "banRate": 0.037989,
+    "id": 83,
+    "laneWinRates": {
+      "exp": 0.5034465432269634
+    },
+    "lanes": [
+      "exp"
+    ],
+    "name": "X.Borg",
+    "pickRate": 0.005814,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_efe9c7ed8d8f84f1bb0f88a3e08de5fc.png",
+    "roles": [
+      "fighter"
+    ],
+    "winRate": 0.506946
+  },
+  {
+    "banRate": 0.006846,
+    "id": 84,
+    "laneWinRates": {
+      "jungle": 0.5315035261183718
+    },
+    "lanes": [
+      "jungle"
+    ],
+    "name": "Ling",
+    "pickRate": 0.004511,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_017bade52b9fc94bbc12615de6d75c08.png",
+    "roles": [
+      "assassin"
+    ],
+    "winRate": 0.527512
+  },
+  {
+    "banRate": 0.023432,
+    "id": 85,
+    "laneWinRates": {
+      "exp": 0.4877811721035753,
+      "jungle": 0.4809711008202985
+    },
+    "lanes": [
+      "exp",
+      "jungle"
+    ],
+    "name": "Dyrroth",
+    "pickRate": 0.018738,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_8ec13b59871b2862d773beac2d69fa3e.png",
+    "roles": [
+      "fighter"
+    ],
+    "winRate": 0.481114
+  },
+  {
+    "banRate": 0.00865,
+    "id": 86,
+    "laneWinRates": {
+      "mid": 0.4988017921549237
+    },
+    "lanes": [
+      "mid"
+    ],
+    "name": "Lylia",
+    "pickRate": 0.004825,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_706573f138055c3df3df94948b4f26bd.png",
+    "roles": [
+      "mage"
+    ],
+    "winRate": 0.498878
+  },
+  {
+    "banRate": 0.001196,
+    "id": 87,
+    "laneWinRates": {
+      "jungle": 0.4817197914604369,
+      "roam": 0.455309013413564
+    },
+    "lanes": [
+      "jungle",
+      "roam"
+    ],
+    "name": "Baxia",
+    "pickRate": 0.000434,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_80e408203869ca99302af195ac4f756c.png",
+    "roles": [
+      "tank"
+    ],
+    "winRate": 0.469737
+  },
+  {
+    "banRate": 0.072536,
+    "id": 88,
+    "laneWinRates": {
+      "exp": 0.569685620247418
+    },
+    "lanes": [
+      "exp"
+    ],
+    "name": "Masha",
+    "pickRate": 0.001924,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_4d79ba6ebb0a0f2bf542917f0b19d056.png",
+    "roles": [
+      "fighter",
+      "tank"
+    ],
+    "winRate": 0.57567
+  },
+  {
+    "banRate": 0.002555,
+    "id": 89,
+    "laneWinRates": {
+      "gold": 0.4763925951131567
+    },
+    "lanes": [
+      "gold"
+    ],
+    "name": "Wanwan",
+    "pickRate": 0.001226,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_44bfa1dc44deb8d7620605faaa9ffae7.png",
+    "roles": [
+      "marksman"
+    ],
+    "winRate": 0.471859
+  },
+  {
+    "banRate": 0.058121,
+    "id": 90,
+    "laneWinRates": {
+      "exp": 0.5396473153348837
+    },
+    "lanes": [
+      "exp"
+    ],
+    "name": "Silvanna",
+    "pickRate": 0.015692,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_5e7b297af7c6e32a420b897aa4998071.png",
+    "roles": [
+      "fighter"
+    ],
+    "winRate": 0.530852
+  },
+  {
+    "banRate": 0.002746,
+    "id": 91,
+    "laneWinRates": {
+      "mid": 0.4977902500519231
+    },
+    "lanes": [
+      "mid"
+    ],
+    "name": "Cecilion",
+    "pickRate": 0.005838,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_045399c265021d47da6512e6de20b64f.png",
+    "roles": [
+      "mage"
+    ],
+    "winRate": 0.497787
+  },
+  {
+    "banRate": 0.083913,
+    "id": 92,
+    "laneWinRates": {
+      "roam": 0.539360905317591
+    },
+    "lanes": [
+      "roam"
+    ],
+    "name": "Carmilla",
+    "pickRate": 0.008591,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_6fb8f120dafdcbc1b5da2a2667016ad5.png",
+    "roles": [
+      "support",
+      "tank"
+    ],
+    "winRate": 0.540444
+  },
+  {
+    "banRate": 0.067001,
+    "id": 93,
+    "laneWinRates": {
+      "roam": 0.5282158433245444
+    },
+    "lanes": [
+      "roam"
+    ],
+    "name": "Atlas",
+    "pickRate": 0.00538,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_d974ac796678180ff8724b88e192898b.png",
+    "roles": [
+      "tank"
+    ],
+    "winRate": 0.529168
+  },
+  {
+    "banRate": 0.007691,
+    "id": 94,
+    "laneWinRates": {
+      "gold": 0.5128510956757641,
+      "jungle": 0.547049468769033
+    },
+    "lanes": [
+      "jungle",
+      "gold"
+    ],
+    "name": "Popol and Kupa",
+    "pickRate": 0.004128,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_f37281ad588cf152cfafdd662f7edc9b.png",
+    "roles": [
+      "marksman"
+    ],
+    "winRate": 0.527209
+  },
+  {
+    "banRate": 0.01435,
+    "id": 95,
+    "laneWinRates": {
+      "exp": 0.4871787290148205
+    },
+    "lanes": [
+      "exp"
+    ],
+    "name": "Yu Zhong",
+    "pickRate": 0.005222,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_9823ce4fe5eb89c0082b24f6d5ea67f6.png",
+    "roles": [
+      "fighter"
+    ],
+    "winRate": 0.480579
+  },
+  {
+    "banRate": 0.001171,
+    "id": 96,
+    "laneWinRates": {
+      "mid": 0.4718951188107222
+    },
+    "lanes": [
+      "mid"
+    ],
+    "name": "Luo Yi",
+    "pickRate": 0.001489,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_26e03fd72532d11c7b32911b95b8d559.png",
+    "roles": [
+      "mage"
+    ],
+    "winRate": 0.469175
+  },
+  {
+    "banRate": 0.00656,
+    "id": 97,
+    "laneWinRates": {
+      "exp": 0.5272106835146559
+    },
+    "lanes": [
+      "exp"
+    ],
+    "name": "Benedetta",
+    "pickRate": 0.00323,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_b4a5e537894bdc00787e80e4d3ada5dd.png",
+    "roles": [
+      "assassin",
+      "fighter"
+    ],
+    "winRate": 0.521075
+  },
+  {
+    "banRate": 0.001399,
+    "id": 98,
+    "laneWinRates": {
+      "exp": 0.5008441346258578,
+      "roam": 0.5411577369801424
+    },
+    "lanes": [
+      "roam",
+      "exp"
+    ],
+    "name": "Khaleed",
+    "pickRate": 0.000979,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_540a6a9d343842674ce002082366ec9d.png",
+    "roles": [
+      "fighter"
+    ],
+    "winRate": 0.52873
+  },
+  {
+    "banRate": 0.014575,
+    "id": 99,
+    "laneWinRates": {
+      "exp": 0.524178061423394
+    },
+    "lanes": [
+      "exp"
+    ],
+    "name": "Barats",
+    "pickRate": 0.003992,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_6495be044c2d28106e200f6918391d54.png",
+    "roles": [
+      "tank",
+      "fighter"
+    ],
+    "winRate": 0.520745
+  },
+  {
+    "banRate": 0.01846,
+    "id": 100,
+    "laneWinRates": {
+      "gold": 0.4961140228846578
+    },
+    "lanes": [
+      "gold"
+    ],
+    "name": "Brody",
+    "pickRate": 0.005391,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_cbb309b63cdf838fce79bd9cb95d4ed7.png",
+    "roles": [
+      "marksman"
+    ],
+    "winRate": 0.498136
+  },
+  {
+    "banRate": 0.000613,
+    "id": 101,
+    "laneWinRates": {
+      "mid": 0.4998664886515354
+    },
+    "lanes": [
+      "mid"
+    ],
+    "name": "Yve",
+    "pickRate": 0.000227,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_d9b0a1d92b1c4b3643d6332fd66aa8e6.png",
+    "roles": [
+      "mage"
+    ],
+    "winRate": 0.506153
+  },
+  {
+    "banRate": 0.004765,
+    "id": 102,
+    "laneWinRates": {
+      "roam": 0.4604584437860596
+    },
+    "lanes": [
+      "roam"
+    ],
+    "name": "Mathilda",
+    "pickRate": 0.001395,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_24d08ed788a9f5984bcf3b732ddcaf04.png",
+    "roles": [
+      "support",
+      "assassin"
+    ],
+    "winRate": 0.458326
+  },
+  {
+    "banRate": 0.098912,
+    "id": 103,
+    "laneWinRates": {
+      "exp": 0.4881373909528017,
+      "jungle": 0.5048197868400185
+    },
+    "lanes": [
+      "exp",
+      "jungle"
+    ],
+    "name": "Paquito",
+    "pickRate": 0.009019,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_5ab87805b9107b126a3bab64a8a199ad.png",
+    "roles": [
+      "fighter",
+      "assassin"
+    ],
+    "winRate": 0.490222
+  },
+  {
+    "banRate": 0.428555,
+    "id": 104,
+    "laneWinRates": {
+      "exp": 0.5350939815258177,
+      "roam": 0.5517670381955152
+    },
+    "lanes": [
+      "roam",
+      "exp"
+    ],
+    "name": "Gloo",
+    "pickRate": 0.005431,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_c472fe0233e5ef84a3ac9ba4a229d09f.png",
+    "roles": [
+      "tank"
+    ],
+    "winRate": 0.547252
+  },
+  {
+    "banRate": 0.005741,
+    "id": 105,
+    "laneWinRates": {
+      "gold": 0.4904768920099346
+    },
+    "lanes": [
+      "gold"
+    ],
+    "name": "Beatrix",
+    "pickRate": 0.004716,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_4687eca874feec9017b448a0b9110d65.png",
+    "roles": [
+      "marksman"
+    ],
+    "winRate": 0.489048
+  },
+  {
+    "banRate": 0.023161,
+    "id": 106,
+    "laneWinRates": {
+      "exp": 0.4863625077967457
+    },
+    "lanes": [
+      "exp"
+    ],
+    "name": "Phoveus",
+    "pickRate": 0.002266,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_af21c0dd8b5308c27974bff900803a9a.png",
+    "roles": [
+      "fighter"
+    ],
+    "winRate": 0.480327
+  },
+  {
+    "banRate": 0.001964,
+    "id": 107,
+    "laneWinRates": {
+      "gold": 0.5088727406551333
+    },
+    "lanes": [
+      "gold"
+    ],
+    "name": "Natan",
+    "pickRate": 0.002265,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_da02742f59013365923b216420bc4082.png",
+    "roles": [
+      "marksman"
+    ],
+    "winRate": 0.510282
+  },
+  {
+    "banRate": 0.031252,
+    "id": 108,
+    "laneWinRates": {
+      "exp": 0.468491878185333,
+      "jungle": 0.5397867078632786
+    },
+    "lanes": [
+      "jungle",
+      "exp"
+    ],
+    "name": "Aulus",
+    "pickRate": 0.002684,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_1366d775809e52ee6526b5b58d93cdff.png",
+    "roles": [
+      "fighter"
+    ],
+    "winRate": 0.522638
+  },
+  {
+    "banRate": 0.071214,
+    "id": 109,
+    "laneWinRates": {
+      "jungle": 0.4960847068146769
+    },
+    "lanes": [
+      "jungle"
+    ],
+    "name": "Aamon",
+    "pickRate": 0.010809,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_b3a7602fe7ffd1e54bf8ea79ceadfa72.png",
+    "roles": [
+      "assassin"
+    ],
+    "winRate": 0.495151
+  },
+  {
+    "banRate": 0.000928,
+    "id": 110,
+    "laneWinRates": {
+      "mid": 0.4149966935970789
+    },
+    "lanes": [
+      "mid"
+    ],
+    "name": "Valentina",
+    "pickRate": 0.000531,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_24837021ec9d7aaf41b13fa55b6d13c9.png",
+    "roles": [
+      "mage"
+    ],
+    "winRate": 0.416468
+  },
+  {
+    "banRate": 0.001862,
+    "id": 111,
+    "laneWinRates": {
+      "exp": 0.5491703514757579
+    },
+    "lanes": [
+      "exp"
+    ],
+    "name": "Edith",
+    "pickRate": 0.002547,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_daab57918de01a6d5bb2ed6f45808a7e.png",
+    "roles": [
+      "tank",
+      "marksman"
+    ],
+    "winRate": 0.538759
+  },
+  {
+    "banRate": 0.176839,
+    "id": 112,
+    "laneWinRates": {
+      "roam": 0.5361988073789936
+    },
+    "lanes": [
+      "roam"
+    ],
+    "name": "Floryn",
+    "pickRate": 0.006609,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_5a57b91e4914cf071a3849e352e530a5.png",
+    "roles": [
+      "support"
+    ],
+    "winRate": 0.539337
+  },
+  {
+    "banRate": 0.031893,
+    "id": 113,
+    "laneWinRates": {
+      "exp": 0.4968587973167082,
+      "jungle": 0.5101618505653684
+    },
+    "lanes": [
+      "jungle",
+      "exp"
+    ],
+    "name": "Yin",
+    "pickRate": 0.008203,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_ee1c12c84f49514a30e405fb5c617796.png",
+    "roles": [
+      "fighter",
+      "assassin"
+    ],
+    "winRate": 0.503059
+  },
+  {
+    "banRate": 0.014093,
+    "id": 114,
+    "laneWinRates": {
+      "gold": 0.4962384754099749
+    },
+    "lanes": [
+      "gold"
+    ],
+    "name": "Melissa",
+    "pickRate": 0.004061,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_1fa7436301fea3f13fbcd4772051d22d.png",
+    "roles": [
+      "marksman"
+    ],
+    "winRate": 0.487978
+  },
+  {
+    "banRate": 0.012097,
+    "id": 115,
+    "laneWinRates": {
+      "mid": 0.4999095954140835
+    },
+    "lanes": [
+      "mid"
+    ],
+    "name": "Xavier",
+    "pickRate": 0.010866,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_df0a8dfc494f85ed9bbc4512cc1e5d3c.png",
+    "roles": [
+      "mage"
+    ],
+    "winRate": 0.497217
+  },
+  {
+    "banRate": 0.01516,
+    "id": 116,
+    "laneWinRates": {
+      "exp": 0.4949849036605584,
+      "jungle": 0.5118611354534064
+    },
+    "lanes": [
+      "jungle",
+      "exp"
+    ],
+    "name": "Julian",
+    "pickRate": 0.008537,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_5511ddc0ad2789b525f32ef572b017eb.png",
+    "roles": [
+      "assassin",
+      "fighter"
+    ],
+    "winRate": 0.500016
+  },
+  {
+    "banRate": 0.026289,
+    "id": 117,
+    "laneWinRates": {
+      "jungle": 0.5059471380153363
+    },
+    "lanes": [
+      "jungle"
+    ],
+    "name": "Fredrinn",
+    "pickRate": 0.003517,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_dea170bfd5f26c41fb04e5edf72afedb.png",
+    "roles": [
+      "fighter",
+      "tank"
+    ],
+    "winRate": 0.498505
+  },
+  {
+    "banRate": 0.004875,
+    "id": 118,
+    "laneWinRates": {
+      "jungle": 0.4667811216589241
+    },
+    "lanes": [
+      "jungle"
+    ],
+    "name": "Joy",
+    "pickRate": 0.001278,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_d3a3a55c22000ae78732fed8cba2efef.png",
+    "roles": [
+      "assassin"
+    ],
+    "winRate": 0.469991
+  },
+  {
+    "banRate": 0.08118,
+    "id": 119,
+    "laneWinRates": {
+      "mid": 0.4928499943539477
+    },
+    "lanes": [
+      "mid"
+    ],
+    "name": "Novaria",
+    "pickRate": 0.01354,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_57eeea6d5bd8d21229de8df79751db9f.png",
+    "roles": [
+      "mage"
+    ],
+    "winRate": 0.489798
+  },
+  {
+    "banRate": 0.009843,
+    "id": 120,
+    "laneWinRates": {
+      "exp": 0.4722523681803383
+    },
+    "lanes": [
+      "exp"
+    ],
+    "name": "Arlott",
+    "pickRate": 0.00415,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_f666faa5ec6be5353f10dcd1d8997a42.png",
+    "roles": [
+      "fighter",
+      "assassin"
+    ],
+    "winRate": 0.462245
+  },
+  {
+    "banRate": 0.019173,
+    "id": 121,
+    "laneWinRates": {
+      "gold": 0.5017202924197932
+    },
+    "lanes": [
+      "gold"
+    ],
+    "name": "Ixia",
+    "pickRate": 0.009414,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_f070d82521ecd2e14d4ef3f25880830a.png",
+    "roles": [
+      "marksman"
+    ],
+    "winRate": 0.499461
+  },
+  {
+    "banRate": 0.293173,
+    "id": 122,
+    "laneWinRates": {
+      "jungle": 0.4885485287143682
+    },
+    "lanes": [
+      "jungle"
+    ],
+    "name": "Nolan",
+    "pickRate": 0.014621,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_9012ee9f73fbb4db4e1953e5fb5172e1.png",
+    "roles": [
+      "assassin"
+    ],
+    "winRate": 0.489053
+  },
+  {
+    "banRate": 0.023184,
+    "id": 123,
+    "laneWinRates": {
+      "exp": 0.4999539300350799
+    },
+    "lanes": [
+      "exp"
+    ],
+    "name": "Cici",
+    "pickRate": 0.005312,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_60e3e11da30f404c77fff9e22d3bdc72.png",
+    "roles": [
+      "fighter"
+    ],
+    "winRate": 0.49632
+  },
+  {
+    "banRate": 0.002369,
+    "id": 124,
+    "laneWinRates": {
+      "roam": 0.4744946616733735
+    },
+    "lanes": [
+      "roam"
+    ],
+    "name": "Chip",
+    "pickRate": 0.000286,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_79224d297f14377ad2eda8543432330d.png",
+    "roles": [
+      "support",
+      "tank"
+    ],
+    "winRate": 0.471781
+  },
+  {
+    "banRate": 0.002996,
+    "id": 125,
+    "laneWinRates": {
+      "mid": 0.4765433462175594
+    },
+    "lanes": [
+      "mid"
+    ],
+    "name": "Zhuxin",
+    "pickRate": 0.000629,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_595f85bc90df3889c711c6b1f02dc02d.png",
+    "roles": [
+      "mage"
+    ],
+    "winRate": 0.47981
+  },
+  {
+    "banRate": 0.032977,
+    "id": 126,
+    "laneWinRates": {
+      "jungle": 0.4996817831063428
+    },
+    "lanes": [
+      "jungle"
+    ],
+    "name": "Suyou",
+    "pickRate": 0.01306,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_5e4ca70172332dde18bb1dc158ccc5c8.png",
+    "roles": [
+      "assassin",
+      "fighter"
+    ],
+    "winRate": 0.491818
+  },
+  {
+    "banRate": 0.080908,
+    "id": 127,
+    "laneWinRates": {
+      "exp": 0.4924200995851305,
+      "jungle": 0.5155079648283867
+    },
+    "lanes": [
+      "exp",
+      "jungle"
+    ],
+    "name": "Lukas",
+    "pickRate": 0.004023,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_63040edd0cf15b815fcbbb8b2d08d7f7.png",
+    "roles": [
+      "fighter"
+    ],
+    "winRate": 0.502445
+  },
+  {
+    "banRate": 0.017152,
+    "id": 128,
+    "laneWinRates": {
+      "roam": 0.4960958314903754
+    },
+    "lanes": [
+      "roam"
+    ],
+    "name": "Kalea",
+    "pickRate": 0.004218,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_4f3d4649e301c76daf20bd8811f3095c.png",
+    "roles": [
+      "support",
+      "fighter"
+    ],
+    "winRate": 0.498692
+  },
+  {
+    "banRate": 0.075774,
+    "id": 129,
+    "laneWinRates": {
+      "mid": 0.5233101740278774
+    },
+    "lanes": [
+      "mid"
+    ],
+    "name": "Zetian",
+    "pickRate": 0.012239,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_8d965f05f84621a51f799aeb8fb5f4c4.png",
+    "roles": [
+      "mage"
+    ],
+    "winRate": 0.521183
+  },
+  {
+    "banRate": 0.485892,
+    "id": 130,
+    "laneWinRates": {
+      "gold": 0.5372401718756972
+    },
+    "lanes": [
+      "gold"
+    ],
+    "name": "Obsidia",
+    "pickRate": 0.015508,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_9c3daef5625bfade5c4cb8a219845dd3.png",
+    "roles": [
+      "marksman"
+    ],
+    "winRate": 0.535177
+  },
+  {
+    "banRate": 0.08647,
+    "id": 131,
+    "laneWinRates": {
+      "exp": 0.4914690457658663
+    },
+    "lanes": [
+      "exp"
+    ],
+    "name": "Sora",
+    "pickRate": 0.004816,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_8143d7bbd4318d7c699908e808de885e.png",
+    "roles": [
+      "fighter",
+      "assassin"
+    ],
+    "winRate": 0.49
+  },
+  {
+    "banRate": 0.12777,
+    "id": 132,
+    "laneWinRates": {
+      "roam": 0.5690555560390972
+    },
+    "lanes": [
+      "roam"
+    ],
+    "name": "Marcel",
+    "pickRate": 0.001525,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_df7603c292198bf4aa7b551d401ea5c1.png",
+    "roles": [
+      "support"
+    ],
+    "winRate": 0.568135
+  },
+  {
+    "banRate": 0.476389,
+    "id": 133,
+    "laneWinRates": {
+      "jungle": 0.5002087014928954
+    },
+    "lanes": [
+      "jungle"
+    ],
+    "name": "Hirara",
+    "pickRate": 0.004372,
+    "portrait": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Ftest%2Fhomepage_2_2_16_1235_1%2F100_71224844b111f09367df00e4f9b97753.png",
+    "roles": [
+      "assassin"
+    ],
+    "winRate": 0.500707
+  }
+]

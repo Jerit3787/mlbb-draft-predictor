@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="A local MLBB draft assistant: pick and ban recommendations from a trained, calibrated model."
+    />
+    <title>Draft Room · MLBB Draft Assistant</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">DR</div>
+          <div>
+            <h1>Draft Room</h1>
+            <p class="subtitle">MLBB draft assistant</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span id="meta-chip" class="chip">Mythic · snapshot …</span>
+          <div class="topbar-actions">
+            <button id="how-btn" class="btn btn-ghost" type="button" data-action="open-how">
+              How it works
+            </button>
+            <button id="undo-btn" class="btn btn-ghost" type="button" data-action="undo" disabled>
+              Undo
+            </button>
+            <button id="reset-btn" class="btn btn-ghost" type="button" data-action="reset">
+              Reset
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="fatal" class="fatal hidden" role="alert"></div>
+
+      <main id="main" class="layout" hidden>
+        <section class="controls card" aria-label="Draft controls">
+          <label class="control-field" for="lane-focus">
+            <span>Lane focus</span>
+            <select id="lane-focus"></select>
+          </label>
+          <div class="control-field">
+            <span>Your side</span>
+            <div class="segmented" role="group" aria-label="Your side (display only)">
+              <button type="button" class="seg-btn" data-action="set-side" data-side="blue">
+                Blue
+              </button>
+              <button type="button" class="seg-btn" data-action="set-side" data-side="red">
+                Red
+              </button>
+            </div>
+          </div>
+          <p class="controls-note">
+            Your side only changes which column is yours. The model treats both teams symmetrically.
+          </p>
+        </section>
+
+        <section class="board-grid" aria-label="Draft board">
+          <article class="team-panel card" id="our-panel">
+            <header class="team-head">
+              <h2>Your team</h2>
+              <span class="team-side" id="our-side-label">Blue side</span>
+            </header>
+            <div class="picks" id="our-picks"></div>
+            <div class="bans-row">
+              <span class="bans-label">Bans</span>
+              <div class="bans" id="our-bans"></div>
+            </div>
+          </article>
+          <article class="team-panel card" id="enemy-panel">
+            <header class="team-head">
+              <h2>Enemy team</h2>
+              <span class="team-side enemy" id="enemy-side-label">Red side</span>
+            </header>
+            <div class="picks" id="enemy-picks"></div>
+            <div class="bans-row">
+              <span class="bans-label">Bans</span>
+              <div class="bans" id="enemy-bans"></div>
+            </div>
+          </article>
+        </section>
+
+        <section class="workspace-grid">
+          <section id="recommendations" class="card recommendations" aria-label="Recommendations">
+            <div class="rec-head">
+              <div class="tabs" role="tablist" aria-label="Recommendation mode">
+                <button
+                  type="button"
+                  class="tab-btn"
+                  id="tab-pick"
+                  data-action="set-tab"
+                  data-tab="pick"
+                  role="tab"
+                  aria-selected="true"
+                >
+                  Pick for me
+                </button>
+                <button
+                  type="button"
+                  class="tab-btn"
+                  id="tab-ban"
+                  data-action="set-tab"
+                  data-tab="ban"
+                  role="tab"
+                  aria-selected="false"
+                >
+                  Ban for me
+                </button>
+              </div>
+              <p class="rec-sub" id="rec-sub">Model estimate · bounded enemy reply</p>
+            </div>
+            <div id="rec-body" class="rec-body">
+              <p class="placeholder">Recommendations are loading…</p>
+            </div>
+          </section>
+
+          <aside id="detail-panel" class="card detail-panel" aria-label="Hero detail">
+            <div id="detail-body" class="detail-empty">
+              <p class="placeholder">
+                Select a recommendation to see why and which build to use.
+              </p>
+            </div>
+          </aside>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span id="attribution"
+          >Data from Rone Arena API (https://arena.rone.dev). Game data © Moonton.</span
+        >
+        <span class="footer-right">
+          <span>Not affiliated with Moonton.</span>
+          <span id="footer-snapshot"></span>
+        </span>
+      </footer>
+    </div>
+
+    <div
+      id="picker-modal"
+      class="modal hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="picker-title"
+    >
+      <div class="modal-backdrop" data-action="close-modal" data-modal="picker"></div>
+      <div class="modal-card picker-card">
+        <header class="modal-head">
+          <div>
+            <p class="eyebrow" id="picker-eyebrow">Add pick</p>
+            <h2 id="picker-title">Choose a hero</h2>
+          </div>
+          <button
+            type="button"
+            class="icon-btn"
+            data-action="close-modal"
+            data-modal="picker"
+            aria-label="Close hero picker"
+          >
+            ×
+          </button>
+        </header>
+        <div class="picker-tools">
+          <input
+            id="picker-search"
+            type="search"
+            placeholder="Search heroes…"
+            autocomplete="off"
+            aria-label="Search heroes"
+          />
+          <span id="picker-count" class="muted"></span>
+        </div>
+        <p id="picker-context" class="picker-context"></p>
+        <div id="picker-grid" class="hero-grid"></div>
+      </div>
+    </div>
+
+    <div
+      id="how-modal"
+      class="modal hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="how-title"
+    >
+      <div class="modal-backdrop" data-action="close-modal" data-modal="how"></div>
+      <div class="modal-card how-card">
+        <header class="modal-head">
+          <div>
+            <p class="eyebrow">Model &amp; data</p>
+            <h2 id="how-title">How it works</h2>
+          </div>
+          <button
+            type="button"
+            class="icon-btn"
+            data-action="close-modal"
+            data-modal="how"
+            aria-label="Close How it works"
+          >
+            ×
+          </button>
+        </header>
+        <div id="how-body" class="how-body">
+          <p class="placeholder">Model and data notes are loading…</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

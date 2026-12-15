@@ -1,0 +1,260 @@
+/**
+ * Pure draft state and persistence helpers.
+ * Every mutation returns a new state object; inputs are never modified.
+ */
+
+import { staticLaneScore } from "./engine.js";
+
+export const DRAFT_VERSION = 1;
+export const MAX_BANS = 5;
+
+function bundleLanes(bundle) {
+  return [...(bundle.lanes ?? [])];
+}
+
+function emptyPickMap(lanes) {
+  return Object.fromEntries(lanes.map((lane) => [lane, null]));
+}
+
+function pickField(side) {
+  if (side === "our") return "ourPicks";
+  if (side === "enemy") return "enemyPicks";
+  throw new Error(`Invalid side: ${side}`);
+}
+
+function banField(side) {
+  if (side === "our") return "ourBans";
+  if (side === "enemy") return "enemyBans";
+  throw new Error(`Invalid side: ${side}`);
+}
+
+function blockedHeroes(state, lanes) {
+  const blocked = new Set();
+  for (const lane of lanes) {
+    for (const value of [state.ourPicks?.[lane], state.enemyPicks?.[lane]]) {
+      const id = Number(value);
+      if (value !== null && value !== undefined && Number.isFinite(id)) blocked.add(id);
+    }
+  }
+  for (const value of [...(state.ourBans ?? []), ...(state.enemyBans ?? [])]) {
+    const id = Number(value);
+    if (Number.isFinite(id)) blocked.add(id);
+  }
+  return blocked;
+}
+
+function validHeroId(raw) {
+  if (typeof raw !== "number" && typeof raw !== "string") return null;
+  const id = Number(raw);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+export function createEmptyDraft(bundle) {
+  const lanes = bundleLanes(bundle);
+  return {
+    version: DRAFT_VERSION,
+    ourSide: "blue",
+    ourPicks: emptyPickMap(lanes),
+    enemyPicks: emptyPickMap(lanes),
+    ourBans: [],
+    enemyBans: [],
+    laneFocus: "all",
+    tab: "pick",
+    selected: null,
+  };
+}
+
+export function addPick(state, bundle, side, heroId, lane = null) {
+  const field = pickField(side);
+  const lanes = bundleLanes(bundle);
+  const heroMap = new Map(bundle.heroes.map((hero) => [Number(hero.id), hero]));
+  const id = Number(heroId);
+  const hero = heroMap.get(id);
+  if (!Number.isFinite(id) || !hero) throw new Error(`Unknown hero: ${heroId}`);
+
+  const blocked = blockedHeroes(state, lanes);
+  if (blocked.has(id)) throw new Error("Hero is already picked or banned");
+
+  const picks = { ...state[field] };
+  let chosenLane = lane;
+  if (chosenLane === null || chosenLane === undefined) {
+    let best = null;
+    for (const candidateLane of lanes) {
+      if (picks[candidateLane] !== null && picks[candidateLane] !== undefined) continue;
+      if (!hero.lanes.includes(candidateLane)) continue;
+      const score = staticLaneScore(bundle, id, candidateLane);
+      // Iterating in lane order means ties keep the earlier lane.
+      if (best === null || score > best.score) {
+        best = { lane: candidateLane, score };
+      }
+    }
+    if (best === null) throw new Error("No open eligible lane for this hero");
+    chosenLane = best.lane;
+  } else {
+    if (!lanes.includes(chosenLane)) throw new Error(`Invalid lane: ${chosenLane}`);
+    if (!hero.lanes.includes(chosenLane)) throw new Error("Hero is not eligible for this lane");
+    if (picks[chosenLane] !== null && picks[chosenLane] !== undefined) {
+      throw new Error(`Lane is already filled: ${chosenLane}`);
+    }
+  }
+
+  picks[chosenLane] = id;
+  return { ...state, [field]: picks, selected: null };
+}
+
+export function removePick(state, side, lane) {
+  const field = pickField(side);
+  const picks = { ...state[field] };
+  if (Object.prototype.hasOwnProperty.call(picks, lane)) picks[lane] = null;
+  return { ...state, [field]: picks, selected: null };
+}
+
+export function addBan(state, bundle, side, heroId) {
+  const field = banField(side);
+  const lanes = bundleLanes(bundle);
+  const heroMap = new Map(bundle.heroes.map((hero) => [Number(hero.id), hero]));
+  const id = Number(heroId);
+  if (!Number.isFinite(id) || !heroMap.has(id)) throw new Error(`Unknown hero: ${heroId}`);
+
+  const blocked = blockedHeroes(state, lanes);
+  if (blocked.has(id)) throw new Error("Hero is already picked or banned");
+  const bans = [...(state[field] ?? [])];
+  if (bans.length >= MAX_BANS) {
+    throw new Error(`${side === "our" ? "Your" : "Enemy"} ban slots are full`);
+  }
+  bans.push(id);
+  return { ...state, [field]: bans, selected: null };
+}
+
+export function removeBan(state, side, heroId) {
+  const field = banField(side);
+  const id = Number(heroId);
+  const bans = (state[field] ?? []).filter((value) => Number(value) !== id);
+  return { ...state, [field]: bans, selected: null };
+}
+
+export function setLaneFocus(state, laneFocus) {
+  const lanes = Object.keys(state.ourPicks ?? {});
+  if (laneFocus !== "all" && !lanes.includes(laneFocus)) {
+    throw new Error(`Invalid lane focus: ${laneFocus}`);
+  }
+  return { ...state, laneFocus };
+}
+
+export function setTab(state, tab) {
+  if (tab !== "pick" && tab !== "ban") throw new Error(`Invalid tab: ${tab}`);
+  return { ...state, tab, selected: null };
+}
+
+export function setOurSide(state, side) {
+  if (side !== "blue" && side !== "red") throw new Error(`Invalid side: ${side}`);
+  return { ...state, ourSide: side };
+}
+
+export function selectCandidate(state, selected) {
+  if (selected === null || selected === undefined) return { ...state, selected: null };
+  return {
+    ...state,
+    selected: {
+      heroId: Number(selected.heroId),
+      lane: selected.lane ?? null,
+      tab: selected.tab ?? state.tab,
+    },
+  };
+}
+
+export function resetBoard(state, bundle) {
+  const lanes = bundleLanes(bundle);
+  const laneFocus =
+    state.laneFocus === "all" || lanes.includes(state.laneFocus) ? state.laneFocus : "all";
+  const tab = state.tab === "ban" ? "ban" : "pick";
+  return {
+    version: DRAFT_VERSION,
+    ourSide: state.ourSide === "red" ? "red" : "blue",
+    ourPicks: emptyPickMap(lanes),
+    enemyPicks: emptyPickMap(lanes),
+    ourBans: [],
+    enemyBans: [],
+    laneFocus,
+    tab,
+    selected: null,
+  };
+}
+
+export function serializeDraft(state) {
+  const payload = {
+    version: DRAFT_VERSION,
+    ourSide: state.ourSide,
+    ourPicks: state.ourPicks,
+    enemyPicks: state.enemyPicks,
+    ourBans: state.ourBans,
+    enemyBans: state.enemyBans,
+    laneFocus: state.laneFocus,
+    tab: state.tab,
+  };
+  return JSON.stringify(payload);
+}
+
+export function deserializeDraft(json, bundle) {
+  const empty = createEmptyDraft(bundle);
+  try {
+    const raw = typeof json === "string" ? JSON.parse(json) : null;
+    if (!raw || typeof raw !== "object" || Array.isArray(raw) || raw.version !== DRAFT_VERSION) {
+      return empty;
+    }
+
+    const lanes = bundleLanes(bundle);
+    const heroMap = new Map(bundle.heroes.map((hero) => [Number(hero.id), hero]));
+    const ourSide = raw.ourSide === "blue" || raw.ourSide === "red" ? raw.ourSide : "blue";
+    const laneFocus =
+      raw.laneFocus === "all" || lanes.includes(raw.laneFocus) ? raw.laneFocus : "all";
+    const tab = raw.tab === "pick" || raw.tab === "ban" ? raw.tab : "pick";
+
+    const used = new Set();
+    const ourPicks = emptyPickMap(lanes);
+    const enemyPicks = emptyPickMap(lanes);
+
+    const readPicks = (source, target) => {
+      if (!source || typeof source !== "object" || Array.isArray(source)) return;
+      for (const lane of lanes) {
+        const id = validHeroId(source[lane]);
+        if (id === null || used.has(id)) continue;
+        const hero = heroMap.get(id);
+        if (!hero || !hero.lanes.includes(lane)) continue;
+        target[lane] = id;
+        used.add(id);
+      }
+    };
+    readPicks(raw.ourPicks, ourPicks);
+    readPicks(raw.enemyPicks, enemyPicks);
+
+    const readBans = (source) => {
+      const bans = [];
+      if (!Array.isArray(source)) return bans;
+      for (const rawId of source) {
+        if (bans.length >= MAX_BANS) break;
+        const id = validHeroId(rawId);
+        if (id === null || used.has(id) || !heroMap.has(id)) continue;
+        bans.push(id);
+        used.add(id);
+      }
+      return bans;
+    };
+    const ourBans = readBans(raw.ourBans);
+    const enemyBans = readBans(raw.enemyBans);
+
+    return {
+      version: DRAFT_VERSION,
+      ourSide,
+      ourPicks,
+      enemyPicks,
+      ourBans,
+      enemyBans,
+      laneFocus,
+      tab,
+      selected: null,
+    };
+  } catch {
+    return empty;
+  }
+}

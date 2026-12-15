@@ -1,0 +1,458 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { makeBundle, emptyPicks, findHeroForLane, LANES } from "./helpers.mjs";
+import {
+  valueForUs,
+  topEnemyReplies,
+  recommendPicks,
+  recommendBans,
+} from "../js/engine.js";
+
+const close = (actual, expected, eps = 1e-12, msg = "") =>
+  assert.ok(
+    Math.abs(actual - expected) <= eps,
+    `${msg} expected ${expected}, got ${actual} (diff ${Math.abs(actual - expected)})`
+  );
+
+function makeState(bundle, overrides = {}) {
+  return {
+    ourPicks: emptyPicks(bundle.lanes),
+    enemyPicks: emptyPicks(bundle.lanes),
+    ourBans: [],
+    enemyBans: [],
+    ...overrides,
+  };
+}
+
+function allPicked(state) {
+  return [...bundleValues(state.ourPicks), ...bundleValues(state.enemyPicks)];
+}
+
+function bundleValues(map) {
+  return Object.values(map ?? {}).filter((v) => v !== null && v !== undefined).map(Number);
+}
+
+function bannedIds(state) {
+  return [...(state.ourBans ?? []), ...(state.enemyBans ?? [])].map(Number);
+}
+
+function blockedIds(state) {
+  return new Set([...allPicked(state), ...bannedIds(state)]);
+}
+
+function fillLane(bundle, picks, lane, extraExclude = new Set()) {
+  const used = new Set([...bundleValues(picks), ...extraExclude]);
+  const heroId = findHeroForLane(bundle, lane, used);
+  picks[lane] = heroId;
+  return heroId;
+}
+
+function fillTeam(bundle, picks, extraExclude = new Set()) {
+  const used = new Set([...extraExclude, ...bundleValues(picks)]);
+  for (const lane of bundle.lanes) {
+    if (picks[lane] !== null && picks[lane] !== undefined) continue;
+    const heroId = findHeroForLane(bundle, lane, used);
+    picks[lane] = heroId;
+    used.add(heroId);
+  }
+  return picks;
+}
+
+function pickSomeBans(bundle, count, exclude = new Set()) {
+  const bans = [];
+  for (const hero of bundle.heroes) {
+    if (bans.length === count) break;
+    if (!exclude.has(hero.id)) {
+      bans.push(hero.id);
+      exclude.add(hero.id);
+    }
+  }
+  return bans;
+}
+
+function legalActions(bundle, moverPicks, blocked) {
+  const actions = [];
+  for (const lane of bundle.lanes) {
+    if (moverPicks[lane] !== null && moverPicks[lane] !== undefined) continue;
+    for (const hero of bundle.heroes) {
+      if (blocked.has(hero.id)) continue;
+      if (!hero.lanes.includes(lane)) continue;
+      actions.push({ heroId: hero.id, lane });
+    }
+  }
+  return actions;
+}
+
+function allEnemyReplies(bundle, state) {
+  const blocked = new Set([...blockedIds(state), ...bundleValues(state.ourPicks)]);
+  const actions = legalActions(bundle, state.enemyPicks, blocked);
+  return actions
+    .map((action) => {
+      const enemyAfter = { ...state.enemyPicks, [action.lane]: action.heroId };
+      return {
+        ...action,
+        quickScore: 1 - valueForUs(bundle, state.ourPicks, enemyAfter, bannedIds(state)),
+      };
+    })
+    .sort(
+      (a, b) =>
+        b.quickScore - a.quickScore ||
+        a.heroId - b.heroId ||
+        LANES.indexOf(a.lane) - LANES.indexOf(b.lane)
+    );
+}
+
+function manualEnemyBest(bundle, state, k) {
+  const replies = topEnemyReplies(bundle, state, k);
+  if (replies.length === 0) return null;
+  const top = replies[0];
+  const ourProbability = 1 - top.quickScore;
+  return {
+    ourProbability,
+    enemyProbability: 1 - ourProbability,
+    reply: { heroId: top.heroId, lane: top.lane },
+  };
+}
+
+test("topEnemyReplies returns legal actions ranked by quick score", () => {
+  const bundle = makeBundle({ heroCount: 20 });
+  const state = makeState(bundle);
+  const replies = topEnemyReplies(bundle, state, 6);
+  assert.equal(replies.length, 6);
+  for (let i = 1; i < replies.length; i += 1) {
+    assert.ok(replies[i - 1].quickScore >= replies[i].quickScore);
+  }
+  for (const reply of replies) {
+    const hero = bundle.heroes.find((h) => h.id === reply.heroId);
+    assert.ok(hero.lanes.includes(reply.lane));
+    const enemyAfter = { ...state.enemyPicks, [reply.lane]: reply.heroId };
+    close(reply.quickScore, 1 - valueForUs(bundle, state.ourPicks, enemyAfter, []), 1e-12);
+  }
+  // Ties break by hero ID then lane order.
+  for (let i = 1; i < replies.length; i += 1) {
+    if (replies[i - 1].quickScore === replies[i].quickScore) {
+      assert.ok(
+        replies[i - 1].heroId < replies[i].heroId ||
+          (replies[i - 1].heroId === replies[i].heroId &&
+            LANES.indexOf(replies[i - 1].lane) <= LANES.indexOf(replies[i].lane))
+      );
+    }
+  }
+  // Full enemy team has no replies.
+  const full = makeState(bundle, { enemyPicks: fillTeam(bundle, emptyPicks(bundle.lanes)) });
+  assert.deepEqual(topEnemyReplies(bundle, full, 5), []);
+});
+
+test("pick rows exclude unavailable heroes and filled lanes", () => {
+  const bundle = makeBundle({ heroCount: 24 });
+  const ourPicks = emptyPicks(bundle.lanes);
+  const enemyPicks = emptyPicks(bundle.lanes);
+  const used = new Set();
+  for (const lane of ["roam", "jungle"]) {
+    ourPicks[lane] = findHeroForLane(bundle, lane, used);
+    used.add(ourPicks[lane]);
+  }
+  for (const lane of ["roam", "gold"]) {
+    enemyPicks[lane] = findHeroForLane(bundle, lane, used);
+    used.add(enemyPicks[lane]);
+  }
+  const bans = pickSomeBans(bundle, 5, used);
+  const state = makeState(bundle, {
+    ourPicks,
+    enemyPicks,
+    ourBans: bans.slice(0, 2),
+    enemyBans: bans.slice(2),
+  });
+  const blocked = blockedIds(state);
+  const { rows, baseline } = recommendPicks(bundle, state, { k: 4 });
+  assert.ok(rows.length > 0);
+  assert.ok(Number.isFinite(baseline));
+  for (const row of rows) {
+    assert.ok(!blocked.has(row.heroId), `row hero ${row.heroId} should be unavailable`);
+    assert.equal(state.ourPicks[row.lane], null, `lane ${row.lane} should be open`);
+    const hero = bundle.heroes.find((h) => h.id === row.heroId);
+    assert.ok(hero.lanes.includes(row.lane));
+    assert.ok(Number.isFinite(row.probability));
+    assert.ok(row.probability >= 0 && row.probability <= 1);
+  }
+  assert.deepEqual(
+    Object.keys(rows[0]).sort(),
+    ["breakdown", "heroId", "lane", "preReplyProbability", "probability", "swingPp", "worstReply"]
+  );
+});
+
+test("pick rows have one entry per hero assigned to its best lane", () => {
+  const bundle = makeBundle({ heroCount: 24 });
+  const flex = bundle.heroes.find((h) => h.lanes.length >= 2);
+  const state = makeState(bundle);
+  const k = 4;
+  const { rows } = recommendPicks(bundle, state, { k });
+  const matching = rows.filter((row) => row.heroId === flex.id);
+  assert.equal(matching.length, 1);
+  const row = matching[0];
+
+  // Independently compute the robust value for each open eligible lane of the flex hero.
+  const values = [];
+  for (const lane of bundle.lanes) {
+    if (!flex.lanes.includes(lane)) continue;
+    const ourAfter = { ...state.ourPicks, [lane]: flex.id };
+    const replies = topEnemyReplies(
+      bundle,
+      { ...state, ourPicks: ourAfter },
+      k
+    );
+    const pre = valueForUs(bundle, ourAfter, state.enemyPicks, []);
+    let robust = pre;
+    for (const reply of replies) {
+      const enemyAfter = { ...state.enemyPicks, [reply.lane]: reply.heroId };
+      robust = Math.min(robust, valueForUs(bundle, ourAfter, enemyAfter, []));
+    }
+    values.push({ lane, pre, robust });
+  }
+  values.sort(
+    (a, b) =>
+      b.robust - a.robust ||
+      b.pre - a.pre ||
+      LANES.indexOf(a.lane) - LANES.indexOf(b.lane)
+  );
+  assert.equal(row.lane, values[0].lane);
+  close(row.probability, values[0].robust, 1e-12);
+  close(row.preReplyProbability, values[0].pre, 1e-12);
+});
+
+test("pick robust value is the minimum over enemy replies", () => {
+  const bundle = makeBundle({ heroCount: 20 });
+  const enemyPicks = emptyPicks(bundle.lanes);
+  enemyPicks.roam = fillLane(bundle, enemyPicks, "roam");
+  const state = makeState(bundle, { enemyPicks });
+  const k = 1000; // covers every legal enemy action
+  const { rows } = recommendPicks(bundle, state, { k });
+  assert.ok(rows.length > 0);
+  const boolean = bannedIds(state);
+  for (const row of rows.slice(0, 3)) {
+    const ourAfter = { ...state.ourPicks, [row.lane]: row.heroId };
+    const pre = valueForUs(bundle, ourAfter, state.enemyPicks, boolean);
+    close(row.preReplyProbability, pre, 1e-12, "pre-reply");
+    const blocked = new Set([...boolean, ...bundleValues(state.ourPicks), ...bundleValues(state.enemyPicks), row.heroId]);
+    const replies = legalActions(bundle, state.enemyPicks, blocked);
+    let minValue = Infinity;
+    for (const reply of replies) {
+      const enemyAfter = { ...state.enemyPicks, [reply.lane]: reply.heroId };
+      minValue = Math.min(minValue, valueForUs(bundle, ourAfter, enemyAfter, boolean));
+    }
+    close(row.probability, minValue, 1e-12, "robust");
+    assert.ok(row.worstReply);
+    const worstEnemy = { ...state.enemyPicks, [row.worstReply.lane]: row.worstReply.heroId };
+    close(valueForUs(bundle, ourAfter, worstEnemy, boolean), minValue, 1e-12, "worst reply value");
+  }
+});
+
+test("pick lookahead is skipped when the enemy team is full", () => {
+  const bundle = makeBundle({ heroCount: 20 });
+  const enemyPicks = fillTeam(bundle, emptyPicks(bundle.lanes));
+  const state = makeState(bundle, { enemyPicks, ourBans: [pickSomeBans(bundle, 1, new Set(bundleValues(enemyPicks)))[0]] });
+  const { rows } = recommendPicks(bundle, state, { k: 4 });
+  assert.ok(rows.length > 0);
+  for (const row of rows) {
+    assert.equal(row.worstReply, null);
+    const ourAfter = { ...state.ourPicks, [row.lane]: row.heroId };
+    const expected = valueForUs(bundle, ourAfter, enemyPicks, bannedIds(state));
+    close(row.probability, expected, 1e-12);
+    close(row.preReplyProbability, expected, 1e-12);
+  }
+});
+
+test("lane focus filters candidates and handles a filled lane", () => {
+  const bundle = makeBundle({ heroCount: 20 });
+  const state = makeState(bundle);
+  const focused = recommendPicks(bundle, state, { k: 4, laneFocus: "gold" });
+  assert.ok(focused.rows.length > 0);
+  for (const row of focused.rows) {
+    assert.equal(row.lane, "gold");
+    const hero = bundle.heroes.find((h) => h.id === row.heroId);
+    assert.ok(hero.lanes.includes("gold"));
+  }
+  const filledPicks = emptyPicks(bundle.lanes);
+  filledPicks.gold = fillLane(bundle, filledPicks, "gold");
+  const filled = recommendPicks(bundle, makeState(bundle, { ourPicks: filledPicks }), {
+    k: 4,
+    laneFocus: "gold",
+  });
+  assert.deepEqual(filled.rows, []);
+  assert.ok(Number.isFinite(filled.baseline));
+});
+
+test("pick swing uses current baseline and rows are sorted", () => {
+  const bundle = makeBundle({ heroCount: 20 });
+  const state = makeState(bundle);
+  const { rows, baseline } = recommendPicks(bundle, state, { k: 4 });
+  close(baseline, valueForUs(bundle, state.ourPicks, state.enemyPicks, []), 1e-12);
+  for (let i = 0; i < rows.length; i += 1) {
+    close(rows[i].swingPp, (rows[i].probability - baseline) * 100, 1e-9);
+    if (i > 0) assert.ok(rows[i - 1].probability >= rows[i].probability);
+  }
+});
+
+test("pick recommendations are pure and deterministic", () => {
+  const bundle = makeBundle({ heroCount: 20 });
+  const state = makeState(bundle);
+  const snapshot = JSON.stringify(state);
+  const first = recommendPicks(bundle, state, { k: 4 });
+  const second = recommendPicks(bundle, state, { k: 4 });
+  assert.equal(JSON.stringify(state), snapshot);
+  assert.deepEqual(first, second);
+});
+
+test("ban rows rank the reductions in the enemy's best pick", () => {
+  const bundle = makeBundle({ heroCount: 20 });
+  const state = makeState(bundle);
+  const k = 1000; // covers every enemy action and every recomputed shortlist
+  const result = recommendBans(bundle, state, { k });
+  assert.equal(result.available, true);
+  assert.ok(result.rows.length > 0);
+  const noBan = manualEnemyBest(bundle, state, k);
+  close(result.baseline.enemyProbability, noBan.enemyProbability, 1e-12);
+  close(result.baseline.ourProbability, noBan.ourProbability, 1e-12);
+  assert.deepEqual(result.baseline.enemyBestReply, noBan.reply);
+
+  const blockedBefore = blockedIds(state);
+  for (let i = 0; i < result.rows.length; i += 1) {
+    const row = result.rows[i];
+    assert.ok(!blockedBefore.has(row.heroId));
+    assert.equal(row.enemyProbabilityAfter, 1 - row.ourProbabilityAfter);
+    const after = manualEnemyBest(
+      bundle,
+      { ...state, ourBans: [...state.ourBans, row.heroId] },
+      k
+    );
+    close(row.enemyProbabilityAfter, after.enemyProbability, 1e-12, `row ${row.heroId} enemy after`);
+    close(
+      row.banValuePp,
+      (result.baseline.enemyProbability - after.enemyProbability) * 100,
+      1e-9,
+      `row ${row.heroId} ban value`
+    );
+    close(row.ourProbabilityAfter, after.ourProbability, 1e-12);
+    if (i > 0) {
+      const prev = result.rows[i - 1];
+      assert.ok(
+        prev.banValuePp > row.banValuePp ||
+          (prev.banValuePp === row.banValuePp && prev.ourProbabilityAfter >= row.ourProbabilityAfter)
+      );
+    }
+  }
+  assert.ok(result.rows[0].enemyProbabilityAfter <= result.baseline.enemyProbability + 1e-12);
+  assert.deepEqual(
+    Object.keys(result.rows[0]).sort(),
+    ["banValuePp", "breakdown", "enemyBestReply", "enemyProbabilityAfter", "heroId", "ourProbabilityAfter"]
+  );
+});
+
+test("ban suggestions are unavailable with a reason when bans or enemy picks are full", () => {
+  const bundle = makeBundle({ heroCount: 22 });
+  const fullBans = pickSomeBans(bundle, 5);
+  const bansState = makeState(bundle, { ourBans: fullBans });
+  const fullResult = recommendBans(bundle, bansState, { k: 4 });
+  assert.equal(fullResult.available, false);
+  assert.deepEqual(fullResult.rows, []);
+  assert.equal(typeof fullResult.reason, "string");
+  assert.ok(fullResult.reason.length > 0);
+
+  const enemyFull = makeState(bundle, { enemyPicks: fillTeam(bundle, emptyPicks(bundle.lanes)) });
+  const enemyResult = recommendBans(bundle, enemyFull, { k: 4 });
+  assert.equal(enemyResult.available, false);
+  assert.deepEqual(enemyResult.rows, []);
+  assert.equal(typeof enemyResult.reason, "string");
+  assert.ok(enemyResult.reason.length > 0);
+});
+
+test("ban rows identify an available enemy best reply and matching leaf value", () => {
+  const bundle = makeBundle({ heroCount: 20 });
+  const state = makeState(bundle);
+  const result = recommendBans(bundle, state, { k: 5 });
+  assert.equal(result.available, true);
+  for (const row of result.rows.slice(0, 5)) {
+    assert.ok(row.enemyBestReply);
+    const blockedAfterBan = new Set([...blockedIds(state), row.heroId]);
+    assert.ok(!blockedAfterBan.has(row.enemyBestReply.heroId));
+    const hero = bundle.heroes.find((h) => h.id === row.enemyBestReply.heroId);
+    assert.ok(hero.lanes.includes(row.enemyBestReply.lane));
+    assert.equal(state.enemyPicks[row.enemyBestReply.lane], null);
+    const enemyAfter = { ...state.enemyPicks, [row.enemyBestReply.lane]: row.enemyBestReply.heroId };
+    const bannedAfter = [...bannedIds(state), row.heroId];
+    const leafOur = valueForUs(bundle, state.ourPicks, enemyAfter, bannedAfter);
+    close(row.ourProbabilityAfter, leafOur, 1e-9);
+    assert.equal(row.enemyProbabilityAfter, 1 - row.ourProbabilityAfter);
+  }
+});
+
+test("ban leaving the enemy unable to fill a lane reports full denial instead of throwing", () => {
+  const base = makeBundle({ heroCount: 14 });
+  const heroes = base.heroes.map((hero, i) => {
+    const id = i + 1;
+    if (id <= 2) {
+      return {
+        ...hero,
+        lanes: ["exp"],
+        laneWinRates: { exp: 0.5 },
+        roles: ["tank"],
+        winRate: 0.5,
+        pickRate: 0.05,
+      };
+    }
+    return {
+      ...hero,
+      lanes: ["roam", "jungle", "mid", "gold"],
+      laneWinRates: { roam: 0.5, jungle: 0.5, mid: 0.5, gold: 0.5 },
+      roles: ["fighter"],
+      winRate: 0.5,
+      pickRate: 0.05,
+    };
+  });
+  const bundle = { ...base, heroes };
+  const ourPicks = emptyPicks(bundle.lanes);
+  ourPicks.exp = 1; // hero 2 is now the only available exp-eligible hero for the enemy
+  const state = makeState(bundle, { ourPicks });
+
+  const result = recommendBans(bundle, state, { k: 12 });
+  assert.equal(result.available, true);
+  const row = result.rows.find((candidate) => candidate.heroId === 2);
+  assert.ok(row, "expected a ban row for the last enemy-eligible exp hero");
+  assert.equal(row.ourProbabilityAfter, 1);
+  assert.equal(row.enemyProbabilityAfter, 0);
+  assert.equal(row.enemyBestReply, null);
+  close(row.banValuePp, result.baseline.enemyProbability * 100, 1e-9);
+  assert.deepEqual(
+    Object.keys(row.breakdown).sort(),
+    ["ally", "composition", "counter", "hero", "meta"]
+  );
+  for (const candidate of result.rows) {
+    assert.ok(Number.isFinite(candidate.banValuePp));
+    assert.equal(candidate.enemyProbabilityAfter, 1 - candidate.ourProbabilityAfter);
+  }
+});
+
+test("optimizer handles all lanes on an empty 24-hero draft", () => {
+  const bundle = makeBundle({ heroCount: 24 });
+  const state = makeState(bundle);
+  const { rows, baseline } = recommendPicks(bundle, state, { k: 4 });
+  assert.ok(rows.length > 0);
+  assert.ok(Number.isFinite(baseline));
+  const seen = new Set();
+  for (const row of rows) {
+    assert.ok(!seen.has(row.heroId), "hero must appear at most once");
+    seen.add(row.heroId);
+    assert.ok(Number.isFinite(row.probability) && row.probability >= 0 && row.probability <= 1);
+    const hero = bundle.heroes.find((h) => h.id === row.heroId);
+    assert.ok(row.lane && hero.lanes.includes(row.lane));
+    assert.ok(bundle.lanes.includes(row.lane));
+  }
+  // One row per hero means a lane can be absent from the all-lanes list when every
+  // hero eligible there is assigned elsewhere; each open lane still has focused rows.
+  assert.ok(new Set(rows.map((r) => r.lane)).size >= 2);
+  for (const lane of bundle.lanes) {
+    const focused = recommendPicks(bundle, state, { k: 2, laneFocus: lane });
+    assert.ok(focused.rows.length > 0, `expected candidates for focused lane ${lane}`);
+    for (const row of focused.rows) assert.equal(row.lane, lane);
+  }
+});
