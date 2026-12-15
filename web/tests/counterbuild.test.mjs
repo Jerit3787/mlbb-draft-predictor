@@ -1,4 +1,7 @@
 import test from "node:test";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { makeBundle, makeItemBundle, itemDraft, ITEM_HERO } from "./helpers.mjs";
 import {
@@ -287,4 +290,52 @@ test("a hero with no item data or no usable build is marked advice false, not \"
     assert.deepEqual(entry.swaps, []);
     assert.deepEqual(entry.notes, []);
   }
+});
+
+test("only one core item is protected per threat, so a redundant counter can be swapped", () => {
+  const bundle = makeItemBundle((b) => {
+    // Dominance Ice and Athena's Shield both counter magic; one is enough.
+    b.builds[String(ITEM_HERO.Tigreal)].roam.items = [3203, 3206, 3205].map((id) => ({ id, name: String(id), icon: "" }));
+  });
+  const draft = itemDraft(bundle, {
+    ours: ["Tigreal"],
+    enemy: [["Kagura", "mid"], ["Pharsa", "jungle"], ["Karrie", "gold"]],
+  });
+  const tigreal = entryFor(teamSwaps(bundle, draft), "Tigreal");
+  assert.deepEqual(tigreal.swaps.map((s) => [s.out, s.in, s.threat]), [["3205", "3212", "marksman"]]);
+  assert.deepEqual(tigreal.notes, [{ kind: "alreadyInBuild", threat: "magic", itemId: "3206" }]);
+});
+
+test("only heroes whose primary role is marksman count as enemy marksmen", () => {
+  const bundle = makeItemBundle((b) => (b.heroes[ITEM_HERO.Balmond - 1].roles = ["fighter", "marksman"]));
+  const draft = itemDraft(bundle, { ours: ["Tigreal"], enemy: [["Balmond", "exp"], ["Kagura", "mid"]] });
+  assert.equal(enemyProfile(bundle, draft).marksmen, 0);
+  assert.deepEqual(enemyThreats(bundle, draft), []);
+});
+
+test("real exported bundle: full board under 5 ms, and Tigreal swaps for Chastise Pauldron against Karrie", (t) => {
+  const bundlePath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "data", "draft-data.json");
+  if (!fs.existsSync(bundlePath)) {
+    t.skip("exported bundle not present");
+    return;
+  }
+  const bundle = JSON.parse(fs.readFileSync(bundlePath, "utf8"));
+  const id = (name) => bundle.heroes.find((hero) => hero.name === name).id;
+  const draft = {
+    ourPicks: { roam: id("Tigreal"), jungle: id("Ling"), mid: id("Eudora"), gold: id("Miya"), exp: id("Chou") },
+    enemyPicks: { roam: id("Estes"), jungle: id("Balmond"), mid: id("Kagura"), gold: id("Karrie"), exp: id("Esmeralda") },
+    enemyFlex: [],
+  };
+  const times = [];
+  for (let i = 0; i < 50; i += 1) {
+    const start = performance.now();
+    teamSwaps(bundle, draft);
+    times.push(performance.now() - start);
+  }
+  times.sort((a, b) => a - b);
+  assert.ok(times[25] < 5, `median ${times[25]} ms`);
+
+  const solo = { ...draft, ourPicks: { roam: id("Tigreal") }, enemyPicks: { gold: id("Karrie") } };
+  const tigreal = teamSwaps(bundle, solo).byLane.roam;
+  assert.deepEqual(tigreal.swaps.map((swap) => bundle.items[swap.in].name), ["Chastise Pauldron"]);
 });

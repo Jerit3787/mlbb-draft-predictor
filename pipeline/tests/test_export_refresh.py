@@ -631,6 +631,22 @@ class FetchItemSourcesTests(unittest.TestCase):
         self.assertEqual(summary["requests"], len(client.calls))
         self.assertEqual(summary["requests"], 1 + 2 + 3 * 3)
 
+    def test_fetch_item_sources_skips_unplayed_matches(self):
+        from pipeline.fetch import write_raw
+        from pipeline.rone_expand import fetch_item_sources
+
+        bodies = self.bodies()
+        for league in ("id", "ph", "my"):
+            bodies[f"extra_esports_{league}_schedule"] = {
+                "weeks": [{"matches": [{"match_id": "m1", "status": "finished"}, {"match_id": "m2", "status": "scheduled"}]}]
+            }
+        write_raw(self.raw_dir, "heroes", path="/heroes", body=bodies["heroes"], fetched_at="2026-12-15T00:00:00Z")
+        client = FakeClient(bodies)
+        fetch_item_sources(self.raw_dir, client=client)
+        names = {c["cache_name"] for c in client.calls}
+        self.assertIn("extra_esports_id_match_m1", names)
+        self.assertFalse(any(name.endswith("_match_m2") for name in names))
+
     def test_fetch_item_sources_is_cache_first(self):
         from pipeline.fetch import write_raw
         from pipeline.rone_expand import fetch_item_sources

@@ -1895,15 +1895,18 @@ function counterBuildSection(hero, { result, entry }) {
     card.appendChild(
       h("p", {
         class: "build-empty",
-        text: `No swap needed against this enemy yet${open > 0 ? ` \u00b7 ${open} enemy picks still open` : ""}`,
+        text: `No swap needed against this enemy yet${open > 0 ? ` \u00b7 ${open} enemy ${open === 1 ? "pick" : "picks"} still open` : ""}`,
       })
     );
   }
   const games = Number(bundle.counterEvidence?.games) || 0;
+  const range = bundle.counterEvidence?.dateRange;
   card.appendChild(
     h("p", {
       class: "build-source",
-      text: `From Rone item data, player guides and ${games} pro games. Suggestions, not a win promise.`,
+      text: `From Rone item data, player guides and ${games} pro games${
+        range?.from && range?.to ? ` (${range.from} to ${range.to})` : ""
+      }. Suggestions, not a win promise.`,
     })
   );
   return card;

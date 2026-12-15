@@ -573,15 +573,18 @@ test("no Build swaps bullet without item data", () => {
 
 test("Build swaps bullet names heroes with no free slot instead of saying none are needed", () => {
   const bundle = makeItemBundle((b) => {
-    // Both magic-defence items sit in slots 2-3, so a magic-heavy enemy protects them.
-    b.builds[String(ITEM_HERO.Tigreal)].roam.items = [3203, 3206, 3205].map((id) => ({ id, name: String(id), icon: "" }));
+    // Dominance Ice (anti-heal) and Blade Armor (two marksmen) hold slots 2-3, so Chastise has nowhere to go.
+    b.builds[String(ITEM_HERO.Tigreal)].roam.items = [3203, 3206, 2207].map((id) => ({ id, name: String(id), icon: "" }));
   });
   const draft = itemDraft(bundle, {
     ours: ["Tigreal"],
-    enemy: [["Kagura", "mid"], ["Pharsa", "jungle"], ["Estes", "roam"], ["Karrie", "gold"]],
+    enemy: [["Karrie", "gold"], ["Claude", "exp"], ["Estes", "roam"]],
   });
   const read = buildStrategyRead(bundle, draft, NO_EXTRAS);
-  assert.equal(read.bullets.find((b) => b.topic === "Build swaps").text, "No free slot to swap: Tigreal (marksman).");
+  assert.equal(
+    read.bullets.find((b) => b.topic === "Build swaps").text,
+    "No free slot to swap: Tigreal (marksman) \u00b7 anti-heal: covered by Dominance Ice (Tigreal)"
+  );
 });
 
 test("Build swaps bullet does not claim nothing is needed for heroes without item data", () => {
@@ -597,6 +600,31 @@ test("Build swaps bullet reports missing anti-heal instead of saying nothing is 
   const read = buildStrategyRead(bundle, draft, NO_EXTRAS);
   assert.equal(
     read.bullets.find((b) => b.topic === "Build swaps").text,
-    "Anti-heal: no one on your team usually builds it."
+    "Anti-heal: no one on your team usually builds it"
+  );
+});
+
+test("Build swaps bullet keeps no-slot heroes and the anti-heal holder next to other swaps", () => {
+  const bundle = makeItemBundle((b) => {
+    b.builds[String(ITEM_HERO.Chou)].exp.items = [3001, 3206, 2207].map((id) => ({ id, name: String(id), icon: "" }));
+    b.heroes[ITEM_HERO.Chou - 1].roles = ["tank"];
+  });
+  const draft = itemDraft(bundle, {
+    ours: ["Tigreal", "Chou"],
+    enemy: [["Karrie", "gold"], ["Claude", "jungle"], ["Estes", "roam"]],
+  });
+  const read = buildStrategyRead(bundle, draft, NO_EXTRAS);
+  assert.equal(
+    read.bullets.find((b) => b.topic === "Build swaps").text,
+    "Tigreal: Antique Cuirass \u2192 Chastise Pauldron; Tigreal: Athena's Shield \u2192 Blade Armor \u00b7 No free slot to swap: Chou (marksman) \u00b7 anti-heal: covered by Dominance Ice (Tigreal)"
+  );
+});
+
+test("Build swaps bullet names the anti-heal holder when nothing else is needed", () => {
+  const bundle = makeItemBundle();
+  const read = buildStrategyRead(bundle, itemDraft(bundle, { ours: ["Tigreal"], enemy: [["Estes", "roam"]] }), NO_EXTRAS);
+  assert.equal(
+    read.bullets.find((b) => b.topic === "Build swaps").text,
+    "No build swaps needed yet \u00b7 anti-heal: covered by Dominance Ice (Tigreal)"
   );
 });

@@ -161,6 +161,37 @@ def _load_json(path: Path) -> Any:
         return json.load(handle)
 
 
+SCHEDULE_FILE_RE = re.compile(r"^extra_esports_([a-z]+)_(schedule|playoffs)\.json$")
+
+
+def _match_dates(raw_dir: Path) -> dict[str, str]:
+    """Match cache stem -> match day (YYYY-MM-DD), from the cached schedule and playoffs files."""
+    from .rone_expand import _safe  # cache-name rule shared with the fetcher
+
+    dates: dict[str, str] = {}
+
+    def walk(value: Any, league: str) -> None:
+        if isinstance(value, dict):
+            match_id = value.get("match_id")
+            start = value.get("start_at")
+            if match_id not in (None, "") and isinstance(start, str) and len(start) >= 10:
+                dates[f"extra_esports_{league}_match_{_safe(match_id)}"] = start[:10]
+            for item in value.values():
+                if isinstance(item, (dict, list)):
+                    walk(item, league)
+        elif isinstance(value, list):
+            for item in value:
+                walk(item, league)
+
+    if not raw_dir.is_dir():
+        return dates
+    for path in sorted(raw_dir.glob("extra_esports_*.json")):
+        found = SCHEDULE_FILE_RE.match(path.name)
+        if found:
+            walk((_load_json(path) or {}).get("body"), found.group(1))
+    return dates
+
+
 def load_pro_item_rows(
     raw_dir: str | Path, heroes: list[dict], items: dict, base_map: dict
 ) -> dict:
@@ -181,6 +212,7 @@ def load_pro_item_rows(
         "files": 0,
     }
     unmatched: set[str] = set()
+    match_dates = _match_dates(raw_dir)
     paths = sorted(p for p in raw_dir.glob("extra_esports_*_match_*.json") if PRO_MATCH_RE.match(p.name)) if raw_dir.is_dir() else []
     for path in paths:
         body = (_load_json(path) or {}).get("body") or {}
@@ -229,6 +261,7 @@ def load_pro_item_rows(
                             "items": ids,
                             "win": win,
                             "enemyHeroIds": enemy_ids,
+                            "date": match_dates.get(path.stem),
                         }
                     )
     summary["playerRows"] = len(rows)
@@ -302,7 +335,8 @@ def threats_present(enemy_ids: list[int], hero_by_id: dict) -> set[str]:
     """Candidate threats an enemy line-up poses (same rules as web/js/counterbuild.js)."""
     enemies = [hero_by_id[i] for i in dict.fromkeys(enemy_ids) if i in hero_by_id]
     present: set[str] = set()
-    marksmen = sum(1 for hero in enemies if "marksman" in (hero.get("roles") or []))
+    # Primary role only: Edith/Roger/Yi Sun-shin-style hybrids are not marksman carries.
+    marksmen = sum(1 for hero in enemies if ((hero.get("roles") or [""])[0]) == "marksman")
     if marksmen >= 1:
         present.add("marksman")
     if marksmen >= 2:
@@ -351,9 +385,11 @@ def parse_counter_evidence(rows: list[dict], heroes: list[dict], items: dict) ->
     for holders in teams.values():
         holder_counts[str(holders)] = holder_counts.get(str(holders), 0) + 1
     with_holder = sum(1 for holders in teams.values() if holders > 0)
+    days = sorted({str(row["date"]) for row in rows if row.get("date")})
     return {
         "games": len(games),
         "gamesWithWinner": sum(1 for known in games.values() if known),
+        "dateRange": {"from": days[0], "to": days[-1]} if days else None,
         "counterTag": dict(COUNTER_TAG),
         "threats": threats,
         "antiHeal": {

@@ -106,6 +106,11 @@ class ProItemRowsTest(unittest.TestCase):
         self.assertTrue(all(i in self.items for r in self.out["rows"] for i in r["items"]))
         self.assertTrue(all(len(r["items"]) == len(set(r["items"])) for r in self.out["rows"]))
 
+    def test_pro_rows_carry_match_date(self):
+        dates = {r["game"].split("#")[0]: r["date"] for r in self.out["rows"]}
+        self.assertEqual(dates["extra_esports_id_match_1041"], "2026-08-16")  # from the schedule
+        self.assertEqual(dates["extra_esports_ph_match_apbr-omg-20261009"], "2026-10-09")  # from playoffs
+
     def test_pro_rows_missing_dir(self):
         from pipeline.item_insights import load_pro_item_rows
 
@@ -200,6 +205,13 @@ class CounterEvidenceTest(unittest.TestCase):
         self.assertEqual(out["gamesWithWinner"], 3)
         self.assertNotIn("tank", out["threats"]["twoMarksmen"])  # never present: no row with the threat
         self.assertEqual(out["counterTag"], {"marksman": "antiAttackSpeed", "twoMarksmen": "antiCrit", "magic": "magicDefense"})
+        self.assertIsNone(out["dateRange"])  # rows without dates
+
+        dated = [dict(row, date=day) for row, day in zip(rows, ["2026-10-09", None, "2026-08-16", "2026-09-01"])]
+        self.assertEqual(
+            parse_counter_evidence(dated, evidence_heroes(), self.items)["dateRange"],
+            {"from": "2026-08-16", "to": "2026-10-09"},
+        )
 
     def test_threats_present_rules(self):
         from pipeline.item_insights import threats_present
@@ -209,6 +221,10 @@ class CounterEvidenceTest(unittest.TestCase):
         self.assertEqual(threats_present([3, 4, 8, 9, 10], by_id), set())  # 0.4
         self.assertEqual(threats_present([3, 4], by_id), set())  # fewer than 3 enemies
         self.assertEqual(threats_present([2, 8, 9], by_id), {"marksman"})
+        # Only a hero whose primary role is marksman counts (Roger/Edith-style hybrids do not).
+        by_id[12] = {"id": 12, "name": "H12", "roles": ["fighter", "marksman"], "traits": {"damageType": "physical"}}
+        self.assertEqual(threats_present([12, 8, 9], by_id), set())
+        self.assertEqual(threats_present([2, 12, 9], by_id), {"marksman"})
 
     def test_counter_evidence_antiheal_baseline(self):
         from pipeline.item_insights import parse_counter_evidence

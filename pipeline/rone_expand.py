@@ -93,6 +93,21 @@ def _walk_ids(value: Any, keys: set[str], found: set[str]) -> None:
             _walk_ids(item, keys, found)
 
 
+def _played_match_ids(value: Any, found: set[str]) -> None:
+    """Match ids from a schedule/playoffs body, skipping matches not yet played: an
+    unplayed match has no games, and caching that empty body would hide it for good."""
+    if isinstance(value, dict):
+        match_id = next((value[k] for k in ("match_id", "matchId", "match_slug") if value.get(k) not in (None, "")), None)
+        if match_id is not None and value.get("status") in (None, "", "finished"):
+            found.add(str(match_id))
+        for item in value.values():
+            if isinstance(item, (dict, list)):
+                _played_match_ids(item, found)
+    elif isinstance(value, list):
+        for item in value:
+            _played_match_ids(item, found)
+
+
 def _safe(value: str) -> str:
     return re.sub(r"[^a-zA-Z0-9_-]+", "_", str(value)).strip("_") or "unknown"
 
@@ -170,7 +185,7 @@ def fetch_item_sources(raw_dir=config.DATA_RAW, client=None, force=False) -> dic
         match_ids: set[str] = set()
         for suffix in ("schedule", "playoffs"):
             body = get(f"/esports/{league}/{suffix}", None, f"extra_esports_{league}_{suffix}")
-            _walk_ids(body, {"match_id", "matchId", "match_slug"}, match_ids)
+            _played_match_ids(body, match_ids)
         for match_id in sorted(match_ids):
             get(
                 f"/esports/{league}/matches/{match_id}",
@@ -221,8 +236,8 @@ def fetch_expanded(raw_dir=config.DATA_RAW, client=None, force=False):
             get(template, params, f"extra_esports_{league}_{suffix}")
 
         match_ids: set[str] = set()
-        _walk_ids(schedule_body, {"match_id", "matchId", "match_slug"}, match_ids)
-        _walk_ids(playoffs_body, {"match_id", "matchId", "match_slug"}, match_ids)
+        _played_match_ids(schedule_body, match_ids)
+        _played_match_ids(playoffs_body, match_ids)
         for match_id in sorted(match_ids):
             get(
                 f"/esports/{league}/matches/{match_id}",

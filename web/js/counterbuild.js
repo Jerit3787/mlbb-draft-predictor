@@ -51,6 +51,11 @@ export function hasItemData(bundle) {
 }
 
 /** Enemy heroes from locked picks plus Enemy Flex, each counted once. */
+/** Primary role only (same rule as pipeline threats_present): hybrids like Roger or Edith do not count. */
+function isMarksman(hero) {
+  return hero?.roles?.[0] === "marksman";
+}
+
 export function enemyProfile(bundle, draft) {
   const heroes = heroMap(bundle);
   const ids = [];
@@ -64,7 +69,7 @@ export function enemyProfile(bundle, draft) {
     const hero = heroes.get(heroId);
     const type = hero.traits?.damageType;
     if (type === "physical" || type === "magic" || type === "mixed") profile[type] += 1;
-    if ((hero.roles ?? []).includes("marksman")) profile.marksmen += 1;
+    if (isMarksman(hero)) profile.marksmen += 1;
     const tags = hero.traits?.skillTags ?? {};
     if (tags.heal || tags.shield) profile.sustainHeroIds.push(heroId);
   }
@@ -92,7 +97,7 @@ export function enemyProfileText(bundle, profile, { names = true } = {}) {
 export function enemyThreats(bundle, draft) {
   const heroes = heroMap(bundle);
   const profile = enemyProfile(bundle, draft);
-  const marksmen = profile.heroIds.filter((id) => (heroes.get(id).roles ?? []).includes("marksman"));
+  const marksmen = profile.heroIds.filter((id) => isMarksman(heroes.get(id)));
   const threats = [];
   if (marksmen.length >= 2) threats.push({ key: "twoMarksmen", severity: marksmen.length, because: marksmen });
   if (marksmen.length >= 1) threats.push({ key: "marksman", severity: marksmen.length, because: marksmen });
@@ -163,11 +168,29 @@ function makeEntry(bundle, hero, lane, protectedTags) {
     core,
     affinity,
     usable,
-    protectedSlots: new Set(
-      core.map((id, slot) => (protectedTags.some((tag) => hasTag(bundle, id, tag)) ? slot : -1)).filter((slot) => slot >= 0)
-    ),
+    protectedSlots: protectOnePerTag(bundle, core, affinity, protectedTags),
     usedSlots: new Set(),
   };
+}
+
+/**
+ * One core slot per present counter tag is kept; a second item countering the same threat
+ * can be swapped. Per tag, prefer a slot already kept (one item covering two threats), then
+ * core item 1 (never swapped anyway), then the item the hero relies on most (ties: earlier slot).
+ */
+function protectOnePerTag(bundle, core, affinity, tags) {
+  const kept = new Set();
+  for (const tag of tags) {
+    const slots = core.map((id, slot) => (hasTag(bundle, id, tag) ? slot : -1)).filter((slot) => slot >= 0);
+    if (slots.length === 0 || slots.some((slot) => kept.has(slot))) continue;
+    if (slots.includes(0)) {
+      kept.add(0);
+      continue;
+    }
+    const share = (slot) => Number(affinity[core[slot]] ?? 0);
+    kept.add(slots.reduce((best, slot) => (share(slot) > share(best) ? slot : best)));
+  }
+  return kept;
 }
 
 /** Core items 2-3: the unprotected, unused one the hero relies on least (ties: later slot). */
