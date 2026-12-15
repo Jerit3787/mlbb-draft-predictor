@@ -114,8 +114,8 @@ def make_processed(processed: Path):
         "allyMatrix": [[0.0, 0.01], [0.01, 0.0]],
         "counterMatrix": [[0.0, 0.02], [-0.02, 0.0]],
         "otherNames": list(config.OTHER_FEATURES),
-        "otherScales": [1.0] * 9,
-        "otherWeights": [0.0] * 9,
+        "otherScales": [1.0] * len(config.OTHER_FEATURES),
+        "otherWeights": [0.0] * len(config.OTHER_FEATURES),
         "temperature": 1.2,
         "training": {"nGames": 3, "nSeries": 2, "seed": 17, "folds": 2, "gamma": 1.0, "l2Hero": 3.0, "l2Other": 10.0, "dataSource": "liquipedia-mpl-s16-s18", "modelKind": "full"},
     }

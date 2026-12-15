@@ -726,18 +726,20 @@ test("setModelLens, v2->v3 migration, Undo and Reset preserve modelLens", () => 
   assert.equal(migrated.draft.ourPicks.roam, roamHero);
   assert.equal(migrated.draft.preferPool, false);
 
-  // Corrupt modelLens in v3 sanitizes to "ranked" without dropping picks.
-  const corruptLens = JSON.stringify({
-    version: 3,
-    ourSide: "blue",
-    ourPicks: { roam: roamHero },
-    enemyPicks: {},
-    ourBans: [],
-    enemyBans: [],
-    modelLens: "classic",
-  });
-  const sanitized = deserializeDraft(corruptLens, bundle);
-  assert.equal(sanitized.version, 3);
-  assert.equal(sanitized.modelLens, "ranked");
-  assert.equal(sanitized.ourPicks.roam, roamHero);
+  // Corrupt, null, or missing modelLens in v3 sanitizes to "ranked" without dropping picks.
+  for (const badLens of ["classic", null, undefined]) {
+    const payload = {
+      version: 3,
+      ourSide: "blue",
+      ourPicks: { roam: roamHero },
+      enemyPicks: {},
+      ourBans: [],
+      enemyBans: [],
+    };
+    if (badLens !== undefined) payload.modelLens = badLens;
+    const sanitized = deserializeDraft(JSON.stringify(payload), bundle);
+    assert.equal(sanitized.version, 3);
+    assert.equal(sanitized.modelLens, "ranked");
+    assert.equal(sanitized.ourPicks.roam, roamHero);
+  }
 });

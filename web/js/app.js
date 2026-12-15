@@ -441,10 +441,14 @@ function renderControls() {
     button.setAttribute("aria-pressed", active ? "true" : "false");
   }
   const currentLens = activeLensKey();
+  const hasLenses = Boolean(app.bundle?.model?.lenses);
   for (const button of document.querySelectorAll(".seg-btn[data-lens]")) {
     const active = button.dataset.lens === currentLens;
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", active ? "true" : "false");
+    button.disabled = !hasLenses;
+    const field = button.closest(".control-field");
+    if (field) field.hidden = !hasLenses;
   }
   for (const input of document.querySelectorAll("input[data-pref]")) {
     input.checked = Boolean(app.draft[input.dataset.pref]);
@@ -1956,18 +1960,26 @@ function renderHowBody() {
     );
   }
 
-  nodes.push(h("h3", { text: "Model settings" }));
+  nodes.push(h("h3", { text: "Pro (MPL) model settings" }));
   const fittingCopy =
     modelKind === "hero_only"
       ? "hero weights are fitted from Liquipedia pro games while ally synergy, counter and composition terms are zeroed because the tuned hero-only variant won grouped CV selection"
       : "ally synergy, counter matchups and composition terms are fitted from Liquipedia pro games";
   nodes.push(
     h("p", {
-      text: `Symmetric logistic model: hero weights shrink toward a scaled Mythic win-rate prior; ${fittingCopy}. Grid points and variant choice use temperature-calibrated out-of-fold log loss. Selected variant ${modelKind}; gamma ${
-        selected.gamma ?? training.gamma ?? "\u2014"
-      }, L2 hero ${selected.l2Hero ?? training.l2Hero ?? "\u2014"}, L2 other ${
-        selected.l2Other ?? training.l2Other ?? "\u2014"
-      }, temperature ${metricCell(metrics.temperature ?? model.temperature, 3)}; ${
+      text: `Symmetric logistic model with pre-series Team Elo de-confounding (K=${
+        training.eloK ?? 32
+      }, elo_diff = 0 at draft inference): hero weights shrink toward a scaled Mythic win-rate prior; ${fittingCopy}. Grid points and variant choice use residual-calibrated Elo + Draft out-of-fold log loss (T_elo_draft ${metricCell(
+        metrics.eloDraftTemperature,
+        3
+      )}); live probabilities use Draft-only temperature ${metricCell(
+        metrics.temperature ?? model.temperature,
+        3
+      )}. Selected variant ${modelKind}; half-life ${
+        selected.halfLifeDays ?? training.halfLifeDays ?? "uniform"
+      } days, gamma ${selected.gamma ?? training.gamma ?? "\u2014"}, L2 hero ${
+        selected.l2Hero ?? training.l2Hero ?? "\u2014"
+      }, L2 other ${selected.l2Other ?? training.l2Other ?? "\u2014"}; ${
         training.folds ?? "\u2014"
       } grouped folds by series, seed ${training.seed ?? "\u2014"}, trained on ${
         training.nGames ?? metrics.nGames ?? "\u2014"

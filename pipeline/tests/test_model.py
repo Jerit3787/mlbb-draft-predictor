@@ -526,13 +526,29 @@ class FitTests(unittest.TestCase):
         self.assertAlmostEqual(float(adjusted[3]), scale * 0.08, places=12)
         self.assertAlmostEqual(float(adjusted[4]), scale * -0.04, places=12)
 
-        # Zero variance in prior or seen weights yields finite scale=0.0 without NaN.
-        zero_adj, zero_scale, zero_unseen = apply_unseen_hero_fallback(
-            np.zeros(5), np.zeros(5), pick_counts, gamma=0.0
+        # Zero variance in seen weights or prior independently yields finite scale=0.0,
+        # and very small prior variance clamps scale safely to 1.0.
+        _, zero_w_scale, _ = apply_unseen_hero_fallback(
+            np.zeros(5), prior, pick_counts, gamma=0.0
         )
-        self.assertEqual(zero_unseen, 2)
-        self.assertEqual(zero_scale, 0.0)
-        self.assertTrue(np.all(np.isfinite(zero_adj)))
+        self.assertEqual(zero_w_scale, 0.0)
+        _, zero_p_scale, _ = apply_unseen_hero_fallback(
+            w_hero, np.zeros(5), pick_counts, gamma=0.0
+        )
+        self.assertEqual(zero_p_scale, 0.0)
+        tiny_prior = np.array([1e-5, -1e-5, 0.0, 0.05, -0.05])
+        clamped_adj, clamped_scale, _ = apply_unseen_hero_fallback(
+            w_hero, tiny_prior, pick_counts, gamma=0.0
+        )
+        self.assertEqual(clamped_scale, 1.0)
+        self.assertAlmostEqual(float(clamped_adj[3]), 0.05, places=12)
+
+    def test_chronological_first_date_ignores_leading_empty_date(self):
+        from pipeline.train_model import _series_first_dates
+
+        first = _series_first_dates(["s1", "s1", "s2"], ["", "2026-09-10", "2026-08-01"])
+        self.assertEqual(first["s1"], "2026-09-10")
+        self.assertEqual(first["s2"], "2026-08-01")
 
 
 class TemperatureAndMetricTests(unittest.TestCase):

@@ -735,6 +735,16 @@ def _fit_single_scalar(signal: np.ndarray, y: np.ndarray) -> float:
     return value if math.isfinite(value) else 0.0
 
 
+def _series_first_dates(series_ids: list[str], dates: list[str]) -> dict[str, str]:
+    first_date: dict[str, str] = {}
+    for sid, date in zip(series_ids, dates):
+        if sid not in first_date:
+            first_date[sid] = date
+        elif date and (not first_date[sid] or date < first_date[sid]):
+            first_date[sid] = date
+    return first_date
+
+
 def _round(value: Any, digits: int = 8) -> Any:
     if isinstance(value, (float, np.floating)):
         number = float(value)
@@ -883,10 +893,7 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
     )
 
     # Chronological holdout: last 20% of series by date.
-    first_date: dict[str, str] = {}
-    for sid, date in zip(series_ids, dates):
-        if sid not in first_date or (date and date < first_date[sid]):
-            first_date[sid] = date
+    first_date = _series_first_dates(series_ids, dates)
     ordered_series = sorted(unique_series, key=lambda s: (first_date.get(s, ""), s))
     holdout_count = max(1, int(round(0.2 * len(ordered_series))))
     chronological: dict[str, Any] = {

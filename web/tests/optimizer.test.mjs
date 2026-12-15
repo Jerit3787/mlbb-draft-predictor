@@ -516,6 +516,11 @@ test("recommendPicks and recommendBans forward model lens option", () => {
     bansRanked.baseline.enemyProbability,
     bansPro.baseline.enemyProbability
   );
+
+  // topEnemyReplies also honors state.modelLens when explicit lens option is omitted.
+  const repliesRanked = topEnemyReplies(bundle, { ...state, modelLens: "ranked" }, 4);
+  const repliesPro = topEnemyReplies(bundle, { ...state, modelLens: "pro" }, 4);
+  assert.notEqual(repliesRanked[0].quickScore, repliesPro[0].quickScore);
 });
 
 test("real exported bundle reacts to Mythic counters under ranked lens (Diggie vs Atlas)", (t) => {

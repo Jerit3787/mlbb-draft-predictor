@@ -264,6 +264,7 @@ export function topEnemyReplies(bundle, state, k = 12, { lens = null } = {}) {
   const enemy = normalizePicks(state.enemyPicks, lanes);
   const bans = banListOf(state);
   const blocked = blockedSetOf(our, enemy, lanes, bans);
+  const activeLens = lens ?? state?.modelLens ?? null;
   const limit = Math.max(0, Math.floor(Number(k)));
   if (limit === 0) return [];
 
@@ -283,7 +284,7 @@ export function topEnemyReplies(bundle, state, k = 12, { lens = null } = {}) {
       const enemyAfter = { ...enemy, [lane]: hero.id };
       let quickScore;
       try {
-        quickScore = 1 - valueForUs(bundle, our, enemyAfter, bans, { lens });
+        quickScore = 1 - valueForUs(bundle, our, enemyAfter, bans, { lens: activeLens });
       } catch (error) {
         // In a degenerate hero pool an action can make the remaining draft
         // unfillable; such an action is not a legal reply (e.g. banning the last
