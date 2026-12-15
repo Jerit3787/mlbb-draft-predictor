@@ -270,12 +270,12 @@ function changePoolTier(heroId, tier) {
     persistPool();
   } catch (error) {
     showToast(error instanceof Error ? error.message : String(error));
-    return;
+    return false;
   }
   rerankPickRowsOnly();
   renderRecommendations();
   renderDetail();
-  if (app.metaOpen) renderMetaResults();
+  return true;
 }
 
 function hasAnyPick(state) {
@@ -2361,7 +2361,22 @@ function handleClick(event) {
         break;
       case "set-pool-tier": {
         const rawTier = target.dataset.tier;
-        changePoolTier(Number(target.dataset.heroId), rawTier ? rawTier : null);
+        const changed = changePoolTier(Number(target.dataset.heroId), rawTier ? rawTier : null);
+        if (changed && app.metaOpen) {
+          const group =
+            typeof target.closest === "function"
+              ? target.closest(".meta-pool-buttons")
+              : null;
+          if (group) {
+            const selectedTier = rawTier ?? "";
+            for (const button of group.querySelectorAll('[data-action="set-pool-tier"]')) {
+              const active = (button.dataset.tier ?? "") === selectedTier;
+              button.classList.toggle("active", active);
+              button.setAttribute("aria-pressed", active ? "true" : "false");
+            }
+            if (typeof target.focus === "function") target.focus();
+          }
+        }
         break;
       }
       case "rec-row": {
