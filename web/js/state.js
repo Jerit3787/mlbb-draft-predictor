@@ -5,8 +5,15 @@
 
 import { staticLaneScore } from "./engine.js";
 
-export const DRAFT_VERSION = 1;
+export const DRAFT_VERSION = 2;
 export const MAX_BANS = 5;
+export const PREFERENCES = ["preferPool", "poolOnly", "prioritizeBan", "soundsEnabled"];
+export const DEFAULT_PREFERENCES = {
+  preferPool: true,
+  poolOnly: false,
+  prioritizeBan: true,
+  soundsEnabled: true,
+};
 
 function bundleLanes(bundle) {
   return [...(bundle.lanes ?? [])];
@@ -28,14 +35,19 @@ function banField(side) {
   throw new Error(`Invalid side: ${side}`);
 }
 
-function blockedHeroes(state, lanes) {
-  const blocked = new Set();
+function pickedHeroIds(state, lanes) {
+  const picked = new Set();
   for (const lane of lanes) {
     for (const value of [state.ourPicks?.[lane], state.enemyPicks?.[lane]]) {
       const id = Number(value);
-      if (value !== null && value !== undefined && Number.isFinite(id)) blocked.add(id);
+      if (value !== null && value !== undefined && Number.isFinite(id)) picked.add(id);
     }
   }
+  return picked;
+}
+
+function blockedHeroes(state, lanes) {
+  const blocked = pickedHeroIds(state, lanes);
   for (const value of [...(state.ourBans ?? []), ...(state.enemyBans ?? [])]) {
     const id = Number(value);
     if (Number.isFinite(id)) blocked.add(id);
@@ -49,6 +61,21 @@ function validHeroId(raw) {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
+function normalizedPreferences(source) {
+  const prefs = { ...DEFAULT_PREFERENCES };
+  if (source && typeof source === "object" && !Array.isArray(source)) {
+    for (const key of PREFERENCES) {
+      if (typeof source[key] === "boolean") prefs[key] = source[key];
+    }
+  }
+  return prefs;
+}
+
+export function desiredTab(hasAnyPick, prioritizeBan) {
+  if (!prioritizeBan) return null;
+  return hasAnyPick ? "pick" : "ban";
+}
+
 export function createEmptyDraft(bundle) {
   const lanes = bundleLanes(bundle);
   return {
@@ -59,8 +86,9 @@ export function createEmptyDraft(bundle) {
     ourBans: [],
     enemyBans: [],
     laneFocus: "all",
-    tab: "pick",
+    tab: "ban",
     selected: null,
+    ...DEFAULT_PREFERENCES,
   };
 }
 
@@ -116,9 +144,13 @@ export function addBan(state, bundle, side, heroId) {
   const id = Number(heroId);
   if (!Number.isFinite(id) || !heroMap.has(id)) throw new Error(`Unknown hero: ${heroId}`);
 
-  const blocked = blockedHeroes(state, lanes);
-  if (blocked.has(id)) throw new Error("Hero is already picked or banned");
+  if (pickedHeroIds(state, lanes).has(id)) {
+    throw new Error("Hero is already picked");
+  }
   const bans = [...(state[field] ?? [])];
+  if (bans.some((value) => Number(value) === id)) {
+    throw new Error(`${side === "our" ? "Your" : "Enemy"} team already has this hero banned`);
+  }
   if (bans.length >= MAX_BANS) {
     throw new Error(`${side === "our" ? "Your" : "Enemy"} ban slots are full`);
   }
@@ -142,8 +174,16 @@ export function setLaneFocus(state, laneFocus) {
 }
 
 export function setTab(state, tab) {
-  if (tab !== "pick" && tab !== "ban") throw new Error(`Invalid tab: ${tab}`);
+  if (tab !== "pick" && tab !== "ban" && tab !== "strategy") {
+    throw new Error(`Invalid tab: ${tab}`);
+  }
   return { ...state, tab, selected: null };
+}
+
+export function setPreference(state, key, value) {
+  if (!PREFERENCES.includes(key)) throw new Error(`Invalid preference: ${key}`);
+  if (typeof value !== "boolean") throw new Error(`Preference ${key} must be a boolean`);
+  return { ...state, [key]: value };
 }
 
 export function setOurSide(state, side) {
@@ -167,7 +207,7 @@ export function resetBoard(state, bundle) {
   const lanes = bundleLanes(bundle);
   const laneFocus =
     state.laneFocus === "all" || lanes.includes(state.laneFocus) ? state.laneFocus : "all";
-  const tab = state.tab === "ban" ? "ban" : "pick";
+  const prefs = normalizedPreferences(state);
   return {
     version: DRAFT_VERSION,
     ourSide: state.ourSide === "red" ? "red" : "blue",
@@ -176,12 +216,43 @@ export function resetBoard(state, bundle) {
     ourBans: [],
     enemyBans: [],
     laneFocus,
-    tab,
+    tab: prefs.prioritizeBan ? "ban" : "pick",
+    selected: null,
+    ...prefs,
+  };
+}
+
+export function boardSnapshot(state) {
+  return {
+    ourPicks: { ...(state.ourPicks ?? {}) },
+    enemyPicks: { ...(state.enemyPicks ?? {}) },
+    ourBans: [...(state.ourBans ?? [])],
+    enemyBans: [...(state.enemyBans ?? [])],
+  };
+}
+
+export function restoreBoard(state, snapshot) {
+  const lanes = Object.keys(state.ourPicks ?? {});
+  const ourPicks = {};
+  const enemyPicks = {};
+  for (const lane of lanes) {
+    const ourId = snapshot?.ourPicks?.[lane] ?? null;
+    const enemyId = snapshot?.enemyPicks?.[lane] ?? null;
+    ourPicks[lane] = ourId === undefined ? null : ourId;
+    enemyPicks[lane] = enemyId === undefined ? null : enemyId;
+  }
+  return {
+    ...state,
+    ourPicks,
+    enemyPicks,
+    ourBans: [...(snapshot?.ourBans ?? [])],
+    enemyBans: [...(snapshot?.enemyBans ?? [])],
     selected: null,
   };
 }
 
 export function serializeDraft(state) {
+  const prefs = normalizedPreferences(state);
   const payload = {
     version: DRAFT_VERSION,
     ourSide: state.ourSide,
@@ -191,6 +262,7 @@ export function serializeDraft(state) {
     enemyBans: state.enemyBans,
     laneFocus: state.laneFocus,
     tab: state.tab,
+    ...prefs,
   };
   return JSON.stringify(payload);
 }
@@ -199,18 +271,26 @@ export function deserializeDraft(json, bundle) {
   const empty = createEmptyDraft(bundle);
   try {
     const raw = typeof json === "string" ? JSON.parse(json) : null;
-    if (!raw || typeof raw !== "object" || Array.isArray(raw) || raw.version !== DRAFT_VERSION) {
-      return empty;
-    }
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return empty;
+    const version = raw.version;
+    if (version !== 1 && version !== DRAFT_VERSION) return empty;
 
     const lanes = bundleLanes(bundle);
     const heroMap = new Map(bundle.heroes.map((hero) => [Number(hero.id), hero]));
     const ourSide = raw.ourSide === "blue" || raw.ourSide === "red" ? raw.ourSide : "blue";
     const laneFocus =
       raw.laneFocus === "all" || lanes.includes(raw.laneFocus) ? raw.laneFocus : "all";
-    const tab = raw.tab === "pick" || raw.tab === "ban" ? raw.tab : "pick";
+    const prefs = version === 1 ? { ...DEFAULT_PREFERENCES } : normalizedPreferences(raw);
+    let tab;
+    if (raw.tab === "pick" || raw.tab === "ban" || raw.tab === "strategy") {
+      tab = raw.tab;
+    } else if (version === 1) {
+      tab = "pick";
+    } else {
+      tab = prefs.prioritizeBan ? "ban" : "pick";
+    }
 
-    const used = new Set();
+    const picked = new Set();
     const ourPicks = emptyPickMap(lanes);
     const enemyPicks = emptyPickMap(lanes);
 
@@ -218,11 +298,11 @@ export function deserializeDraft(json, bundle) {
       if (!source || typeof source !== "object" || Array.isArray(source)) return;
       for (const lane of lanes) {
         const id = validHeroId(source[lane]);
-        if (id === null || used.has(id)) continue;
+        if (id === null || picked.has(id)) continue;
         const hero = heroMap.get(id);
         if (!hero || !hero.lanes.includes(lane)) continue;
         target[lane] = id;
-        used.add(id);
+        picked.add(id);
       }
     };
     readPicks(raw.ourPicks, ourPicks);
@@ -234,9 +314,9 @@ export function deserializeDraft(json, bundle) {
       for (const rawId of source) {
         if (bans.length >= MAX_BANS) break;
         const id = validHeroId(rawId);
-        if (id === null || used.has(id) || !heroMap.has(id)) continue;
+        if (id === null || picked.has(id) || !heroMap.has(id)) continue;
+        if (bans.includes(id)) continue;
         bans.push(id);
-        used.add(id);
       }
       return bans;
     };
@@ -253,6 +333,7 @@ export function deserializeDraft(json, bundle) {
       laneFocus,
       tab,
       selected: null,
+      ...prefs,
     };
   } catch {
     return empty;

@@ -9,9 +9,13 @@ import {
   removeBan,
   setLaneFocus,
   setTab,
+  setPreference,
   setOurSide,
   selectCandidate,
   resetBoard,
+  desiredTab,
+  boardSnapshot,
+  restoreBoard,
   serializeDraft,
   deserializeDraft,
 } from "../js/state.js";
@@ -38,15 +42,23 @@ test("createEmptyDraft returns the default draft shape", () => {
     "ourBans",
     "ourPicks",
     "ourSide",
+    "poolOnly",
+    "preferPool",
+    "prioritizeBan",
     "selected",
+    "soundsEnabled",
     "tab",
     "version",
   ]);
-  assert.equal(state.version, 1);
+  assert.equal(state.version, 2);
   assert.equal(state.ourSide, "blue");
   assert.equal(state.laneFocus, "all");
-  assert.equal(state.tab, "pick");
+  assert.equal(state.tab, "ban");
   assert.equal(state.selected, null);
+  assert.equal(state.preferPool, true);
+  assert.equal(state.poolOnly, false);
+  assert.equal(state.prioritizeBan, true);
+  assert.equal(state.soundsEnabled, true);
   assert.deepEqual(state.ourBans, []);
   assert.deepEqual(state.enemyBans, []);
   for (const lane of LANES) {
@@ -117,12 +129,15 @@ test("ban add/remove rules and limits", () => {
   const addedEnemy = addBan(state, bundle, "enemy", ids[1]);
   assert.deepEqual(addedEnemy.enemyBans, [ids[1]]);
   assert.deepEqual(addedEnemy.ourBans, [ids[0]]);
-  assert.throws(() => addBan(addedEnemy, bundle, "our", ids[0]), /already picked or banned/i);
-  assert.throws(() => addBan(addedEnemy, bundle, "our", ids[1]), /already picked or banned/i);
+  assert.throws(() => addBan(addedEnemy, bundle, "our", ids[0]), /already/i);
+  // Cross-side duplicate bans are allowed (blind ranked bans).
+  const shared = addBan(addedEnemy, bundle, "our", ids[1]);
+  assert.deepEqual(shared.ourBans, [ids[0], ids[1]]);
+  assert.deepEqual(shared.enemyBans, [ids[1]]);
   assert.throws(() => addBan(addedEnemy, bundle, "our", 99999), /unknown hero/i);
 
   const pickedState = addPick(addedEnemy, bundle, "our", ids[2]);
-  assert.throws(() => addBan(pickedState, bundle, "enemy", ids[2]), /already picked or banned/i);
+  assert.throws(() => addBan(pickedState, bundle, "enemy", ids[2]), /already picked/i);
 
   state = addedEnemy;
   for (const id of ids.slice(2, 6)) state = addBan(state, bundle, "our", id);
@@ -196,14 +211,28 @@ test("serialize and deserialize roundtrip, dropping selection and extra fields",
     "ourBans",
     "ourPicks",
     "ourSide",
+    "poolOnly",
+    "preferPool",
+    "prioritizeBan",
+    "soundsEnabled",
     "tab",
     "version",
   ]);
   assert.equal(raw.selected, undefined);
   assert.equal(raw.history, undefined);
+  assert.equal(raw.version, 2);
+  assert.equal(raw.preferPool, true);
+  assert.equal(raw.poolOnly, false);
+  assert.equal(raw.prioritizeBan, true);
+  assert.equal(raw.soundsEnabled, true);
 
   const restored = deserializeDraft(serialized, bundle);
+  assert.equal(restored.version, 2);
   assert.equal(restored.selected, null);
+  assert.equal(restored.preferPool, true);
+  assert.equal(restored.poolOnly, false);
+  assert.equal(restored.prioritizeBan, true);
+  assert.equal(restored.soundsEnabled, true);
   assert.equal(restored.ourSide, "red");
   assert.equal(restored.laneFocus, "mid");
   assert.equal(restored.tab, "ban");
@@ -218,7 +247,7 @@ test("serialize and deserialize roundtrip, dropping selection and extra fields",
 test("deserializeDraft returns an empty draft for corrupt or wrong-version input", () => {
   const bundle = makeBundle({ heroCount: 20 });
   const empty = createEmptyDraft(bundle);
-  for (const bad of ["", "{", "null", "[]", "42", '"text"', JSON.stringify({ version: 2, ourPicks: {} })]) {
+  for (const bad of ["", "{", "null", "[]", "42", '"text"', JSON.stringify({ version: 3, ourPicks: {} })]) {
     assert.deepEqual(deserializeDraft(bad, bundle), empty, `input ${bad}`);
   }
   assert.deepEqual(deserializeDraft(undefined, bundle), empty);
@@ -260,11 +289,15 @@ test("deserializeDraft sanitises invalid heroes, lanes, duplicates, bans and enu
     enemyBans: [goldHero, ...banned.slice(5, 12)],
   };
   const state = deserializeDraft(JSON.stringify(raw), bundle);
-  assert.equal(state.version, 1);
+  assert.equal(state.version, 2);
   assert.equal(state.ourSide, "blue");
   assert.equal(state.laneFocus, "all");
   assert.equal(state.tab, "pick");
   assert.equal(state.selected, null);
+  assert.equal(state.preferPool, true);
+  assert.equal(state.poolOnly, false);
+  assert.equal(state.prioritizeBan, true);
+  assert.equal(state.soundsEnabled, true);
   assert.equal(state.ourPicks.roam, roamHero);
   assert.equal(state.ourPicks.gold, null);
   assert.equal(state.ourPicks.jungle, null);
@@ -301,7 +334,7 @@ test("deserializeDraft tolerates non-object pick maps and non-array bans", () =>
     bundle
   );
   const empty = createEmptyDraft(bundle);
-  assert.deepEqual(state, empty);
+  assert.deepEqual(state, { ...empty, tab: "pick" });
 });
 
 test("every state mutation returns a new object and leaves the input snapshot intact", () => {
@@ -325,4 +358,194 @@ test("every state mutation returns a new object and leaves the input snapshot in
     assert.equal(JSON.stringify(base), snapshot);
     assert.notEqual(next, base);
   }
+});
+
+test("duplicate ban across teams is allowed and blocks picks once", () => {
+  const bundle = makeBundle({ heroCount: 24 });
+  const hero = bundle.heroes[0].id;
+  let state = createEmptyDraft(bundle);
+  state = addBan(state, bundle, "our", hero);
+  state = addBan(state, bundle, "enemy", hero);
+  assert.deepEqual(state.ourBans, [hero]);
+  assert.deepEqual(state.enemyBans, [hero]);
+  assert.throws(() => addBan(state, bundle, "our", hero), /already/i);
+  assert.throws(() => addBan(state, bundle, "enemy", hero), /already/i);
+  assert.throws(() => addPick(state, bundle, "our", hero), /already picked or banned/i);
+
+  const removed = removeBan(state, "enemy", hero);
+  assert.deepEqual(removed.ourBans, [hero]);
+  assert.deepEqual(removed.enemyBans, []);
+  assert.deepEqual(state.enemyBans, [hero], "input state must not be mutated");
+});
+
+test("deserialize v2 allows shared bans while deduping per side and capping", () => {
+  const bundle = makeBundle({ heroCount: 26 });
+  const roamHero = findHeroForLane(bundle, "roam");
+  const goldHero = findHeroForLane(bundle, "gold", new Set([roamHero]));
+  const picked = new Set([roamHero, goldHero]);
+  const unused = bundle.heroes.map((h) => h.id).filter((id) => !picked.has(id));
+  const shared = unused[0];
+  const raw = {
+    version: 2,
+    ourSide: "red",
+    laneFocus: "gold",
+    tab: "strategy",
+    preferPool: false,
+    poolOnly: true,
+    prioritizeBan: false,
+    soundsEnabled: false,
+    ourPicks: { roam: roamHero },
+    enemyPicks: { gold: goldHero },
+    ourBans: [shared, shared, roamHero, ...unused.slice(1, 7)],
+    enemyBans: [shared, ...unused.slice(2, 8)],
+  };
+  const state = deserializeDraft(JSON.stringify(raw), bundle);
+  assert.equal(state.version, 2);
+  assert.equal(state.tab, "strategy");
+  assert.equal(state.preferPool, false);
+  assert.equal(state.poolOnly, true);
+  assert.equal(state.prioritizeBan, false);
+  assert.equal(state.soundsEnabled, false);
+  assert.equal(state.ourPicks.roam, roamHero);
+  assert.equal(state.enemyPicks.gold, goldHero);
+  assert.equal(state.ourBans.length, 5);
+  assert.equal(state.enemyBans.length, 5);
+  assert.equal(state.ourBans[0], shared);
+  assert.equal(state.enemyBans[0], shared);
+  assert.equal(new Set(state.ourBans).size, 5);
+  assert.equal(new Set(state.enemyBans).size, 5);
+  assert.ok(!state.ourBans.includes(roamHero));
+  assert.ok(!state.enemyBans.includes(goldHero));
+  assert.equal(state.selected, null);
+});
+
+test("deserialize v1 draft migrates to v2 defaults", () => {
+  const bundle = makeBundle({ heroCount: 24 });
+  const roamHero = findHeroForLane(bundle, "roam");
+  const goldHero = findHeroForLane(bundle, "gold", new Set([roamHero]));
+  const banHero = findHeroForLane(bundle, "mid", new Set([roamHero, goldHero]));
+  const raw = {
+    version: 1,
+    ourSide: "red",
+    laneFocus: "roam",
+    tab: "ban",
+    ourPicks: { roam: roamHero },
+    enemyPicks: { gold: goldHero },
+    ourBans: [banHero],
+    enemyBans: [],
+    selected: { heroId: roamHero },
+    preferPool: false,
+    poolOnly: "yes",
+    prioritizeBan: false,
+    soundsEnabled: 0,
+  };
+  const state = deserializeDraft(JSON.stringify(raw), bundle);
+  assert.equal(state.version, 2);
+  assert.equal(state.ourSide, "red");
+  assert.equal(state.laneFocus, "roam");
+  assert.equal(state.tab, "ban");
+  assert.equal(state.ourPicks.roam, roamHero);
+  assert.equal(state.enemyPicks.gold, goldHero);
+  assert.deepEqual(state.ourBans, [banHero]);
+  assert.equal(state.selected, null);
+  assert.equal(state.preferPool, true);
+  assert.equal(state.poolOnly, false);
+  assert.equal(state.prioritizeBan, true);
+  assert.equal(state.soundsEnabled, true);
+
+  const invalidTab = deserializeDraft(JSON.stringify({ ...raw, tab: "weird" }), bundle);
+  assert.equal(invalidTab.tab, "pick");
+});
+
+test("setPreference validates and setTab supports strategy", () => {
+  const bundle = makeBundle({ heroCount: 20 });
+  const base = createEmptyDraft(bundle);
+  const updated = setPreference(base, "preferPool", false);
+  assert.equal(updated.preferPool, false);
+  assert.equal(base.preferPool, true);
+  assert.equal(updated.poolOnly, false);
+  assert.throws(() => setPreference(base, "unknown", true), /invalid preference/i);
+  assert.throws(() => setPreference(base, "poolOnly", "yes"), /boolean/i);
+  assert.throws(() => setPreference(base, "prioritizeBan", 1), /boolean/i);
+
+  const hero = findHeroForLane(bundle, "roam");
+  const selected = selectCandidate(base, { heroId: hero, lane: "roam", tab: "ban" });
+  const strategy = setTab(selected, "strategy");
+  assert.equal(strategy.tab, "strategy");
+  assert.equal(strategy.selected, null);
+  assert.throws(() => setTab(base, "draft"), /invalid tab/i);
+});
+
+test("resetBoard keeps preferences and chooses tab by prioritizeBan", () => {
+  const bundle = makeBundle({ heroCount: 20 });
+  let state = createEmptyDraft(bundle);
+  const hero = findHeroForLane(bundle, "roam");
+  state = addBan(state, bundle, "our", hero);
+  state = setPreference(state, "prioritizeBan", false);
+  state = setPreference(state, "preferPool", false);
+  state = setPreference(state, "soundsEnabled", false);
+  state = setOurSide(state, "red");
+  state = setLaneFocus(state, "mid");
+  const reset = resetBoard(state, bundle);
+  assert.equal(reset.version, 2);
+  assert.equal(reset.tab, "pick");
+  assert.equal(reset.ourSide, "red");
+  assert.equal(reset.laneFocus, "mid");
+  assert.equal(reset.prioritizeBan, false);
+  assert.equal(reset.preferPool, false);
+  assert.equal(reset.poolOnly, false);
+  assert.equal(reset.soundsEnabled, false);
+  assert.deepEqual(reset.ourBans, []);
+  assert.equal(reset.selected, null);
+});
+
+test("desiredTab and board snapshots/restore", () => {
+  assert.equal(desiredTab(false, true), "ban");
+  assert.equal(desiredTab(true, true), "pick");
+  assert.equal(desiredTab(false, false), null);
+  assert.equal(desiredTab(true, false), null);
+
+  const bundle = makeBundle({ heroCount: 24 });
+  const roamHero = findHeroForLane(bundle, "roam");
+  const goldHero = findHeroForLane(bundle, "gold", new Set([roamHero]));
+  let state = createEmptyDraft(bundle);
+  state = addPick(state, bundle, "our", roamHero, "roam");
+  state = addBan(state, bundle, "enemy", goldHero);
+  const snapshot = boardSnapshot(state);
+  assert.deepEqual(snapshot.ourPicks, state.ourPicks);
+  assert.notEqual(snapshot.ourPicks, state.ourPicks);
+  assert.notEqual(snapshot.enemyBans, state.enemyBans);
+
+  snapshot.ourPicks.roam = 9999;
+  snapshot.enemyBans.push(8888);
+  assert.equal(state.ourPicks.roam, roamHero);
+  assert.deepEqual(state.enemyBans, [goldHero]);
+
+  const latest = boardSnapshot(state);
+  let changed = addPick(state, bundle, "enemy", findHeroForLane(bundle, "mid", new Set([roamHero, goldHero])), "mid");
+  changed = setPreference(changed, "preferPool", false);
+  changed = setPreference(changed, "prioritizeBan", false);
+  changed = setTab(changed, "strategy");
+  changed = setOurSide(changed, "red");
+  changed = setLaneFocus(changed, "mid");
+  changed = selectCandidate(changed, { heroId: roamHero, lane: "roam", tab: "pick" });
+
+  const restored = restoreBoard(changed, latest);
+  assert.equal(restored.version, 2);
+  assert.deepEqual(restored.ourPicks, latest.ourPicks);
+  assert.deepEqual(restored.enemyPicks, latest.enemyPicks);
+  assert.deepEqual(restored.ourBans, latest.ourBans);
+  assert.deepEqual(restored.enemyBans, latest.enemyBans);
+  assert.equal(restored.preferPool, false);
+  assert.equal(restored.prioritizeBan, false);
+  assert.equal(restored.poolOnly, false);
+  assert.equal(restored.soundsEnabled, true);
+  assert.equal(restored.tab, "strategy");
+  assert.equal(restored.ourSide, "red");
+  assert.equal(restored.laneFocus, "mid");
+  assert.equal(restored.selected, null);
+  assert.equal(changed.enemyPicks.mid !== null, true, "input state unchanged");
+
+  latest.enemyBans.push(7777);
+  assert.ok(!restored.enemyBans.includes(7777));
 });

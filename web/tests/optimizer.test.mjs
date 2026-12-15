@@ -456,3 +456,26 @@ test("optimizer handles all lanes on an empty 24-hero draft", () => {
     for (const row of focused.rows) assert.equal(row.lane, lane);
   }
 });
+
+test("duplicate-banned hero is unavailable once and matches a single ban", () => {
+  const bundle = makeBundle({ heroCount: 18 });
+  const banned = bundle.heroes.find((h) => h.lanes.includes("roam")).id;
+  const single = makeState(bundle, { ourBans: [banned], enemyBans: [] });
+  const shared = makeState(bundle, { ourBans: [banned], enemyBans: [banned] });
+
+  const singlePicks = recommendPicks(bundle, single, { k: 6 });
+  const sharedPicks = recommendPicks(bundle, shared, { k: 6 });
+  assert.equal(sharedPicks.rows.some((row) => row.heroId === banned), false);
+  assert.deepEqual(
+    sharedPicks.rows.map((row) => [row.heroId, row.probability]),
+    singlePicks.rows.map((row) => [row.heroId, row.probability])
+  );
+
+  const singleBans = recommendBans(bundle, single, { k: 6 });
+  const sharedBans = recommendBans(bundle, shared, { k: 6 });
+  assert.equal(sharedBans.rows.some((row) => row.heroId === banned), false);
+  assert.deepEqual(
+    sharedBans.rows.map((row) => [row.heroId, row.banValuePp]),
+    singleBans.rows.map((row) => [row.heroId, row.banValuePp])
+  );
+});
