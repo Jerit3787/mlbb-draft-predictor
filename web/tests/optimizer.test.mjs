@@ -10,6 +10,7 @@ import {
   recommendPicks,
   recommendBans,
   threatPoolScore,
+  resolveEnemyFlex,
   BAN_THREAT_MAX_M,
 } from "../js/engine.js";
 
@@ -677,4 +678,36 @@ test("real exported bundle: lens/counter shortlist catches Claude (pro) and Digg
   assert.equal(pickRanked.rows[0].counterAware, true);
   assert.ok(typeof pickRanked.rows[0].counterDropPp === "number" && pickRanked.rows[0].counterDropPp >= 0);
   assert.equal(pickPro.rows[0].counterAware, false);
+});
+
+test("resolveEnemyFlex picks enemy-optimal lane and topEnemyReplies jointly shifts flex heroes", () => {
+  const base = makeBundle({ heroCount: 16 });
+  const heroes = base.heroes.map((h, i) => {
+    if (i === 0) return { ...h, lanes: ["roam", "exp"] };
+    if (i === 1) return { ...h, lanes: ["exp"] };
+    return h;
+  });
+  const bundle = { ...base, heroes };
+  const resolved = resolveEnemyFlex(bundle, emptyPicks(), emptyPicks(), [1], []);
+  assert.ok(resolved.enemyPicks.roam === 1 || resolved.enemyPicks.exp === 1);
+  const pRoam = valueForUs(bundle, emptyPicks(), { ...emptyPicks(), roam: 1 }, []);
+  const pExp = valueForUs(bundle, emptyPicks(), { ...emptyPicks(), exp: 1 }, []);
+  close(resolved.probability, Math.min(pRoam, pExp), 1e-12);
+
+  // Even if hero 1 prefers exp on its own, topEnemyReplies must still test hero 2 (exp-only)
+  // by shifting flex hero 1 to roam!
+  const replies = topEnemyReplies(
+    bundle,
+    { ourPicks: emptyPicks(), enemyPicks: emptyPicks(), enemyFlex: [1], ourBans: [], enemyBans: [] },
+    50
+  );
+  assert.ok(
+    replies.some((r) => r.heroId === 2 && r.lane === "exp"),
+    "topEnemyReplies should allow flex hero 1 to shift to roam so exp-only hero 2 is evaluated"
+  );
+  assert.equal(
+    replies.some((r) => r.heroId === 1),
+    false,
+    "already-logged enemyFlex hero must not be offered as a new reply"
+  );
 });

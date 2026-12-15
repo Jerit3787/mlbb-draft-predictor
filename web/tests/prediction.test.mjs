@@ -202,3 +202,22 @@ test("draftPrediction forwards draft.modelLens to valueForUs", () => {
   assert.equal(proPred.lens, "pro");
   assert.notEqual(rankedPred.probability, proPred.probability);
 });
+
+test("draftPrediction counts enemyFlex picks and resolves optimal enemy flex lane", () => {
+  const bundle = makeBundle({ heroCount: 20 });
+  const flexHero = bundle.heroes.find((h) => h.lanes.length >= 2);
+  const pred = draftPrediction(bundle, {
+    ourPicks: emptyPicks(),
+    enemyPicks: emptyPicks(),
+    enemyFlex: [flexHero.id],
+    ourBans: [],
+    enemyBans: [],
+  });
+  assert.equal(pred.ok, true);
+  assert.equal(pred.empty, false);
+  assert.equal(pred.enemyPicks, 1);
+  const probs = flexHero.lanes.map((lane) =>
+    valueForUs(bundle, emptyPicks(), { ...emptyPicks(), [lane]: flexHero.id }, [])
+  );
+  close(pred.probability, Math.min(...probs), 1e-12);
+});

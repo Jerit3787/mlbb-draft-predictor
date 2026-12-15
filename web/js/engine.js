@@ -351,13 +351,100 @@ function banListOf(state) {
     .filter(Number.isFinite);
 }
 
-function blockedSetOf(our, enemy, lanes, bans) {
+function flexListOf(state) {
+  return [...(state?.enemyFlex ?? [])].map(Number).filter(Number.isFinite);
+}
+
+function blockedSetOf(our, enemy, lanes, bans, enemyFlex = []) {
   const blocked = new Set(bans);
   for (const lane of lanes) {
     if (our[lane] !== null) blocked.add(our[lane]);
     if (enemy[lane] !== null) blocked.add(enemy[lane]);
   }
+  for (const id of enemyFlex) blocked.add(id);
   return blocked;
+}
+
+function enumerateFlexAssignments(ctx, enemyPicks, flexIds, maxAssignments = 16) {
+  const flex = (flexIds ?? []).map(Number).filter(Number.isFinite);
+  if (flex.length === 0) return [{ ...enemyPicks }];
+  const { lanes, heroById } = ctx;
+  const openLanes = lanes.filter((l) => enemyPicks[l] === null);
+  if (flex.length > openLanes.length) return [];
+  const entries = [];
+  for (const id of flex) {
+    const hero = heroById.get(id);
+    if (!hero) return [];
+    const eligible = openLanes.filter((l) => hero.laneSet.has(l));
+    if (eligible.length === 0) return [];
+    entries.push({ id, eligible });
+  }
+  entries.sort((a, b) => a.eligible.length - b.eligible.length || a.id - b.id);
+  const results = [];
+  const used = new Set();
+  const current = { ...enemyPicks };
+  function dfs(pos) {
+    if (results.length >= maxAssignments) return;
+    if (pos === entries.length) {
+      results.push({ ...current });
+      return;
+    }
+    const { id, eligible } = entries[pos];
+    for (const lane of eligible) {
+      if (used.has(lane)) continue;
+      used.add(lane);
+      current[lane] = id;
+      dfs(pos + 1);
+      current[lane] = null;
+      used.delete(lane);
+      if (results.length >= maxAssignments) return;
+    }
+  }
+  dfs(0);
+  return results;
+}
+
+/**
+ * Resolve unassigned enemy flex picks into the legal open-lane assignment that is
+ * strongest for the enemy (minimizes our win probability).
+ */
+export function resolveEnemyFlex(
+  bundle,
+  ourPicks,
+  enemyPicks,
+  enemyFlex = [],
+  bannedIds = [],
+  { lens = null } = {}
+) {
+  const ctx = compileBundle(bundle);
+  const our = normalizePicks(ourPicks, ctx.lanes);
+  const enemy = normalizePicks(enemyPicks, ctx.lanes);
+  const flex = (enemyFlex ?? []).map(Number).filter(Number.isFinite);
+  if (flex.length === 0) {
+    return {
+      enemyPicks: enemy,
+      probability: valueForUs(bundle, our, enemy, bannedIds, { lens }),
+    };
+  }
+  const assignments = enumerateFlexAssignments(ctx, enemy, flex);
+  if (assignments.length === 0) {
+    throw new Error("Cannot complete draft");
+  }
+  let best = null;
+  for (const assigned of assignments) {
+    let prob;
+    try {
+      prob = valueForUs(bundle, our, assigned, bannedIds, { lens });
+    } catch (error) {
+      if (isCompletionError(error)) continue;
+      throw error;
+    }
+    if (best === null || prob < best.probability) {
+      best = { enemyPicks: assigned, probability: prob };
+    }
+  }
+  if (best === null) throw new Error("Cannot complete draft");
+  return best;
 }
 
 function heroName(ctx, heroId) {
@@ -454,11 +541,15 @@ export function topEnemyReplies(bundle, state, k = 12, { lens = null } = {}) {
   const { lanes } = ctx;
   const our = normalizePicks(state.ourPicks, lanes);
   const enemy = normalizePicks(state.enemyPicks, lanes);
+  const enemyFlex = flexListOf(state);
   const bans = banListOf(state);
-  const blocked = blockedSetOf(our, enemy, lanes, bans);
+  const blocked = blockedSetOf(our, enemy, lanes, bans, enemyFlex);
   const activeLens = lens ?? state?.modelLens ?? null;
   const limit = Math.max(0, Math.floor(Number(k)));
   if (limit === 0) return [];
+
+  const openEnemyCount = lanes.filter((l) => enemy[l] === null).length - enemyFlex.length;
+  if (openEnemyCount <= 0) return [];
 
   const compiled = getCompiledModel(bundle);
   const lensParams = compiled.getLensParams(activeLens);
@@ -474,11 +565,20 @@ export function topEnemyReplies(bundle, state, k = 12, { lens = null } = {}) {
       if (idx !== undefined) enemyLockedIdx.push(idx);
     }
   }
+  for (const id of enemyFlex) {
+    const idx = ctx.modelIndex.get(id);
+    if (idx !== undefined) enemyLockedIdx.push(idx);
+  }
 
   const perLaneCap = Math.max(limit, 12);
   const actions = [];
   for (const lane of lanes) {
     if (enemy[lane] !== null) continue;
+    if (enemyFlex.length > 0) {
+      // Only consider this lane if enemyFlex can still be legally assigned around it.
+      const probe = { ...enemy, [lane]: -1 };
+      if (enumerateFlexAssignments(ctx, probe, enemyFlex, 1).length === 0) continue;
+    }
     const candidates = laneCandidatesFor(
       ctx,
       lane,
@@ -493,13 +593,22 @@ export function topEnemyReplies(bundle, state, k = 12, { lens = null } = {}) {
     for (const hero of candidates) {
       const enemyAfter = { ...enemy, [lane]: hero.id };
       let quickScore;
+      let resolvedEnemy = enemyAfter;
       try {
-        quickScore = 1 - valueForUs(bundle, our, enemyAfter, bans, { lens: activeLens });
+        if (enemyFlex.length > 0) {
+          const resolved = resolveEnemyFlex(bundle, our, enemyAfter, enemyFlex, bans, {
+            lens: activeLens,
+          });
+          quickScore = 1 - resolved.probability;
+          resolvedEnemy = resolved.enemyPicks;
+        } else {
+          quickScore = 1 - valueForUs(bundle, our, enemyAfter, bans, { lens: activeLens });
+        }
       } catch (error) {
         if (isCompletionError(error)) continue;
         throw error;
       }
-      actions.push({ heroId: hero.id, lane, quickScore });
+      actions.push({ heroId: hero.id, lane, quickScore, resolvedEnemy });
     }
   }
   actions.sort(
@@ -508,7 +617,11 @@ export function topEnemyReplies(bundle, state, k = 12, { lens = null } = {}) {
       a.heroId - b.heroId ||
       ctx.laneIndex.get(a.lane) - ctx.laneIndex.get(b.lane)
   );
-  return actions.slice(0, limit);
+  return actions.slice(0, limit).map(({ heroId, lane, quickScore }) => ({
+    heroId,
+    lane,
+    quickScore,
+  }));
 }
 
 function rowBeats(a, b, laneIndex) {
@@ -533,12 +646,15 @@ export function recommendPicks(bundle, state, { k = 12, laneFocus = "all", lens 
   const { lanes } = ctx;
   const our = normalizePicks(state.ourPicks, lanes);
   const enemy = normalizePicks(state.enemyPicks, lanes);
+  const enemyFlex = flexListOf(state);
   const bans = banListOf(state);
-  const blocked = blockedSetOf(our, enemy, lanes, bans);
+  const blocked = blockedSetOf(our, enemy, lanes, bans, enemyFlex);
   const activeLens = lens ?? state?.modelLens ?? null;
   const compiled = getCompiledModel(bundle);
   const counterAware = Math.abs(compiled.getLensParams(activeLens).counterScaleW) > 1e-12;
-  const baseline = valueForUs(bundle, our, enemy, bans, { lens: activeLens });
+  const baseline = resolveEnemyFlex(bundle, our, enemy, enemyFlex, bans, {
+    lens: activeLens,
+  }).probability;
 
   if (laneFocus !== "all" && !ctx.laneIndex.has(laneFocus)) {
     return { baseline, rows: [] };
@@ -556,23 +672,31 @@ export function recommendPicks(bundle, state, { k = 12, laneFocus = "all", lens 
       const stateAfter = {
         ourPicks: ourAfter,
         enemyPicks: enemy,
+        enemyFlex,
         ourBans: state.ourBans ?? [],
         enemyBans: state.enemyBans ?? [],
       };
       try {
         const replies = topEnemyReplies(bundle, stateAfter, k, { lens: activeLens });
-        const preReplyProbability = valueForUs(bundle, ourAfter, enemy, bans, { lens: activeLens });
+        const preResolved = resolveEnemyFlex(bundle, ourAfter, enemy, enemyFlex, bans, {
+          lens: activeLens,
+        });
+        const preReplyProbability = preResolved.probability;
 
         let probability = preReplyProbability;
         let worstReply = null;
-        let leafEnemy = enemy;
+        let leafEnemy = preResolved.enemyPicks;
         if (replies.length > 0) {
-          // quickScore is exactly 1 - valueForUs(after the reply), and replies are
-          // sorted by quickScore descending, so the first reply is the worst for us.
           const top = replies[0];
           probability = 1 - top.quickScore;
           worstReply = { heroId: top.heroId, lane: top.lane };
-          leafEnemy = { ...enemy, [top.lane]: top.heroId };
+          const withReply = { ...enemy, [top.lane]: top.heroId };
+          leafEnemy =
+            enemyFlex.length > 0
+              ? resolveEnemyFlex(bundle, ourAfter, withReply, enemyFlex, bans, {
+                  lens: activeLens,
+                }).enemyPicks
+              : withReply;
         }
 
         const row = {
@@ -651,6 +775,7 @@ export function recommendBans(bundle, state, { k = 12, lens = null } = {}) {
   const { lanes } = ctx;
   const our = normalizePicks(state.ourPicks, lanes);
   const enemy = normalizePicks(state.enemyPicks, lanes);
+  const enemyFlex = flexListOf(state);
   const ourBans = (state.ourBans ?? []).map(Number).filter(Number.isFinite);
   const enemyBans = (state.enemyBans ?? []).map(Number).filter(Number.isFinite);
   const activeLens = lens ?? state?.modelLens ?? null;
@@ -659,18 +784,18 @@ export function recommendBans(bundle, state, { k = 12, lens = null } = {}) {
     return { available: false, reason: "Your five ban slots are full.", rows: [] };
   }
   const openEnemyLanes = lanes.filter((lane) => enemy[lane] === null);
-  if (openEnemyLanes.length === 0) {
+  const openEnemySlots = openEnemyLanes.length - enemyFlex.length;
+  if (openEnemySlots <= 0) {
     return { available: false, reason: "Enemy team is full — nothing left to deny.", rows: [] };
   }
 
   const baseBans = [...ourBans, ...enemyBans];
-  const blocked = blockedSetOf(our, enemy, lanes, baseBans);
-  const mCap =
-    openEnemyLanes.length === 1 ? 1 : Math.min(BAN_THREAT_MAX_M, openEnemyLanes.length * 2);
+  const blocked = blockedSetOf(our, enemy, lanes, baseBans, enemyFlex);
+  const mCap = openEnemySlots === 1 ? 1 : Math.min(BAN_THREAT_MAX_M, openEnemySlots * 2);
   const poolLimit = Math.max(Number(k) || 12, mCap * 3 + 4, 30);
   const baseReplies = topEnemyReplies(
     bundle,
-    { ourPicks: our, enemyPicks: enemy, ourBans, enemyBans },
+    { ourPicks: our, enemyPicks: enemy, enemyFlex, ourBans, enemyBans },
     poolLimit,
     { lens: activeLens }
   );
@@ -684,13 +809,18 @@ export function recommendBans(bundle, state, { k = 12, lens = null } = {}) {
   const top0 = baselinePool[0];
   const noBanOurProb = 1 - top0.quickScore;
   const noBanEnemyProb = 1 - noBanOurProb;
-  const noBanBreakdown = leafTerms(
-    bundle,
-    our,
-    { ...enemy, [top0.lane]: top0.heroId },
-    baseBans,
-    activeLens
-  );
+  const top0Enemy =
+    enemyFlex.length > 0
+      ? resolveEnemyFlex(
+          bundle,
+          our,
+          { ...enemy, [top0.lane]: top0.heroId },
+          enemyFlex,
+          baseBans,
+          { lens: activeLens }
+        ).enemyPicks
+      : { ...enemy, [top0.lane]: top0.heroId };
+  const noBanBreakdown = leafTerms(bundle, our, top0Enemy, baseBans, activeLens);
 
   const baseline = {
     ourProbability: noBanOurProb,
@@ -699,8 +829,6 @@ export function recommendBans(bundle, state, { k = 12, lens = null } = {}) {
     enemyThreat: noBanThreat,
   };
 
-  // Heroes belonging to any scarce open enemy lane (count <= openEnemyLanes.length + 1)
-  // are verified for exact unfillable-lane denial when banned.
   const scarceLaneHeroes = new Set();
   for (const lane of openEnemyLanes) {
     const avail = (ctx.heroesByLane.get(lane) ?? []).filter((h) => !blocked.has(h.id));
@@ -719,7 +847,7 @@ export function recommendBans(bundle, state, { k = 12, lens = null } = {}) {
     if (!unfillable && scarceLaneHeroes.has(hero.id)) {
       const check = topEnemyReplies(
         bundle,
-        { ourPicks: our, enemyPicks: enemy, ourBans: [...ourBans, hero.id], enemyBans },
+        { ourPicks: our, enemyPicks: enemy, enemyFlex, ourBans: [...ourBans, hero.id], enemyBans },
         1,
         { lens: activeLens }
       );
@@ -743,8 +871,17 @@ export function recommendBans(bundle, state, { k = 12, lens = null } = {}) {
     const nextTop = filteredPool[0];
     const enemyAfterTop = { ...enemy, [nextTop.lane]: nextTop.heroId };
     let ourProbAfter;
+    let resolvedAfterTop = enemyAfterTop;
     try {
-      ourProbAfter = valueForUs(bundle, our, enemyAfterTop, nextBans, { lens: activeLens });
+      if (enemyFlex.length > 0) {
+        const res = resolveEnemyFlex(bundle, our, enemyAfterTop, enemyFlex, nextBans, {
+          lens: activeLens,
+        });
+        ourProbAfter = res.probability;
+        resolvedAfterTop = res.enemyPicks;
+      } else {
+        ourProbAfter = valueForUs(bundle, our, enemyAfterTop, nextBans, { lens: activeLens });
+      }
     } catch (error) {
       if (isCompletionError(error)) {
         rows.push({
@@ -764,7 +901,7 @@ export function recommendBans(bundle, state, { k = 12, lens = null } = {}) {
     const breakdown =
       nextTop.heroId === top0.heroId
         ? noBanBreakdown
-        : leafTerms(bundle, our, enemyAfterTop, nextBans, activeLens);
+        : leafTerms(bundle, our, resolvedAfterTop, nextBans, activeLens);
 
     rows.push({
       heroId: hero.id,
