@@ -70,6 +70,24 @@ export function enemyProfile(bundle, draft) {
   return profile;
 }
 
+/**
+ * "3 magic · 2 physical · 1 marksman · sustain (Estes)"; zero counts are left out.
+ * With `names: false` the sustain part is just "sustain".
+ */
+export function enemyProfileText(bundle, profile, { names = true } = {}) {
+  const parts = [];
+  if (profile.magic > 0) parts.push(`${profile.magic} magic`);
+  if (profile.physical > 0) parts.push(`${profile.physical} physical`);
+  if (profile.mixed > 0) parts.push(`${profile.mixed} mixed`);
+  if (profile.marksmen > 0) parts.push(`${profile.marksmen} ${profile.marksmen === 1 ? "marksman" : "marksmen"}`);
+  if (profile.sustainHeroIds.length > 0) {
+    const heroes = heroMap(bundle);
+    const who = profile.sustainHeroIds.map((id) => heroes.get(id)?.name ?? `Hero ${id}`).join(", ");
+    parts.push(names ? `sustain (${who})` : "sustain");
+  }
+  return parts.join(" \u00b7 ");
+}
+
 export function enemyThreats(bundle, draft) {
   const heroes = heroMap(bundle);
   const profile = enemyProfile(bundle, draft);

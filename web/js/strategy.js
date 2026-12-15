@@ -4,6 +4,7 @@
  */
 
 import { staticLaneScore } from "./engine.js";
+import { enemyProfileText, teamSwaps } from "./counterbuild.js";
 import { POOL_BONUS_PP, poolTier } from "./pool.js";
 
 export const TIMING_EDGE_PP = 0.75;
@@ -82,6 +83,7 @@ export function teamProfile(bundle, picksMap, extraFlexIds = []) {
   let ccSkills = 0;
   let hardCcSkills = 0;
   const hardCcTypes = new Set();
+  const damageMix = { physical: 0, magic: 0, mixed: 0 };
   let timingHeroes = 0;
 
   const addHero = (hero, lane) => {
@@ -93,6 +95,8 @@ export function teamProfile(bundle, picksMap, extraFlexIds = []) {
     ccSkills += Number(hero.traits?.ccSkills) || 0;
     hardCcSkills += Number(hero.traits?.hardCcSkills) || 0;
     for (const type of hero.traits?.hardCcTypes ?? []) hardCcTypes.add(type);
+    const damageType = hero.traits?.damageType;
+    if (Object.prototype.hasOwnProperty.call(damageMix, damageType)) damageMix[damageType] += 1;
 
     // Off-lane picks have no curve for that lane, so use the hero's usual lane instead.
     const effectiveLane =
@@ -134,7 +138,34 @@ export function teamProfile(bundle, picksMap, extraFlexIds = []) {
     earlyWinRate: mean(earlyValues),
     lateWinRate: mean(lateValues),
     timingHeroes,
+    damageMix,
   };
+}
+
+/** "2P 2M 1X" (physical, magic, mixed); zero parts left out, a dash when empty. */
+export function damageMixText(mix) {
+  const parts = [];
+  if (mix?.physical > 0) parts.push(`${mix.physical}P`);
+  if (mix?.magic > 0) parts.push(`${mix.magic}M`);
+  if (mix?.mixed > 0) parts.push(`${mix.mixed}X`);
+  return parts.length > 0 ? parts.join(" ") : "\u2014";
+}
+
+function buildSwapsBullet(bundle, swaps) {
+  if (!swaps.available) return null;
+  const heroes = new Map((bundle?.heroes ?? []).map((hero) => [Number(hero.id), hero]));
+  const itemName = (id) => bundle?.items?.[String(id)]?.name ?? `Item ${id}`;
+  const lines = [];
+  for (const entry of Object.values(swaps.byLane)) {
+    const name = heroes.get(entry.heroId)?.name ?? `Hero ${entry.heroId}`;
+    for (const swap of entry.swaps) lines.push(`${name}: ${itemName(swap.out)} \u2192 ${itemName(swap.in)}`);
+  }
+  if (lines.length === 0) return bullet("info", "Build swaps", "No build swaps needed yet.");
+  let text = lines.join("; ");
+  if (swaps.antiHeal.status === "assigned") {
+    text += ` \u00b7 anti-heal: ${heroes.get(swaps.antiHeal.heroId)?.name ?? `Hero ${swaps.antiHeal.heroId}`}`;
+  }
+  return bullet("info", "Build swaps", text);
 }
 
 export function timingCoverageText(ours, theirs) {
@@ -435,6 +466,13 @@ export function buildStrategyRead(bundle, draft, { pool, rankedPickRows, banRecs
   if (hardCc) bullets.push(hardCc);
   const frontline = frontlineBullet(ours, theirs);
   if (frontline) bullets.push(frontline);
+  const swaps = teamSwaps(bundle, draft);
+  const swapsBullet = buildSwapsBullet(bundle, swaps);
+  if (swapsBullet) bullets.push(swapsBullet);
+  const enemyLine =
+    swaps.available && swaps.profile.heroIds.length > 0
+      ? `Enemy: ${enemyProfileText(bundle, swaps.profile)}`
+      : null;
   const wasted = wastedBanNames(bundle, draft);
   if (wasted.length > 0) {
     bullets.push(
@@ -453,5 +491,5 @@ export function buildStrategyRead(bundle, draft, { pool, rankedPickRows, banRecs
   }
   bullets.push(pickPlanBullet(bundle, rankedPickRows));
   bullets.push(banPlanBullet(bundle, banRecs));
-  return { ours, theirs, diff, bullets };
+  return { ours, theirs, diff, bullets, enemyLine, swaps };
 }
