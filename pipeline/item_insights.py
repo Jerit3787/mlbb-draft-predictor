@@ -8,8 +8,12 @@ Everything here reads cached Rone Arena payloads only:
 
 from __future__ import annotations
 
+import json
 import re
+from pathlib import Path
 from typing import Any
+
+from .names import normalize_name
 
 FINISHED_TYPES = {"Attack", "Magic", "Defense", "Movement"}
 REMOVED_MARKERS = ("(removed)", "(discarded)", "已废弃", "已删除")
@@ -147,3 +151,86 @@ def base_item_map(expanded_body: Any) -> dict[str, str]:
                 mapping[item_id] = boot_id
                 break
     return mapping
+
+
+PRO_MATCH_RE = re.compile(r"^extra_esports_(id|ph|my)_match_.+\.json$")
+
+
+def _load_json(path: Path) -> Any:
+    with path.open("r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def load_pro_item_rows(
+    raw_dir: str | Path, heroes: list[dict], items: dict, base_map: dict
+) -> dict:
+    """One row per pro player-game: hero, finished items (base-mapped) and result.
+
+    ``win`` is None when the feed has no winner for that game. Players whose hero
+    name does not match the bundle are counted in the summary and skipped.
+    """
+    raw_dir = Path(raw_dir)
+    by_name = {normalize_name(h["name"]): h for h in heroes}
+    rows: list[dict] = []
+    summary = {
+        "games": 0,
+        "gamesWithWinner": 0,
+        "playerRows": 0,
+        "unmatchedHeroRows": 0,
+        "unmatchedNames": [],
+        "files": 0,
+    }
+    unmatched: set[str] = set()
+    paths = sorted(p for p in raw_dir.glob("extra_esports_*_match_*.json") if PRO_MATCH_RE.match(p.name)) if raw_dir.is_dir() else []
+    for path in paths:
+        body = (_load_json(path) or {}).get("body") or {}
+        games = body.get("games") if isinstance(body, dict) else None
+        if not isinstance(games, list):
+            continue
+        summary["files"] += 1
+        for game in games:
+            teams = game.get("teams") if isinstance(game, dict) else None
+            if not isinstance(teams, list) or len(teams) != 2:
+                continue
+            summary["games"] += 1
+            if any(isinstance(t.get("winner"), bool) for t in teams):
+                summary["gamesWithWinner"] += 1
+            sides: list[list[tuple[dict, list[str]]]] = []
+            for team in teams:
+                side = []
+                for player in team.get("players") or []:
+                    name = str(((player or {}).get("hero") or {}).get("name") or "")
+                    hero = by_name.get(normalize_name(name))
+                    if hero is None:
+                        summary["unmatchedHeroRows"] += 1
+                        if name:
+                            unmatched.add(name)
+                        continue
+                    ids: list[str] = []
+                    for entry in player.get("items") or []:
+                        mapped = base_map.get(str((entry or {}).get("id") or ""))
+                        if mapped in items and mapped not in ids:
+                            ids.append(mapped)
+                    side.append((hero, ids))
+                sides.append(side)
+            game_key = f"{path.stem}#{game.get('number')}"
+            for index, team in enumerate(teams):
+                winner = team.get("winner")
+                win = winner if isinstance(winner, bool) else None
+                enemy_ids = [int(hero["id"]) for hero, _ in sides[1 - index]]
+                for hero, ids in sides[index]:
+                    roles = hero.get("roles") or []
+                    rows.append(
+                        {
+                            "game": game_key,
+                            "team": index,
+                            "heroId": int(hero["id"]),
+                            "role": roles[0] if roles else "",
+                            "items": ids,
+                            "win": win,
+                            "enemyHeroIds": enemy_ids,
+                        }
+                    )
+    summary["playerRows"] = len(rows)
+    summary["unmatchedNames"] = sorted(unmatched)
+    return {"rows": rows, "summary": summary}

@@ -23,6 +23,25 @@
    },
    {
     "data": {
+     "equipicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2c2d96ba0d12f7ecd4704917e92059bb.png",
+     "equipid": 3561,
+     "equipname": "Rapid Boots- Conceal",
+     "equipskill1": "\nConceal: <font color=\"ffe63c\">Blessing</font>: Accumulate 1000 Gold through Devotion and Thriving to unlock <font color=\"a6aafb\">Conceal</font>!\nActive: Nearby allied heroes enter camouflaged state and gain 40% Movement Speed for 5s. Dealing or taking damage ends this state.",
+     "equipskill2": "\nSide Effect: Loses 20 Movement Speed for 5s upon dealing or taking damage.",
+     "equipskill3": "\n: ",
+     "equipskill4": "\n: ",
+     "equipskill5": "\n<font color=\"FFD700\">Devotion</font>: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+     "equipskill6": "\n<font color=\"FFD700\">Thriving</font>: <font color=\"7f62fe\">Unique in Team</font>: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).",
+     "equipskill7": "\n<font color=\"FFD700\">Blessing</font>: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\n<font color=\"A4AAC7\">During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted.</font>",
+     "equipskilldesc": "\nConceal: <font color=\"ffe63c\">Blessing</font>: Accumulate 1000 Gold through Devotion and Thriving to unlock <font color=\"a6aafb\">Conceal</font>!\nActive: Nearby allied heroes enter camouflaged state and gain 40% Movement Speed for 5s. Dealing or taking damage ends this state.\nSide Effect: Loses 20 Movement Speed for 5s upon dealing or taking damage.\n<font color=\"FFD700\">Devotion</font>: When near allied heroes, does not share Gold and EXP from minions and creep, but gains 35% Gold and EXP independently. Revealing enemies also grants Gold and EXP.\n A maximum of 2000 Gold can be gained through this skill. (Only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).\n<font color=\"FFD700\">Thriving</font>: <font color=\"7f62fe\">Unique in Team</font>: Gain 6 Gold and 12 EXP every 5s. After 8 minutes into the match, gain an additional 66% boost (only triggers when you have the lowest Gold among all heroes with active Roaming Blessing on your team).\n<font color=\"FFD700\">Blessing</font>: Accumulate 1000 Gold via Devotion and Thriving to unlock a skill.\n<font color=\"A4AAC7\">During the first 5 minutes, Minion rewards are reduced to 50% when earned alone. After 2 minutes, Roaming Blessing can no longer be enchanted.</font>",
+     "equiptips": "+65 Movement Speed<br>+35% Slow Reduction<br>+12 HP Regen<br>",
+     "equiptype": "5",
+     "equiptypename": "Roam",
+     "targetequipid": ""
+    }
+   },
+   {
+    "data": {
      "equipicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_8db29d866ea977468d370d3ac1f3311f.png",
      "equipid": 3422,
      "equipname": "Flame Hunter's Tough Boots",
@@ -251,6 +270,25 @@
    },
    {
     "data": {
+     "equipicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_d68aaf3f8586be360a0b4058d15d2775.png",
+     "equipid": 2306,
+     "equipname": "Rapid Boots",
+     "equipskill1": "\nSide Effect: Loses 20 Movement Speed for 5s upon dealing or taking damage.",
+     "equipskill2": "\n: ",
+     "equipskill3": "\n: ",
+     "equipskill4": "\n: ",
+     "equipskill5": "\n: ",
+     "equipskill6": "\n: ",
+     "equipskill7": "\n: ",
+     "equipskilldesc": "\nSide Effect: Loses 20 Movement Speed for 5s upon dealing or taking damage.",
+     "equiptips": "+65 Movement Speed<br>+35% Slow Reduction<br>+12 HP Regen<br>",
+     "equiptype": "3",
+     "equiptypename": "Movement",
+     "targetequipid": ""
+    }
+   },
+   {
+    "data": {
      "equipicon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_e7045efd7cf5bcb488594a7eac3ab4e2.png",
      "equipid": 2302,
      "equipname": "Tough Boots",
@@ -345,6 +383,6 @@
     }
    }
   ],
-  "total": 18
+  "total": 20
  }
 }

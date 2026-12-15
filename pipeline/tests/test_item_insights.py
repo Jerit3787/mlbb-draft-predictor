@@ -60,5 +60,59 @@ class ParseItemsTest(unittest.TestCase):
         self.assertEqual(base_item_map({}), {})
 
 
+class ProItemRowsTest(unittest.TestCase):
+    def setUp(self):
+        from pipeline.item_insights import load_pro_item_rows
+
+        body = fixture("equipment_expanded.json")
+        self.items = parse_items(body)
+        self.base = base_item_map(body)
+        self.heroes = fixture("heroes.json")
+        self.by_name = {h["name"]: h for h in self.heroes}
+        self.out = load_pro_item_rows(FIXTURES / "raw", self.heroes, self.items, self.base)
+
+    def row(self, name):
+        hero_id = self.by_name[name]["id"]
+        return next(r for r in self.out["rows"] if r["heroId"] == hero_id)
+
+    def test_pro_rows_map_names_items_and_winner(self):
+        summary = self.out["summary"]
+        self.assertEqual(summary["unmatchedHeroRows"], 0)  # Wu/Zetian resolved
+        self.assertEqual(summary["unmatchedNames"], [])
+        self.assertEqual(summary["files"], 2)
+        self.assertEqual(summary["games"], 2)
+        self.assertEqual(summary["gamesWithWinner"], 1)
+        self.assertEqual(summary["playerRows"], 20)
+        self.assertEqual(len(self.out["rows"]), 20)
+        self.assertEqual({r["win"] for r in self.out["rows"]}, {True, False, None})
+        self.assertTrue(all(len(r["enemyHeroIds"]) == 5 for r in self.out["rows"]))
+        zetian = self.row("Zetian")
+        self.assertIs(zetian["win"], True)
+        self.assertEqual(zetian["role"], self.by_name["Zetian"]["roles"][0])
+        self.assertEqual(zetian["team"], 0)
+        self.assertIn(self.by_name["Esmeralda"]["id"], zetian["enemyHeroIds"])
+        self.assertNotIn(zetian["heroId"], zetian["enemyHeroIds"])
+        self.assertEqual(zetian["game"], "extra_esports_id_match_1041#1")
+
+    def test_pro_rows_ignore_unknown_items(self):
+        carmilla = self.row("Carmilla")
+        self.assertIn("2306", carmilla["items"])  # 3561 Rapid Boots - Conceal folded to Rapid Boots
+        self.assertNotIn("3561", carmilla["items"])
+        barats = next(
+            r for r in self.out["rows"] if r["heroId"] == self.by_name["Barats"]["id"] and r["win"] is True
+        )
+        self.assertNotIn(COMPONENT_ID, barats["items"])
+        self.assertIn("3203", barats["items"])
+        self.assertTrue(all(i in self.items for r in self.out["rows"] for i in r["items"]))
+        self.assertTrue(all(len(r["items"]) == len(set(r["items"])) for r in self.out["rows"]))
+
+    def test_pro_rows_missing_dir(self):
+        from pipeline.item_insights import load_pro_item_rows
+
+        out = load_pro_item_rows(FIXTURES / "does-not-exist", self.heroes, self.items, self.base)
+        self.assertEqual(out["rows"], [])
+        self.assertEqual(out["summary"]["games"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

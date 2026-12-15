@@ -1,0 +1,281 @@
+{
+ "fetchedAt": "2026-12-15T10:13:43Z",
+ "path": "/esports/id/matches/1041",
+ "body": {
+  "games": [
+   {
+    "number": 1,
+    "teams": [
+     {
+      "team": {
+       "name": "TLID",
+       "full_name": null,
+       "logo": "https://wsrv.nl/?url=https://ik.imagekit.io/nloe8dhf7w/mplid/s14/teams/TLID-Primary500x500.png"
+      },
+      "winner": true,
+      "players": [
+       {
+        "name": "Aran",
+        "hero": {
+         "name": "Barats"
+        },
+        "items": [
+         {
+          "id": "2306"
+         },
+         {
+          "id": "2201"
+         },
+         {
+          "id": "3203"
+         },
+         {
+          "id": "2206"
+         },
+         {
+          "id": "3210"
+         },
+         {
+          "id": "2107"
+         }
+        ]
+       },
+       {
+        "name": "Kevinn",
+        "hero": {
+         "name": "Hirara"
+        },
+        "items": [
+         {
+          "id": "3432"
+         },
+         {
+          "id": "3008"
+         },
+         {
+          "id": "3001"
+         },
+         {
+          "id": "3009"
+         },
+         {
+          "id": "2013"
+         },
+         {
+          "id": "3208"
+         }
+        ]
+       },
+       {
+        "name": "Drichel",
+        "hero": {
+         "name": "Wu/Zetian"
+        },
+        "items": [
+         {
+          "id": "3101"
+         },
+         {
+          "id": "2304"
+         },
+         {
+          "id": "3105"
+         },
+         {
+          "id": "3110"
+         }
+        ]
+       },
+       {
+        "name": "Lyoni",
+        "hero": {
+         "name": "Carmilla"
+        },
+        "items": [
+         {
+          "id": "3561"
+         },
+         {
+          "id": "3212"
+         },
+         {
+          "id": "3203"
+         },
+         {
+          "id": "3210"
+         }
+        ]
+       },
+       {
+        "name": "Keven",
+        "hero": {
+         "name": "Moskov"
+        },
+        "items": [
+         {
+          "id": "2301"
+         },
+         {
+          "id": "2009"
+         },
+         {
+          "id": "3015"
+         },
+         {
+          "id": "2008"
+         },
+         {
+          "id": "2011"
+         },
+         {
+          "id": "2006"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "team": {
+       "name": "DEWA",
+       "full_name": null,
+       "logo": "https://wsrv.nl/?url=https://ik.imagekit.io/nloe8dhf7w/mplid/s14/teams/dewa-united-500.png"
+      },
+      "winner": false,
+      "players": [
+       {
+        "name": "QINN",
+        "hero": {
+         "name": "Esmeralda"
+        },
+        "items": [
+         {
+          "id": "2301"
+         },
+         {
+          "id": "3204"
+         },
+         {
+          "id": "2205"
+         },
+         {
+          "id": "1201"
+         },
+         {
+          "id": "2106"
+         },
+         {
+          "id": "2206"
+         }
+        ]
+       },
+       {
+        "name": "Kayn",
+        "hero": {
+         "name": "Nolan"
+        },
+        "items": [
+         {
+          "id": "3431"
+         },
+         {
+          "id": "2001"
+         },
+         {
+          "id": "2001"
+         },
+         {
+          "id": "3001"
+         },
+         {
+          "id": "3007"
+         },
+         {
+          "id": "3009"
+         }
+        ]
+       },
+       {
+        "name": "Octa",
+        "hero": {
+         "name": "Lylia"
+        },
+        "items": [
+         {
+          "id": "3101"
+         },
+         {
+          "id": "2303"
+         },
+         {
+          "id": "1104"
+         },
+         {
+          "id": "3105"
+         },
+         {
+          "id": "1103"
+         },
+         {
+          "id": "2112"
+         }
+        ]
+       },
+       {
+        "name": "Itoshi Kesu",
+        "hero": {
+         "name": "Belerick"
+        },
+        "items": [
+         {
+          "id": "2205"
+         },
+         {
+          "id": "3561"
+         },
+         {
+          "id": "2206"
+         },
+         {
+          "id": "2207"
+         },
+         {
+          "id": "3210"
+         },
+         {
+          "id": "2201"
+         }
+        ]
+       },
+       {
+        "name": "Maybeee",
+        "hero": {
+         "name": "Melissa"
+        },
+        "items": [
+         {
+          "id": "2301"
+         },
+         {
+          "id": "2009"
+         },
+         {
+          "id": "2008"
+         },
+         {
+          "id": "1006"
+         },
+         {
+          "id": "2006"
+         },
+         {
+          "id": "3015"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}
