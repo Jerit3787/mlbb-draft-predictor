@@ -5,11 +5,19 @@
  * flex and bans are base-36 ids joined by "_" (empty when none).
  */
 
-import { boardSnapshot, canAssignFlex, MAX_BANS, MODEL_LENSES } from "./state.js";
+import {
+  boardSnapshot,
+  canAssignFlex,
+  DEFAULT_RANK_TIER,
+  MAX_BANS,
+  MODEL_LENSES,
+  RANK_TIERS,
+} from "./state.js";
 
 export const SHARE_VERSION = "1";
 
 const SECTION_COUNT = 8;
+const MAX_SECTION_COUNT = 9;
 // Chat apps often drop trailing dots from links; those can only be empty list sections.
 const MIN_SECTION_COUNT = 5;
 const ID_PATTERN = /^[0-9a-z]+$/;
@@ -29,7 +37,7 @@ const encodeList = (ids) => (ids ?? []).map(encodeId).join("_");
 
 export function encodeBoard(draft, bundle) {
   const lanes = bundle?.lanes ?? [];
-  return [
+  const parts = [
     SHARE_VERSION,
     draft?.ourSide === "red" ? "r" : "b",
     draft?.modelLens ?? "ranked",
@@ -38,7 +46,12 @@ export function encodeBoard(draft, bundle) {
     encodeList(draft?.enemyFlex),
     encodeList(draft?.ourBans),
     encodeList(draft?.enemyBans),
-  ].join(".");
+  ];
+  const tier = draft?.rankTier;
+  if (RANK_TIERS.includes(tier) && tier !== DEFAULT_RANK_TIER) {
+    parts.push(tier);
+  }
+  return parts.join(".");
 }
 
 function parseTokens(section) {
@@ -48,8 +61,16 @@ function parseTokens(section) {
 export function decodeBoard(text, bundle) {
   if (typeof text !== "string" || !text) return null;
   const sections = text.split(".");
-  if (sections.length < MIN_SECTION_COUNT || sections.length > SECTION_COUNT) return null;
+  if (sections.length < MIN_SECTION_COUNT || sections.length > MAX_SECTION_COUNT) return null;
   if (sections[0] !== SHARE_VERSION) return null;
+  let rankTier = DEFAULT_RANK_TIER;
+  if (sections.length === MAX_SECTION_COUNT) {
+    const rawTier = sections.pop();
+    if (rawTier !== "") {
+      if (!RANK_TIERS.includes(rawTier)) return null;
+      rankTier = rawTier;
+    }
+  }
   while (sections.length < SECTION_COUNT) sections.push("");
   const [, sideCode, lensCode, ourSection, enemySection, flexSection, ourBanSection, enemyBanSection] =
     sections;
@@ -126,6 +147,7 @@ export function decodeBoard(text, bundle) {
     board: {
       ourSide: sideCode === "r" ? "red" : "blue",
       modelLens: MODEL_LENSES.includes(lensCode) ? lensCode : null,
+      rankTier,
       ourPicks,
       enemyPicks,
       enemyFlex,
@@ -146,13 +168,19 @@ export function applySharedBoard(state, board) {
     ourBans: [...board.ourBans],
     enemyBans: [...board.enemyBans],
     modelLens: board.modelLens ?? state.modelLens,
+    rankTier: board.rankTier ?? state.rankTier ?? DEFAULT_RANK_TIER,
     selected: null,
   };
 }
 
-/** Undo snapshot taken before loading a link: the board plus the side and lens it replaces. */
+/** Undo snapshot taken before loading a link: the board plus the side, lens and rank tier it replaces. */
 export function shareUndoSnapshot(state) {
-  return { ...boardSnapshot(state), ourSide: state.ourSide, modelLens: state.modelLens };
+  return {
+    ...boardSnapshot(state),
+    ourSide: state.ourSide,
+    modelLens: state.modelLens,
+    rankTier: state.rankTier ?? DEFAULT_RANK_TIER,
+  };
 }
 
 export function shareTextFromHash(hash) {

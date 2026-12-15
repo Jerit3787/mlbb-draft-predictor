@@ -87,6 +87,7 @@ test("logging the same board again changes its entry", () => {
       "ourPicks",
       "ourSide",
       "probability",
+      "rankTier",
       "result",
       "signature",
     ]
@@ -163,7 +164,7 @@ test("csv", () => {
   assert.equal(
     lines[0],
     "date,side,lens,estimate,result,our_roam,our_jungle,our_mid,our_gold,our_exp," +
-      "enemy_roam,enemy_jungle,enemy_mid,enemy_gold,enemy_exp,our_bans,enemy_bans"
+      "enemy_roam,enemy_jungle,enemy_mid,enemy_gold,enemy_exp,our_bans,enemy_bans,rank_tier"
   );
   assert.equal(lines.length, 3);
   assert.ok(lines[1].includes('"Lapu, Lapu"'), lines[1]);
@@ -221,4 +222,30 @@ test("updateStoredResults survives broken storage", () => {
   const fallback = log(createEmptyResults(), board([4]), "won");
   const kept = updateStoredResults(broken, (r) => log(r, board([5]), "won"), fallback);
   assert.deepEqual(kept.entries.map((e) => e.ourPicks.roam), [4, 5]);
+});
+
+test("logResult stores rankTier for ranked games, null for pro games, and exports column 18", () => {
+  const bundle = makeBundle();
+  let results = logResult(createEmptyResults(), BOARD, {
+    result: "won",
+    probability: 0.58,
+    lens: "ranked",
+    rankTier: "glory",
+    now: "2026-12-16T10:00:00Z",
+    id: "r1",
+  });
+  results = logResult(results, board([1, 2, 3, 4, 14], [6, 7, 8, 9, 10]), {
+    result: "lost",
+    probability: 0.44,
+    lens: "pro",
+    rankTier: "glory",
+    now: "2026-12-16T10:05:00Z",
+    id: "r2",
+  });
+  assert.equal(results.entries[0].rankTier, "glory");
+  assert.equal(results.entries[1].rankTier, null);
+  const lines = resultsToCsv(results, bundle).trim().split("\n");
+  assert.ok(lines[0].endsWith(",enemy_bans,rank_tier"), lines[0]);
+  assert.ok(lines[1].endsWith(",glory"), lines[1]);
+  assert.ok(lines[2].endsWith(","), lines[2]);
 });

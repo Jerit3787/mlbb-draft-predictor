@@ -5,10 +5,12 @@
 
 import { staticLaneScore } from "./engine.js";
 
-export const DRAFT_VERSION = 4;
+export const DRAFT_VERSION = 5;
 export const MAX_BANS = 5;
 export const MODEL_LENSES = ["ranked", "pro"];
 export const DEFAULT_MODEL_LENS = "ranked";
+export const RANK_TIERS = ["epic", "legend", "mythic", "honor", "glory"];
+export const DEFAULT_RANK_TIER = "mythic";
 export const PREFERENCES = ["preferPool", "poolOnly", "prioritizeBan", "soundsEnabled"];
 export const DEFAULT_PREFERENCES = {
   preferPool: true,
@@ -149,6 +151,10 @@ function normalizedLens(value) {
   return MODEL_LENSES.includes(value) ? value : DEFAULT_MODEL_LENS;
 }
 
+function normalizedRankTier(value) {
+  return RANK_TIERS.includes(value) ? value : DEFAULT_RANK_TIER;
+}
+
 export function createEmptyDraft(bundle) {
   const lanes = bundleLanes(bundle);
   return {
@@ -161,6 +167,7 @@ export function createEmptyDraft(bundle) {
     enemyBans: [],
     laneFocus: "all",
     modelLens: DEFAULT_MODEL_LENS,
+    rankTier: DEFAULT_RANK_TIER,
     tab: "ban",
     selected: null,
     ...DEFAULT_PREFERENCES,
@@ -345,6 +352,11 @@ export function setModelLens(state, lens) {
   return { ...state, modelLens: lens };
 }
 
+export function setRankTier(state, tier) {
+  if (!RANK_TIERS.includes(tier)) throw new Error(`Invalid rank tier: ${tier}`);
+  return { ...state, rankTier: tier };
+}
+
 export function selectCandidate(state, selected) {
   if (selected === null || selected === undefined) return { ...state, selected: null };
   return {
@@ -372,6 +384,7 @@ export function resetBoard(state, bundle) {
     enemyBans: [],
     laneFocus,
     modelLens: normalizedLens(state.modelLens),
+    rankTier: normalizedRankTier(state.rankTier),
     tab: prefs.prioritizeBan ? "ban" : "pick",
     selected: null,
     ...prefs,
@@ -411,6 +424,7 @@ export function restoreBoard(state, snapshot) {
       ? { ourSide: snapshot.ourSide }
       : {}),
     ...(MODEL_LENSES.includes(snapshot?.modelLens) ? { modelLens: snapshot.modelLens } : {}),
+    ...(RANK_TIERS.includes(snapshot?.rankTier) ? { rankTier: snapshot.rankTier } : {}),
     selected: null,
   };
 }
@@ -442,7 +456,11 @@ export function restoreDraftFromStorage(json, bundle) {
     !raw ||
     typeof raw !== "object" ||
     Array.isArray(raw) ||
-    (raw.version !== 1 && raw.version !== 2 && raw.version !== 3 && raw.version !== DRAFT_VERSION)
+    (raw.version !== 1 &&
+      raw.version !== 2 &&
+      raw.version !== 3 &&
+      raw.version !== 4 &&
+      raw.version !== DRAFT_VERSION)
   ) {
     return { draft: empty, restored: false };
   }
@@ -462,6 +480,7 @@ export function serializeDraft(state) {
     enemyBans: state.enemyBans,
     laneFocus: state.laneFocus,
     modelLens: normalizedLens(state.modelLens),
+    rankTier: normalizedRankTier(state.rankTier),
     tab: state.tab,
     ...prefs,
   };
@@ -474,7 +493,15 @@ export function deserializeDraft(json, bundle) {
     const raw = typeof json === "string" ? JSON.parse(json) : null;
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return empty;
     const version = raw.version;
-    if (version !== 1 && version !== 2 && version !== 3 && version !== DRAFT_VERSION) return empty;
+    if (
+      version !== 1 &&
+      version !== 2 &&
+      version !== 3 &&
+      version !== 4 &&
+      version !== DRAFT_VERSION
+    ) {
+      return empty;
+    }
 
     const lanes = bundleLanes(bundle);
     const heroMap = new Map(bundle.heroes.map((hero) => [Number(hero.id), hero]));
@@ -483,6 +510,8 @@ export function deserializeDraft(json, bundle) {
       raw.laneFocus === "all" || lanes.includes(raw.laneFocus) ? raw.laneFocus : "all";
     const modelLens =
       version >= 3 ? normalizedLens(raw.modelLens) : DEFAULT_MODEL_LENS;
+    const rankTier =
+      version >= 5 ? normalizedRankTier(raw.rankTier) : DEFAULT_RANK_TIER;
     const prefs = version === 1 ? { ...DEFAULT_PREFERENCES } : normalizedPreferences(raw);
     let tab;
     if (version === 1) {
@@ -548,6 +577,7 @@ export function deserializeDraft(json, bundle) {
       enemyBans,
       laneFocus,
       modelLens,
+      rankTier,
       tab,
       selected: null,
       ...prefs,
