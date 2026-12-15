@@ -1,0 +1,76 @@
+{
+ "code": 0,
+ "data": {
+  "records": [
+   {
+    "data": {
+     "hero": {
+      "data": {
+       "name": "Eudora",
+       "speciality": [
+        "Control",
+        "Burst"
+       ],
+       "heroskilllist": [
+        {
+         "skilllistid": "151",
+         "skilllist": [
+          {
+           "skillname": "Superconductor",
+           "skilldesc": "Eudora's skills inflict <font color=\"a6aafb\">Superconductor</font> for 5s on non-minion units hit and can trigger additional effects against enemies affected by <font color=\"a6aafb\">Superconductor</font>.",
+           "skilltag": [
+            {
+             "tagid": 62,
+             "tagname": "Buff",
+             "tagrgb": "79,156,184"
+            }
+           ]
+          },
+          {
+           "skillname": "Forked Lightning",
+           "skilldesc": "Eudora casts Forked Lightning in a fan-shaped area, dealing 275<font color=\"62f8fe\"> (+1 Total Magic Power)</font> <font color=\"7f62fe\">Magic Damage</font> (increased to 200% against minions) to enemies within.\n\nWhen hitting targets affected by <font color=\"a6aafb\">Superconductor</font>, Eudora forms a lightning chain with the target, gaining 40% Movement Speed during the chain for up to 1s.\nThe lightning chain deals 10<font color=\"62f8fe\"> (+0.04 Total Magic Power)</font> <font color=\"7f62fe\">Magic Damage</font> over time and an additional 275<font color=\"62f8fe\"> (+1 Total Magic Power)</font> <font color=\"7f62fe\">Magic Damage</font> when it ends. If this hit lands, it reduces this skill's cooldown by 50%.",
+           "skilltag": [
+            {
+             "tagid": 32,
+             "tagname": "AOE",
+             "tagrgb": "199,121,85"
+            }
+           ]
+          },
+          {
+           "skillname": "Ball Lightning",
+           "skilldesc": "Eudora hurls an orb of lightning at the target enemy, reducing their <font color=\"62f8fe\">Magic Defense</font> by 10 for 1.8s, dealing 300<font color=\"62f8fe\"> (+0.5 Total Magic Power)</font> <font color=\"7f62fe\">Magic Damage</font>, and stunning them for 1s.\n\nIf the target is affected by <font color=\"a6aafb\">Superconductor</font>, the lightning orb reduces nearby enemies' <font color=\"62f8fe\">Magic Defense</font>, deals AOE damage centered on the target, and stuns all nearby enemies.",
+           "skilltag": [
+            {
+             "tagid": 21,
+             "tagname": "CC",
+             "tagrgb": "205,93,109"
+            },
+            {
+             "tagid": 33,
+             "tagname": "Damage",
+             "tagrgb": "199,121,85"
+            }
+           ]
+          },
+          {
+           "skillname": "Thunder’s Wrath",
+           "skilldesc": "Eudora calls down lightning on the target area, dealing 540<font color=\"62f8fe\"> (+1.45 Total Magic Power)</font> <font color=\"7f62fe\">Magic Damage</font> to targets at the center. A second strike then deals 270<font color=\"62f8fe\"> (+0.9 Total Magic Power)</font> <font color=\"7f62fe\">Magic Damage</font> to enemies in the outer area.\n\nWhen <font color=\"a6aafb\">Thunder's Wrath</font> hits a target affected by <font color=\"a6aafb\">Superconductor</font>, it triggers a <font color=\"a6aafb\">Thunderburst</font> at the target's location after a short delay, dealing 300<font color=\"62f8fe\"> (+1 Total Magic Power)</font> <font color=\"7f62fe\">Magic Damage</font> to them.",
+           "skilltag": [
+            {
+             "tagid": 31,
+             "tagname": "Burst",
+             "tagrgb": "199,121,85"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   }
+  ]
+ }
+}

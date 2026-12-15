@@ -180,5 +180,43 @@ class CurveTests(unittest.TestCase):
         self.assertEqual(parse_lane_curves({"data": {"records": [{"data": {}}]}}), [])
 
 
+class DamageProfileTest(unittest.TestCase):
+    @staticmethod
+    def fixture(name):
+        import json
+        from pathlib import Path
+
+        path = Path(__file__).parent / "fixtures_phase3" / f"detail_{name}.json"
+        with path.open("r", encoding="utf-8") as handle:
+            return json.load(handle)
+
+    def test_damage_type_from_skill_labels(self):
+        from pipeline.hero_insights import parse_hero_traits
+
+        self.assertEqual(parse_hero_traits(self.fixture("miya"), ["marksman"])["damageType"], "physical")
+        self.assertEqual(parse_hero_traits(self.fixture("eudora"), ["mage"])["damageType"], "magic")
+        self.assertEqual(
+            parse_hero_traits(self.fixture("esmeralda"), ["mage", "tank"])["damageType"], "mixed"
+        )
+
+    def test_damage_type_fallback_without_labels(self):
+        from pipeline.hero_insights import parse_hero_traits
+
+        self.assertEqual(parse_hero_traits({}, ["mage"])["damageType"], "magic")
+        self.assertEqual(parse_hero_traits({}, ["tank"])["damageType"], "physical")
+        self.assertEqual(parse_hero_traits({})["damageType"], "physical")
+
+    def test_skill_tags_from_official_tags(self):
+        from pipeline.hero_insights import parse_hero_traits
+
+        eudora = parse_hero_traits(self.fixture("eudora"), ["mage"])["skillTags"]
+        self.assertEqual(eudora, {"heal": False, "shield": False, "burst": True, "mobility": False})
+        self.assertTrue(parse_hero_traits(self.fixture("estes"), ["support"])["skillTags"]["heal"])
+        self.assertEqual(
+            parse_hero_traits({})["skillTags"],
+            {"heal": False, "shield": False, "burst": False, "mobility": False},
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -120,7 +120,7 @@ def build_all(
 
     for hero in heroes:
         hero_id = int(hero["id"])
-        hero["traits"] = parse_hero_traits(detail_bodies.get(hero_id, {}))
+        hero["traits"] = parse_hero_traits(detail_bodies.get(hero_id, {}), hero.get("roles"))
         curves: dict[str, list[dict]] = {}
         for lane in hero.get("lanes") or []:
             timeline_body = lane_timelines.get((hero_id, lane))
