@@ -17,7 +17,32 @@ import {
   deserializeDraft,
 } from "./state.js";
 import { soundForAction, createSoundPlayer } from "./sounds.js";
-import { recommendPicks, recommendBans, staticLaneScore } from "./engine.js";
+import {
+  POOL_STORAGE_KEY,
+  POOL_BONUS_PP,
+  createEmptyPool,
+  setPoolTier,
+  poolTier,
+  poolBadge,
+  serializePool,
+  deserializePool,
+  rankPickRows,
+} from "./pool.js";
+import {
+  TIMING_EDGE_PP,
+  timingSummary,
+  shapeSummary,
+  curveForHeroLane,
+  bestLaneForHero,
+  banPriorityTier,
+  buildStrategyRead,
+} from "./strategy.js";
+import {
+  META_SORT_KEYS,
+  metaRows,
+  filterAndSortMetaHeroes,
+} from "./meta.js";
+import { recommendPicks, recommendBans } from "./engine.js";
 import {
   formatPercent,
   formatPp,
@@ -42,13 +67,15 @@ const app = {
   recs: {
     mode: null,
     rows: [],
+    rawRows: [],
     baseline: null,
     available: true,
     reason: null,
     error: null,
     strategy: null,
   },
-  picker: { open: false, purpose: "pick", side: "our", lane: null, search: "" },
+  pool: createEmptyPool(),
+  picker: { open: false, purpose: "pick", side: "our", lane: null, search: "", poolOnly: false },
   metaOpen: false,
   meta: { search: "", lane: "all", role: "all", sortKey: "presence", sortDir: "desc" },
   howOpen: false,
@@ -141,6 +168,27 @@ function blockedSet() {
   return blocked;
 }
 
+function pickerBlockedSet() {
+  const blocked = new Set();
+  if (!app.draft) return blocked;
+  for (const lane of app.bundle.lanes) {
+    for (const field of ["ourPicks", "enemyPicks"]) {
+      const value = app.draft[field]?.[lane];
+      if (value !== null && value !== undefined) blocked.add(Number(value));
+    }
+  }
+  if (app.picker.purpose === "ban") {
+    const ownBans =
+      app.picker.side === "enemy" ? app.draft.enemyBans ?? [] : app.draft.ourBans ?? [];
+    for (const value of ownBans) blocked.add(Number(value));
+  } else {
+    for (const value of [...(app.draft.ourBans ?? []), ...(app.draft.enemyBans ?? [])]) {
+      blocked.add(Number(value));
+    }
+  }
+  return blocked;
+}
+
 /* Persistence */
 
 function loadDraft() {
@@ -161,6 +209,73 @@ function persistDraft() {
   } catch {
     // Ignore quota/security errors: the draft still works for this session.
   }
+}
+
+function loadPool() {
+  try {
+    return deserializePool(window.localStorage.getItem(POOL_STORAGE_KEY), app.bundle);
+  } catch {
+    return createEmptyPool();
+  }
+}
+
+function persistPool() {
+  try {
+    window.localStorage.setItem(POOL_STORAGE_KEY, serializePool(app.pool));
+  } catch {
+    // Ignore quota/security errors: the pool still works for this session.
+  }
+}
+
+function poolTierCount(pool) {
+  return Object.keys(pool?.tiers ?? {}).length;
+}
+
+function rerankPickRowsOnly() {
+  if (!app.draft || app.recs.error) return;
+  if (
+    app.draft.tab === "strategy" &&
+    app.recs.mode === "strategy" &&
+    app.recs.strategy
+  ) {
+    const pickRows = rankPickRows(
+      app.bundle,
+      app.recs.strategy.rawPickRows ?? [],
+      app.pool,
+      { preferPool: app.draft.preferPool, poolOnly: false }
+    );
+    const read = buildStrategyRead(app.bundle, app.draft, {
+      pool: app.pool,
+      rankedPickRows: pickRows,
+      banRecs: app.recs.strategy.banRecs,
+    });
+    app.recs = {
+      ...app.recs,
+      strategy: { ...app.recs.strategy, read, pickRows },
+    };
+    return;
+  }
+  if (app.draft.tab !== "pick" || app.recs.mode !== "pick") return;
+  const rows = rankPickRows(app.bundle, app.recs.rawRows ?? [], app.pool, {
+    preferPool: app.draft.preferPool,
+    poolOnly: app.draft.poolOnly,
+  });
+  app.recs = { ...app.recs, rows };
+  reconcileSelection();
+}
+
+function changePoolTier(heroId, tier) {
+  try {
+    app.pool = setPoolTier(app.pool, Number(heroId), tier);
+    persistPool();
+  } catch (error) {
+    showToast(error instanceof Error ? error.message : String(error));
+    return;
+  }
+  rerankPickRowsOnly();
+  renderRecommendations();
+  renderDetail();
+  if (app.metaOpen) renderMetaResults();
 }
 
 function hasAnyPick(state) {
@@ -423,18 +538,6 @@ function heroName(heroId) {
   return app.heroById.get(Number(heroId))?.name ?? `Hero ${heroId}`;
 }
 
-function bestLaneForHero(hero) {
-  let best = null;
-  for (const lane of app.bundle.lanes) {
-    if (!hero.lanes.includes(lane)) continue;
-    const score = staticLaneScore(app.bundle, hero.id, lane);
-    if (!Number.isFinite(score)) continue;
-    // Lanes are visited in tie order, so equal scores keep the earlier lane.
-    if (best === null || score > best.score) best = { lane, score };
-  }
-  return best?.lane ?? null;
-}
-
 function reconcileSelection() {
   if (!app.draft) return;
   const recs = app.recs;
@@ -468,14 +571,34 @@ function computeRecommendations() {
   const tab = app.draft.tab;
   try {
     if (tab === "strategy") {
+      const picksResult = recommendPicks(app.bundle, app.draft, {
+        k: 12,
+        laneFocus: "all",
+      });
+      const rankedPickRows = rankPickRows(app.bundle, picksResult.rows, app.pool, {
+        preferPool: app.draft.preferPool,
+        poolOnly: false,
+      });
+      const banRecs = recommendBans(app.bundle, app.draft, { k: 12 });
+      const read = buildStrategyRead(app.bundle, app.draft, {
+        pool: app.pool,
+        rankedPickRows,
+        banRecs,
+      });
       app.recs = {
         mode: "strategy",
         rows: [],
+        rawRows: picksResult.rows,
         baseline: null,
         available: true,
         reason: null,
         error: null,
-        strategy: null,
+        strategy: {
+          read,
+          pickRows: rankedPickRows,
+          rawPickRows: picksResult.rows,
+          banRecs,
+        },
       };
       reconcileSelection();
       return;
@@ -485,33 +608,43 @@ function computeRecommendations() {
         k: 12,
         laneFocus: app.draft.laneFocus,
       });
+      const rows = rankPickRows(app.bundle, result.rows, app.pool, {
+        preferPool: app.draft.preferPool,
+        poolOnly: app.draft.poolOnly,
+      });
       app.recs = {
         mode: "pick",
-        rows: result.rows,
+        rows,
+        rawRows: result.rows,
         baseline: result.baseline,
         available: true,
         reason: null,
         error: null,
+        strategy: null,
       };
     } else {
       const result = recommendBans(app.bundle, app.draft, { k: 12 });
       app.recs = {
         mode: "ban",
         rows: result.rows ?? [],
+        rawRows: result.rows ?? [],
         baseline: result.baseline ?? null,
         available: result.available !== false,
         reason: result.reason ?? null,
         error: null,
+        strategy: null,
       };
     }
   } catch (error) {
     app.recs = {
       mode: tab,
       rows: [],
+      rawRows: [],
       baseline: null,
       available: false,
       reason: null,
       error: error instanceof Error ? error.message : String(error),
+      strategy: null,
     };
   }
   reconcileSelection();
@@ -541,6 +674,13 @@ function recommendationButton(mode, row, rank) {
   };
   const primary = rank <= 3;
   const selected = isRowSelected(mode, row);
+  const priorityTier = mode === "ban" ? banPriorityTier(rank) : null;
+  const priorityClass =
+    priorityTier === "Top priority"
+      ? "top"
+      : priorityTier === "High priority"
+        ? "high"
+        : "situational";
   const button = h("button", {
     type: "button",
     class: `rec-row ${primary ? "primary" : "compact"} ${mode} ${selected ? "selected" : ""}`.trim(),
@@ -561,7 +701,16 @@ function recommendationButton(mode, row, rank) {
     h("span", { class: "rec-name", text: hero.name }),
     mode === "pick"
       ? h("span", { class: "lane-badge", text: laneLabel(row.lane) })
-      : h("span", { class: "lane-badge ban-badge", text: "Ban" })
+      : h("span", { class: "lane-badge ban-badge", text: "Ban" }),
+    mode === "pick" && row.poolTier
+      ? h("span", {
+          class: `pool-badge ${row.poolTier}`,
+          text: poolBadge(row.poolTier) ?? row.poolTier.toUpperCase(),
+        })
+      : null,
+    mode === "ban" && priorityTier
+      ? h("span", { class: `priority-badge ${priorityClass}`, text: priorityTier })
+      : null
   );
   main.appendChild(titleLine);
 
@@ -604,6 +753,14 @@ function recommendationButton(mode, row, rank) {
     );
     main.appendChild(
       h("span", {
+        class: "rec-reason ban-threat",
+        text: `Mythic ban ${formatPercent(hero.banRate ?? 0)} \u00b7 pick ${formatPercent(
+          hero.pickRate ?? 0
+        )}`,
+      })
+    );
+    main.appendChild(
+      h("span", {
         class: "rec-reason",
         text: `Why: ${explanationSummary(app.bundle, row.breakdown)}`,
       })
@@ -620,6 +777,183 @@ function recommendationButton(mode, row, rank) {
   return button;
 }
 
+function banNotesNodes() {
+  const nodes = [];
+  const dupNames = duplicateBanIds(app.draft).map((id) => heroName(id));
+  if (dupNames.length > 0) {
+    nodes.push(
+      h("p", {
+        class: "ban-wasted-note",
+        text: `Wasted bans: ${dupNames.join(", ")} (banned by both teams)`,
+      })
+    );
+  }
+  if ((app.draft.enemyBans ?? []).length < 3) {
+    nodes.push(
+      h("p", {
+        class: "ban-wave-note",
+        text: "Blind ban wave: both teams can ban the same hero. If the enemy matches your ban, it is marked as wasted \u2014 the hero is still removed once.",
+      })
+    );
+  }
+  return nodes;
+}
+
+const ROLE_PLURALS = {
+  tank: "Tanks",
+  fighter: "Fighters",
+  assassin: "Assassins",
+  mage: "Mages",
+  marksman: "Marksmen",
+  support: "Supports",
+};
+
+function signedInt(value) {
+  return value > 0 ? `+${value}` : String(value);
+}
+
+function renderStrategy(body, read, plan) {
+  const { ours, theirs, diff } = read;
+  const nodes = [];
+  nodes.push(
+    h("div", {
+      class: "strategy-head",
+      text: `Draft read \u00b7 based on ${ours.pickedCount}/5 picks each`,
+    })
+  );
+  if (ours.pickedCount === 0 && theirs.pickedCount === 0) {
+    nodes.push(
+      h("p", {
+        class: "placeholder strategy-empty",
+        text: "Add picks to see the team comparison; timing and CC reads unlock as heroes are logged.",
+      })
+    );
+  }
+  const table = h("table", { class: "strategy-table" });
+  table.appendChild(
+    h(
+      "thead",
+      {},
+      h(
+        "tr",
+        {},
+        h("th", { text: "Metric" }),
+        h("th", { class: "num", text: "Your team" }),
+        h("th", { class: "num", text: "Enemy" }),
+        h("th", { class: "num", text: "Diff" })
+      )
+    )
+  );
+  const pctCell = (value) =>
+    value === null || value === undefined ? "\u2014" : formatPercent(value);
+  const ppCell = (value) =>
+    value === null || value === undefined ? "\u2014" : formatSignedPp(value);
+  const rows = [
+    ["Picks", String(ours.pickedCount), String(theirs.pickedCount), signedInt(diff.pickedCount)],
+    ...Object.entries(ROLE_PLURALS).map(([role, label]) => [
+      label,
+      String(ours.roleCounts[role] ?? 0),
+      String(theirs.roleCounts[role] ?? 0),
+      signedInt(diff.roleCounts[role] ?? 0),
+    ]),
+    ["Frontline", String(ours.frontline), String(theirs.frontline), signedInt(diff.frontline)],
+    ["CC skills", String(ours.ccSkills), String(theirs.ccSkills), signedInt(diff.ccSkills)],
+    [
+      "Hard CC skills",
+      String(ours.hardCcSkills),
+      String(theirs.hardCcSkills),
+      signedInt(diff.hardCcSkills),
+    ],
+    [
+      "Early win% (10\u201314 min)",
+      pctCell(ours.earlyWinRate),
+      pctCell(theirs.earlyWinRate),
+      ppCell(diff.earlyWinRatePp),
+    ],
+    [
+      "Late win% (18+ min)",
+      pctCell(ours.lateWinRate),
+      pctCell(theirs.lateWinRate),
+      ppCell(diff.lateWinRatePp),
+    ],
+  ];
+  const tbody = h("tbody", {});
+  for (const [label, yourValue, enemyValue, diffValue] of rows) {
+    tbody.appendChild(
+      h(
+        "tr",
+        {},
+        h("td", { text: label }),
+        tableCell(yourValue, "num"),
+        tableCell(enemyValue, "num"),
+        tableCell(diffValue, "num")
+      )
+    );
+  }
+  table.appendChild(tbody);
+  nodes.push(h("div", { class: "strategy-table-wrap" }, table));
+
+  const bulletList = h("ul", { class: "strategy-bullets" });
+  for (const item of read.bullets) {
+    const icon = item.tone === "good" ? "+" : item.tone === "warn" ? "!" : "i";
+    bulletList.appendChild(
+      h(
+        "li",
+        { class: `strategy-bullet ${item.tone}` },
+        h("span", { class: "strategy-icon", "aria-hidden": "true", text: icon }),
+        h(
+          "span",
+          { class: "strategy-text" },
+          h("strong", { class: "strategy-topic", text: item.topic }),
+          ` ${item.text}`
+        )
+      )
+    );
+  }
+  nodes.push(bulletList);
+
+  const pickRows = plan?.pickRows ?? [];
+  const banRows = plan?.banRecs?.available ? plan.banRecs.rows ?? [] : [];
+  const plans = h("div", { class: "strategy-plans" });
+  if (pickRows.length > 0) {
+    plans.appendChild(h("span", { class: "strategy-plan-label", text: "Pick plan" }));
+    for (const row of pickRows.slice(0, 2)) {
+      const hero = app.heroById.get(Number(row.heroId));
+      const lane = app.bundle.laneLabels?.[row.lane] ?? capitalize(row.lane);
+      plans.appendChild(
+        h(
+          "span",
+          { class: "plan-chip pick" },
+          h("strong", { text: hero?.name ?? `Hero ${row.heroId}` }),
+          ` \u00b7 ${lane} \u00b7 ${formatPercent(row.probability)}`,
+          row.poolTier
+            ? h("span", {
+                class: `pool-badge ${row.poolTier}`,
+                text: poolBadge(row.poolTier) ?? row.poolTier.toUpperCase(),
+              })
+            : null
+        )
+      );
+    }
+  }
+  if (banRows.length > 0) {
+    plans.appendChild(h("span", { class: "strategy-plan-label", text: "Ban plan" }));
+    for (const row of banRows.slice(0, 2)) {
+      const hero = app.heroById.get(Number(row.heroId));
+      plans.appendChild(
+        h(
+          "span",
+          { class: "plan-chip ban" },
+          h("strong", { text: hero?.name ?? `Hero ${row.heroId}` }),
+          ` \u00b7 denies ${formatPp(row.banValuePp)}`
+        )
+      );
+    }
+  }
+  if (plans.childNodes.length > 0) nodes.push(plans);
+  body.replaceChildren(...nodes);
+}
+
 function renderRecommendations() {
   const tab = app.draft.tab;
   for (const button of document.querySelectorAll(".tab-btn")) {
@@ -627,14 +961,24 @@ function renderRecommendations() {
     button.classList.toggle("active", active);
     button.setAttribute("aria-selected", active ? "true" : "false");
   }
-  $("rec-sub").textContent =
-    tab === "pick"
-      ? app.draft.laneFocus === "all"
+  let sub = "";
+  if (tab === "pick") {
+    sub =
+      app.draft.laneFocus === "all"
         ? "Model estimate · worst-case enemy reply"
-        : `${laneLabel(app.draft.laneFocus)} focus · model estimate · worst-case enemy reply`
-      : tab === "strategy"
-        ? "Heuristic team read · not a match simulation"
-        : "Model estimate · reduction in the enemy's best pick";
+        : `${laneLabel(app.draft.laneFocus)} focus · model estimate · worst-case enemy reply`;
+    if (app.draft.preferPool && poolTierCount(app.pool) > 0) {
+      sub += ` · Pool preference on (ranking only; estimate unchanged): Main +${POOL_BONUS_PP.main.toFixed(
+        1
+      )}, Comfort +${POOL_BONUS_PP.comfort.toFixed(1)}, Learning +${POOL_BONUS_PP.learning.toFixed(1)} pp`;
+    }
+    if (app.draft.poolOnly) sub += " · Pool only";
+  } else if (tab === "strategy") {
+    sub = "Heuristic team read · not a match simulation";
+  } else {
+    sub = "Model estimate · reduction in the enemy's best pick";
+  }
+  $("rec-sub").textContent = sub;
 
   const body = $("rec-body");
   const recs = app.recs;
@@ -649,23 +993,32 @@ function renderRecommendations() {
   }
 
   if (tab === "strategy") {
-    body.replaceChildren(
-      h("p", {
-        class: "placeholder rec-empty",
-        text: "Draft strategy comparison is loading once picks are logged.",
-      })
-    );
+    const plan = recs.strategy;
+    if (!plan || !plan.read) {
+      body.replaceChildren(
+        h("p", {
+          class: "placeholder rec-empty",
+          text: "Add picks to see the team comparison; timing and CC reads unlock as heroes are logged.",
+        })
+      );
+      return;
+    }
+    renderStrategy(body, plan.read, plan);
     return;
   }
 
   if (tab === "pick") {
     if (recs.rows.length === 0) {
       const ourTeamFull = app.bundle.lanes.every((lane) => app.draft.ourPicks[lane] !== null);
+      let emptyText = ourTeamFull ? "Draft is complete." : "No open lanes match this focus.";
+      if (!ourTeamFull && app.draft.poolOnly) {
+        emptyText =
+          poolTierCount(app.pool) === 0
+            ? "Your pool is empty — add heroes from Meta & pool or hero detail."
+            : "No available heroes from your pool match this view.";
+      }
       body.replaceChildren(
-        h("p", {
-          class: "placeholder rec-empty",
-          text: ourTeamFull ? "Draft is complete." : "No open lanes match this focus.",
-        })
+        h("p", { class: "placeholder rec-empty", text: emptyText })
       );
       return;
     }
@@ -679,6 +1032,7 @@ function renderRecommendations() {
 
   if (!recs.available) {
     body.replaceChildren(
+      ...banNotesNodes(),
       h("p", {
         class: "placeholder rec-empty",
         text: recs.reason ?? "Ban recommendations are unavailable for this draft.",
@@ -687,7 +1041,7 @@ function renderRecommendations() {
     return;
   }
 
-  const nodes = [];
+  const nodes = [...banNotesNodes()];
   if (recs.baseline) {
     const reply = recs.baseline.enemyBestReply;
     const replyName = reply ? heroName(reply.heroId) : "—";
@@ -838,6 +1192,162 @@ function buildSection(hero, lane, build) {
   return card;
 }
 
+function formatSignedPp(value) {
+  if (value === null || value === undefined || !Number.isFinite(Number(value))) return "\u2014";
+  const number = Number(value);
+  const rounded = Math.abs(number) < 1e-9 ? 0 : number;
+  return `${rounded >= 0 ? "+" : ""}${rounded.toFixed(1)} pp`;
+}
+
+function bucketLabel(bucket) {
+  const min = Number(bucket?.min);
+  const max = bucket?.max;
+  return max === null || max === undefined ? `${min}+` : `${min}\u2013${max}`;
+}
+
+function traitsBlock(hero) {
+  const traits = hero.traits && typeof hero.traits === "object" ? hero.traits : null;
+  const cc = Number(traits?.ccSkills) || 0;
+  const hard = Number(traits?.hardCcSkills) || 0;
+  const wrap = h("section", { class: "detail-traits", "aria-label": "Skills and crowd control" });
+  wrap.appendChild(h("p", { class: "detail-section-title", text: "Skills & crowd control" }));
+  const chips = h("div", { class: "traits-row" });
+  chips.appendChild(h("span", { class: "trait-chip", text: `CC skills ${cc}` }));
+  chips.appendChild(
+    h("span", { class: `trait-chip${hard > 0 ? " hard" : ""}`, text: `Hard CC ${hard}` })
+  );
+  if (!traits) chips.appendChild(h("span", { class: "trait-muted", text: "No skill data" }));
+  wrap.appendChild(chips);
+  const detailBits = [];
+  if (Array.isArray(traits?.hardCcTypes) && traits.hardCcTypes.length > 0) {
+    detailBits.push(
+      h("span", { class: "trait-detail", text: `Hard CC types: ${traits.hardCcTypes.join(", ")}` })
+    );
+  }
+  if (Array.isArray(traits?.speciality) && traits.speciality.length > 0) {
+    detailBits.push(
+      h("span", { class: "trait-detail", text: `Speciality: ${traits.speciality.join(", ")}` })
+    );
+  }
+  if (detailBits.length > 0) wrap.appendChild(h("div", { class: "traits-detail-row" }, ...detailBits));
+  return wrap;
+}
+
+function timingBlock(hero, lane) {
+  const wrap = h("section", {
+    class: "detail-timing",
+    "aria-label": "Historical win rate by game length",
+  });
+  const curve = lane ? curveForHeroLane(hero, lane) : [];
+  const shape = lane
+    ? shapeSummary(hero, lane)
+    : { earlyWinRate: null, lateWinRate: null, earlyShapePp: null, lateShapePp: null };
+  wrap.appendChild(
+    h("p", {
+      class: "detail-section-title",
+      text: `Historical win rate by game length${lane ? ` \u00b7 ${laneLabel(lane)}` : ""}`,
+    })
+  );
+  if (!curve || curve.length === 0) {
+    wrap.appendChild(h("p", { class: "placeholder", text: "No timing data" }));
+    return wrap;
+  }
+  const rates = curve.map((bucket) => Number(bucket.winRate)).filter(Number.isFinite);
+  const minRate = rates.length ? Math.min(...rates) : 0;
+  const maxRate = rates.length ? Math.max(...rates) : 1;
+  const pad = maxRate - minRate < 0.005 ? 0.02 : 0;
+  const lo = Math.max(0, minRate - pad);
+  const hi = Math.min(1, maxRate + pad);
+  const span = hi - lo || 0.01;
+  const chart = h("div", {
+    class: "timing-chart",
+    role: "img",
+    "aria-label": `Historical win rate by game length for ${hero.name}${
+      lane ? ` in ${laneLabel(lane)}` : ""
+    }`,
+  });
+  for (const bucket of curve) {
+    const rate = Number(bucket?.winRate);
+    const pctValue = Number.isFinite(rate) ? (rate * 100).toFixed(1) : "\u2014";
+    const col = h("div", {
+      class: "timing-bar-col",
+      title: `${bucketLabel(bucket)} min: ${pctValue}%`,
+    });
+    const track = h("div", { class: "timing-bar-track" });
+    const fill = h("div", { class: "timing-bar-fill" });
+    fill.style.height = Number.isFinite(rate)
+      ? `${Math.max(6, Math.min(100, ((rate - lo) / span) * 100))}%`
+      : "0%";
+    track.appendChild(fill);
+    col.appendChild(track);
+    col.appendChild(h("span", { class: "timing-bar-label", text: bucketLabel(bucket) }));
+    chart.appendChild(col);
+  }
+  wrap.appendChild(chart);
+  const badges = h("div", { class: "timing-badges" });
+  const earlyText =
+    shape.earlyWinRate !== null && shape.earlyWinRate !== undefined
+      ? `${(shape.earlyWinRate * 100).toFixed(1)}% (shape ${formatSignedPp(shape.earlyShapePp)})`
+      : "\u2014";
+  const lateText =
+    shape.lateWinRate !== null && shape.lateWinRate !== undefined
+      ? `${(shape.lateWinRate * 100).toFixed(1)}% (shape ${formatSignedPp(shape.lateShapePp)})`
+      : "\u2014";
+  badges.appendChild(
+    h("span", { class: "timing-badge", text: `Early (10\u201314): ${earlyText}` })
+  );
+  badges.appendChild(h("span", { class: "timing-badge", text: `Late (18+): ${lateText}` }));
+  wrap.appendChild(badges);
+  wrap.appendChild(
+    h("p", {
+      class: "timing-note",
+      text: "Historical win rate by game length, not a causal power-spike simulation.",
+    })
+  );
+  return wrap;
+}
+
+function poolControl(hero) {
+  const current = poolTier(app.pool, hero.id);
+  const wrap = h("div", { class: "detail-pool" });
+  wrap.appendChild(h("p", { class: "detail-section-title", text: "My pool" }));
+  const buttons = h("div", {
+    class: "pool-buttons",
+    role: "group",
+    "aria-label": "My pool tier",
+  });
+  const options = [
+    { value: null, label: "Not in pool" },
+    { value: "main", label: "Main" },
+    { value: "comfort", label: "Comfort" },
+    { value: "learning", label: "Learning" },
+  ];
+  for (const option of options) {
+    const active = (current ?? null) === option.value;
+    buttons.appendChild(
+      h("button", {
+        type: "button",
+        class: `pool-btn${active ? " active" : ""}`,
+        dataset: {
+          action: "set-pool-tier",
+          heroId: String(hero.id),
+          tier: option.value ?? "",
+        },
+        "aria-pressed": active ? "true" : "false",
+        text: option.label,
+      })
+    );
+  }
+  wrap.appendChild(buttons);
+  wrap.appendChild(
+    h("p", {
+      class: "detail-pool-note",
+      text: "Pool tiers change pick ordering only; model estimates stay unchanged.",
+    })
+  );
+  return wrap;
+}
+
 function renderDetail() {
   const body = $("detail-body");
   const selected = app.draft.selected;
@@ -868,9 +1378,8 @@ function renderDetail() {
         ) ?? null
       : null;
 
-  const buildLane = isPick
-    ? selected.lane ?? row?.lane ?? bestLaneForHero(hero)
-    : bestLaneForHero(hero);
+  const fallbackLane = bestLaneForHero(app.bundle, hero.id);
+  const buildLane = isPick ? selected.lane ?? row?.lane ?? fallbackLane : fallbackLane;
   const build = buildCardFor(app.bundle, hero.id, buildLane);
   const contextLabel = isPick
     ? selected.lane
@@ -950,6 +1459,10 @@ function renderDetail() {
       })
     );
   }
+
+  nodes.push(poolControl(hero));
+  nodes.push(traitsBlock(hero));
+  nodes.push(timingBlock(hero, buildLane));
 
   if (row) {
     nodes.push(h("p", { class: "detail-section-title", text: "Why (worst-case reply board)" }));
@@ -1217,7 +1730,7 @@ function pickerContext() {
       title: "Ban a hero",
       context: `Choose any available hero to ban for ${
         side === "our" ? "your" : "the enemy"
-      } team.`,
+      } team. A hero already banned by the other team can be banned again and is marked as wasted.`,
     };
   }
   return {
@@ -1229,12 +1742,14 @@ function pickerContext() {
 
 function renderPickerGrid() {
   const grid = $("picker-grid");
-  const blocked = blockedSet();
+  const blocked = pickerBlockedSet();
   const query = app.picker.search.trim().toLowerCase();
   const lane = app.picker.lane;
+  const poolOnly = Boolean(app.picker.poolOnly);
   const available = app.bundle.heroes
     .filter((hero) => {
       if (blocked.has(Number(hero.id))) return false;
+      if (poolOnly && poolTier(app.pool, hero.id) === null) return false;
       if (app.picker.purpose === "pick" && lane && !hero.lanes.includes(lane)) return false;
       if (query && !hero.name.toLowerCase().includes(query)) return false;
       return true;
@@ -1244,12 +1759,18 @@ function renderPickerGrid() {
   $("picker-count").textContent = `${available.length} available`;
   if (available.length === 0) {
     grid.replaceChildren(
-      h("p", { class: "placeholder hero-grid-empty", text: "No available heroes match your search." })
+      h("p", {
+        class: "placeholder hero-grid-empty",
+        text: poolOnly
+          ? "No available heroes from your pool match this search."
+          : "No available heroes match your search.",
+      })
     );
     return;
   }
-  const options = available.map((hero) =>
-    h(
+  const options = available.map((hero) => {
+    const tier = poolTier(app.pool, hero.id);
+    return h(
       "button",
       {
         type: "button",
@@ -1263,7 +1784,12 @@ function renderPickerGrid() {
       h(
         "span",
         { class: "hero-option-text" },
-        h("span", { class: "hero-option-name", text: hero.name }),
+        h(
+          "span",
+          { class: "hero-option-titlerow" },
+          h("span", { class: "hero-option-name", text: hero.name }),
+          tier ? h("span", { class: `pool-badge ${tier}`, text: poolBadge(tier) }) : null
+        ),
         h("span", {
           class: "hero-option-meta",
           text: `${hero.roles.map(roleLabel).join(" / ")} · ${hero.lanes
@@ -1271,8 +1797,8 @@ function renderPickerGrid() {
             .join(" / ")}`,
         })
       )
-    )
-  );
+    );
+  });
   grid.replaceChildren(...options);
 }
 
@@ -1287,8 +1813,10 @@ function renderPicker() {
 
 function openPicker(purpose, side, lane = null) {
   app.lastFocus = document.activeElement;
-  app.picker = { open: true, purpose, side, lane, search: "" };
+  app.picker = { open: true, purpose, side, lane, search: "", poolOnly: false };
   $("picker-search").value = "";
+  const poolToggle = $("picker-pool-only");
+  if (poolToggle) poolToggle.checked = false;
   $("picker-modal").classList.remove("hidden");
   syncModalClass();
   renderPicker();
@@ -1297,7 +1825,7 @@ function openPicker(purpose, side, lane = null) {
 
 function closePicker() {
   if (!app.picker.open) return;
-  app.picker = { ...app.picker, open: false, search: "" };
+  app.picker = { ...app.picker, open: false, search: "", poolOnly: false };
   $("picker-modal").classList.add("hidden");
   syncModalClass();
   const target = app.lastFocus;
@@ -1307,15 +1835,275 @@ function closePicker() {
   }
 }
 
+const META_SORT_LABELS = {
+  presence: "Mythic presence (pick + ban)",
+  winRate: "Mythic win rate",
+  pickRate: "Mythic pick rate",
+  banRate: "Mythic ban rate",
+  proWinRate: "Pro win rate",
+  proPickRate: "Pro pick rate",
+  proBanRate: "Pro ban rate",
+  proPresence: "Pro presence",
+  ccSkills: "CC skills",
+  hardCcSkills: "Hard CC",
+  earlyShapePp: "Early shape (pp)",
+  lateShapePp: "Late shape (pp)",
+};
+
+function metaShapeValue(value) {
+  if (value === null || value === undefined || !Number.isFinite(Number(value))) return "\u2014";
+  const number = Number(value);
+  const rounded = Math.abs(number) < 1e-9 ? 0 : number;
+  return `${rounded >= 0 ? "+" : ""}${rounded.toFixed(1)}`;
+}
+
+function metaShapeText(row) {
+  const early = row?.earlyShapePp;
+  const late = row?.lateShapePp;
+  if (
+    (early === null || early === undefined) &&
+    (late === null || late === undefined)
+  ) {
+    return "\u2014";
+  }
+  return `${metaShapeValue(early)} / ${metaShapeValue(late)} pp`;
+}
+
 function renderMetaBody() {
   const body = $("meta-body");
   if (!body) return;
-  body.replaceChildren(
+  const bundle = app.bundle;
+  const controls = h("div", { class: "meta-controls" });
+
+  const search = h("input", {
+    id: "meta-search",
+    type: "search",
+    placeholder: "Search heroes\u2026",
+    autocomplete: "off",
+    "aria-label": "Search heroes",
+  });
+  search.value = app.meta.search;
+  controls.appendChild(
+    h(
+      "label",
+      { class: "meta-control meta-search-field" },
+      h("span", { class: "meta-control-label", text: "Search" }),
+      search
+    )
+  );
+
+  const laneSelect = h("select", { id: "meta-lane", "aria-label": "Filter by lane" });
+  laneSelect.appendChild(h("option", { value: "all", text: "All lanes" }));
+  for (const lane of bundle.lanes) {
+    laneSelect.appendChild(h("option", { value: lane, text: laneLabel(lane) }));
+  }
+  laneSelect.value = app.meta.lane;
+  controls.appendChild(
+    h(
+      "label",
+      { class: "meta-control" },
+      h("span", { class: "meta-control-label", text: "Lane" }),
+      laneSelect
+    )
+  );
+
+  const roleSelect = h("select", { id: "meta-role", "aria-label": "Filter by role" });
+  roleSelect.appendChild(h("option", { value: "all", text: "All roles" }));
+  for (const role of bundle.roles ?? []) {
+    roleSelect.appendChild(h("option", { value: role, text: roleLabel(role) }));
+  }
+  roleSelect.value = app.meta.role;
+  controls.appendChild(
+    h(
+      "label",
+      { class: "meta-control" },
+      h("span", { class: "meta-control-label", text: "Role" }),
+      roleSelect
+    )
+  );
+
+  const sortSelect = h("select", { id: "meta-sort", "aria-label": "Sort heroes" });
+  for (const key of META_SORT_KEYS) {
+    sortSelect.appendChild(
+      h("option", { value: key, text: META_SORT_LABELS[key] ?? key })
+    );
+  }
+  sortSelect.value = app.meta.sortKey;
+  const dirButton = h("button", {
+    id: "meta-dir",
+    type: "button",
+    class: "btn btn-ghost meta-dir-btn",
+    dataset: { action: "meta-toggle-dir" },
+    "aria-label": "Toggle sort direction",
+    text: app.meta.sortDir === "asc" ? "Asc \u2191" : "Desc \u2193",
+  });
+  controls.appendChild(
+    h(
+      "div",
+      { class: "meta-control meta-sort-field" },
+      h("span", { class: "meta-control-label", text: "Sort" }),
+      h("div", { class: "meta-sort-row" }, sortSelect, dirButton)
+    )
+  );
+
+  body.replaceChildren(controls, h("div", { id: "meta-results" }));
+  renderMetaResults();
+}
+
+function renderMetaResults() {
+  const container = $("meta-results");
+  if (!container) return;
+  const bundle = app.bundle;
+  const metricsById = new Map(metaRows(bundle).map((row) => [Number(row.hero.id), row]));
+  const heroes = filterAndSortMetaHeroes(bundle, {
+    search: app.meta.search,
+    lane: app.meta.lane,
+    role: app.meta.role,
+    sortKey: app.meta.sortKey,
+    sortDir: app.meta.sortDir,
+  });
+  const summary = h("p", {
+    class: "meta-summary muted",
+    text: `${heroes.length} of ${bundle.heroes.length} heroes`,
+  });
+  if (heroes.length === 0) {
+    container.replaceChildren(
+      summary,
+      h("p", { class: "placeholder", text: "No heroes match these filters." })
+    );
+    return;
+  }
+
+  const table = h("table", { class: "meta-table" });
+  const headers = [
+    ["Hero", ""],
+    ["Lanes", ""],
+    ["Roles", ""],
+    ["Mythic WR", "num"],
+    ["Mythic Pick", "num"],
+    ["Mythic Ban", "num"],
+    ["Pro WR (picks)", "num"],
+    ["Pro Pick", "num"],
+    ["Pro Ban", "num"],
+    ["Pro Presence", "num"],
+    ["CC / Hard CC", "num"],
+    ["Early / Late shape", "num"],
+    ["Pool", ""],
+  ];
+  table.appendChild(
+    h(
+      "thead",
+      {},
+      h(
+        "tr",
+        {},
+        ...headers.map(([label, className]) => h("th", { class: className, text: label }))
+      )
+    )
+  );
+  const tbody = h("tbody", {});
+  for (const hero of heroes) {
+    const row = metricsById.get(Number(hero.id)) ?? {};
+    const pro = hero.pro && typeof hero.pro === "object" ? hero.pro : {};
+    const proPicks = Number(pro.picks) || 0;
+    const proWinRate =
+      proPicks > 0 && row.proWinRate !== null && row.proWinRate !== undefined
+        ? `${formatPercent(pro.winRate)} (${proPicks})`
+        : "\u2014";
+    const currentTier = poolTier(app.pool, hero.id);
+    const poolButtons = h("div", {
+      class: "pool-buttons meta-pool-buttons",
+      role: "group",
+      "aria-label": `Pool tier for ${hero.name}`,
+    });
+    const tierOptions = [
+      { value: null, label: "Not in pool" },
+      { value: "main", label: "Main" },
+      { value: "comfort", label: "Comfort" },
+      { value: "learning", label: "Learning" },
+    ];
+    for (const option of tierOptions) {
+      const active = (currentTier ?? null) === option.value;
+      poolButtons.appendChild(
+        h("button", {
+          type: "button",
+          class: `pool-btn${active ? " active" : ""}`,
+          dataset: {
+            action: "set-pool-tier",
+            heroId: String(hero.id),
+            tier: option.value ?? "",
+          },
+          "aria-pressed": active ? "true" : "false",
+          text: option.label,
+        })
+      );
+    }
+    tbody.appendChild(
+      h(
+        "tr",
+        {},
+        h(
+          "td",
+          {},
+          h(
+            "span",
+            { class: "meta-hero-cell" },
+            portraitEl(hero, "tiny"),
+            h("span", { class: "meta-hero-name", text: hero.name })
+          )
+        ),
+        h("td", { text: (hero.lanes ?? []).map(laneLabel).join(", ") || "\u2014" }),
+        h("td", { text: (hero.roles ?? []).map(roleLabel).join(", ") || "\u2014" }),
+        tableCell(formatPercent(hero.winRate ?? 0), "num"),
+        tableCell(formatPercent(hero.pickRate ?? 0), "num"),
+        tableCell(formatPercent(hero.banRate ?? 0), "num"),
+        tableCell(proWinRate, "num"),
+        tableCell(formatPercent(pro.pickRate ?? 0), "num"),
+        tableCell(formatPercent(pro.banRate ?? 0), "num"),
+        tableCell(formatPercent(pro.presence ?? 0), "num"),
+        tableCell(
+          `${Number(hero.traits?.ccSkills) || 0} / ${Number(hero.traits?.hardCcSkills) || 0}`,
+          "num"
+        ),
+        tableCell(metaShapeText(row), "num"),
+        h("td", {}, poolButtons)
+      )
+    );
+  }
+  table.appendChild(tbody);
+
+  const meta = bundle.meta ?? {};
+  const proData = meta.proData ?? {};
+  const notes = h(
+    "div",
+    { class: "meta-notes" },
     h("p", {
-      class: "placeholder",
-      text: "Meta & pool table is loading once this step is wired.",
+      text: `Mythic snapshot ${meta.snapshotDate ?? "\u2014"} \u00b7 ${meta.rank ?? "mythic"} aggregate rates from Rone Arena.`,
+    }),
+    h("p", {
+      text: `Pro stats from Liquipedia MPL S16\u2013S18: ${proData.games ?? meta.proGameCount ?? "\u2014"} valid games, ${
+        proData.series ?? meta.proSeriesCount ?? "\u2014"
+      } series, ${proData.skippedRows ?? "\u2014"} skipped rows (${proData.license ?? "CC BY-SA 3.0"}).`,
+    }),
+    h("p", {
+      text: "CC = skills tagged CC; hard CC = CC-tagged skills with hard-CC wording (stun, airborne, knockback, pull, taunt, fear, charm, petrify, freeze, immobilize, suppress, sleep), derived from Moonton skill tags/descriptions.",
+    }),
+    h("p", {
+      text: "Timing shape compares historical win rate by game length with the hero's best-lane total (early: 10\u201312 and 12\u201314 min mean; late: 18\u201320 and 20+ min mean); historical association, not a causal power spike.",
+    }),
+    h("p", {
+      text: `Pool tiers affect pick ranking only: Main +${POOL_BONUS_PP.main.toFixed(
+        1
+      )}, Comfort +${POOL_BONUS_PP.comfort.toFixed(1)}, Learning +${POOL_BONUS_PP.learning.toFixed(
+        1
+      )} pp; model estimates never change.`,
+    }),
+    h("p", {
+      class: "meta-attribution",
+      text: `${proData.attribution ?? PRO_ATTRIBUTION} ${PRO_MIRROR_CREDIT}`,
     })
   );
+  container.replaceChildren(summary, h("div", { class: "meta-table-wrap" }, table), notes);
 }
 
 function openMeta() {
@@ -1384,6 +2172,14 @@ function handleClick(event) {
         break;
       case "open-meta":
         openMeta();
+        break;
+      case "meta-toggle-dir":
+        app.meta = { ...app.meta, sortDir: app.meta.sortDir === "asc" ? "desc" : "asc" };
+        renderMetaBody();
+        requestAnimationFrame(() => {
+          const dirButton = $("meta-dir");
+          if (dirButton) dirButton.focus();
+        });
         break;
       case "toggle-sounds": {
         const nextEnabled = !(app.draft.soundsEnabled !== false);
@@ -1476,6 +2272,11 @@ function handleClick(event) {
           allowAutoTab: true,
         });
         break;
+      case "set-pool-tier": {
+        const rawTier = target.dataset.tier;
+        changePoolTier(Number(target.dataset.heroId), rawTier ? rawTier : null);
+        break;
+      }
       case "rec-row": {
         if (!app.recs.mode) break;
         const lane = target.dataset.lane ? target.dataset.lane : null;
@@ -1538,6 +2339,21 @@ function handleChange(event) {
     }
     return;
   }
+  if (
+    target &&
+    (target.id === "meta-lane" || target.id === "meta-role" || target.id === "meta-sort")
+  ) {
+    const key =
+      target.id === "meta-lane" ? "lane" : target.id === "meta-role" ? "role" : "sortKey";
+    app.meta = { ...app.meta, [key]: target.value };
+    renderMetaResults();
+    return;
+  }
+  if (target && target.id === "picker-pool-only" && app.picker.open) {
+    app.picker = { ...app.picker, poolOnly: Boolean(target.checked) };
+    renderPickerGrid();
+    return;
+  }
   if (target && target.dataset && target.dataset.pref) {
     const key = target.dataset.pref;
     const value = Boolean(target.checked);
@@ -1561,6 +2377,11 @@ function handleChange(event) {
 }
 
 function handleInput(event) {
+  if (event.target && event.target.id === "meta-search" && app.metaOpen) {
+    app.meta = { ...app.meta, search: event.target.value };
+    renderMetaResults();
+    return;
+  }
   if (event.target && event.target.id === "picker-search" && app.picker.open) {
     app.picker = { ...app.picker, search: event.target.value };
     renderPickerGrid();
@@ -1594,6 +2415,7 @@ async function init() {
     }
     app.bundle = bundle;
     app.heroById = new Map(bundle.heroes.map((hero) => [Number(hero.id), hero]));
+    app.pool = loadPool();
     const loaded = loadDraft();
     app.draft = loaded.draft;
     app.autoTab = !loaded.restored;
