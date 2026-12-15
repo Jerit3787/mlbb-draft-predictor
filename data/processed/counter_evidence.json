@@ -2,13 +2,13 @@
   "antiHeal": {
     "holderCounts": {
       "0": 20,
-      "1": 359,
-      "2": 407,
-      "3": 171,
+      "1": 362,
+      "2": 409,
+      "3": 172,
       "4": 75,
       "5": 6
     },
-    "teamShare": 0.9807
+    "teamShare": 0.9808
   },
   "counterTag": {
     "magic": "magicDefense",
@@ -19,121 +19,121 @@
     "from": "2026-08-14",
     "to": "2026-11-08"
   },
-  "games": 519,
+  "games": 522,
   "gamesWithWinner": 350,
   "threats": {
     "magic": {
       "assassin": {
-        "nWith": 270,
-        "nWithout": 584,
+        "nWith": 272,
+        "nWithout": 588,
         "with": 0.0,
         "without": 0.0051
       },
       "fighter": {
         "nWith": 289,
-        "nWithout": 722,
+        "nWithout": 724,
         "with": 0.2284,
-        "without": 0.1551
+        "without": 0.1547
       },
       "mage": {
-        "nWith": 246,
-        "nWithout": 503,
-        "with": 0.0163,
+        "nWith": 248,
+        "nWithout": 505,
+        "with": 0.0161,
         "without": 0.0
       },
       "marksman": {
-        "nWith": 252,
-        "nWithout": 545,
-        "with": 0.004,
+        "nWith": 254,
+        "nWithout": 549,
+        "with": 0.0039,
         "without": 0.0055
       },
       "support": {
-        "nWith": 163,
-        "nWithout": 355,
-        "with": 0.4294,
-        "without": 0.4563
+        "nWith": 165,
+        "nWithout": 359,
+        "with": 0.4364,
+        "without": 0.4513
       },
       "tank": {
-        "nWith": 380,
-        "nWithout": 881,
-        "with": 0.7526,
-        "without": 0.6776
+        "nWith": 382,
+        "nWithout": 885,
+        "with": 0.7539,
+        "without": 0.6791
       }
     },
     "marksman": {
       "assassin": {
-        "nWith": 654,
+        "nWith": 660,
         "nWithout": 200,
         "with": 0.0015,
         "without": 0.0
       },
       "fighter": {
-        "nWith": 637,
+        "nWith": 639,
         "nWithout": 374,
-        "with": 0.2041,
+        "with": 0.205,
         "without": 0.107
       },
       "mage": {
-        "nWith": 555,
+        "nWith": 559,
         "nWithout": 194,
-        "with": 0.0252,
+        "with": 0.025,
         "without": 0.0258
       },
       "marksman": {
-        "nWith": 671,
+        "nWith": 677,
         "nWithout": 126,
         "with": 0.0,
         "without": 0.0
       },
       "support": {
-        "nWith": 392,
+        "nWith": 398,
         "nWithout": 126,
-        "with": 0.2832,
+        "with": 0.2814,
         "without": 0.1825
       },
       "tank": {
-        "nWith": 976,
+        "nWith": 982,
         "nWithout": 285,
-        "with": 0.5943,
+        "with": 0.5947,
         "without": 0.3298
       }
     },
     "twoMarksmen": {
       "assassin": {
         "nWith": 14,
-        "nWithout": 840,
+        "nWithout": 846,
         "with": 0.0,
         "without": 0.0
       },
       "fighter": {
         "nWith": 18,
-        "nWithout": 993,
+        "nWithout": 995,
         "with": 0.0556,
-        "without": 0.0081
+        "without": 0.008
       },
       "mage": {
         "nWith": 20,
-        "nWithout": 729,
+        "nWithout": 733,
         "with": 0.0,
         "without": 0.0
       },
       "marksman": {
         "nWith": 15,
-        "nWithout": 782,
+        "nWithout": 788,
         "with": 0.0,
         "without": 0.0013
       },
       "support": {
         "nWith": 12,
-        "nWithout": 506,
+        "nWithout": 512,
         "with": 0.0,
-        "without": 0.0178
+        "without": 0.0176
       },
       "tank": {
         "nWith": 21,
-        "nWithout": 1240,
+        "nWithout": 1246,
         "with": 0.2381,
-        "without": 0.0685
+        "without": 0.0682
       }
     }
   }
