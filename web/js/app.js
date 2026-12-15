@@ -4,6 +4,11 @@ import {
   addBan,
   removePick,
   removeBan,
+  movePick,
+  addEnemyFlex,
+  removeEnemyFlex,
+  assignEnemyFlex,
+  canAssignFlex,
   setLaneFocus,
   setTab,
   setPreference,
@@ -53,6 +58,7 @@ import {
   describeBreakdown,
   explanationSummary,
   buildCardFor,
+  blindSafetyInfo,
 } from "./explain.js";
 
 const STORAGE_KEY = "mlbb-draft-assistant:v1";
@@ -119,8 +125,20 @@ function capitalize(text) {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
+const LANE_SHORT_LABELS = {
+  exp: "Exp",
+  jungle: "Jg",
+  mid: "Mid",
+  gold: "Gold",
+  roam: "Roam",
+};
+
 function laneLabel(lane) {
   return app.bundle?.laneLabels?.[lane] ?? capitalize(lane);
+}
+
+function laneShortLabel(lane) {
+  return LANE_SHORT_LABELS[lane] ?? laneLabel(lane);
 }
 
 function roleLabel(role) {
@@ -166,6 +184,9 @@ function pickerBlockedSet() {
       const value = app.draft[field]?.[lane];
       if (value !== null && value !== undefined) blocked.add(Number(value));
     }
+  }
+  for (const value of app.draft.enemyFlex ?? []) {
+    blocked.add(Number(value));
   }
   if (app.picker.purpose === "ban") {
     const ownBans =
@@ -492,6 +513,41 @@ function renderPicks(side) {
           )
         )
       );
+      const swapButtons = [];
+      if (Array.isArray(hero.lanes) && hero.lanes.length >= 2) {
+        const enemyFlex = app.draft.enemyFlex ?? [];
+        for (const toLane of hero.lanes) {
+          if (toLane === lane || !app.bundle.lanes.includes(toLane)) continue;
+          const occupantId = picks[toLane];
+          const hasOccupant = occupantId !== null && occupantId !== undefined;
+          const occupant = hasOccupant ? app.heroById.get(Number(occupantId)) : null;
+          if (hasOccupant && !(occupant?.lanes ?? []).includes(lane)) continue;
+          if (side === "enemy" && enemyFlex.length > 0) {
+            const candidatePicks = {
+              ...picks,
+              [lane]: hasOccupant ? Number(occupantId) : null,
+              [toLane]: Number(hero.id),
+            };
+            if (!canAssignFlex(app.bundle, candidatePicks, enemyFlex)) continue;
+          }
+          const actionLabel = hasOccupant
+            ? `Swap ${hero.name} (${laneLabel(lane)}) with ${occupant.name} (${laneLabel(toLane)})`
+            : `Move ${hero.name} to ${laneLabel(toLane)}`;
+          swapButtons.push(
+            h("button", {
+              type: "button",
+              class: "slot-swap-btn",
+              dataset: { action: "move-pick", side, from: lane, to: toLane },
+              title: actionLabel,
+              "aria-label": actionLabel,
+              text: `\u21c4 ${laneShortLabel(toLane)}`,
+            })
+          );
+        }
+      }
+      if (swapButtons.length > 0) {
+        row.appendChild(h("span", { class: "slot-swap-group" }, ...swapButtons));
+      }
       row.appendChild(
         h("button", {
           type: "button",
@@ -580,6 +636,80 @@ function renderBans(side) {
   container.replaceChildren(...nodes);
 }
 
+function renderEnemyFlex() {
+  const container = $("enemy-flex");
+  if (!container) return;
+  const flex = (app.draft.enemyFlex ?? []).map(Number).filter(Number.isFinite);
+  const picks = app.draft.enemyPicks ?? {};
+  const filledCount = app.bundle.lanes.filter(
+    (lane) => picks[lane] !== null && picks[lane] !== undefined
+  ).length;
+  const nodes = [];
+
+  for (const id of flex) {
+    const hero = app.heroById.get(id);
+    const name = hero?.name ?? `Hero ${id}`;
+    const remainingFlex = flex.filter((other) => other !== id);
+    const assignButtons = [];
+    for (const lane of app.bundle.lanes) {
+      if (picks[lane] !== null && picks[lane] !== undefined) continue;
+      if (!(hero?.lanes ?? []).includes(lane)) continue;
+      if (!canAssignFlex(app.bundle, { ...picks, [lane]: id }, remainingFlex)) continue;
+      assignButtons.push(
+        h("button", {
+          type: "button",
+          class: "flex-assign-btn",
+          dataset: { action: "assign-enemy-flex", heroId: String(id), lane },
+          title: `Assign ${name} to ${laneLabel(lane)}`,
+          "aria-label": `Assign ${name} to ${laneLabel(lane)}`,
+          text: laneShortLabel(lane),
+        })
+      );
+    }
+    nodes.push(
+      h(
+        "span",
+        { class: "flex-chip" },
+        h(
+          "button",
+          {
+            type: "button",
+            class: "flex-chip-hero",
+            dataset: { action: "flex-chip", heroId: String(id) },
+            title: `View ${name} details`,
+            "aria-label": `View ${name} details`,
+          },
+          portraitEl(hero ?? { name, portrait: "" }, "tiny"),
+          h("span", { class: "flex-chip-name", text: name })
+        ),
+        assignButtons.length > 0
+          ? h("span", { class: "flex-assign-group" }, ...assignButtons)
+          : null,
+        h("button", {
+          type: "button",
+          class: "flex-remove",
+          dataset: { action: "remove-enemy-flex", heroId: String(id) },
+          "aria-label": `Remove ${name} from enemy flex`,
+          text: "×",
+        })
+      )
+    );
+  }
+
+  if (filledCount + flex.length < app.bundle.lanes.length) {
+    nodes.push(
+      h("button", {
+        type: "button",
+        class: "btn-add-flex",
+        dataset: { action: "add-enemy-flex" },
+        "aria-label": "Add an enemy flex pick with lane TBD",
+        text: "+ Flex",
+      })
+    );
+  }
+  container.replaceChildren(...nodes);
+}
+
 function renderBoard() {
   const ourSide = app.draft.ourSide;
   const enemySideName = ourSide === "blue" ? "Red" : "Blue";
@@ -595,6 +725,7 @@ function renderBoard() {
 
   renderPicks("our");
   renderPicks("enemy");
+  renderEnemyFlex();
   renderBans("our");
   renderBans("enemy");
 
@@ -756,6 +887,7 @@ function recommendationButton(mode, row, rank) {
   };
   const primary = rank <= 3;
   const selected = isRowSelected(mode, row);
+  const blindInfo = mode === "pick" && primary ? blindSafetyInfo(row) : null;
   const priorityTier = mode === "ban" ? banPriorityTier(rank) : null;
   const priorityClass =
     priorityTier === "Top priority"
@@ -788,6 +920,13 @@ function recommendationButton(mode, row, rank) {
       ? h("span", {
           class: `pool-badge ${row.poolTier}`,
           text: poolBadge(row.poolTier) ?? row.poolTier.toUpperCase(),
+        })
+      : null,
+    blindInfo && (blindInfo.tier === "safe" || blindInfo.tier === "risky")
+      ? h("span", {
+          class: `blind-badge ${blindInfo.tier}`,
+          title: `Worst-reply drop: \u2212${blindInfo.dropPp.toFixed(1)} pp`,
+          text: blindInfo.label,
         })
       : null,
     mode === "ban" && priorityTier
@@ -1067,7 +1206,7 @@ function renderRecommendations() {
   } else if (tab === "strategy") {
     sub = `Heuristic team read (${lensName} plans) · not a match simulation`;
   } else {
-    sub = `${lensName} · reduction in the enemy's best pick`;
+    sub = `${lensName} · reduction in enemy threat pool`;
   }
   $("rec-sub").textContent = sub;
 
@@ -1514,6 +1653,15 @@ function renderDetail() {
         swingChip(row.swingPp)
       )
     );
+    const blindInfo = blindSafetyInfo(row);
+    if (blindInfo) {
+      nodes.push(
+        h("p", {
+          class: `detail-note detail-blind ${blindInfo.tier}`,
+          text: `Counter drop: \u2212${blindInfo.dropPp.toFixed(1)} pp (${blindInfo.label})`,
+        })
+      );
+    }
     nodes.push(
       h("p", {
         class: "detail-note",
@@ -1539,7 +1687,7 @@ function renderDetail() {
     nodes.push(
       h("p", {
         class: "detail-note",
-        text: `Denies ${formatPp(row.banValuePp)} of the enemy's best-pick value. ${replyText}`,
+        text: `Denies ${formatPp(row.banValuePp)} of enemy threat-pool value. ${replyText}`,
       })
     );
   } else {
@@ -1994,7 +2142,7 @@ function renderHowBody() {
     "Training outcomes are Liquipedia MPL Seasons 16\u201318 pro games (Indonesia, Malaysia, Philippines), not your ranked games. 13 invalid CSV rows are skipped (pick-and-ban conflicts, duplicate picks or bans within a side), and one unresolved ban name (val) is omitted from ban counts.",
     "Pro records contain final five-hero lineups and per-side bans, not chronological pick order; bans are not model inputs. The model learns hero and composition value and treats both teams symmetrically (no Blue/Red side intercept; the 52.5% Blue win rate in this sample is context only).",
     "Unknown future picks are filled by a deterministic neutral-completion heuristic, not a forecast of what either team will actually take.",
-    "Pick and ban values use one adversarial reply from a bounded shortlist and then neutral completion. This is not a full draft simulator.",
+    "Pick and ban values use one adversarial reply from a lens- and counter-aware shortlist and then neutral completion; bans score weighted denial across the enemy's top threat pool, and unplaced Enemy Flex picks are resolved jointly into open lanes. This is not a full draft simulator.",
     "The WIN/LOSE draft prediction is a threshold call on the calibrated model estimate for your side: partial boards are filled by neutral completion and averaged over both starting orders; 50% is even, above is WIN and below is LOSE. It is an estimate, not a guarantee.",
     "CC and hard-CC counts are derived from Moonton skill tags/descriptions with a curated keyword table; they are analysis heuristics, not frame-perfect combat simulation. Early/late timing compares historical win rate by game length, not a causal power spike.",
     "Pool tiers (Main +2.0, Comfort +1.0, Learning +0.5 pp) and Prefer my pool change pick ordering only; the displayed calibrated estimate never changes. Pool-only filtering and lane focus apply to Pick for me only; Draft strategy always covers all lanes.",
@@ -2047,6 +2195,14 @@ function pickerContext() {
       } team. A hero already banned by the other team can be banned again and is marked as wasted.`,
     };
   }
+  if (purpose === "flex") {
+    return {
+      eyebrow: "Enemy team · Flex",
+      title: "Add enemy flex pick",
+      context:
+        "Choose a hero whose lane is not confirmed yet. The engine assigns unplaced Enemy Flex heroes into open enemy lanes automatically until you lock their lane.",
+    };
+  }
   return {
     eyebrow: `${team} · ${laneLabel(lane)}`,
     title: "Choose a hero",
@@ -2060,24 +2216,41 @@ function renderPickerGrid() {
   const query = app.picker.search.trim().toLowerCase();
   const lane = app.picker.lane;
   const poolOnly = Boolean(app.picker.poolOnly);
-  const available = app.bundle.heroes
-    .filter((hero) => {
-      if (blocked.has(Number(hero.id))) return false;
-      if (poolOnly && poolTier(app.pool, hero.id) === null) return false;
-      if (app.picker.purpose === "pick" && lane && !hero.lanes.includes(lane)) return false;
-      if (query && !hero.name.toLowerCase().includes(query)) return false;
-      return true;
-    })
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const enemyFlex = app.draft.enemyFlex ?? [];
+  const enemySlotBlockedByFlex =
+    app.picker.purpose === "pick" &&
+    app.picker.side === "enemy" &&
+    lane &&
+    enemyFlex.length > 0 &&
+    !canAssignFlex(app.bundle, { ...app.draft.enemyPicks, [lane]: -1 }, enemyFlex);
+  const available = enemySlotBlockedByFlex
+    ? []
+    : app.bundle.heroes
+        .filter((hero) => {
+          if (blocked.has(Number(hero.id))) return false;
+          if (poolOnly && poolTier(app.pool, hero.id) === null) return false;
+          if (app.picker.purpose === "pick" && lane && !hero.lanes.includes(lane)) return false;
+          if (
+            app.picker.purpose === "flex" &&
+            !canAssignFlex(app.bundle, app.draft.enemyPicks, [...enemyFlex, hero.id])
+          ) {
+            return false;
+          }
+          if (query && !hero.name.toLowerCase().includes(query)) return false;
+          return true;
+        })
+        .sort((a, b) => a.name.localeCompare(b.name));
 
   $("picker-count").textContent = `${available.length} available`;
   if (available.length === 0) {
     grid.replaceChildren(
       h("p", {
         class: "placeholder hero-grid-empty",
-        text: poolOnly
-          ? "No available heroes from your pool match this search."
-          : "No available heroes match your search.",
+        text: enemySlotBlockedByFlex
+          ? "Assign or remove an Enemy Flex pick first — this lane is needed for existing flex picks."
+          : poolOnly
+            ? "No available heroes from your pool match this search."
+            : "No available heroes match your search.",
       })
     );
     return;
@@ -2569,6 +2742,39 @@ function handleClick(event) {
           allowAutoTab: true,
         });
         break;
+      case "move-pick":
+        commit(movePick(app.draft, app.bundle, target.dataset.side, target.dataset.from, target.dataset.to), {
+          pushHistory: true,
+          allowAutoTab: true,
+        });
+        break;
+      case "add-enemy-flex":
+        openPicker("flex", "enemy", null);
+        break;
+      case "flex-chip":
+        app.draft = selectCandidate(app.draft, {
+          heroId: Number(target.dataset.heroId),
+          lane: null,
+          tab: "pick",
+        });
+        renderRecommendations();
+        renderDetail();
+        break;
+      case "assign-enemy-flex":
+        commit(
+          assignEnemyFlex(app.draft, app.bundle, Number(target.dataset.heroId), target.dataset.lane),
+          {
+            pushHistory: true,
+            allowAutoTab: true,
+          }
+        );
+        break;
+      case "remove-enemy-flex":
+        commit(removeEnemyFlex(app.draft, Number(target.dataset.heroId)), {
+          pushHistory: true,
+          allowAutoTab: true,
+        });
+        break;
       case "add-ban":
         openPicker("ban", target.dataset.side, null);
         break;
@@ -2632,8 +2838,12 @@ function handleClick(event) {
         const next =
           purpose === "ban"
             ? addBan(before, app.bundle, side, heroId)
-            : addPick(before, app.bundle, side, heroId, lane);
-        const cue = soundForAction(before, purpose === "ban" ? "addBan" : "addPick", {
+            : purpose === "flex"
+              ? addEnemyFlex(before, app.bundle, heroId)
+              : addPick(before, app.bundle, side, heroId, lane);
+        const cueAction =
+          purpose === "ban" ? "addBan" : purpose === "flex" ? "addEnemyFlex" : "addPick";
+        const cue = soundForAction(before, cueAction, {
           side,
           heroId,
           lane,

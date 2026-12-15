@@ -76,6 +76,7 @@ test("soundForAction maps draft actions to cues", () => {
   const empty = { ourPicks: {}, enemyPicks: {}, ourBans: [], enemyBans: [] };
   assert.equal(soundForAction(empty, "addPick", { side: "our", heroId: 1 }), "pick");
   assert.equal(soundForAction(empty, "addPick", { side: "enemy", heroId: 1 }), "enemyPick");
+  assert.equal(soundForAction(empty, "addEnemyFlex", { heroId: 1 }), "enemyPick");
   assert.equal(soundForAction(empty, "addPick", { side: "other" }), null);
 
   assert.equal(soundForAction(empty, "addBan", { side: "our", heroId: 5 }), "ban");
@@ -104,6 +105,7 @@ test("soundForAction maps draft actions to cues", () => {
   );
   assert.equal(soundForAction({ ...empty, ourBans: [3] }, "reset", {}), "reset");
   assert.equal(soundForAction({ ...empty, enemyBans: [4] }, "reset", {}), "reset");
+  assert.equal(soundForAction({ ...empty, enemyFlex: [5] }, "reset", {}), "reset");
   assert.equal(soundForAction(null, "reset", {}), null);
 
   assert.equal(soundForAction(empty, "setTab", { tab: "pick" }), null);

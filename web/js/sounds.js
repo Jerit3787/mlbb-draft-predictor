@@ -43,7 +43,11 @@ function boardHasData(state) {
       if (value !== null && value !== undefined) return true;
     }
   }
-  return Boolean((state.ourBans ?? []).length > 0 || (state.enemyBans ?? []).length > 0);
+  return Boolean(
+    (state.ourBans ?? []).length > 0 ||
+      (state.enemyBans ?? []).length > 0 ||
+      (state.enemyFlex ?? []).length > 0
+  );
 }
 
 export function soundForAction(beforeState, action, payload = {}) {
@@ -52,6 +56,7 @@ export function soundForAction(beforeState, action, payload = {}) {
     if (payload.side === "enemy") return "enemyPick";
     return null;
   }
+  if (action === "addEnemyFlex") return "enemyPick";
   if (action === "addBan") {
     const side = payload?.side;
     const heroId = Number(payload?.heroId);
