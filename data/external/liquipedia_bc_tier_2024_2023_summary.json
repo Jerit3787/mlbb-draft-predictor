@@ -1,0 +1,567 @@
+{
+  "games": 1236,
+  "generatedAt": "2026-12-15T18:27:06Z",
+  "license": "CC BY-SA 3.0",
+  "scope": "remaining B/C-tier 2023-2024 catalog titles (Global Esports Games 2024, MESL/MSC/MLBB Women's subpages, Malaysia Esports League, Qazaqstan, Saudi eLeague, Syberia, Vietnam MLBB Championship, etc.)",
+  "series": 546,
+  "source": "https://liquipedia.net/mobilelegends",
+  "summaries": [
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Global Esports Games/2024/Open"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Global Esports Games/2024/Open/Africa"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Global Esports Games/2024/Open/Americas"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Global Esports Games/2024/Open/Asia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Global Esports Games/2024/Open/Europe"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Global Esports Games/2024/Open/Middle East"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Global Esports Games/2024/Open/Oceania"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2023/Myanmar Qualifiers"
+    },
+    {
+      "error": null,
+      "games": 18,
+      "tier": "B/C-Tier",
+      "tournament": "MESL/Pro Series/2024/Season 2/Closed Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "MLBB Women's Invitational/2024/MYSG"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "MLBB Women's Invitational/2024/Mekong"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "MLBB Women's Invitational/2024/Myanmar"
+    },
+    {
+      "error": null,
+      "games": 89,
+      "tier": "B/C-Tier",
+      "tournament": "MPL/Cambodia/2023/Spring"
+    },
+    {
+      "error": null,
+      "games": 25,
+      "tier": "B/C-Tier",
+      "tournament": "MPL/Cambodia/2023/Spring/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 36,
+      "tier": "B/C-Tier",
+      "tournament": "MSC/2023/Mekong"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "MSC/2023/Mekong/Thailand Last Chance"
+    },
+    {
+      "error": null,
+      "games": 47,
+      "tier": "B/C-Tier",
+      "tournament": "MSC/2023/Myanmar"
+    },
+    {
+      "error": null,
+      "games": 33,
+      "tier": "B/C-Tier",
+      "tournament": "MSC/2024/Mongolia"
+    },
+    {
+      "error": null,
+      "games": 56,
+      "tier": "B/C-Tier",
+      "tournament": "MSC/2024/Myanmar"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Mahar Invitational Cup/2023/Season 2"
+    },
+    {
+      "error": null,
+      "games": 37,
+      "tier": "B/C-Tier",
+      "tournament": "Mahar Youth Championship/2023"
+    },
+    {
+      "error": null,
+      "games": 18,
+      "tier": "B/C-Tier",
+      "tournament": "Malaysia Esports Championship/2023-24"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Malaysia Esports League/2023"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Malaysia Esports League/2024"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Master of Esports/2023"
+    },
+    {
+      "error": null,
+      "games": 140,
+      "tier": "B/C-Tier",
+      "tournament": "NACT/2023/Spring"
+    },
+    {
+      "error": null,
+      "games": 2,
+      "tier": "B/C-Tier",
+      "tournament": "PBA Esports Bakbakan/2023"
+    },
+    {
+      "error": null,
+      "games": 38,
+      "tier": "B/C-Tier",
+      "tournament": "Piala Bung Karno Esports/2023"
+    },
+    {
+      "error": null,
+      "games": 60,
+      "tier": "B/C-Tier",
+      "tournament": "Piala Ketum Kadin Esports/2023"
+    },
+    {
+      "error": null,
+      "games": 53,
+      "tier": "B/C-Tier",
+      "tournament": "Piala Presiden/2023"
+    },
+    {
+      "error": null,
+      "games": 37,
+      "tier": "B/C-Tier",
+      "tournament": "Piala Presiden/2023/Closed Qualifier"
+    },
+    {
+      "error": null,
+      "games": 51,
+      "tier": "B/C-Tier",
+      "tournament": "Piala Presiden/2023/Open Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Piala Presiden/2023/Regional Qualifier"
+    },
+    {
+      "error": null,
+      "games": 79,
+      "tier": "B/C-Tier",
+      "tournament": "Piala Presiden/2023/Women"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "PlayGalaxy Tournament/2023"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Qazaqstan Respublikasyny\u014b Kubogi/2023/Spring"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Qazaqstan Respublikasyny\u014b Kubogi/2023/Summer"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Qazaqstan Respublikasyny\u014b Kubogi/2024"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Queens Cup/2024"
+    },
+    {
+      "error": null,
+      "games": 12,
+      "tier": "B/C-Tier",
+      "tournament": "RedONE International Invitational Championship/2024"
+    },
+    {
+      "error": null,
+      "games": 2,
+      "tier": "B/C-Tier",
+      "tournament": "RedONE International Invitational Championship/2024/Showmatch"
+    },
+    {
+      "error": null,
+      "games": 6,
+      "tier": "B/C-Tier",
+      "tournament": "SES/2023"
+    },
+    {
+      "error": null,
+      "games": 6,
+      "tier": "B/C-Tier",
+      "tournament": "SES/2023/Bandung Region"
+    },
+    {
+      "error": null,
+      "games": 4,
+      "tier": "B/C-Tier",
+      "tournament": "SES/2023/Jakarta Region"
+    },
+    {
+      "error": null,
+      "games": 6,
+      "tier": "B/C-Tier",
+      "tournament": "SES/2023/Semarang Region"
+    },
+    {
+      "error": null,
+      "games": 4,
+      "tier": "B/C-Tier",
+      "tournament": "SES/2023/Surabaya Region"
+    },
+    {
+      "error": null,
+      "games": 13,
+      "tier": "B/C-Tier",
+      "tournament": "Saudi eLeague/2024/Championship"
+    },
+    {
+      "error": null,
+      "games": 23,
+      "tier": "B/C-Tier",
+      "tournament": "Saudi eLeague/2024/Major 1"
+    },
+    {
+      "error": null,
+      "games": 27,
+      "tier": "B/C-Tier",
+      "tournament": "Saudi eLeague/2024/Major 2"
+    },
+    {
+      "error": null,
+      "games": 7,
+      "tier": "B/C-Tier",
+      "tournament": "Saudi eLeague/2024/Major 3"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Syberia/Spring Clash/2023"
+    },
+    {
+      "error": null,
+      "games": 32,
+      "tier": "B/C-Tier",
+      "tournament": "Syberia/Spring Clash/2024"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Syberia/Spring Clash/2024/Open Qualifier 1"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Syberia/Spring Clash/2024/Open Qualifier 2"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Syberia/Spring Clash/2024/Open Qualifier 3"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Syberia/Spring Clash/2024/Open Qualifier 4"
+    },
+    {
+      "error": null,
+      "games": 55,
+      "tier": "B/C-Tier",
+      "tournament": "Syberia/Summer Clash/2023"
+    },
+    {
+      "error": null,
+      "games": 48,
+      "tier": "B/C-Tier",
+      "tournament": "Syberia/Summer Clash/2024"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Syberia/Summer Clash/2024/Open Qualifier 1"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Syberia/Summer Clash/2024/Open Qualifier 2"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Syberia/Summer Clash/2024/Open Qualifier 3"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Syberia/Summer Clash/2024/Open Qualifier 4"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Syberia/Winter Clash/2023"
+    },
+    {
+      "error": null,
+      "games": 83,
+      "tier": "B/C-Tier",
+      "tournament": "T.Y Media Academy Cup/2024"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Tournation/2023/Grand Final"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Unipin Indomaret Championship/2024"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Unipin Ladies Series SEA Championship/2023"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Unipin Ladies Series SEA Championship/2023/Wild Card"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "University Esports Championship/2024"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "V-Championship/2023"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "V-Championship/Mandalay/2023"
+    },
+    {
+      "error": null,
+      "games": 1,
+      "tier": "B/C-Tier",
+      "tournament": "V-Championship/Mandalay/2024"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "V-Championship/Taungyi/2024"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "V-Championship/Yangon/2023"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "V-Championship/Yangon/2024"
+    },
+    {
+      "error": null,
+      "games": 74,
+      "tier": "B/C-Tier",
+      "tournament": "Vietnam MLBB Championship/2024"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "WCG Rivals/2023/Indonesia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "We Play We Wild/Season 2/2023"
+    },
+    {
+      "error": null,
+      "games": 16,
+      "tier": "B/C-Tier",
+      "tournament": "World Cyber Games/2023"
+    }
+  ],
+  "tier": "B/C-Tier",
+  "titles": [
+    "Global Esports Games/2024/Open",
+    "Global Esports Games/2024/Open/Africa",
+    "Global Esports Games/2024/Open/Americas",
+    "Global Esports Games/2024/Open/Asia",
+    "Global Esports Games/2024/Open/Europe",
+    "Global Esports Games/2024/Open/Middle East",
+    "Global Esports Games/2024/Open/Oceania",
+    "IESF/World Esports Championships/2023/Myanmar Qualifiers",
+    "MESL/Pro Series/2024/Season 2/Closed Qualifier",
+    "MLBB Women's Invitational/2024/MYSG",
+    "MLBB Women's Invitational/2024/Mekong",
+    "MLBB Women's Invitational/2024/Myanmar",
+    "MPL/Cambodia/2023/Spring",
+    "MPL/Cambodia/2023/Spring/Qualifier",
+    "MSC/2023/Mekong",
+    "MSC/2023/Mekong/Thailand Last Chance",
+    "MSC/2023/Myanmar",
+    "MSC/2024/Mongolia",
+    "MSC/2024/Myanmar",
+    "Mahar Invitational Cup/2023/Season 2",
+    "Mahar Youth Championship/2023",
+    "Malaysia Esports Championship/2023-24",
+    "Malaysia Esports League/2023",
+    "Malaysia Esports League/2024",
+    "Master of Esports/2023",
+    "NACT/2023/Spring",
+    "PBA Esports Bakbakan/2023",
+    "Piala Bung Karno Esports/2023",
+    "Piala Ketum Kadin Esports/2023",
+    "Piala Presiden/2023",
+    "Piala Presiden/2023/Closed Qualifier",
+    "Piala Presiden/2023/Open Qualifier",
+    "Piala Presiden/2023/Regional Qualifier",
+    "Piala Presiden/2023/Women",
+    "PlayGalaxy Tournament/2023",
+    "Qazaqstan Respublikasyny\u014b Kubogi/2023/Spring",
+    "Qazaqstan Respublikasyny\u014b Kubogi/2023/Summer",
+    "Qazaqstan Respublikasyny\u014b Kubogi/2024",
+    "Queens Cup/2024",
+    "RedONE International Invitational Championship/2024",
+    "RedONE International Invitational Championship/2024/Showmatch",
+    "SES/2023",
+    "SES/2023/Bandung Region",
+    "SES/2023/Jakarta Region",
+    "SES/2023/Semarang Region",
+    "SES/2023/Surabaya Region",
+    "Saudi eLeague/2024/Championship",
+    "Saudi eLeague/2024/Major 1",
+    "Saudi eLeague/2024/Major 2",
+    "Saudi eLeague/2024/Major 3",
+    "Syberia/Spring Clash/2023",
+    "Syberia/Spring Clash/2024",
+    "Syberia/Spring Clash/2024/Open Qualifier 1",
+    "Syberia/Spring Clash/2024/Open Qualifier 2",
+    "Syberia/Spring Clash/2024/Open Qualifier 3",
+    "Syberia/Spring Clash/2024/Open Qualifier 4",
+    "Syberia/Summer Clash/2023",
+    "Syberia/Summer Clash/2024",
+    "Syberia/Summer Clash/2024/Open Qualifier 1",
+    "Syberia/Summer Clash/2024/Open Qualifier 2",
+    "Syberia/Summer Clash/2024/Open Qualifier 3",
+    "Syberia/Summer Clash/2024/Open Qualifier 4",
+    "Syberia/Winter Clash/2023",
+    "T.Y Media Academy Cup/2024",
+    "Tournation/2023/Grand Final",
+    "Unipin Indomaret Championship/2024",
+    "Unipin Ladies Series SEA Championship/2023",
+    "Unipin Ladies Series SEA Championship/2023/Wild Card",
+    "University Esports Championship/2024",
+    "V-Championship/2023",
+    "V-Championship/Mandalay/2023",
+    "V-Championship/Mandalay/2024",
+    "V-Championship/Taungyi/2024",
+    "V-Championship/Yangon/2023",
+    "V-Championship/Yangon/2024",
+    "Vietnam MLBB Championship/2024",
+    "WCG Rivals/2023/Indonesia",
+    "We Play We Wild/Season 2/2023",
+    "World Cyber Games/2023"
+  ],
+  "tournaments": 34
+}

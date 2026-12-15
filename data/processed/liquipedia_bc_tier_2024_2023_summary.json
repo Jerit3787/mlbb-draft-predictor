@@ -1,0 +1,20 @@
+{
+  "blueWinRate": 0.511326860841424,
+  "csvSha256": "01de94f98e41133f407c1e7019500e190b8d983e31c2661c6f8fca3ced5de02f",
+  "dateRange": {
+    "latest": "2024-12-21",
+    "oldest": "2022-11-18"
+  },
+  "games": 1236,
+  "heroesWithPicks": 125,
+  "license": "CC BY-SA 3.0",
+  "rawRows": 1236,
+  "retrievedAt": "2026-12-15",
+  "series": 546,
+  "skippedReasons": {},
+  "skippedRows": 0,
+  "source": "liquipedia-s-tier-scrape",
+  "tournaments": 34,
+  "unresolvedBanNames": [],
+  "unresolvedPicks": []
+}

@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-15T18:15:18Z",
+  "builtAt": "2026-12-15T18:28:15Z",
   "coverage": {
     "aTierScrapedDateRange": {
       "latest": "2026-12-13",
@@ -8,25 +8,25 @@
     "aTierScrapedGames": 1051,
     "aTierScrapedSeries": 373,
     "aTierScrapedTournaments": 26,
-    "additionalScrapedBatches": 9,
-    "additionalScrapedGames": 18411,
-    "additionalScrapedSeries": 7708,
-    "additionalScrapedTournaments": 238,
-    "combinedProGames": 28355,
+    "additionalScrapedBatches": 10,
+    "additionalScrapedGames": 19647,
+    "additionalScrapedSeries": 8254,
+    "additionalScrapedTournaments": 272,
+    "combinedProGames": 28946,
     "combinedProGamesCoreFormula": 19778,
     "combinedProOverlap": {
       "currentProGames": 4336,
       "currentProUniqueKeys": 4334,
-      "deduplicatedCombinedGames": 28355,
+      "deduplicatedCombinedGames": 28946,
       "historicalCurrentOverlap": 0,
       "historicalGames": 13611,
       "historicalUniqueKeys": 13607,
       "key": "date + blue/red sorted 5-hero lineups + blue_win (fallback game_id)",
-      "scrapedGames": 22971,
-      "scrapedNewUniqueGames": 10414,
+      "scrapedGames": 24207,
+      "scrapedNewUniqueGames": 11005,
       "scrapedOverlapCurrent": 4326,
-      "scrapedOverlapHistorical": 7727,
-      "scrapedUniqueKeys": 22467,
+      "scrapedOverlapHistorical": 8233,
+      "scrapedUniqueKeys": 23564,
       "sources": [
         {
           "games": 3509,
@@ -89,6 +89,16 @@
           "uniqueDraftKeys": 819
         },
         {
+          "games": 1236,
+          "name": "bc-tier-2024-2023",
+          "overlapAnyExisting": 645,
+          "overlapCurrent": 0,
+          "overlapHistorical": 589,
+          "overlapPriorScraped": 56,
+          "uniqueAdded": 591,
+          "uniqueDraftKeys": 1236
+        },
+        {
           "games": 272,
           "name": "bc-tier-2025-2026-remaining",
           "overlapAnyExisting": 0,
@@ -149,6 +159,7 @@
       "a-tier-older",
       "a-tier-regional",
       "a-tier-remaining",
+      "bc-tier-2024-2023",
       "bc-tier-2025-2026-remaining",
       "bc-tier-2025-2026",
       "bc-tier-cached",
@@ -182,7 +193,7 @@
       "9": 99
     },
     "currentProSeries": 1681,
-    "externalDatasets": 16,
+    "externalDatasets": 17,
     "heroes": 133,
     "historicalDateRange": {
       "latest": "2024-04-21",
@@ -193,8 +204,8 @@
     "historicalTeams": 698,
     "historicalTournamentCatalog": 228,
     "historicalTournaments": 178,
-    "liquipediaScrapedAllGames": 22971,
-    "liquipediaScrapedAllTournaments": 291,
+    "liquipediaScrapedAllGames": 24207,
+    "liquipediaScrapedAllTournaments": 325,
     "liquipediaTournamentCatalog": 1504,
     "liquipediaTournamentCatalogByTier": {
       "A": 306,
@@ -214,19 +225,19 @@
         },
         "B": {
           "catalogTitles": 617,
-          "gameRows": 3068,
-          "scrapedTitles": 144,
-          "titlesWithGames": 71,
-          "titlesWithoutGames": 73,
-          "unscrapedTitles": 473
+          "gameRows": 4010,
+          "scrapedTitles": 180,
+          "titlesWithGames": 93,
+          "titlesWithoutGames": 87,
+          "unscrapedTitles": 437
         },
         "C": {
           "catalogTitles": 528,
-          "gameRows": 803,
-          "scrapedTitles": 90,
-          "titlesWithGames": 27,
-          "titlesWithoutGames": 63,
-          "unscrapedTitles": 438
+          "gameRows": 1099,
+          "scrapedTitles": 133,
+          "titlesWithGames": 40,
+          "titlesWithoutGames": 93,
+          "unscrapedTitles": 395
         },
         "S": {
           "catalogTitles": 53,
@@ -244,9 +255,9 @@
         "S": 53
       },
       "catalogTotal": 1504,
-      "scrapedTitles": 593,
-      "scrapedTitlesWithGames": 316,
-      "scrapedTitlesWithoutGames": 277,
+      "scrapedTitles": 672,
+      "scrapedTitlesWithGames": 351,
+      "scrapedTitlesWithoutGames": 321,
       "sources": [
         {
           "games": 1051,
@@ -292,6 +303,15 @@
           "series": 359,
           "summary": "liquipedia_a_tier_remaining_summary.json",
           "titlesAttempted": 104
+        },
+        {
+          "games": 1236,
+          "gamesCsv": "liquipedia_bc_tier_2024_2023_games.csv",
+          "license": "CC BY-SA 3.0",
+          "name": "bc-tier-2024-2023",
+          "series": 546,
+          "summary": "liquipedia_bc_tier_2024_2023_summary.json",
+          "titlesAttempted": 79
         },
         {
           "games": 272,
@@ -348,7 +368,7 @@
           "titlesAttempted": 39
         }
       ],
-      "unscrapedTitles": 911
+      "unscrapedTitles": 832
     },
     "mplIdS18Rows": 12858,
     "mplIdS18Tables": 21,
@@ -397,8 +417,8 @@
     "scrapedGames": 3509,
     "scrapedSeries": 1360,
     "scrapedTournaments": 27,
-    "sourceBytes": 27747912,
-    "sourceFiles": 77,
+    "sourceBytes": 28494068,
+    "sourceFiles": 79,
     "staticEmblems": 7,
     "staticHeroes": 134,
     "staticItems": 89,
@@ -4553,6 +4573,26 @@
       "unresolvedPicks": []
     },
     {
+      "blueWinRate": 0.511326860841424,
+      "csvSha256": "01de94f98e41133f407c1e7019500e190b8d983e31c2661c6f8fca3ced5de02f",
+      "dateRange": {
+        "latest": "2024-12-21",
+        "oldest": "2022-11-18"
+      },
+      "games": 1236,
+      "heroesWithPicks": 125,
+      "license": "CC BY-SA 3.0",
+      "rawRows": 1236,
+      "retrievedAt": "2026-12-15",
+      "series": 546,
+      "skippedReasons": {},
+      "skippedRows": 0,
+      "source": "liquipedia-s-tier-scrape",
+      "tournaments": 34,
+      "unresolvedBanNames": [],
+      "unresolvedPicks": []
+    },
+    {
       "blueWinRate": 0.49264705882352944,
       "csvSha256": "3fd30b0fefd9f09565314c8c4eecfb4dd4c1ce5275eac2026dda2c28f62fa8c2",
       "dateRange": {
@@ -4716,6 +4756,16 @@
         "uniqueDraftKeys": 819
       },
       {
+        "games": 1236,
+        "name": "bc-tier-2024-2023",
+        "overlapAnyExisting": 645,
+        "overlapCurrent": 0,
+        "overlapHistorical": 589,
+        "overlapPriorScraped": 56,
+        "uniqueAdded": 591,
+        "uniqueDraftKeys": 1236
+      },
+      {
         "games": 272,
         "name": "bc-tier-2025-2026-remaining",
         "overlapAnyExisting": 0,
@@ -4769,16 +4819,16 @@
     "summary": {
       "currentProGames": 4336,
       "currentProUniqueKeys": 4334,
-      "deduplicatedCombinedGames": 28355,
+      "deduplicatedCombinedGames": 28946,
       "historicalCurrentOverlap": 0,
       "historicalGames": 13611,
       "historicalUniqueKeys": 13607,
       "key": "date + blue/red sorted 5-hero lineups + blue_win (fallback game_id)",
-      "scrapedGames": 22971,
-      "scrapedNewUniqueGames": 10414,
+      "scrapedGames": 24207,
+      "scrapedNewUniqueGames": 11005,
       "scrapedOverlapCurrent": 4326,
-      "scrapedOverlapHistorical": 7727,
-      "scrapedUniqueKeys": 22467,
+      "scrapedOverlapHistorical": 8233,
+      "scrapedUniqueKeys": 23564,
       "sources": [
         {
           "games": 3509,
@@ -4839,6 +4889,16 @@
           "overlapPriorScraped": 0,
           "uniqueAdded": 723,
           "uniqueDraftKeys": 819
+        },
+        {
+          "games": 1236,
+          "name": "bc-tier-2024-2023",
+          "overlapAnyExisting": 645,
+          "overlapCurrent": 0,
+          "overlapHistorical": 589,
+          "overlapPriorScraped": 56,
+          "uniqueAdded": 591,
+          "uniqueDraftKeys": 1236
         },
         {
           "games": 272,
@@ -10956,19 +11016,19 @@
         },
         "B": {
           "catalogTitles": 617,
-          "gameRows": 3068,
-          "scrapedTitles": 144,
-          "titlesWithGames": 71,
-          "titlesWithoutGames": 73,
-          "unscrapedTitles": 473
+          "gameRows": 4010,
+          "scrapedTitles": 180,
+          "titlesWithGames": 93,
+          "titlesWithoutGames": 87,
+          "unscrapedTitles": 437
         },
         "C": {
           "catalogTitles": 528,
-          "gameRows": 803,
-          "scrapedTitles": 90,
-          "titlesWithGames": 27,
-          "titlesWithoutGames": 63,
-          "unscrapedTitles": 438
+          "gameRows": 1099,
+          "scrapedTitles": 133,
+          "titlesWithGames": 40,
+          "titlesWithoutGames": 93,
+          "unscrapedTitles": 395
         },
         "S": {
           "catalogTitles": 53,
@@ -10986,9 +11046,9 @@
         "S": 53
       },
       "catalogTotal": 1504,
-      "scrapedTitles": 593,
-      "scrapedTitlesWithGames": 316,
-      "scrapedTitlesWithoutGames": 277,
+      "scrapedTitles": 672,
+      "scrapedTitlesWithGames": 351,
+      "scrapedTitlesWithoutGames": 321,
       "sources": [
         {
           "games": 1051,
@@ -11034,6 +11094,15 @@
           "series": 359,
           "summary": "liquipedia_a_tier_remaining_summary.json",
           "titlesAttempted": 104
+        },
+        {
+          "games": 1236,
+          "gamesCsv": "liquipedia_bc_tier_2024_2023_games.csv",
+          "license": "CC BY-SA 3.0",
+          "name": "bc-tier-2024-2023",
+          "series": 546,
+          "summary": "liquipedia_bc_tier_2024_2023_summary.json",
+          "titlesAttempted": 79
         },
         {
           "games": 272,
@@ -11090,7 +11159,7 @@
           "titlesAttempted": 39
         }
       ],
-      "unscrapedTitles": 911
+      "unscrapedTitles": 832
     },
     "tournaments": [
       {
@@ -15073,50 +15142,64 @@
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "Global Esports Games/2024/Open"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "Global Esports Games/2024/Open/Africa"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "Global Esports Games/2024/Open/Americas"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "Global Esports Games/2024/Open/Asia"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "Global Esports Games/2024/Open/Europe"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "Global Esports Games/2024/Open/Middle East"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "Global Esports Games/2024/Open/Oceania"
       },
@@ -16569,9 +16652,11 @@
         "title": "MESL/Pro Series/2024/Season 2"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 18,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "MESL/Pro Series/2024/Season 2/Closed Qualifier"
       },
@@ -16825,15 +16910,19 @@
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "MLBB Women's Invitational/2024/MYSG"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "MLBB Women's Invitational/2024/Myanmar"
       },
@@ -16943,16 +17032,20 @@
         "title": "MPL/Cambodia/2022/Spring/Qualifier"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 89,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "MPL/Cambodia/2023/Spring"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 25,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "MPL/Cambodia/2023/Spring/Qualifier"
       },
@@ -17062,37 +17155,47 @@
         "title": "MSC/2022/Myanmar"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 36,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "MSC/2023/Mekong"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "MSC/2023/Mekong/Thailand Last Chance"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 47,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "MSC/2023/Myanmar"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 33,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "MSC/2024/Mongolia"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 56,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "MSC/2024/Myanmar"
       },
@@ -17185,23 +17288,29 @@
         "title": "Malaysia Esports Championship/2021"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 18,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "Malaysia Esports Championship/2023-24"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "Malaysia Esports League/2024"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "Master of Esports/2023"
       },
@@ -17346,9 +17455,11 @@
         "title": "NACT/2022/July"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 140,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "NACT/2023/Spring"
       },
@@ -17401,9 +17512,11 @@
         "title": "OPPO Smooth Legend Cup/2025/Legendary"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 2,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "PBA Esports Bakbakan/2023"
       },
@@ -17443,9 +17556,11 @@
         "title": "Phygital Games/9/Closed Qualifier"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 38,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "Piala Bung Karno Esports/2023"
       },
@@ -17459,9 +17574,11 @@
         "title": "Piala Esports Malaysia/2025"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 60,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "Piala Ketum Kadin Esports/2023"
       },
@@ -17641,37 +17758,47 @@
         "title": "Piala Presiden/2022/Regional Qualifier/West"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 53,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "Piala Presiden/2023"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 37,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "Piala Presiden/2023/Closed Qualifier"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 51,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "Piala Presiden/2023/Open Qualifier"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "Piala Presiden/2023/Regional Qualifier"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 79,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "Piala Presiden/2023/Women"
       },
@@ -17913,30 +18040,38 @@
         "title": "SURGE/Valkyrie Clash/Season 1"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 13,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "Saudi eLeague/2024/Championship"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 23,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "Saudi eLeague/2024/Major 1"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 27,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "Saudi eLeague/2024/Major 2"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 7,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "Saudi eLeague/2024/Major 3"
       },
@@ -18207,8 +18342,10 @@
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "Unipin Ladies Series SEA Championship/2023/Wild Card"
       },
@@ -18262,9 +18399,11 @@
         "title": "Vietnam MLBB Championship"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 74,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "Vietnam MLBB Championship/2024"
       },
@@ -18456,9 +18595,11 @@
         "title": "Wonderful Indonesia Srikandi Championship"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 16,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "B",
         "title": "World Cyber Games/2023"
       },
@@ -19792,8 +19933,10 @@
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "IESF/World Esports Championships/2023/Myanmar Qualifiers"
       },
@@ -20757,8 +20900,10 @@
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "MLBB Women's Invitational/2024/Mekong"
       },
@@ -20852,8 +20997,10 @@
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "Mahar Invitational Cup/2023/Season 2"
       },
@@ -20865,16 +21012,20 @@
         "title": "Mahar Professional Championship/Women"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 37,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "Mahar Youth Championship/2023"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "Malaysia Esports League/2023"
       },
@@ -21324,8 +21475,10 @@
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "PlayGalaxy Tournament/2023"
       },
@@ -21362,22 +21515,28 @@
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "Qazaqstan Respublikasynyŋ Kubogi/2023/Spring"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "Qazaqstan Respublikasynyŋ Kubogi/2023/Summer"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "Qazaqstan Respublikasynyŋ Kubogi/2024"
       },
@@ -21399,8 +21558,10 @@
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "Queens Cup/2024"
       },
@@ -21561,16 +21722,20 @@
         "title": "Red Bull M.E.O./Season 6/Kazakhstan"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 12,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "RedONE International Invitational Championship/2024"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 2,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "RedONE International Invitational Championship/2024/Showmatch"
       },
@@ -21669,37 +21834,47 @@
         "title": "SES/2022/Week 8"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 6,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "SES/2023"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 6,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "SES/2023/Bandung Region"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 4,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "SES/2023/Jakarta Region"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 6,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "SES/2023/Semarang Region"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 4,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "SES/2023/Surabaya Region"
       },
@@ -21900,43 +22075,55 @@
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "Syberia/Spring Clash/2023"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 32,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "Syberia/Spring Clash/2024"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "Syberia/Spring Clash/2024/Open Qualifier 1"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "Syberia/Spring Clash/2024/Open Qualifier 2"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "Syberia/Spring Clash/2024/Open Qualifier 3"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "Syberia/Spring Clash/2024/Open Qualifier 4"
       },
@@ -21950,51 +22137,65 @@
         "title": "Syberia/Spring Clash/2025"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 55,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "Syberia/Summer Clash/2023"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 48,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "Syberia/Summer Clash/2024"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "Syberia/Summer Clash/2024/Open Qualifier 1"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "Syberia/Summer Clash/2024/Open Qualifier 2"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "Syberia/Summer Clash/2024/Open Qualifier 3"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "Syberia/Summer Clash/2024/Open Qualifier 4"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "Syberia/Winter Clash/2023"
       },
@@ -22006,9 +22207,11 @@
         "title": "T.Y Media Academy Cup/2022"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 83,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "T.Y Media Academy Cup/2024"
       },
@@ -22058,8 +22261,10 @@
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "Tournation/2023/Grand Final"
       },
@@ -22093,8 +22298,10 @@
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "Unipin Indomaret Championship/2024"
       },
@@ -22128,8 +22335,10 @@
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "Unipin Ladies Series SEA Championship/2023"
       },
@@ -22142,8 +22351,10 @@
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "University Esports Championship/2024"
       },
@@ -22172,43 +22383,55 @@
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "V-Championship/2023"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "V-Championship/Mandalay/2023"
       },
       {
-        "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "gameRows": 1,
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "V-Championship/Mandalay/2024"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "V-Championship/Taungyi/2024"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "V-Championship/Yangon/2023"
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "V-Championship/Yangon/2024"
       },
@@ -22264,8 +22487,10 @@
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "WCG Rivals/2023/Indonesia"
       },
@@ -22281,8 +22506,10 @@
       },
       {
         "gameRows": 0,
-        "scraped": false,
-        "sources": [],
+        "scraped": true,
+        "sources": [
+          "bc-tier-2024-2023"
+        ],
         "tier": "C",
         "title": "We Play We Wild/Season 2/2023"
       },
@@ -23079,13 +23306,6 @@
       "Ghostarica Tournament",
       "Ghostarica Tournament S2",
       "Gladiatrix Cup/2022",
-      "Global Esports Games/2024/Open",
-      "Global Esports Games/2024/Open/Africa",
-      "Global Esports Games/2024/Open/Americas",
-      "Global Esports Games/2024/Open/Asia",
-      "Global Esports Games/2024/Open/Europe",
-      "Global Esports Games/2024/Open/Middle East",
-      "Global Esports Games/2024/Open/Oceania",
       "Glory League/Season 1",
       "Good Day Well Played/2020",
       "Guyngid Legend Never Die/Season 1",
@@ -23118,7 +23338,6 @@
       "IESF/World Esports Championships/2022/South Asia",
       "IESF/World Esports Championships/2022/South East Asia",
       "IESF/World Esports Championships/2022/West Asia",
-      "IESF/World Esports Championships/2023/Myanmar Qualifiers",
       "IESPL Women Championship",
       "Ichitan Mobile Legends Championship",
       "Indihome Esports League/2019",
@@ -23275,7 +23494,6 @@
       "MESL/National Esports Championship",
       "MESL/National Esports Championship/Closed Qualifier",
       "MESL/National Esports Championship/Women",
-      "MESL/Pro Series/2024/Season 2/Closed Qualifier",
       "MLBB Academy League/Season 1",
       "MLBB Academy League/Season 2",
       "MLBB Academy League/Season 3",
@@ -23343,9 +23561,6 @@
       "MLBB Tech Evolution Invitational",
       "MLBB Universite Kupasi",
       "MLBB Women's Invitational/2022",
-      "MLBB Women's Invitational/2024/MYSG",
-      "MLBB Women's Invitational/2024/Mekong",
-      "MLBB Women's Invitational/2024/Myanmar",
       "MLBB: Around Nation S2",
       "MLBB: Around Nation S3",
       "MPC/S2/Men",
@@ -23366,8 +23581,6 @@
       "MPL/Cambodia/2022/Autumn",
       "MPL/Cambodia/2022/Spring",
       "MPL/Cambodia/2022/Spring/Qualifier",
-      "MPL/Cambodia/2023/Spring",
-      "MPL/Cambodia/2023/Spring/Qualifier",
       "MPL/Cambodia/Season 1",
       "MPL/Cambodia/Season 1/Qualifier",
       "MPL/Myanmar/Season 1",
@@ -23385,11 +23598,6 @@
       "MSC/2018/Vietnam",
       "MSC/2022/Mekong",
       "MSC/2022/Myanmar",
-      "MSC/2023/Mekong",
-      "MSC/2023/Mekong/Thailand Last Chance",
-      "MSC/2023/Myanmar",
-      "MSC/2024/Mongolia",
-      "MSC/2024/Myanmar",
       "MSL Collegiate Cup/Season 1",
       "MSL Collegiate Cup/Season 2",
       "MTC Turkiye Championship/Season 1",
@@ -23402,14 +23610,8 @@
       "MTC Turkiye Championship/Season 4/Open Qualifier/3",
       "MTC Turkiye Championship/Season 4/Open Qualifier/4",
       "Mahar Invitational Cup/2022/Season 1",
-      "Mahar Invitational Cup/2023/Season 2",
       "Mahar Professional Championship/Women",
-      "Mahar Youth Championship/2023",
       "Malaysia Esports Championship/2021",
-      "Malaysia Esports Championship/2023-24",
-      "Malaysia Esports League/2023",
-      "Malaysia Esports League/2024",
-      "Master of Esports/2023",
       "Masters Way MLBB",
       "Masters Way MLBB/Season 2",
       "Masters Way MLBB/Season 2/Open Qualifier 1",
@@ -23449,7 +23651,6 @@
       "NACT/2022/April",
       "NACT/2022/Fall",
       "NACT/2022/July",
-      "NACT/2023/Spring",
       "Night Horde Tournament",
       "Nimo TV Mobile Legends Arena/Season 2",
       "Nimo TV Mobile Legends Arena/Season 3",
@@ -23471,7 +23672,6 @@
       "OPPO MLBB ACADEMY/BRASIL/Season 6",
       "OPPO MLBB ACADEMY/BRASIL/Season 7",
       "OPPO Reno12 F Series x MLBB Battle Arena",
-      "PBA Esports Bakbakan/2023",
       "PGL/MLBB Challengers",
       "POVA 4 Pro Collegiate Cup",
       "PVP Esports/Open/Season 3",
@@ -23483,8 +23683,6 @@
       "Phygital Games/3/Closed Qualifier",
       "Phygital Games/9",
       "Phygital Games/9/Closed Qualifier",
-      "Piala Bung Karno Esports/2023",
-      "Piala Ketum Kadin Esports/2023",
       "Piala Presiden/2019",
       "Piala Presiden/2019/Closed Qualifier",
       "Piala Presiden/2019/Open Qualifier",
@@ -23510,26 +23708,16 @@
       "Piala Presiden/2022/Open Qualifier",
       "Piala Presiden/2022/Regional Qualifier/East",
       "Piala Presiden/2022/Regional Qualifier/West",
-      "Piala Presiden/2023",
-      "Piala Presiden/2023/Closed Qualifier",
-      "Piala Presiden/2023/Open Qualifier",
-      "Piala Presiden/2023/Regional Qualifier",
-      "Piala Presiden/2023/Women",
       "Pinoy Nurses Championship",
-      "PlayGalaxy Tournament/2023",
       "PlayMaya Tournament",
       "Prabowo Gibran Esports Tournament",
       "Pro Gamers City",
       "Promatch Kings Championship",
-      "Qazaqstan Respublikasynyŋ Kubogi/2023/Spring",
-      "Qazaqstan Respublikasynyŋ Kubogi/2023/Summer",
-      "Qazaqstan Respublikasynyŋ Kubogi/2024",
       "Queen Arena Series",
       "Queen Legends/Season 1",
       "Queen Legends/Season 2",
       "Queen Legends/Season 3",
       "Queen Legends/Season 4",
-      "Queens Cup/2024",
       "RESF MLBB Competitions",
       "RESF MLBB Competitions/Open Qualifier 1",
       "RESF MLBB Competitions/Open Qualifier 10",
@@ -23560,8 +23748,6 @@
       "Real Cup",
       "Real Cup/Season 2",
       "Red Bull M.E.O./Season 6/Kazakhstan",
-      "RedONE International Invitational Championship/2024",
-      "RedONE International Invitational Championship/2024/Showmatch",
       "Richman Cup/Season 1",
       "Richman Cup/Season 2",
       "Rise of Legends",
@@ -23576,11 +23762,6 @@
       "SES/2022/Week 6",
       "SES/2022/Week 7",
       "SES/2022/Week 8",
-      "SES/2023",
-      "SES/2023/Bandung Region",
-      "SES/2023/Jakarta Region",
-      "SES/2023/Semarang Region",
-      "SES/2023/Surabaya Region",
       "SIBOL 2022 National Team Selection/14th IESF",
       "SIBOL 2022 National Team Selection/31st Sea Games",
       "SURGE/MLBB European Championship/Season 1",
@@ -23611,10 +23792,6 @@
       "SURGE/V4 Seasonal Finals/Summer",
       "SURGE/Valkyrie Clash/Season 1",
       "SURGE/Valkyrie Clash/Season 2",
-      "Saudi eLeague/2024/Championship",
-      "Saudi eLeague/2024/Major 1",
-      "Saudi eLeague/2024/Major 2",
-      "Saudi eLeague/2024/Major 3",
       "Seleknas IESF Bali 2022",
       "Seleknas IESF Bali 2022/Qualifier",
       "Shok DV/Season 3",
@@ -23631,21 +23808,7 @@
       "Syberia M6dness",
       "Syberia M6dness/Open Qualifier 1",
       "Syberia M6dness/Open Qualifier 2",
-      "Syberia/Spring Clash/2023",
-      "Syberia/Spring Clash/2024",
-      "Syberia/Spring Clash/2024/Open Qualifier 1",
-      "Syberia/Spring Clash/2024/Open Qualifier 2",
-      "Syberia/Spring Clash/2024/Open Qualifier 3",
-      "Syberia/Spring Clash/2024/Open Qualifier 4",
-      "Syberia/Summer Clash/2023",
-      "Syberia/Summer Clash/2024",
-      "Syberia/Summer Clash/2024/Open Qualifier 1",
-      "Syberia/Summer Clash/2024/Open Qualifier 2",
-      "Syberia/Summer Clash/2024/Open Qualifier 3",
-      "Syberia/Summer Clash/2024/Open Qualifier 4",
-      "Syberia/Winter Clash/2023",
       "T.Y Media Academy Cup/2022",
-      "T.Y Media Academy Cup/2024",
       "T.Y Media E Champion/Season 1",
       "Tele2/Cyber Games",
       "Tele2/Cyber Games/S2",
@@ -23661,7 +23824,6 @@
       "Top Clans/2022/Summer Invitational",
       "Top Clans/2022/Winter Invitational",
       "Tournament of Gods/Season 1",
-      "Tournation/2023/Grand Final",
       "Turkiye Sampiyonasi/2021",
       "Turkiye Sampiyonasi/2022",
       "Turkiye Sampiyonasi/2022/Qualifier/1",
@@ -23672,7 +23834,6 @@
       "Uberto Cup",
       "Unbroken UA/Season 1",
       "Unbroken UA/Season 2",
-      "Unipin Indomaret Championship/2024",
       "Unipin Ladies Championship/MYSG",
       "Unipin Ladies Championship/MYSG/Season 2",
       "Unipin Ladies Championship/PH/Season 2",
@@ -23680,30 +23841,19 @@
       "Unipin Ladies Development Series/ID/Season 1",
       "Unipin Ladies Development Series/ID/Season 2/Qualifier",
       "Unipin Ladies Series SEA Championship/2022",
-      "Unipin Ladies Series SEA Championship/2023",
-      "Unipin Ladies Series SEA Championship/2023/Wild Card",
       "Unipin Ladies Series SEA invitational",
       "Unipin Ladies Series/ID/Season 1",
       "Unipin Ladies Series/ID/Season 2",
       "Unipin Ladies Series/ID/Season 3",
       "Unipin Ladies Series/MYSG/Season 1",
       "Unipin Ladies Series/PH/Season 1",
-      "University Esports Championship/2024",
       "Upoint Esports Major Series 1VS1 MLBB/Lancelot",
       "Uzone Gladiator Arena",
-      "V-Championship/2023",
-      "V-Championship/Mandalay/2023",
-      "V-Championship/Mandalay/2024",
-      "V-Championship/Taungyi/2024",
-      "V-Championship/Yangon/2023",
-      "V-Championship/Yangon/2024",
       "V-Code/Road To MSL/Season 2",
       "Vatangame League",
       "Vietnam MLBB Championship",
-      "Vietnam MLBB Championship/2024",
       "Vikingz Mekong Warrior Invitational",
       "Vizion Cup Season 1",
-      "WCG Rivals/2023/Indonesia",
       "WOWNOW & Prince Mall League/Season 1",
       "WOWNOW & Prince Mall League/Season 2",
       "WOWNOW & U Mall League/Season 3",
@@ -23714,7 +23864,6 @@
       "WSL/Season 8",
       "WSL/Season 8/Play-ins",
       "We Are Legends/Season 1",
-      "We Play We Wild/Season 2/2023",
       "Woman Club Series/Season 1",
       "Woman Club Series/Season 2",
       "Woman Club Series/Season 3",
@@ -23729,7 +23878,6 @@
       "Women Professional Championship/Season 1",
       "Wonder Crown",
       "Wonderful Indonesia Srikandi Championship",
-      "World Cyber Games/2023",
       "Youth Can Do Invitational Cup",
       "Youth Can Do Invitational Cup/Women"
     ]
@@ -127575,6 +127723,24 @@
       "exists": true,
       "path": "liquipedia_a_tier_remaining_summary.json",
       "sha256": "07e8af6c6f8c3f9852d83a7c11f98c583c123f4c19ea4c09806283e108259013",
+      "url": "https://liquipedia.net/mobilelegends (MediaWiki API scrape; see pipeline/liquipedia_scrape.py)"
+    },
+    {
+      "actualBytes": 732062,
+      "actualSha256": "01de94f98e41133f407c1e7019500e190b8d983e31c2661c6f8fca3ced5de02f",
+      "bytes": 732062,
+      "exists": true,
+      "path": "liquipedia_bc_tier_2024_2023_games.csv",
+      "sha256": "01de94f98e41133f407c1e7019500e190b8d983e31c2661c6f8fca3ced5de02f",
+      "url": "https://liquipedia.net/mobilelegends (MediaWiki API scrape; see pipeline/liquipedia_scrape.py)"
+    },
+    {
+      "actualBytes": 14094,
+      "actualSha256": "2db4bd4838b10a895419ec1e020259531a4088d563d3820f75c45edbc852fb51",
+      "bytes": 14094,
+      "exists": true,
+      "path": "liquipedia_bc_tier_2024_2023_summary.json",
+      "sha256": "2db4bd4838b10a895419ec1e020259531a4088d563d3820f75c45edbc852fb51",
       "url": "https://liquipedia.net/mobilelegends (MediaWiki API scrape; see pipeline/liquipedia_scrape.py)"
     },
     {

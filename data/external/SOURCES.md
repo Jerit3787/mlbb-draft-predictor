@@ -160,6 +160,12 @@
 - **License:** CC BY-SA 3.0. **Retrieved:** 2026-12-15.
 - **Coverage:** 12 explicit older B/C 2023-2024 titles; **18 valid games / 8 series / 1 tournament** (PLN ICONNET MLBB Championship 2023, 2023-08-13 to 2023-08-26), 0 skipped/unresolved. All 18 are already present in the cached B/C batch (no net new unique games).
 
+## `liquipedia_bc_tier_2024_2023_games.csv` / summary (remaining B/C-Tier 2023-2024 scrape)
+
+- **Source:** Liquipedia Mobile Legends `https://liquipedia.net/mobilelegends`, MediaWiki API wikitext only.
+- **License:** CC BY-SA 3.0. **Retrieved:** 2026-12-15.
+- **Coverage:** 79 remaining B/C-tier 2023-2024 catalog titles (MPL Cambodia 2023 Spring + qualifier, MSC 2023 Mekong/Myanmar, MSC 2024 Mongolia/Myanmar, NACT 2023 Spring, Piala Presiden 2023 + qualifiers/women, Piala Bung Karno/Ketum Kadin, Saudi eLeague 2024, Syberia Spring/Summer Clash, T.Y Media Academy Cup, RedONE 2024, Vietnam MLBB Championship 2024, etc.). **1,236 valid games / 546 series / 34 tournaments**, 2022-11-18 to 2024-12-21; 0 skipped/unresolved; 589 historical overlaps, 56 prior-scraped overlaps, 591 unique additions.
+
 ## `liquipedia_tournament_catalog.json` (complete tournament index)
 
 - **Source:** Liquipedia Mobile Legends MediaWiki API categories: S-Tier, A-Tier, B-Tier, C-Tier.
