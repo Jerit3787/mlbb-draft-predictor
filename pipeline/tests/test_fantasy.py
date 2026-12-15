@@ -149,9 +149,9 @@ class ParsePairMatricesTests(unittest.TestCase):
 
         hero_ids = [1, 2, 3]
         heroes = [
-            {"id": 1, "pickRate": 0.02},
-            {"id": 2, "pickRate": 0.08},
-            {"id": 3, "pickRate": 0.18},
+            {"id": 1, "pickRate": 0.002},
+            {"id": 2, "pickRate": 0.008},
+            {"id": 3, "pickRate": 0.018},
         ]
         teammates = {
             1: api_records(
@@ -475,11 +475,15 @@ class ParseBuildsTests(unittest.TestCase):
 
 class ReliabilityTests(unittest.TestCase):
     def test_hero_reliability(self):
+        from pipeline import config
         from pipeline.fantasy import hero_reliability
 
+        self.assertEqual(config.META_PICK_SHRINK, 0.002)
         self.assertAlmostEqual(hero_reliability(0.0), 0.0)
-        self.assertAlmostEqual(hero_reliability(0.02), 0.5)
-        self.assertAlmostEqual(hero_reliability(0.06), 0.75)
+        self.assertAlmostEqual(hero_reliability(0.002), 0.5)
+        self.assertAlmostEqual(hero_reliability(0.006), 0.75)
+        self.assertAlmostEqual(hero_reliability(0.0058), 0.0058 / (0.0058 + 0.002))
+        self.assertAlmostEqual(hero_reliability(0.0014), 0.0014 / (0.0014 + 0.002))
 
 
 if __name__ == "__main__":

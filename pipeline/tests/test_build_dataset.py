@@ -467,8 +467,8 @@ class BuildAllTests(unittest.TestCase):
         self.assertEqual(meta["heroIds"], list(range(1, 16)))
         self.assertEqual(len(meta["allyMatrix"]), 15)
         self.assertEqual(len(meta["allyMatrix"][0]), 15)
-        r1 = 0.02 / 0.04
-        r2 = 0.08 / 0.10
+        r1 = 0.02 / (0.02 + 0.002)
+        r2 = 0.08 / (0.08 + 0.002)
         expected_ally = ((0.02 + 0.04) / 2) * math.sqrt(r1 * r2)
         expected_counter = ((0.03 - (-0.01)) / 2) * math.sqrt(r1 * r2)
         self.assertAlmostEqual(meta["allyMatrix"][0][1], expected_ally)

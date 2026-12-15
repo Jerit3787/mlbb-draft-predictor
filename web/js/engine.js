@@ -6,7 +6,7 @@
 import { evaluateBoard } from "./model.js";
 
 export const LANES = ["roam", "jungle", "mid", "gold", "exp"];
-export const META_PICK_SHRINK = 0.02;
+export const META_PICK_SHRINK = 0.002;
 export const LANE_FIT_CLAMP = 0.03;
 
 const contextCache = new WeakMap();

@@ -38,14 +38,15 @@ function controlledBundle() {
 }
 
 test("staticLaneScore follows the prior + reliability-weighted lane fit formula", async () => {
-  const { staticLaneScore } = await import("../js/engine.js");
+  const { staticLaneScore, META_PICK_SHRINK } = await import("../js/engine.js");
+  assert.equal(META_PICK_SHRINK, 0.002);
   const bundle = makeBundle();
   const hero = bundle.heroes[0];
   const lane = hero.lanes[0];
   const prior = bundle.model.heroPrior[0];
   const rawDelta = hero.laneWinRates[lane] - hero.winRate;
   const delta = Math.max(-0.03, Math.min(0.03, rawDelta));
-  const reliability = hero.pickRate / (hero.pickRate + 0.02);
+  const reliability = hero.pickRate / (hero.pickRate + 0.002);
   close(staticLaneScore(bundle, hero.id, lane), prior + delta * reliability, 1e-12);
 
   // Missing lane win rate means no lane fit bonus.
@@ -61,7 +62,7 @@ test("staticLaneScore follows the prior + reliability-weighted lane fit formula"
   const clamped = structuredClone(bundle);
   clamped.heroes[0].winRate = 0.4;
   clamped.heroes[0].laneWinRates[lane] = 0.6;
-  clamped.heroes[0].pickRate = 0.06;
+  clamped.heroes[0].pickRate = 0.006;
   close(staticLaneScore(clamped, hero.id, lane), prior + 0.03 * 0.75, 1e-12);
 });
 

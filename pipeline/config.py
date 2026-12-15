@@ -62,10 +62,23 @@ HARD_CC_PATTERNS = {
     "sleep": r"\bsleep(?:s|ing)?\b|\bput(?:s|ting)?\s+(?:\w+\s+)?to sleep\b",
 }
 
-META_PICK_SHRINK = 0.02
+META_PICK_SHRINK = 0.002
 LANE_FIT_CLAMP = 0.03
 K_REPLIES = 12
 MAX_BANS = 5
+
+ELO_K = 32.0
+ELO_INITIAL = 1500.0
+RECENCY_HALF_LIFE_GRID = (None, 365.0, 180.0)
+RANKED_LENS_WEIGHTS = {
+    "meta": 0.60,
+    "ally_synergy": 1.80,
+    "counter_edge": 2.20,
+    "frontline": 0.06,
+    "hard_cc": 0.04,
+    "early_wr": 0.0,
+    "late_wr": 0.0,
+}
 
 SOURCE_NAME = "Rone Arena API (https://arena.rone.dev)"
 ATTRIBUTION = "Data from Rone Arena API (https://arena.rone.dev). Game data © Moonton."
@@ -87,10 +100,10 @@ PRO_DATA_MIRROR_CREDIT = "CSV mirror: RynLarps/mlbb-draft-predictor (GitHub)."
 
 CV_FOLDS = 5
 TRAIN_SEED = 17
-FULL_GAMMA_GRID = (0.5, 1.0, 2.0, 3.0)
+FULL_GAMMA_GRID = (0.0, 0.25, 0.5, 1.0)
 FULL_L2_HERO_GRID = (0.3, 1.0, 3.0, 10.0)
 FULL_L2_OTHER_GRID = (1.0, 3.0, 10.0, 30.0)
-HERO_ONLY_GAMMA_GRID = (0.0, 0.5, 1.0, 2.0)
+HERO_ONLY_GAMMA_GRID = (0.0, 0.25, 0.5, 1.0)
 HERO_ONLY_L2_HERO_GRID = (0.3, 1.0, 3.0, 10.0)
 PARSIMONY_TOL = 0.0005
 FIXED_HERO_ONLY_GAMMA = 0.0
