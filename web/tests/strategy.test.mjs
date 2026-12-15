@@ -583,3 +583,20 @@ test("Build swaps bullet names heroes with no free slot instead of saying none a
   const read = buildStrategyRead(bundle, draft, NO_EXTRAS);
   assert.equal(read.bullets.find((b) => b.topic === "Build swaps").text, "No free slot to swap: Tigreal (marksman).");
 });
+
+test("Build swaps bullet does not claim nothing is needed for heroes without item data", () => {
+  const bundle = makeItemBundle((b) => delete b.heroes[ITEM_HERO.Tigreal - 1].itemAffinity);
+  const draft = itemDraft(bundle, { ours: ["Tigreal"], enemy: ["Karrie"] });
+  const read = buildStrategyRead(bundle, draft, NO_EXTRAS);
+  assert.equal(read.bullets.find((b) => b.topic === "Build swaps").text, "No item data for your picks yet.");
+});
+
+test("Build swaps bullet reports missing anti-heal instead of saying nothing is needed", () => {
+  const bundle = makeItemBundle();
+  const draft = itemDraft(bundle, { ours: ["Ling"], enemy: ["Esmeralda"] });
+  const read = buildStrategyRead(bundle, draft, NO_EXTRAS);
+  assert.equal(
+    read.bullets.find((b) => b.topic === "Build swaps").text,
+    "Anti-heal: no one on your team usually builds it."
+  );
+});

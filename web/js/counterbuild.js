@@ -22,7 +22,8 @@ export const MAGIC_MIN_HEROES = 3;
 /** Same map as pipeline/item_insights.py COUNTER_TAG. */
 export const COUNTER_TAG = { marksman: "antiAttackSpeed", twoMarksmen: "antiCrit", magic: "magicDefense" };
 const ANTI_HEAL = "antiHeal";
-const THREAT_ORDER = ["twoMarksmen", "marksman", "magic"];
+// Spec 6.2 severity order (its threat table): marksman carry, two marksmen, magic.
+const THREAT_ORDER = ["marksman", "twoMarksmen", "magic"];
 const ANTI_HEAL_ROLE_ORDER = ["mage", "tank", "fighter"];
 const EPS = 1e-9;
 
@@ -154,12 +155,14 @@ function makeEntry(bundle, hero, lane, protectedTags) {
   const buildLane = (hero.lanes ?? []).includes(lane) ? lane : usualLane(bundle, hero);
   const core = (bundle?.builds?.[String(hero.id)]?.[buildLane]?.items ?? []).map((item) => String(item.id));
   const affinity = affinityFor(hero, buildLane);
+  // No item data (missing or empty affinity) or no full reference build: no advice either way.
+  const usable = core.length >= 3 && Number(hero?.itemAffinity?.builds) > 0;
   return {
     hero,
-    out: { heroId: Number(hero.id), buildLane, swaps: [], notes: [] },
+    out: { heroId: Number(hero.id), buildLane, advice: usable, swaps: [], notes: [] },
     core,
     affinity,
-    usable: core.length >= 3,
+    usable,
     protectedSlots: new Set(
       core.map((id, slot) => (protectedTags.some((tag) => hasTag(bundle, id, tag)) ? slot : -1)).filter((slot) => slot >= 0)
     ),

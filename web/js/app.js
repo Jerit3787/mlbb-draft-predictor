@@ -1819,7 +1819,8 @@ function counterBuildFor(heroId, lane) {
   const result = teamSwaps(app.bundle, placed.draft);
   if (!result.available) return null;
   const entry = result.byLane[placed.lane];
-  return entry ? { result, entry } : null;
+  // No item data for this hero: show nothing rather than "no swap needed".
+  return entry?.advice ? { result, entry } : null;
 }
 
 function counterBuildSection(hero, { result, entry }) {

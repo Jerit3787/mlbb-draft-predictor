@@ -143,10 +143,11 @@ test("at most two swaps, distinct items and slots", () => {
   assert.equal(new Set(tigreal.swaps.map((s) => s.in)).size, tigreal.swaps.length);
   assert.equal(new Set(tigreal.swaps.map((s) => s.out)).size, tigreal.swaps.length);
   assert.ok(tigreal.swaps.every((s) => s.out !== "3001"));
-  assert.deepEqual(tigreal.swaps.map((s) => s.threat), ["sustain", "twoMarksmen"]);
+  // Spec 6.2 severity order: the marksman carry (stronger, larger evidence) before two marksmen.
+  assert.deepEqual(tigreal.swaps.map((s) => s.threat), ["sustain", "marksman"]);
   // Dominance Ice (taken for anti-heal) also counters magic, so magic reads as already in the build.
   assert.deepEqual(tigreal.notes, [
-    { kind: "noSlot", threat: "marksman" },
+    { kind: "noSlot", threat: "twoMarksmen" },
     { kind: "alreadyInBuild", threat: "magic", itemId: "3206" },
   ]);
 });
@@ -269,4 +270,21 @@ test("placeCandidate moves the hero into the lane without touching the input dra
   assert.equal(draft.ourPicks.jungle, ITEM_HERO.Tigreal);
   assert.equal(placeCandidate(bundle, draft, ITEM_HERO.Tigreal, null).lane, "roam"); // usual lane
   assert.equal(placeCandidate(bundle, draft, 999, "roam"), null);
+});
+
+test("a hero with no item data or no usable build is marked advice false, not \"nothing needed\"", () => {
+  const plain = makeItemBundle();
+  const draftFor = (bundle) => itemDraft(bundle, { ours: ["Tigreal"], enemy: ["Karrie"] });
+  assert.equal(entryFor(teamSwaps(plain, draftFor(plain)), "Tigreal").advice, true);
+  const cases = [
+    makeItemBundle((b) => delete b.heroes[ITEM_HERO.Tigreal - 1].itemAffinity),
+    makeItemBundle((b) => (b.heroes[ITEM_HERO.Tigreal - 1].itemAffinity = { builds: 0, items: {}, byLane: {} })),
+    makeItemBundle((b) => (b.builds[String(ITEM_HERO.Tigreal)].roam.items.length = 2)),
+  ];
+  for (const bundle of cases) {
+    const entry = entryFor(teamSwaps(bundle, draftFor(bundle)), "Tigreal");
+    assert.equal(entry.advice, false);
+    assert.deepEqual(entry.swaps, []);
+    assert.deepEqual(entry.notes, []);
+  }
 });

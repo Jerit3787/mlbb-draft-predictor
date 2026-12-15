@@ -160,20 +160,24 @@ function buildSwapsBullet(bundle, swaps) {
     const name = heroes.get(entry.heroId)?.name ?? `Hero ${entry.heroId}`;
     for (const swap of entry.swaps) lines.push(`${name}: ${itemName(swap.out)} \u2192 ${itemName(swap.in)}`);
   }
+  const entries = Object.values(swaps.byLane);
+  let text = lines.join("; ");
   if (lines.length === 0) {
     const threatLabel = { marksman: "marksman", twoMarksmen: "two marksmen", magic: "magic damage" };
-    const blocked = Object.values(swaps.byLane)
+    const blocked = entries
       .map((entry) => {
         const threats = entry.notes.filter((note) => note.kind === "noSlot").map((note) => threatLabel[note.threat] ?? note.threat);
         return threats.length > 0 ? `${heroes.get(entry.heroId)?.name ?? `Hero ${entry.heroId}`} (${threats.join(", ")})` : null;
       })
       .filter(Boolean);
-    const text = blocked.length > 0 ? `No free slot to swap: ${blocked.join("; ")}.` : "No build swaps needed yet.";
-    return bullet("info", "Build swaps", text);
+    if (blocked.length > 0) text = `No free slot to swap: ${blocked.join("; ")}.`;
+    else if (entries.length > 0 && !entries.some((entry) => entry.advice)) text = "No item data for your picks yet.";
+    else if (swaps.antiHeal.status !== "none") text = "No build swaps needed yet.";
   }
-  let text = lines.join("; ");
   if (swaps.antiHeal.status === "assigned") {
     text += ` \u00b7 anti-heal: ${heroes.get(swaps.antiHeal.heroId)?.name ?? `Hero ${swaps.antiHeal.heroId}`}`;
+  } else if (swaps.antiHeal.status === "none") {
+    text += `${text ? " \u00b7 " : ""}Anti-heal: no one on your team usually builds it.`;
   }
   return bullet("info", "Build swaps", text);
 }
