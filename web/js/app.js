@@ -55,6 +55,7 @@ import {
 import { draftPrediction } from "./prediction.js";
 import { orderPickerHeroes } from "./heroSearch.js";
 import { parseCommand, commandRows, applyCommand, shouldOpenCommandBar } from "./command.js";
+import { encodeBoard, decodeBoard, applySharedBoard, shareTextFromHash } from "./share.js";
 import {
   RESULTS_STORAGE_KEY,
   MIN_GAMES_TO_JUDGE,
@@ -3240,6 +3241,56 @@ function handleCommandKeydown(event) {
   }
 }
 
+/* Share links */
+
+function shareLink() {
+  const text = encodeBoard(app.draft, app.bundle);
+  return `${window.location.origin}${window.location.pathname}#d=${encodeURIComponent(text)}`;
+}
+
+function showShareFallback(link) {
+  const box = $("share-fallback");
+  const input = $("share-fallback-input");
+  input.value = link;
+  box.classList.remove("hidden");
+  input.focus();
+  input.select();
+}
+
+function hideShareFallback() {
+  $("share-fallback").classList.add("hidden");
+}
+
+async function copyShareLink() {
+  const link = shareLink();
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+    await navigator.clipboard.writeText(link);
+    hideShareFallback();
+    showToast("Link copied.");
+  } catch {
+    showShareFallback(link);
+  }
+}
+
+function loadSharedFromHash() {
+  if (!app.bundle || !app.draft) return;
+  const text = shareTextFromHash(window.location.hash);
+  if (text === null) return;
+  window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  const decoded = decodeBoard(text, app.bundle);
+  if (!decoded) {
+    showToast("This draft link could not be read.");
+    return;
+  }
+  commit(applySharedBoard(app.draft, decoded.board), { pushHistory: true, allowAutoTab: true });
+  const skipped =
+    decoded.dropped > 0
+      ? ` ${decoded.dropped} unknown hero${decoded.dropped === 1 ? "" : "es"} skipped.`
+      : "";
+  showToast(`Loaded shared draft. Undo to go back.${skipped}`);
+}
+
 function showToast(message) {
   const toast = $("toast");
   toast.textContent = message;
@@ -3286,6 +3337,12 @@ function handleClick(event) {
         break;
       case "open-results":
         openResults();
+        break;
+      case "copy-link":
+        copyShareLink();
+        break;
+      case "close-share-fallback":
+        hideShareFallback();
         break;
       case "log-result": {
         if (!boardReadyToLog()) break;
@@ -3634,6 +3691,7 @@ function attachEvents() {
   document.addEventListener("change", handleChange);
   document.addEventListener("input", handleInput);
   document.addEventListener("keydown", handleKeydown);
+  window.addEventListener("hashchange", loadSharedFromHash);
 }
 
 /* Startup */
@@ -3664,7 +3722,9 @@ async function init() {
     const fatal = $("fatal");
     fatal.textContent = "Could not load draft data. Run the refresh command first.";
     fatal.classList.remove("hidden");
+    return;
   }
+  loadSharedFromHash();
 }
 
 init();

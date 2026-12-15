@@ -40,6 +40,15 @@
               My results
             </button>
             <button
+              id="share-btn"
+              class="btn btn-ghost"
+              type="button"
+              data-action="copy-link"
+              title="Opens this board for anyone running this app at the same address"
+            >
+              Copy link
+            </button>
+            <button
               id="sound-btn"
               class="btn btn-ghost"
               type="button"
@@ -392,6 +401,18 @@
     </div>
 
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+    <div id="share-fallback" class="share-fallback hidden">
+      <label for="share-fallback-input">Copy this link:</label>
+      <input id="share-fallback-input" type="text" readonly />
+      <button
+        class="icon-btn"
+        type="button"
+        data-action="close-share-fallback"
+        aria-label="Close link box"
+      >
+        ×
+      </button>
+    </div>
 
     <script type="module" src="./js/app.js"></script>
   </body>

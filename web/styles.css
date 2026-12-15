@@ -2958,3 +2958,34 @@ body.modal-open {
   gap: 8px;
   margin-top: 12px;
 }
+
+/* Share link fallback */
+
+.share-fallback {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 81;
+  transform: translateX(-50%);
+  width: min(92vw, 560px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  font-size: 0.85rem;
+}
+
+.share-fallback input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+}
