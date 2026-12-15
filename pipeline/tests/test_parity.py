@@ -19,20 +19,16 @@ class ExportedBundleParityTests(unittest.TestCase):
             self.skipTest("exported bundle is not present")
 
         from pipeline.names import normalize_name
-        from pipeline.train_model import matchup_features, predict_logit
+        from pipeline.train_model import hero_feature_vectors, matchup_features, predict_logit
 
         bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
         games = json.loads(games_path.read_text(encoding="utf-8"))
         model = bundle["model"]
+        self.assertEqual(model.get("defaultLens"), "ranked")
+        self.assertEqual(set(model.get("lenses", {}).keys()), {"ranked", "pro"})
+
         hero_ids = [int(x) for x in model["heroIds"]]
         hero_count = len(hero_ids)
-        roles = list(bundle["roles"])
-        role_index = {role: i for i, role in enumerate(roles)}
-        by_id = {int(h["id"]): h for h in bundle["heroes"]}
-        roles_by_idx = [
-            sorted({role_index[r] for r in (by_id[hid].get("roles") or []) if r in role_index})
-            for hid in hero_ids
-        ]
         index_by_id = {hid: i for i, hid in enumerate(hero_ids)}
         index_by_name = {
             normalize_name(hero["name"]): index_by_id[int(hero["id"])]
@@ -42,18 +38,14 @@ class ExportedBundleParityTests(unittest.TestCase):
         prior = np.asarray(model["heroPrior"], dtype=float)
         ally = np.asarray(model["allyMatrix"], dtype=float)
         counter = np.asarray(model["counterMatrix"], dtype=float)
-        fitted = {
-            "wHero": np.asarray(model["heroWeights"], dtype=float),
-            "wOther": np.asarray(model["otherWeights"], dtype=float),
-            "scales": np.asarray(model["otherScales"], dtype=float),
-        }
-        temperature = float(model["temperature"])
+        vecs = hero_feature_vectors(bundle["heroes"], hero_ids)
+
         if model.get("training", {}).get("modelKind") == "hero_only":
             self.assertEqual(model["otherWeights"], [0.0] * len(model["otherWeights"]))
             self.assertEqual(model["otherScales"], [1.0] * len(model["otherScales"]))
 
         lineups = []
-        py_results = []
+        feature_rows = []
         for game in games:
             a_names = game.get("blue_heroes") or []
             b_names = game.get("red_heroes") or []
@@ -70,16 +62,15 @@ class ExportedBundleParityTests(unittest.TestCase):
                 hero_prior=prior,
                 ally_matrix=ally,
                 counter_matrix=counter,
-                roles_by_idx=roles_by_idx,
+                hero_frontline=vecs["frontline"],
+                hero_hard_cc=vecs["hardCc"],
+                hero_early_wr=vecs["earlyWr"],
+                hero_late_wr=vecs["lateWr"],
             )
-            logit = float(predict_logit(fitted, features, hero_count)[0])
-            py_results.append(
-                {
-                    "logit": logit,
-                    "probability": float(1.0 / (1.0 + np.exp(-logit / temperature))),
-                }
+            feature_rows.append(features)
+            lineups.append(
+                {"a": [int(hero_ids[i]) for i in a_idx], "b": [int(hero_ids[i]) for i in b_idx]}
             )
-            lineups.append({"a": [int(hero_ids[i]) for i in a_idx], "b": [int(hero_ids[i]) for i in b_idx]})
             if len(lineups) == 4:
                 break
         self.assertGreaterEqual(len(lineups), 2, "need valid real games for parity check")
@@ -87,15 +78,18 @@ class ExportedBundleParityTests(unittest.TestCase):
         model_url = (root / "web" / "js" / "model.js").resolve().as_uri()
         bundle_js_path = json.dumps(str(bundle_path.resolve()))
         script = (
-            f'import fs from "node:fs";\n'
+            'import fs from "node:fs";\n'
             f"import {{ evaluateBoard }} from {json.dumps(model_url)};\n"
-            f"const bundle = JSON.parse(fs.readFileSync({bundle_js_path}, \"utf8\"));\n"
-            "const input = JSON.parse(fs.readFileSync(0, \"utf8\"));\n"
-            "const results = input.lineups.map(({ a, b }) => {\n"
-            "  const r = evaluateBoard(bundle, a, b, { detailed: false });\n"
-            "  return { logit: r.logit, probability: r.probability };\n"
-            "});\n"
-            "process.stdout.write(JSON.stringify(results));\n"
+            f'const bundle = JSON.parse(fs.readFileSync({bundle_js_path}, "utf8"));\n'
+            'const input = JSON.parse(fs.readFileSync(0, "utf8"));\n'
+            "const out = {};\n"
+            'for (const lens of ["ranked", "pro"]) {\n'
+            "  out[lens] = input.lineups.map(({ a, b }) => {\n"
+            "    const r = evaluateBoard(bundle, a, b, { detailed: false, lens });\n"
+            "    return { logit: r.logit, probability: r.probability };\n"
+            "  });\n"
+            "}\n"
+            "process.stdout.write(JSON.stringify(out));\n"
         )
         completed = subprocess.run(
             [node, "--input-type=module", "-e", script],
@@ -106,11 +100,23 @@ class ExportedBundleParityTests(unittest.TestCase):
             timeout=60,
         )
         self.assertEqual(completed.returncode, 0, completed.stderr)
-        js_results = json.loads(completed.stdout)
-        self.assertEqual(len(js_results), len(py_results))
-        for py, js in zip(py_results, js_results):
-            self.assertAlmostEqual(py["logit"], js["logit"], places=9)
-            self.assertAlmostEqual(py["probability"], js["probability"], places=9)
+        js_by_lens = json.loads(completed.stdout)
+
+        for lens in ("ranked", "pro"):
+            lens_block = model["lenses"][lens]
+            fitted = {
+                "wHero": np.asarray(lens_block["heroWeights"], dtype=float),
+                "wOther": np.asarray(lens_block["otherWeights"], dtype=float),
+                "scales": np.asarray(lens_block["otherScales"], dtype=float),
+            }
+            temperature = float(lens_block["temperature"])
+            js_results = js_by_lens[lens]
+            self.assertEqual(len(js_results), len(feature_rows))
+            for features, js in zip(feature_rows, js_results):
+                logit = float(predict_logit(fitted, features, hero_count)[0])
+                prob = float(1.0 / (1.0 + np.exp(-logit / temperature)))
+                self.assertAlmostEqual(logit, js["logit"], places=9)
+                self.assertAlmostEqual(prob, js["probability"], places=9)
 
 
 if __name__ == "__main__":

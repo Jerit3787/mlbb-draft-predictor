@@ -6,6 +6,12 @@
       "logLoss": 0.69314718,
       "n": 1607
     },
+    "eloOnly": {
+      "accuracy": 0.61107654,
+      "brier": 0.23245053,
+      "logLoss": 0.65707098,
+      "n": 1607
+    },
     "heroOnly": {
       "accuracy": 0.5264468,
       "brier": 0.24792788,
@@ -13,9 +19,9 @@
       "n": 1607
     },
     "metaOnly": {
-      "accuracy": 0.48786559,
-      "brier": 0.25001189,
-      "logLoss": 0.69317097,
+      "accuracy": 0.50902302,
+      "brier": 0.25000511,
+      "logLoss": 0.69315741,
       "n": 1607
     }
   },
@@ -24,45 +30,61 @@
     {
       "hi": 0.4,
       "lo": 0.3,
-      "n": 30,
-      "observed": 0.26666667,
-      "predicted": 0.38314248
+      "n": 26,
+      "observed": 0.26923077,
+      "predicted": 0.38630523
     },
     {
       "hi": 0.5,
       "lo": 0.4,
-      "n": 795,
-      "observed": 0.50943396,
-      "predicted": 0.46608448
+      "n": 783,
+      "observed": 0.49808429,
+      "predicted": 0.46531025
     },
     {
       "hi": 0.6,
       "lo": 0.5,
-      "n": 761,
-      "observed": 0.54402102,
-      "predicted": 0.53518529
+      "n": 782,
+      "observed": 0.55882353,
+      "predicted": 0.53437664
     },
     {
       "hi": 0.7,
       "lo": 0.6,
-      "n": 21,
-      "observed": 0.76190476,
-      "predicted": 0.61805349
+      "n": 16,
+      "observed": 0.5625,
+      "predicted": 0.62198812
     }
   ],
   "chronological": {
-    "accuracy": 0.53977273,
-    "brier": 0.24753493,
-    "logLoss": 0.68817341,
+    "draftOnly": {
+      "accuracy": 0.53693182,
+      "brier": 0.24766244,
+      "logLoss": 0.68841735,
+      "n": 352
+    },
+    "eloPlusDraft": {
+      "accuracy": 0.63068182,
+      "brier": 0.22936193,
+      "logLoss": 0.65122485,
+      "n": 352
+    },
     "nTest": 352,
     "nTrain": 1255
   },
   "cv": {
-    "accuracy": 0.52395769,
-    "brier": 0.24784649,
-    "logLoss": 0.68879634,
+    "accuracy": 0.53391413,
+    "brier": 0.24790126,
+    "logLoss": 0.68891289,
     "n": 1607
   },
+  "cvEloPlusDraft": {
+    "accuracy": 0.62165526,
+    "brier": 0.23031758,
+    "logLoss": 0.65240596,
+    "n": 1607
+  },
+  "eloDraftTemperature": 0.36499279,
   "heroCoverage": {
     "heroesWithAnyPick": 117,
     "totalHeroes": 133
@@ -70,25 +92,83 @@
   "modelKind": "hero_only",
   "nGames": 1607,
   "nSeries": 614,
+  "rankedLens": {
+    "boardSpread": {
+      "p01": 0.372094,
+      "p05": 0.412247,
+      "p25": 0.465139,
+      "p50": 0.499337,
+      "p75": 0.533745,
+      "p95": 0.578167,
+      "p99": 0.622033,
+      "stdLogit": 0.207988
+    },
+    "kind": "empirical-bayes-mythic",
+    "metaPickShrink": 0.002,
+    "proCheck": {
+      "allGames": {
+        "accuracy": 0.50777847,
+        "brier": 0.25086505,
+        "logLoss": 0.69491039,
+        "n": 1607
+      },
+      "chronologicalHoldout": {
+        "accuracy": 0.53977273,
+        "brier": 0.24666257,
+        "logLoss": 0.68643581,
+        "n": 352
+      }
+    },
+    "weights": {
+      "ally_synergy": 1.8,
+      "counter_edge": 2.2,
+      "early_wr": 0.0,
+      "frontline": 0.06,
+      "hard_cc": 0.04,
+      "late_wr": 0.0,
+      "meta": 0.6
+    }
+  },
   "selected": {
     "gamma": 0.0,
+    "halfLifeDays": 180.0,
     "kind": "hero_only",
     "l2Hero": 0.3,
     "l2Other": 0.0
   },
-  "temperature": 0.35637999,
+  "temperature": 0.39541219,
+  "unseenHeroFallback": {
+    "count": 16,
+    "scale": 0.08201669
+  },
   "variants": {
     "full": {
-      "accuracy": 0.52395769,
-      "brier": 0.24797692,
-      "logLoss": 0.68906133,
-      "n": 1607
+      "draftOnly": {
+        "accuracy": 0.53640324,
+        "brier": 0.2479862,
+        "logLoss": 0.68908193,
+        "n": 1607
+      },
+      "eloPlusDraft": {
+        "accuracy": 0.62414437,
+        "brier": 0.23029079,
+        "logLoss": 0.65219261,
+        "n": 1607
+      }
     },
     "tunedHeroOnly": {
-      "accuracy": 0.52395769,
-      "brier": 0.24784649,
-      "logLoss": 0.68879634,
-      "n": 1607
+      "draftOnly": {
+        "accuracy": 0.53391413,
+        "brier": 0.24790126,
+        "logLoss": 0.68891289,
+        "n": 1607
+      },
+      "eloPlusDraft": {
+        "accuracy": 0.62165526,
+        "brier": 0.23031758,
+        "logLoss": 0.65240596,
+        "n": 1607
+      }
     }
   }
 }

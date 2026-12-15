@@ -143,58 +143,52 @@ Rone Arena is free for personal, non-commercial use; check its hosted API terms 
 
 ## Model
 
-The model answers one question: **for a completed 10-hero draft (5v5), what is the estimated win probability for team A?**
+Draft Room v3 exposes **two antisymmetric model lenses** selectable from the **Model lens** control in the header bar (`Ranked · Mythic` default, or `Pro · MPL`):
+
+1. **Ranked (Mythic) lens (default):** Empirical-Bayes current-patch Mythic draft model combining properly calibrated per-slot hero priors (`META_PICK_SHRINK = 0.002`, matching Rone's per-slot appearance rates which sum to `1.0`), 100%-dense Mythic ally synergy (`×1.80`) and enemy counter (`×2.20`) matrices, and non-linear frontline (`+0.06`) / hard-CC (`+0.04`) guardrails (`temperature = 1.0`). Clearly labeled in the UI as a current-patch Mythic empirical estimate (not fit on ranked game outcomes).
+2. **Pro (MPL) lens:** Elo-deconfounded, recency-weighted logistic model trained on Liquipedia MPL S16–S18 outcomes, with a scaled Mythic-prior fallback for the 16 MPL-unseen heroes.
 
 ### Features (all antisymmetric under swapping A and B)
 
-The v2 feature contract is unchanged from v1:
+Every completed 10-hero draft `(A, B)` shares the same `H + 7` antisymmetric feature contract:
 
-1. **Hero strength** — one learned weight per hero (133 hero indicators: +1 on A, −1 on B), regularised toward the current Mythic hero prior so rarely picked heroes fall back to the ladder.
-2. **Mythic meta prior** — sum of shrunk Mythic win-rate log-odds on A minus B. Shrinkage uses pick rate as a confidence proxy: `win_logit * pickRate / (pickRate + 0.02)`.
-3. **Ally synergy** — sum of reliability-weighted teammate deltas within A minus within B. Moonton deltas are symmetrised across both heroes' lists and multiplied by `sqrt(rel_i * rel_j)`.
-4. **Counter edge** — `Σ_{a∈A, b∈B} 0.5 * (c(a,b) − c(b,a)) * sqrt(rel_a * rel_b)` from Mythic counter deltas; antisymmetric by construction.
-5. **Composition** — counts of Tank, Fighter, Assassin, Mage, Marksman, Support on A minus B (multi-role heroes count once per listed role).
+1. **Hero strength** — one weight per hero (133 hero indicators: `+1` on A, `−1` on B).
+2. **Mythic meta prior** — sum of shrunk Mythic win-rate log-odds on A minus B: `win_logit * pickRate / (pickRate + 0.002)`.
+3. **Ally synergy** — sum of reliability-weighted teammate deltas within A minus within B (`sqrt(rel_i * rel_j)`).
+4. **Counter edge** — `Σ_{a∈A, b∈B} 0.5 * (c(a,b) − c(b,a)) * sqrt(rel_a * rel_b)` from Mythic counter deltas.
+5. **Non-linear composition** — concave frontline (`min(tanks+fighters, 2)` diff), diminishing-returns hard CC (`ln(1 + hardCcSkills)` diff), and hero early/late game-length win-rate sums (`early_wr`, `late_wr`).
 
-There is **no intercept**; all features negate when teams swap, so the model always satisfies `p(A beats B) + p(B beats A) = 1`. Calibration is a single temperature (no intercept), preserving symmetry. CC traits, timing curves and pool tiers are **not** model inputs.
+There is **no intercept**; all features negate when teams swap, so both lenses satisfy `p(A beats B) + p(B beats A) = 1`.
 
-### Training and variant selection
+### Pro MPL training and variant selection
 
-- **Target:** Liquipedia valid game outcome: blue team = A, red team = B, `y = blue_win` (0/1). Pro records show final per-side lineups and bans, but no chronological pick order; bans and side are not model inputs. Blue's 52.46% win rate in this sample mixes team strength and side selection, so adding a Blue/Red intercept would bias ranked estimates without causal evidence.
-- **Optimiser:** L2-regularised logistic loss with L-BFGS (`scipy.optimize`), analytic gradient. Hero weights shrink toward `gamma × Mythic prior`; composition/pair/meta coefficients toward zero. Non-hero feature scales are training-fold standard deviations.
-- **Candidate variants** compared on identical grouped folds:
-  - `full`: `gamma ∈ {0.5, 1, 2, 3}`, `L2 hero ∈ {0.3, 1, 3, 10}`, `L2 other ∈ {1, 3, 10, 30}`.
-  - `tunedHeroOnly`: hero indicators only (`otherWeights = 0`, `otherScales = 1`), `gamma ∈ {0, 0.5, 1, 2}`, `L2 hero ∈ {0.3, 1, 3, 10}`.
-- **Selection rule:** grid points within each variant are selected by temperature-calibrated out-of-fold log loss. Then choose `hero_only` when `cv_log_loss(tunedHeroOnly) <= cv_log_loss(full) + 0.0005` (hero-only is better, or full is better by at most the parsimony tolerance); otherwise choose `full`. Both variants are temperature-calibrated on their out-of-fold logits. The winner is refitted on all data and exported; the artifact schema is identical either way (when `hero_only` wins, `otherWeights` are zero and `otherScales` are one).
-- **Cross-validation:** 5 grouped folds by `series_id`, keeping whole series together. `metrics.cv` and `metrics.calibration` come from the selected variant's out-of-fold predictions.
-- **Baselines on identical folds:** `constant50` (p = 0.5), `metaOnly` (one fitted scalar on combined Mythic prior + ally + counter signal, then temperature), and `heroOnly` — always the **fixed v1 baseline** (`gamma = 0`, `L2 hero = 3.0`, temperature-fitted), never redefined by which tuned variant wins. Both tuned variants are always reported under `metrics.variants` (`full`, `tunedHeroOnly`).
-- **Chronological check:** earliest 80% of series by date train, latest 20% test (352 test games / 1,255 train in this snapshot), using the selected variant's CV-selected params and CV temperature.
-- **Metrics schema:** `{nGames, nSeries, modelKind, cv, variants{full, tunedHeroOnly}, baselines{constant50, metaOnly, heroOnly}, chronological, calibration, selected{kind, gamma, l2Hero, l2Other}, temperature, heroCoverage, blueWinRate}`.
+- **Team-strength de-confounding:** Chronological pre-series Team Elo (`K = 32`, starting `1500`, frozen per `series_id` so games within a Bo3/Bo5 never leak into each other) is fit as an unregularized per-fold offset during training, isolating draft value from team skill (team win rates span 28%–87%). At live draft inference time, `elo_diff = 0`.
+- **Recency weighting & tuning:** Exponential date decay (`halfLifeDays ∈ {None, 365, 180}`), L2-regularized logistic loss (`L-BFGS-B`), comparing `full` (`gamma ∈ {0, 0.25, 0.5, 1}`, `L2 hero ∈ {0.3, 1, 3, 10}`, `L2 other ∈ {1, 3, 10, 30}`) against `tunedHeroOnly` on 5 grouped folds by `series_id`.
+- **Residual calibration & parsimony:** `Elo + Draft` OOF log-loss applies a residual temperature only to the L2-shrunk draft logit (`expit(elo_logit + draft_logit / T_elo_draft)`); parsimony keeps `hero_only` when within `0.0005` log-loss of `full`. Exported Pro `temperature` is calibrated on standalone `Draft-only` OOF logits (`elo = 0`).
+- **Unseen-hero fallback:** When `gamma = 0.0`, the 16 heroes with zero MPL picks receive `fallback_scale × heroPrior` (`scale = 0.082`) instead of `0.0`.
 
 ### Snapshot metrics (2026-12-15, 1,607 games / 614 series)
 
-Selected variant: **`hero_only`** (`gamma = 0.0`, `L2 hero = 0.3`, `L2 other = 0.0`, temperature `0.356`, 5 folds, seed `17`; data source `liquipedia-mpl-s16-s18`). `heroCoverage`: 117 of 133 heroes appeared in at least one training lineup.
+**Ranked (Mythic) lens:** empirical spread across the 1,607 historical 5v5 boards is **41.2%–57.8%** (5th–95th percentile; 1st–99th **37.2%–62.2%**). Cross-checked against MPL outcomes:
+- **Latest 20% MPL chronological holdout (352 recent games):** log loss **0.6864**, Brier **0.2467**, accuracy **54.0%** (beating Pro MPL's draft-only holdout because it reflects today's patch).
+- **All 1,607 MPL S16–S18 games (includes mid-2025 patches):** log loss **0.6949**, Brier **0.2509**, accuracy **50.8%**.
+
+**Pro (MPL) lens:** selected **`hero_only`** (`gamma = 0.0`, `L2 hero = 0.3`, `halfLifeDays = 180`, `T_draft = 0.395`, `T_elo_draft = 0.365`, 16 unseen heroes with fallback scale `0.082`).
 
 | Check | Log loss | Brier | Accuracy | Games |
 | --- | ---: | ---: | ---: | ---: |
-| **Cross-validation — selected tuned hero-only** | **0.6888** | **0.2478** | **52.4%** | 1,607 |
-| Cross-validation — tuned full variant (not selected) | 0.6891 | 0.2480 | 52.4% | 1,607 |
+| Team Elo only (pre-series baseline) | 0.6571 | 0.2325 | 61.1% | 1,607 |
+| **Elo + Draft CV — selected (hero-only)** | **0.6524** | **0.2303** | **62.2%** | 1,607 |
+| Elo + Draft CV — tuned full variant (not selected) | 0.6522 | 0.2303 | 62.4% | 1,607 |
+| Chronological holdout — Elo + Draft (1,255 train) | 0.6512 | 0.2294 | 63.1% | 352 |
+| **Draft-only CV (`elo = 0`) — selected** | **0.6889** | **0.2479** | **53.4%** | 1,607 |
+| Draft-only CV (`elo = 0`) — tuned full variant | 0.6891 | 0.2480 | 53.6% | 1,607 |
 | Constant 50% probability | 0.6931 | 0.2500 | 52.5% | 1,607 |
-| Mythic prior only | 0.6932 | 0.2500 | 48.8% | 1,607 |
-| Hero strength only (fixed baseline: `gamma = 0`, `L2 hero = 3`) | 0.6890 | 0.2479 | 52.6% | 1,607 |
-| Chronological holdout (1,255 train) | 0.6882 | 0.2475 | 54.0% | 352 |
+| Mythic prior only | 0.6932 | 0.2500 | 50.9% | 1,607 |
+| Hero strength only (fixed v1 baseline) | 0.6890 | 0.2479 | 52.6% | 1,607 |
+| Chronological holdout — Draft-only (1,255 train) | 0.6884 | 0.2477 | 53.7% | 352 |
 
-Calibration bins (out-of-fold, selected variant):
-
-| Estimated range | Games | Mean estimate | Observed win rate |
-| --- | ---: | ---: | ---: |
-| 30–40% | 30 | 38.3% | 26.7% |
-| 40–50% | 795 | 46.6% | 50.9% |
-| 50–60% | 761 | 53.5% | 54.4% |
-| 60–70% | 21 | 61.8% | 76.2% |
-
-**Honest reading:** moving to 1,607 valid pro games improves the evaluation compared with v1's 452 games, and the chronological holdout now beats the always-50% baseline (0.6882 vs 0.6931). Grouped CV prefers the simpler tuned hero-only variant over the full model by a small margin (0.6888 vs 0.6891; within the 0.0005 parsimony tolerance), so composition/pair terms are zeroed in the exported artifact. Edges over constant 50% and the fixed hero-only baseline remain small, and accuracy is modest (52–54%). Treat probabilities as **model estimates of draft strength**, not real win rates. The app displays these actual numbers, including both tuned variants and the weaker rows, in **How it works**.
-
-Model artifact: `data/processed/model.json` + `data/processed/model_metrics.json`, merged into `web/data/draft-data.json` as `model` (with `model.metrics`). The browser only evaluates the model; it never trains.
+Model artifact: `data/processed/model.json` + `data/processed/model_metrics.json`, merged into `web/data/draft-data.json` as `model` (with `model.lenses.{ranked, pro}` and `model.metrics`). The browser only evaluates the model; it never trains.
 
 ---
 
@@ -214,7 +208,7 @@ The prediction bar under the board and the Strategy tab show a live **WIN / LOSE
 ### Static lane score and neutral completion
 
 - Hero eligibility comes from Rone Arena lane data. For an eligible `(hero, lane)`:
-  `staticScore = heroPrior + clamp(laneWinRate − heroWinRate, ±0.03) × pickRate/(pickRate + 0.02)`.
+  `staticScore = heroPrior + clamp(laneWinRate − heroWinRate, ±0.03) × pickRate/(pickRate + 0.002)`.
   Missing lane win rate contributes zero lane fit.
 - **Neutral completion** fills unknown future picks with an alternating greedy draft: the side with fewer current picks moves next (the first side moves when counts are level); the moving side takes its best available eligible hero for an open lane, ties by score → lower hero ID → lane order (`Roam, Jungle, Mid, Gold, Exp`). If the moving side has no legal hero, completion throws `Cannot complete draft`.
 - Because the first side moves first when counts are level, a single completion carries a small first-mover edge. `valueForUs(A, B)` averages both starting orders:
@@ -281,11 +275,11 @@ The strategy read is a deterministic overview over the whole board; it ignores `
 
 | Case | Median | Min | Max |
 | --- | ---: | ---: | ---: |
-| Pick — empty board (all lanes) | 154.2 ms | 149.6 ms | 158.7 ms |
-| Pick — mid-draft (2v2 picks, 3v3 bans) | 47.2 ms | 46.2 ms | 48.8 ms |
-| Pick — mid-draft, Mid focus | 13.4 ms | 12.5 ms | 13.7 ms |
-| Ban — mid-draft (3 of 5 ban slots used) | 61.8 ms | 59.2 ms | 64.6 ms |
-| Strategy — empty board (picks + bans + read) | 271.9 ms | 265.6 ms | 276.1 ms |
+| Pick — empty board (all lanes) | 126.0 ms | 120.8 ms | 150.8 ms |
+| Pick — mid-draft (2v2 picks, 3v3 bans) | 37.2 ms | 35.7 ms | 39.0 ms |
+| Pick — mid-draft, Mid focus | 10.1 ms | 9.5 ms | 12.4 ms |
+| Ban — mid-draft (3 of 5 ban slots used) | 51.3 ms | 48.7 ms | 75.3 ms |
+| Strategy — empty board (picks + bans + read) | 232.4 ms | 222.1 ms | 264.8 ms |
 
 All medians are below the 300 ms target. Timings vary by run and machine; the empty-board strategy path is the closest to the budget. Pool edits rerank pick rows only (no engine recomputation); Meta table rendering is a pure filter/sort over 133 rows.
 

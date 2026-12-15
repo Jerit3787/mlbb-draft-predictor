@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { makeBundle, emptyPicks, findHeroForLane, LANES } from "./helpers.mjs";
@@ -512,5 +515,48 @@ test("recommendPicks and recommendBans forward model lens option", () => {
   assert.notEqual(
     bansRanked.baseline.enemyProbability,
     bansPro.baseline.enemyProbability
+  );
+});
+
+test("real exported bundle reacts to Mythic counters under ranked lens (Diggie vs Atlas)", (t) => {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const bundlePath = path.resolve(here, "..", "data", "draft-data.json");
+  if (!fs.existsSync(bundlePath)) {
+    t.skip("exported bundle not present");
+    return;
+  }
+  const bundle = JSON.parse(fs.readFileSync(bundlePath, "utf8"));
+  const diggie = bundle.heroes.find((h) => h.name === "Diggie");
+  const atlas = bundle.heroes.find((h) => h.name === "Atlas");
+  if (!diggie || !atlas) {
+    t.skip("Diggie or Atlas missing from bundle");
+    return;
+  }
+
+  const emptyBoard = {
+    ourPicks: emptyPicks(),
+    enemyPicks: emptyPicks(),
+    ourBans: [],
+    enemyBans: [],
+  };
+  const vsAtlasBoard = {
+    ourPicks: emptyPicks(),
+    enemyPicks: { ...emptyPicks(), roam: atlas.id },
+    ourBans: [],
+    enemyBans: [],
+  };
+
+  const emptyRecs = recommendPicks(bundle, emptyBoard, { k: 12, laneFocus: "roam", lens: "ranked" });
+  const vsAtlasRecs = recommendPicks(bundle, vsAtlasBoard, { k: 12, laneFocus: "roam", lens: "ranked" });
+  const diggieEmpty = emptyRecs.rows.find((r) => r.heroId === diggie.id);
+  const diggieVsAtlas = vsAtlasRecs.rows.find((r) => r.heroId === diggie.id);
+  assert.ok(diggieEmpty && diggieVsAtlas, "Diggie should appear in roam recommendations");
+  assert.ok(
+    diggieVsAtlas.breakdown.counter > diggieEmpty.breakdown.counter,
+    `Expected Diggie counter term to rise vs Atlas (${diggieVsAtlas.breakdown.counter} vs ${diggieEmpty.breakdown.counter})`
+  );
+  assert.ok(
+    diggieVsAtlas.probability > diggieEmpty.probability,
+    `Expected Diggie win probability to rise vs Atlas (${diggieVsAtlas.probability} vs ${diggieEmpty.probability})`
   );
 });
