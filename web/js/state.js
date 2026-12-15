@@ -76,6 +76,29 @@ export function desiredTab(hasAnyPick, prioritizeBan) {
   return hasAnyPick ? "pick" : "ban";
 }
 
+export function tabOrder(prioritizeBan) {
+  return prioritizeBan ? ["ban", "pick", "strategy"] : ["pick", "ban", "strategy"];
+}
+
+export function stateHasAnyPick(state) {
+  const lanes = new Set([
+    ...Object.keys(state?.ourPicks ?? {}),
+    ...Object.keys(state?.enemyPicks ?? {}),
+  ]);
+  for (const lane of lanes) {
+    if (state?.ourPicks?.[lane] !== null && state?.ourPicks?.[lane] !== undefined) return true;
+    if (state?.enemyPicks?.[lane] !== null && state?.enemyPicks?.[lane] !== undefined) return true;
+  }
+  return false;
+}
+
+export function applyAutoTab(state, autoTab) {
+  if (!state || !autoTab || !state.prioritizeBan) return state;
+  const tab = desiredTab(stateHasAnyPick(state), true);
+  if (!tab || tab === state.tab) return state;
+  return { ...state, tab, selected: null };
+}
+
 export function createEmptyDraft(bundle) {
   const lanes = bundleLanes(bundle);
   return {
@@ -251,6 +274,40 @@ export function restoreBoard(state, snapshot) {
   };
 }
 
+export function undoDraft(current, snapshot, autoTab) {
+  return applyAutoTab(restoreBoard(current, snapshot), autoTab);
+}
+
+function draftHasBoardData(state) {
+  for (const field of ["ourPicks", "enemyPicks"]) {
+    for (const value of Object.values(state?.[field] ?? {})) {
+      if (value !== null && value !== undefined) return true;
+    }
+  }
+  return (state?.ourBans ?? []).length > 0 || (state?.enemyBans ?? []).length > 0;
+}
+
+export function restoreDraftFromStorage(json, bundle) {
+  const empty = createEmptyDraft(bundle);
+  if (typeof json !== "string" || !json) return { draft: empty, restored: false };
+  let raw;
+  try {
+    raw = JSON.parse(json);
+  } catch {
+    return { draft: empty, restored: false };
+  }
+  if (
+    !raw ||
+    typeof raw !== "object" ||
+    Array.isArray(raw) ||
+    (raw.version !== 1 && raw.version !== DRAFT_VERSION)
+  ) {
+    return { draft: empty, restored: false };
+  }
+  const draft = deserializeDraft(json, bundle);
+  return { draft, restored: draftHasBoardData(draft) };
+}
+
 export function serializeDraft(state) {
   const prefs = normalizedPreferences(state);
   const payload = {
@@ -282,10 +339,10 @@ export function deserializeDraft(json, bundle) {
       raw.laneFocus === "all" || lanes.includes(raw.laneFocus) ? raw.laneFocus : "all";
     const prefs = version === 1 ? { ...DEFAULT_PREFERENCES } : normalizedPreferences(raw);
     let tab;
-    if (raw.tab === "pick" || raw.tab === "ban" || raw.tab === "strategy") {
+    if (version === 1) {
+      tab = raw.tab === "ban" ? "ban" : "pick";
+    } else if (raw.tab === "pick" || raw.tab === "ban" || raw.tab === "strategy") {
       tab = raw.tab;
-    } else if (version === 1) {
-      tab = "pick";
     } else {
       tab = prefs.prioritizeBan ? "ban" : "pick";
     }

@@ -10,6 +10,7 @@ import {
   bestLaneForHero,
   teamProfile,
   banPriorityTier,
+  timingCoverageText,
   buildStrategyRead,
 } from "../js/strategy.js";
 
@@ -204,6 +205,21 @@ test("teamProfile counts roles, frontline, CC and timing over filled lanes only"
   assert.equal(empty.earlyWinRate, null);
   assert.equal(empty.lateWinRate, null);
   assert.equal(empty.timingHeroes, 0);
+});
+
+test("timingCoverageText reports timing contributors versus picks", () => {
+  assert.equal(
+    timingCoverageText({ timingHeroes: 2, pickedCount: 3 }, { timingHeroes: 0, pickedCount: 1 }),
+    "Timing coverage: your team 2/3 picks \u00b7 enemy 0/1 picks."
+  );
+  assert.equal(
+    timingCoverageText({ timingHeroes: 0, pickedCount: 0 }, { timingHeroes: 0, pickedCount: 0 }),
+    "Timing coverage: your team 0/0 picks \u00b7 enemy 0/0 picks."
+  );
+  assert.equal(
+    timingCoverageText({ timingHeroes: 5, pickedCount: 5 }, { timingHeroes: 4, pickedCount: 5 }),
+    "Timing coverage: your team 5/5 picks \u00b7 enemy 4/5 picks."
+  );
 });
 
 test("banPriorityTier boundaries", () => {

@@ -14,6 +14,11 @@ import {
   selectCandidate,
   resetBoard,
   desiredTab,
+  tabOrder,
+  stateHasAnyPick,
+  applyAutoTab,
+  undoDraft,
+  restoreDraftFromStorage,
   boardSnapshot,
   restoreBoard,
   serializeDraft,
@@ -337,6 +342,122 @@ test("deserializeDraft tolerates non-object pick maps and non-array bans", () =>
   assert.deepEqual(state, { ...empty, tab: "pick" });
 });
 
+test("tabOrder orders tabs by prioritizeBan preference", () => {
+  assert.deepEqual(tabOrder(true), ["ban", "pick", "strategy"]);
+  assert.deepEqual(tabOrder(false), ["pick", "ban", "strategy"]);
+});
+
+test("stateHasAnyPick and applyAutoTab follow prioritizeBan and autoTab state", () => {
+  const bundle = makeBundle({ heroCount: 20 });
+  const base = createEmptyDraft(bundle);
+  assert.equal(stateHasAnyPick(base), false);
+  assert.equal(stateHasAnyPick({ ...base, enemyBans: [1] }), false, "bans alone are not picks");
+
+  const hero = findHeroForLane(bundle, "roam");
+  const picked = addPick(base, bundle, "our", hero);
+  assert.equal(stateHasAnyPick(picked), true);
+  const enemyPicked = addPick(base, bundle, "enemy", hero);
+  assert.equal(stateHasAnyPick(enemyPicked), true);
+
+  const selected = selectCandidate({ ...picked, tab: "ban" }, { heroId: hero, lane: "roam", tab: "ban" });
+  const auto = applyAutoTab(selected, true);
+  assert.equal(auto.tab, "pick");
+  assert.equal(auto.selected, null);
+
+  const emptySelected = selectCandidate({ ...base, tab: "pick" }, { heroId: hero, lane: "roam", tab: "pick" });
+  const backToBan = applyAutoTab(emptySelected, true);
+  assert.equal(backToBan.tab, "ban");
+  assert.equal(backToBan.selected, null);
+
+  const unchangedTab = applyAutoTab({ ...base, tab: "ban", selected: { heroId: hero } }, true);
+  assert.equal(unchangedTab.tab, "ban");
+  assert.deepEqual(unchangedTab.selected, { heroId: hero }, "selection kept when tab does not change");
+
+  assert.equal(applyAutoTab(selected, false).tab, "ban", "autoTab=false keeps the current tab");
+  assert.equal(applyAutoTab(selected, false).selected.heroId, hero);
+  const noPriority = applyAutoTab({ ...picked, prioritizeBan: false, tab: "ban" }, true);
+  assert.equal(noPriority.tab, "ban");
+});
+
+test("undoDraft restores board snapshots and recomputes tab only while auto-tab is active", () => {
+  const bundle = makeBundle({ heroCount: 24 });
+  const roamHero = findHeroForLane(bundle, "roam");
+  const goldHero = findHeroForLane(bundle, "gold", new Set([roamHero]));
+  const empty = createEmptyDraft(bundle);
+  const emptySnapshot = boardSnapshot(empty);
+  let state = addPick(empty, bundle, "our", roamHero, "roam");
+  state = setPreference(state, "preferPool", false);
+  state = setTab(state, "strategy");
+  state = selectCandidate(state, { heroId: roamHero, lane: "roam", tab: "strategy" });
+
+  const undone = undoDraft(state, emptySnapshot, true);
+  assert.equal(undone.ourPicks.roam, null);
+  assert.equal(undone.preferPool, false);
+  assert.equal(undone.tab, "ban");
+  assert.equal(undone.selected, null);
+
+  const keptTab = undoDraft(state, emptySnapshot, false);
+  assert.equal(keptTab.tab, "strategy");
+  assert.equal(keptTab.selected, null);
+
+  const withPickSnapshot = boardSnapshot(addPick(empty, bundle, "our", goldHero, "gold"));
+  const withPickState = addPick(state, bundle, "enemy", findHeroForLane(bundle, "mid", new Set([roamHero, goldHero])), "mid");
+  const undoneToPick = undoDraft(withPickState, withPickSnapshot, true);
+  assert.equal(undoneToPick.ourPicks.gold, goldHero);
+  assert.equal(undoneToPick.enemyPicks.mid, null);
+  assert.equal(undoneToPick.preferPool, false);
+  assert.equal(undoneToPick.tab, "pick");
+});
+
+test("restoreDraftFromStorage treats corrupt or effectively empty saves as fresh", () => {
+  const bundle = makeBundle({ heroCount: 20 });
+  const empty = createEmptyDraft(bundle);
+  for (const bad of ["", "{", "null", "[]", "42", JSON.stringify({ version: 99 })]) {
+    const result = restoreDraftFromStorage(bad, bundle);
+    assert.deepEqual(result.draft, empty, `input ${bad}`);
+    assert.equal(result.restored, false, `input ${bad}`);
+  }
+  const none = restoreDraftFromStorage(undefined, bundle);
+  assert.deepEqual(none.draft, empty);
+  assert.equal(none.restored, false);
+
+  const emptyWithPref = serializeDraft(setPreference(empty, "preferPool", false));
+  const prefOnly = restoreDraftFromStorage(emptyWithPref, bundle);
+  assert.equal(prefOnly.restored, false, "empty board with changed prefs is effectively fresh");
+  assert.equal(prefOnly.draft.preferPool, false);
+  assert.equal(prefOnly.draft.tab, "ban");
+
+  const emptyPickTab = restoreDraftFromStorage(
+    JSON.stringify({ ...JSON.parse(serializeDraft(empty)), tab: "pick" }),
+    bundle
+  );
+  assert.equal(emptyPickTab.restored, false);
+
+  const hero = findHeroForLane(bundle, "roam");
+  const withPick = serializeDraft(addPick(empty, bundle, "our", hero, "roam"));
+  const restored = restoreDraftFromStorage(withPick, bundle);
+  assert.equal(restored.restored, true);
+  assert.equal(restored.draft.ourPicks.roam, hero);
+
+  const withBan = serializeDraft(addBan(empty, bundle, "our", hero));
+  const restoredBan = restoreDraftFromStorage(withBan, bundle);
+  assert.equal(restoredBan.restored, true);
+  assert.deepEqual(restoredBan.draft.ourBans, [hero]);
+
+  const v1 = JSON.stringify({
+    version: 1,
+    ourPicks: { roam: hero },
+    enemyPicks: {},
+    ourBans: [],
+    enemyBans: [],
+    tab: "ban",
+  });
+  const restoredV1 = restoreDraftFromStorage(v1, bundle);
+  assert.equal(restoredV1.restored, true);
+  assert.equal(restoredV1.draft.version, 2);
+  assert.equal(restoredV1.draft.tab, "ban");
+});
+
 test("every state mutation returns a new object and leaves the input snapshot intact", () => {
   const bundle = makeBundle({ heroCount: 24 });
   const base = createEmptyDraft(bundle);
@@ -455,6 +576,10 @@ test("deserialize v1 draft migrates to v2 defaults", () => {
 
   const invalidTab = deserializeDraft(JSON.stringify({ ...raw, tab: "weird" }), bundle);
   assert.equal(invalidTab.tab, "pick");
+
+  const strategyTab = deserializeDraft(JSON.stringify({ ...raw, tab: "strategy" }), bundle);
+  assert.equal(strategyTab.tab, "pick", "v1 drafts must not carry the v2 strategy tab");
+  assert.equal(strategyTab.version, 2);
 });
 
 test("setPreference validates and setTab supports strategy", () => {

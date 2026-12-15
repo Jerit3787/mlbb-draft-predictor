@@ -420,6 +420,45 @@ class VariantSelectionTests(unittest.TestCase):
         self.assertEqual(select_variant(0.6895, 0.6900), "hero_only")
         self.assertEqual(select_variant(0.6894, 0.6900), "full")
 
+    def test_tune_variant_selects_by_calibrated_oof_loss(self):
+        import pipeline.train_model as tm
+
+        y = np.array([1.0, 0.0])
+        folds = np.array([0, 1])
+        prior = np.zeros(2)
+        z_by_gamma = {0.5: np.array([1.0, -1.0]), 1.0: np.array([0.5, -0.5])}
+        temperatures = {1.0: 4.0, 0.5: 1.0}
+        original_oof = tm._oof_logits
+        original_temperature = tm.fit_temperature
+
+        def fake_oof(X, labels, split, priors, hero_count, gamma, l2_hero, l2_other, *, hero_only=False):
+            return z_by_gamma[gamma].copy()
+
+        def fake_temperature(z, labels):
+            return temperatures[float(z[0])]
+
+        tm._oof_logits = fake_oof
+        tm.fit_temperature = fake_temperature
+        try:
+            result = tm._tune_variant(
+                np.zeros((2, 10)),
+                y,
+                folds,
+                prior,
+                2,
+                hero_only=False,
+                grid=[(0.5, 0.3, 1.0), (1.0, 1.0, 1.0)],
+            )
+        finally:
+            tm._oof_logits = original_oof
+            tm.fit_temperature = original_temperature
+
+        # Raw OOF loss favors gamma=0.5 ([1,-1]), but after temperature scaling
+        # (T=4 vs T=1) the calibrated loss favors gamma=1.0.
+        self.assertEqual(result["gamma"], 1.0)
+        self.assertEqual(result["temperature"], 1.0)
+        self.assertAlmostEqual(result["metrics"]["logLoss"], math.log(1.0 + math.exp(-0.5)), places=9)
+
 
 class EndToEndTrainingTests(unittest.TestCase):
     def _write_fixture(self, processed: Path, n_games: int = 60, n_series: int = 12):
@@ -595,7 +634,7 @@ class EndToEndTrainingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             processed = Path(tmp) / "processed"
             out = Path(tmp) / "out"
-            self._write_fixture(processed)
+            heroes, meta, games = self._write_fixture(processed)
             original = tm.select_variant
             original_gammas = tm.config.HERO_ONLY_GAMMA_GRID
             original_l2s = tm.config.HERO_ONLY_L2_HERO_GRID
@@ -616,11 +655,32 @@ class EndToEndTrainingTests(unittest.TestCase):
             self.assertEqual(set(metrics["variants"]), {"full", "tunedHeroOnly"})
             self.assertEqual(set(metrics["baselines"]), {"constant50", "metaOnly", "heroOnly"})
             self.assertNotEqual(metrics["variants"]["tunedHeroOnly"], metrics["baselines"]["heroOnly"])
-            expected_baseline = json.loads(
-                (out / "model_metrics.json").read_text(encoding="utf-8")
-            )["baselines"]["heroOnly"]
+
+            # Independently recompute the fixed v1 hero-only baseline (gamma=0, L2 hero=3) so
+            # the assertion cannot pass just because the metrics file was written twice.
+            data = tm.build_training_data(heroes, meta, games)
+            hero_count = len(data["heroIds"])
+            prior = tm.compute_hero_prior(heroes, data["heroIds"])
+            folds = tm.make_group_folds(
+                data["seriesIds"], n_folds=tm.config.CV_FOLDS, seed=tm.config.TRAIN_SEED
+            )
+            fixed_z = tm._oof_logits(
+                data["X"],
+                data["y"],
+                folds,
+                prior,
+                hero_count,
+                tm.config.FIXED_HERO_ONLY_GAMMA,
+                tm.config.FIXED_HERO_ONLY_L2_HERO,
+                0.0,
+                hero_only=True,
+            )
+            fixed_temperature = tm.fit_temperature(fixed_z, data["y"])
+            expected_baseline = tm._round_metrics(
+                tm.metrics_from_probs(data["y"], tm.expit(fixed_z / fixed_temperature))
+            )
             self.assertEqual(metrics["baselines"]["heroOnly"], expected_baseline)
-            self.assertLess(metrics["baselines"]["heroOnly"]["n"], 1e9)
+            self.assertEqual(metrics["baselines"]["heroOnly"]["n"], 60)
 
     def test_train_and_validate_rejects_single_series(self):
         from pipeline.train_model import train_and_validate

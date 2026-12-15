@@ -22,4 +22,4 @@
 - 13 of 1,620 rows fail validation (8 pick-and-ban conflicts, 3 duplicate bans within one side, 2 duplicate picks within one side) and are dropped by `pipeline/liquipedia.py`.
 - Duplicate bans across opposing teams are valid (blind ranked bans) and are kept.
 - One ban entry (`val`) does not resolve to a known hero and is omitted from hero ban counts; it does not drop its game.
-- 15 of the 133 current heroes never appear in these pro picks (they rely on the current Mythic prior in the model).
+- 16 of the 133 current heroes never appear in these pro picks: 15 never appear in any pick or ban, while Natalia appears only as a ban. They rely on the current Mythic prior for hero strength in the model.

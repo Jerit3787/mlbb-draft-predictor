@@ -69,12 +69,7 @@ def load_liquipedia_games(csv_path, heroes):
         name_lookup[normalize_name(canonical)] = canonical
 
     def resolve(raw):
-        key = normalize_name(raw)
-        return name_lookup.get(key, canonical_aliases.get(key))
-
-    canonical_aliases = {}
-    for alias_key, target in config.HERO_NAME_ALIASES.items():
-        canonical_aliases[alias_key] = name_lookup.get(target)
+        return name_lookup.get(normalize_name(raw))
 
     skipped = Counter()
     unresolved_ban_names = set()
@@ -94,55 +89,65 @@ def load_liquipedia_games(csv_path, heroes):
         if any(not slots[col] for col in PICK_COLS + BAN_COLS):
             skipped["empty_slot"] += 1
             continue
-        if len(set(blue_pick_raw)) < 5 or len(set(red_pick_raw)) < 5:
-            skipped["dup_pick_team"] += 1
-            continue
-        if set(blue_pick_raw) & set(red_pick_raw):
-            skipped["pick_both"] += 1
-            continue
-        if (set(blue_pick_raw) | set(red_pick_raw)) & (set(blue_ban_raw) | set(red_ban_raw)):
-            skipped["pick_and_ban"] += 1
-            continue
-        if len(set(blue_ban_raw)) < 5 or len(set(red_ban_raw)) < 5:
-            skipped["dup_ban_same_team"] += 1
-            continue
-        blue_win = _parse_blue_win(row.get("blue_win"))
-        if blue_win is None:
-            skipped["invalid_blue_win"] += 1
-            continue
 
-        def resolve_list(raw_list):
-            out = []
-            for raw in raw_list:
-                canonical = resolve(raw)
-                if canonical is None:
-                    out.append(None)
-                else:
-                    out.append(canonical)
-            return out
-
-        blue_picks = resolve_list(blue_pick_raw)
-        red_picks = resolve_list(red_pick_raw)
-        unknown_picks = [raw for raw, canon in zip(blue_pick_raw + red_pick_raw, blue_picks + red_picks) if canon is None]
+        blue_picks = [resolve(raw) for raw in blue_pick_raw]
+        red_picks = [resolve(raw) for raw in red_pick_raw]
+        unknown_picks = [
+            raw
+            for raw, canon in zip(blue_pick_raw + red_pick_raw, blue_picks + red_picks)
+            if canon is None
+        ]
         if unknown_picks:
             skipped["unresolved_pick"] += 1
             for raw in unknown_picks:
                 unresolved_picks.add(raw.strip().lower())
             continue
 
-        def resolve_bans(raw_list):
-            bans = []
+        if len(set(blue_picks)) < 5 or len(set(red_picks)) < 5:
+            skipped["dup_pick_team"] += 1
+            continue
+        if set(blue_picks) & set(red_picks):
+            skipped["pick_both"] += 1
+            continue
+
+        row_unresolved_bans = set()
+
+        def resolve_ban_list(raw_list):
+            resolved = []
             for raw in raw_list:
                 canonical = resolve(raw)
                 if canonical is None:
-                    unresolved_ban_names.add(raw.strip().lower())
+                    row_unresolved_bans.add(raw.strip().lower())
                 else:
-                    bans.append(canonical)
-            return bans
+                    resolved.append(canonical)
+            return resolved
 
-        blue_bans = resolve_bans(blue_ban_raw)
-        red_bans = resolve_bans(red_ban_raw)
+        blue_bans = resolve_ban_list(blue_ban_raw)
+        red_bans = resolve_ban_list(red_ban_raw)
+        picked = set(blue_picks) | set(red_picks)
+        if picked & (set(blue_bans) | set(red_bans)):
+            skipped["pick_and_ban"] += 1
+            continue
 
+        def ban_keys(raw_list):
+            keys = []
+            for raw in raw_list:
+                canonical = resolve(raw)
+                keys.append(
+                    canonical if canonical is not None else f"unresolved:{normalize_name(raw)}"
+                )
+            return keys
+
+        if len(set(ban_keys(blue_ban_raw))) < 5 or len(set(ban_keys(red_ban_raw))) < 5:
+            skipped["dup_ban_same_team"] += 1
+            continue
+
+        blue_win = _parse_blue_win(row.get("blue_win"))
+        if blue_win is None:
+            skipped["invalid_blue_win"] += 1
+            continue
+
+        unresolved_ban_names.update(row_unresolved_bans)
         league = (row.get("league") or "").strip()
         season_raw = (row.get("season") or "").strip()
         page = (row.get("page") or "").strip()

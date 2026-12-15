@@ -43,9 +43,9 @@ Open <http://127.0.0.1:5173> in a desktop browser while MLBB is open on your pho
 Optional checks:
 
 ```powershell
-npm test            # 77 JS unit tests (model, neutral completion, optimizer, state, pool, strategy, meta, sounds, explanations, server)
+npm test            # 82 JS unit tests (model, neutral completion, optimizer, state, pool, strategy, meta, sounds, explanations, server)
 npm run benchmark   # real-bundle optimizer latency check (includes the empty-board strategy scenario)
-.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 57 Python tests
+.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 60 Python tests
 ```
 
 ### How to use it during a draft
@@ -113,7 +113,7 @@ Rone esports ingestion is **retired** in v2: `pipeline/pro.py` and its tests wer
 
 - **133 heroes**, **1,607 valid pro games** from **614 series**.
 - Leagues: Philippines 515, Indonesia 624, Malaysia 468. Seasons: S16 513, S17 538, S18 556. Date range: 2025-06-29 → 2026-11-08. Blue side win rate: **52.46%** (shown as context; not a model input).
-- **117 of 133 heroes** appear in at least one valid training lineup; the rest rely on the current Mythic prior. `unresolvedBanNames: ["val"]`, `unresolvedPicks: []`, skipped rows by reason above.
+- **117 of 133 heroes** appear in at least one valid training lineup. The other 16 have no pro picks: 15 never appear in any pick or ban, while Natalia appears only as a ban. Unseen heroes rely on the current Mythic prior for hero strength. `unresolvedBanNames: ["val"]`, `unresolvedPicks: []`, skipped rows by reason above.
 - Hero enrichment: 101 heroes have at least one `CC`-tagged skill, 96 have at least one hard-CC skill, all 133 have game-length curves in their eligible lanes, and all 133 have pro stat rows (zero values for unseen heroes).
 - **133 hero reference-build entries** covering **163 hero-lane builds**.
 
@@ -162,7 +162,7 @@ There is **no intercept**; all features negate when teams swap, so the model alw
 - **Candidate variants** compared on identical grouped folds:
   - `full`: `gamma ∈ {0.5, 1, 2, 3}`, `L2 hero ∈ {0.3, 1, 3, 10}`, `L2 other ∈ {1, 3, 10, 30}`.
   - `tunedHeroOnly`: hero indicators only (`otherWeights = 0`, `otherScales = 1`), `gamma ∈ {0, 0.5, 1, 2}`, `L2 hero ∈ {0.3, 1, 3, 10}`.
-- **Selection rule:** choose `hero_only` when `cv_log_loss(tunedHeroOnly) <= cv_log_loss(full) + 0.0005` (hero-only is better, or full is better by at most the parsimony tolerance); otherwise choose `full`. Both variants are temperature-calibrated on their out-of-fold logits. The winner is refitted on all data and exported; the artifact schema is identical either way (when `hero_only` wins, `otherWeights` are zero and `otherScales` are one).
+- **Selection rule:** grid points within each variant are selected by temperature-calibrated out-of-fold log loss. Then choose `hero_only` when `cv_log_loss(tunedHeroOnly) <= cv_log_loss(full) + 0.0005` (hero-only is better, or full is better by at most the parsimony tolerance); otherwise choose `full`. Both variants are temperature-calibrated on their out-of-fold logits. The winner is refitted on all data and exported; the artifact schema is identical either way (when `hero_only` wins, `otherWeights` are zero and `otherScales` are one).
 - **Cross-validation:** 5 grouped folds by `series_id`, keeping whole series together. `metrics.cv` and `metrics.calibration` come from the selected variant's out-of-fold predictions.
 - **Baselines on identical folds:** `constant50` (p = 0.5), `metaOnly` (one fitted scalar on combined Mythic prior + ally + counter signal, then temperature), and `heroOnly` — always the **fixed v1 baseline** (`gamma = 0`, `L2 hero = 3.0`, temperature-fitted), never redefined by which tuned variant wins. Both tuned variants are always reported under `metrics.variants` (`full`, `tunedHeroOnly`).
 - **Chronological check:** earliest 80% of series by date train, latest 20% test (352 test games / 1,255 train in this snapshot), using the selected variant's CV-selected params and CV temperature.
@@ -270,11 +270,11 @@ The strategy read is a deterministic overview over the whole board; it ignores `
 
 | Case | Median | Min | Max |
 | --- | ---: | ---: | ---: |
-| Pick — empty board (all lanes) | 168.1 ms | 157.3 ms | 207.6 ms |
-| Pick — mid-draft (2v2 picks, 3v3 bans) | 61.7 ms | 56.7 ms | 70.2 ms |
-| Pick — mid-draft, Mid focus | 17.6 ms | 14.8 ms | 19.7 ms |
-| Ban — mid-draft (3 of 5 ban slots used) | 68.1 ms | 60.3 ms | 80.4 ms |
-| Strategy — empty board (picks + bans + read) | 291.6 ms | 276.5 ms | 389.5 ms |
+| Pick — empty board (all lanes) | 154.2 ms | 149.6 ms | 158.7 ms |
+| Pick — mid-draft (2v2 picks, 3v3 bans) | 47.2 ms | 46.2 ms | 48.8 ms |
+| Pick — mid-draft, Mid focus | 13.4 ms | 12.5 ms | 13.7 ms |
+| Ban — mid-draft (3 of 5 ban slots used) | 61.8 ms | 59.2 ms | 64.6 ms |
+| Strategy — empty board (picks + bans + read) | 271.9 ms | 265.6 ms | 276.1 ms |
 
 All medians are below the 300 ms target. Timings vary by run and machine; the empty-board strategy path is the closest to the budget. Pool edits rerank pick rows only (no engine recomputation); Meta table rendering is a pure filter/sort over 133 rows.
 
@@ -301,7 +301,7 @@ Builds come from Rone Arena's published per-hero/per-lane build data: the top bu
 
 ```text
 pipeline/                  Python data + model pipeline
-  config.py                endpoints, constants, attributions, hard-CC patterns, grids, pool/timing constants
+  config.py                endpoints, constants, attributions, hard-CC patterns, model grids, CSV provenance
   fetch.py                 cached/throttled RoneClient + raw helpers
   refresh.py               one-command fetch -> build -> train -> export (no Rone esports calls)
   fantasy.py               hero/rank/lane/pair/build parsers
@@ -311,7 +311,7 @@ pipeline/                  Python data + model pipeline
   build_dataset.py         assembles data/processed/* from Rone cache + Liquipedia CSV
   train_model.py           features, variant selection, grouped CV, calibration, metrics, CLI
   export_app.py            bundle builder + atomic directory export
-  tests/                   57 unittest tests (fixtures mirror real API/Liquipedia shapes)
+  tests/                   60 unittest tests (fixtures mirror real API/Liquipedia shapes; includes JS/Python parity check)
 data/
   raw/                     git-ignored raw Rone API cache
   external/                committed Liquipedia CSV + SOURCES.md (provenance, license, SHA-256)
@@ -323,13 +323,13 @@ web/
     engine.js              lane scores, neutral completion, pick/ban optimizer
     explain.js             formatting + breakdown/summary/build lookup helpers
     state.js               immutable draft state v2, prefs, shared bans, snapshots, localStorage migration
-    pool.js                hero pool storage + ranking-only pool overlay
-    strategy.js            timing curves, team profiles, ban priority, strategy read
+    pool.js                hero pool storage, pool bonuses + ranking-only pool overlay
+    strategy.js            timing curves, TIMING_EDGE_PP, team profiles, ban priority, strategy read
     meta.js                Meta table row extraction, filtering and sorting
     sounds.js              original Web Audio synth cues + action mapping
     app.js                 DOM rendering, modals, events, how-it-works content
   data/draft-data.json     generated bundle consumed by the app
-  tests/                   77 node:test tests + synthetic bundle helper
+  tests/                   82 node:test tests + synthetic bundle helper
 scripts/
   serve.mjs                dependency-free static server
   benchmark.mjs            real-bundle performance check

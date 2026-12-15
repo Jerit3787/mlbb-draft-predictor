@@ -124,6 +124,12 @@ export function teamProfile(bundle, picksMap) {
   };
 }
 
+export function timingCoverageText(ours, theirs) {
+  return `Timing coverage: your team ${ours?.timingHeroes ?? 0}/${
+    ours?.pickedCount ?? 0
+  } picks \u00b7 enemy ${theirs?.timingHeroes ?? 0}/${theirs?.pickedCount ?? 0} picks.`;
+}
+
 export function banPriorityTier(rank) {
   const value = Number(rank);
   if (!Number.isFinite(value) || value <= 3) return "Top priority";

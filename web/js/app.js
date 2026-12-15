@@ -11,10 +11,13 @@ import {
   selectCandidate,
   resetBoard,
   desiredTab,
+  tabOrder,
+  stateHasAnyPick,
+  applyAutoTab,
+  undoDraft,
+  restoreDraftFromStorage,
   boardSnapshot,
-  restoreBoard,
   serializeDraft,
-  deserializeDraft,
 } from "./state.js";
 import { soundForAction, createSoundPlayer } from "./sounds.js";
 import {
@@ -29,12 +32,11 @@ import {
   rankPickRows,
 } from "./pool.js";
 import {
-  TIMING_EDGE_PP,
-  timingSummary,
   shapeSummary,
   curveForHeroLane,
   bestLaneForHero,
   banPriorityTier,
+  timingCoverageText,
   buildStrategyRead,
 } from "./strategy.js";
 import {
@@ -153,21 +155,6 @@ function portraitEl(hero, extraClass = "") {
   return wrap;
 }
 
-function blockedSet() {
-  const blocked = new Set();
-  if (!app.draft) return blocked;
-  for (const lane of app.bundle.lanes) {
-    for (const field of ["ourPicks", "enemyPicks"]) {
-      const value = app.draft[field]?.[lane];
-      if (value !== null && value !== undefined) blocked.add(Number(value));
-    }
-  }
-  for (const value of [...(app.draft.ourBans ?? []), ...(app.draft.enemyBans ?? [])]) {
-    blocked.add(Number(value));
-  }
-  return blocked;
-}
-
 function pickerBlockedSet() {
   const blocked = new Set();
   if (!app.draft) return blocked;
@@ -194,9 +181,7 @@ function pickerBlockedSet() {
 function loadDraft() {
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      return { draft: deserializeDraft(saved, app.bundle), restored: true };
-    }
+    if (saved) return restoreDraftFromStorage(saved, app.bundle);
   } catch {
     // Storage can be unavailable (private mode, file origins); fall back to an empty draft.
   }
@@ -278,14 +263,6 @@ function changePoolTier(heroId, tier) {
   return true;
 }
 
-function hasAnyPick(state) {
-  for (const lane of Object.keys(state?.ourPicks ?? {})) {
-    if (state.ourPicks[lane] !== null && state.ourPicks[lane] !== undefined) return true;
-    if (state.enemyPicks?.[lane] !== null && state.enemyPicks?.[lane] !== undefined) return true;
-  }
-  return false;
-}
-
 function duplicateBanIds(state) {
   const ourBans = (state?.ourBans ?? []).map(Number).filter(Number.isFinite);
   const enemySet = new Set((state?.enemyBans ?? []).map(Number).filter(Number.isFinite));
@@ -302,11 +279,7 @@ function commit(next, { pushHistory = false, allowAutoTab = false } = {}) {
     app.history.push(boardSnapshot(app.draft));
     if (app.history.length > MAX_HISTORY) app.history.shift();
   }
-  let final = next;
-  if (allowAutoTab && app.autoTab && final.prioritizeBan) {
-    const tab = desiredTab(hasAnyPick(final), true);
-    if (tab && tab !== final.tab) final = { ...final, tab, selected: null };
-  }
+  const final = applyAutoTab(next, allowAutoTab && app.autoTab);
   app.draft = final;
   syncSounds();
   persistDraft();
@@ -350,11 +323,17 @@ function renderHeader() {
 function renderTabOrder() {
   const tabs = document.querySelector(".tabs");
   if (!tabs) return;
-  const order = app.draft.prioritizeBan ? ["ban", "pick", "strategy"] : ["pick", "ban", "strategy"];
-  for (const name of order) {
-    const button = tabs.querySelector(`[data-tab="${name}"]`);
-    if (button) tabs.appendChild(button);
+  const order = tabOrder(Boolean(app.draft.prioritizeBan));
+  const current = [...tabs.children].map((child) => child.dataset?.tab);
+  if (current.length === order.length && current.every((tab, index) => tab === order[index])) {
+    return;
   }
+  order.forEach((name, index) => {
+    const button = tabs.querySelector(`[data-tab="${name}"]`);
+    if (!button) return;
+    const atIndex = tabs.children[index];
+    if (atIndex !== button) tabs.insertBefore(button, atIndex ?? null);
+  });
 }
 
 function renderControls() {
@@ -819,6 +798,12 @@ function renderStrategy(body, read, plan) {
     h("div", {
       class: "strategy-head",
       text: `Draft read \u00b7 based on ${ours.pickedCount}/5 picks each`,
+    })
+  );
+  nodes.push(
+    h("p", {
+      class: "strategy-coverage muted",
+      text: timingCoverageText(ours, theirs),
     })
   );
   if (ours.pickedCount === 0 && theirs.pickedCount === 0) {
@@ -1743,9 +1728,13 @@ function renderHowBody() {
   }
 
   nodes.push(h("h3", { text: "Model settings" }));
+  const fittingCopy =
+    modelKind === "hero_only"
+      ? "hero weights are fitted from Liquipedia pro games while ally synergy, counter and composition terms are zeroed because the tuned hero-only variant won grouped CV selection"
+      : "ally synergy, counter matchups and composition terms are fitted from Liquipedia pro games";
   nodes.push(
     h("p", {
-      text: `Symmetric logistic model: hero weights shrink toward a scaled Mythic win-rate prior; ally synergy, counter matchups and composition terms are fitted from Liquipedia pro games. Selected variant ${modelKind}; gamma ${
+      text: `Symmetric logistic model: hero weights shrink toward a scaled Mythic win-rate prior; ${fittingCopy}. Grid points and variant choice use temperature-calibrated out-of-fold log loss. Selected variant ${modelKind}; gamma ${
         selected.gamma ?? training.gamma ?? "\u2014"
       }, L2 hero ${selected.l2Hero ?? training.l2Hero ?? "\u2014"}, L2 other ${
         selected.l2Other ?? training.l2Other ?? "\u2014"
@@ -1755,11 +1744,7 @@ function renderHowBody() {
         training.nGames ?? metrics.nGames ?? "\u2014"
       } games from ${training.nSeries ?? metrics.nSeries ?? "\u2014"} series (data source ${
         training.dataSource ?? "\u2014"
-      }; CSV SHA-256 ${csvShaCopy}).${
-        modelKind === "hero_only"
-          ? " The hero-only variant won grouped CV selection, so the composition terms are zeroed."
-          : ""
-      }`,
+      }; CSV SHA-256 ${csvShaCopy}).`,
     })
   );
 
@@ -2283,12 +2268,7 @@ function handleClick(event) {
       case "undo": {
         if (app.history.length === 0) break;
         const snapshot = app.history.pop();
-        let next = restoreBoard(app.draft, snapshot);
-        if (app.autoTab && next.prioritizeBan) {
-          const tab = desiredTab(hasAnyPick(next), true);
-          if (tab) next = { ...next, tab };
-        }
-        app.draft = next;
+        app.draft = undoDraft(app.draft, snapshot, app.autoTab);
         syncSounds();
         persistDraft();
         render();
@@ -2464,7 +2444,7 @@ function handleChange(event) {
       if (key === "prioritizeBan") {
         if (value) {
           app.autoTab = true;
-          const tab = desiredTab(hasAnyPick(next), true);
+          const tab = desiredTab(stateHasAnyPick(next), true);
           if (tab) next = setTab(next, tab);
         } else {
           app.autoTab = false;
@@ -2519,7 +2499,7 @@ async function init() {
     app.heroById = new Map(bundle.heroes.map((hero) => [Number(hero.id), hero]));
     app.pool = loadPool();
     const loaded = loadDraft();
-    app.draft = loaded.draft;
+    app.draft = loaded.restored ? loaded.draft : applyAutoTab(loaded.draft, true);
     app.autoTab = !loaded.restored;
     app.history = [];
     app.sounds = createSoundPlayer({ enabled: app.draft.soundsEnabled !== false });

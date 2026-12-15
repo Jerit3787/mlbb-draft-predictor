@@ -349,12 +349,6 @@ def calibration_bins(y: np.ndarray, p: np.ndarray, bins: int = 10) -> list[dict]
     return result
 
 
-def _mean_logloss_logits(z: np.ndarray, y: np.ndarray) -> float:
-    if len(y) == 0:
-        return float("inf")
-    return float(np.mean(np.logaddexp(0.0, z) - y * z))
-
-
 def _oof_logits(
     X: np.ndarray,
     y: np.ndarray,
@@ -420,7 +414,10 @@ def _tune_variant(
             0.0 if hero_only else l2_other,
             hero_only=hero_only,
         )
-        loss = _mean_logloss_logits(oof_z, y)
+        temperature = fit_temperature(oof_z, y)
+        p = expit(oof_z / temperature)
+        metrics = metrics_from_probs(y, p)
+        loss = metrics["logLoss"]
         if best is None or loss < best["loss"] - 1e-12:
             best = {
                 "loss": loss,
@@ -428,16 +425,12 @@ def _tune_variant(
                 "gamma": float(gamma),
                 "l2Hero": float(l2_hero),
                 "l2Other": 0.0 if hero_only else float(l2_other),
+                "temperature": temperature,
+                "p": p,
+                "metrics": metrics,
             }
     assert best is not None
-    temperature = fit_temperature(best["oofZ"], y)
-    p = expit(best["oofZ"] / temperature)
-    return {
-        **best,
-        "temperature": temperature,
-        "p": p,
-        "metrics": metrics_from_probs(y, p),
-    }
+    return best
 
 
 def _fit_single_scalar(signal: np.ndarray, y: np.ndarray) -> float:

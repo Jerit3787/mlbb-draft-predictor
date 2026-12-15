@@ -137,6 +137,57 @@ class ValidationTests(unittest.TestCase):
         self.assertNotIn("val", [b.lower() for b in games[1]["blue_bans"]])
         self.assertEqual(len(games[1]["blue_bans"]), 4)
 
+    def test_canonical_resolution_before_validation(self):
+        bans = ["akai", "baxia", "fanny", "zilong", "aamon"]
+
+        valid_alias = row(
+            game="1",
+            blue_heroes=["wu zetian", "estes", "tigreal", "ling", "lylia"],
+            blue_bans=list(bans),
+            red_bans=list(bans),
+        )
+        dup_alias_pick = row(
+            game="2",
+            blue_heroes=["Wu/Zetian", "Zetian", "tigreal", "ling", "lylia"],
+            blue_bans=list(bans),
+            red_bans=list(bans),
+        )
+        alias_ban_conflict = row(
+            game="3",
+            blue_heroes=["wu zetian", "estes", "tigreal", "ling", "lylia"],
+            blue_bans=["zetian", "akai", "baxia", "fanny", "aamon"],
+            red_bans=list(bans),
+        )
+        dup_alias_ban = row(
+            game="4",
+            blue_heroes=["miya", "estes", "tigreal", "ling", "lylia"],
+            blue_bans=["Wu/Zetian", "Zetian", "baxia", "fanny", "zilong"],
+            red_bans=list(bans),
+        )
+        skipped_with_unresolved_ban = row(
+            game="5",
+            blue_heroes=["baxia", "estes", "tigreal", "ling", "lylia"],
+            blue_bans=["val", "baxia", "fanny", "zilong", "aamon"],
+            red_bans=list(bans),
+        )
+
+        result = self.load(
+            [valid_alias, dup_alias_pick, alias_ban_conflict, dup_alias_ban, skipped_with_unresolved_ban]
+        )
+        games = result["games"]
+        summary = result["summary"]
+        self.assertEqual([g["game_number"] for g in games], [1])
+        self.assertEqual(games[0]["blue_heroes"][0], "Zetian")
+        self.assertEqual(
+            summary["skippedReasons"],
+            {"dup_pick_team": 1, "pick_and_ban": 2, "dup_ban_same_team": 1},
+        )
+        self.assertEqual(
+            summary["unresolvedBanNames"],
+            [],
+            "unresolved bans from skipped rows must not leak into the summary",
+        )
+
     def test_duplicate_bans_across_teams_are_valid(self):
         r = row(blue_bans=list(BANS_BLUE), red_bans=list(BANS_RED))
         result = self.load([r])
