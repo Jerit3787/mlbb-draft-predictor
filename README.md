@@ -341,6 +341,16 @@ All medians are well below the 300 ms target (empty-board Strategy runs in ~41 m
 
 Builds come from Rone Arena's published per-hero/per-lane build data: the top build by published pick rate (win rate breaks ties), mapped to real item, emblem, battle spell, and talent names/icons. They are displayed as **reference data**, with the visible label: `Reference build from Rone Arena — not produced by the draft model.` If a lane has no published build, the UI says so and still shows the model detail. For a ban target the build shown is for the hero's highest-static-score eligible lane. The API currently returns three items per build; the app shows exactly what was returned.
 
+### Counter-build swaps
+
+For every hero on your team (locked picks, and pick suggestions as if placed), the hero panel shows a **vs this enemy** block under the reference build: up to two core-item swaps against the enemy picks so far, Enemy Flex heroes included. The Strategy tab adds an enemy summary line (e.g. `Enemy: 3 magic · 2 physical · 1 marksman · sustain (Estes)`), a **Damage mix** row and a **Build swaps** bullet.
+
+- **Data.** Items and their counter tags come from Rone's item catalogue (stats and passive text, never names): anti-heal (Lifebane), magic defence, anti-attack-speed and anti-crit. Which items a hero actually builds comes from player guides (newest game version) plus that hero's final items in **387 pro games** (MPL ID/PH/MY, from Rone's esports feed). Each hero's damage type (physical / magic / mixed) and heal/shield tags come from its skill text and official skill tags.
+- **Evidence rule.** A threat gets a swap for a role only when pros of that role build the counter at least **5 pp more often** when the threat is present, over at least **30 games**. Today that covers marksmen (tanks, supports, fighters build Chastise Pauldron; tanks add Blade Armor against two marksmen) and magic-heavy teams (tanks, fighters; a weak +6–7 pp). Burst, tanky and physical-heavy enemies get no swaps: pros do not change items against them. Every swap shows its numbers, e.g. `Pro tanks facing a marksman build it 58% of games (30% without).`
+- **Rules.** At most 2 swaps per hero; core item 1 is never swapped; an item that already counters a present threat is kept (`Already in build`); the swap replaces whichever of core items 2–3 the hero relies on least; the new item must be one players build on that hero (≥ 5% of builds).
+- **Anti-heal is a team check.** 98% of pro teams carry an anti-heal item whatever the enemy picks, so when the enemy has a healer or shielder the app checks that someone on your team has one and, if not, suggests it for the hero most likely to build it.
+- These are suggestions from item usage, **not a win estimate**: nothing here changes the model, the recommendations or any win%. `npm run refresh -- --no-fetch` rebuilds it all from the cache; a fetching refresh reuses the same `extra_*` cache files as `npm run data:rones`.
+
 ---
 
 ## What this is not
@@ -370,7 +380,8 @@ pipeline/                  Python data + model pipeline
   historical.py            historical Liquipedia-derived tournament game loader + stats
   external_data.py         source manifest, historical/MPL/static/Rone catalog builder
   rone_expand.py           caches unused public Rone hero/academy/esports endpoints
-  hero_insights.py         CC/hard-CC traits + lane timing curves
+  hero_insights.py         CC/hard-CC traits, damage type, skill tags + lane timing curves
+  item_insights.py         item catalogue + counter tags, hero item affinity, pro counter-item evidence
   build_dataset.py         assembles data/processed/* from Rone cache + Liquipedia CSV
   train_model.py           features, variant selection, grouped CV, calibration, metrics, CLI
   export_app.py            bundle builder + atomic directory export
@@ -389,6 +400,7 @@ web/
     state.js               immutable draft state v4, prefs, modelLens, flex swaps, enemyFlex, shared bans, snapshots, localStorage migration
     pool.js                hero pool storage, pool bonuses + ranking-only pool overlay
     strategy.js            timing curves, TIMING_EDGE_PP, team profiles, ban priority, strategy read
+    counterbuild.js        enemy threats, pro-evidenced counter-item swaps, team anti-heal check
     meta.js                Meta table row extraction, filtering and sorting
     sounds.js              original Web Audio synth cues + action mapping
     app.js                 DOM rendering, flex UI, modals, events, how-it-works content

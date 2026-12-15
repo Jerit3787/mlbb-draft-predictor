@@ -275,9 +275,11 @@ export function teamSwaps(bundle, draft) {
   return { available: true, profile, threats, antiHeal, byLane };
 }
 
-/** Swaps for a hero not yet locked (a pick recommendation), as if placed in `lane`. */
-export function swapsForCandidate(bundle, draft, heroId, lane) {
-  if (!hasItemData(bundle)) return null;
+/**
+ * The draft with a not-yet-locked hero (a pick recommendation) placed in `lane`
+ * (its usual lane when null), removed from any other lane of ours. Input is not changed.
+ */
+export function placeCandidate(bundle, draft, heroId, lane) {
   const hero = heroMap(bundle).get(Number(heroId));
   if (!hero) return null;
   const placeLane = lane ?? usualLane(bundle, hero);
@@ -287,5 +289,13 @@ export function swapsForCandidate(bundle, draft, heroId, lane) {
     if (Number(ourPicks[key]) === Number(heroId)) ourPicks[key] = null;
   }
   ourPicks[placeLane] = Number(heroId);
-  return teamSwaps(bundle, { ...draft, ourPicks }).byLane[placeLane] ?? null;
+  return { draft: { ...draft, ourPicks }, lane: placeLane };
+}
+
+/** Swaps for a hero not yet locked (a pick recommendation), as if placed in `lane`. */
+export function swapsForCandidate(bundle, draft, heroId, lane) {
+  if (!hasItemData(bundle)) return null;
+  const placed = placeCandidate(bundle, draft, heroId, lane);
+  if (!placed) return null;
+  return teamSwaps(bundle, placed.draft).byLane[placed.lane] ?? null;
 }

@@ -570,3 +570,16 @@ test("no Build swaps bullet without item data", () => {
   assert.equal(read.enemyLine, null);
   assert.equal(read.swaps.available, false);
 });
+
+test("Build swaps bullet names heroes with no free slot instead of saying none are needed", () => {
+  const bundle = makeItemBundle((b) => {
+    // Both magic-defence items sit in slots 2-3, so a magic-heavy enemy protects them.
+    b.builds[String(ITEM_HERO.Tigreal)].roam.items = [3203, 3206, 3205].map((id) => ({ id, name: String(id), icon: "" }));
+  });
+  const draft = itemDraft(bundle, {
+    ours: ["Tigreal"],
+    enemy: [["Kagura", "mid"], ["Pharsa", "jungle"], ["Estes", "roam"], ["Karrie", "gold"]],
+  });
+  const read = buildStrategyRead(bundle, draft, NO_EXTRAS);
+  assert.equal(read.bullets.find((b) => b.topic === "Build swaps").text, "No free slot to swap: Tigreal (marksman).");
+});

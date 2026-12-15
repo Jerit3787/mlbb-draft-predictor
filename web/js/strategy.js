@@ -160,7 +160,17 @@ function buildSwapsBullet(bundle, swaps) {
     const name = heroes.get(entry.heroId)?.name ?? `Hero ${entry.heroId}`;
     for (const swap of entry.swaps) lines.push(`${name}: ${itemName(swap.out)} \u2192 ${itemName(swap.in)}`);
   }
-  if (lines.length === 0) return bullet("info", "Build swaps", "No build swaps needed yet.");
+  if (lines.length === 0) {
+    const threatLabel = { marksman: "marksman", twoMarksmen: "two marksmen", magic: "magic damage" };
+    const blocked = Object.values(swaps.byLane)
+      .map((entry) => {
+        const threats = entry.notes.filter((note) => note.kind === "noSlot").map((note) => threatLabel[note.threat] ?? note.threat);
+        return threats.length > 0 ? `${heroes.get(entry.heroId)?.name ?? `Hero ${entry.heroId}`} (${threats.join(", ")})` : null;
+      })
+      .filter(Boolean);
+    const text = blocked.length > 0 ? `No free slot to swap: ${blocked.join("; ")}.` : "No build swaps needed yet.";
+    return bullet("info", "Build swaps", text);
+  }
   let text = lines.join("; ");
   if (swaps.antiHeal.status === "assigned") {
     text += ` \u00b7 anti-heal: ${heroes.get(swaps.antiHeal.heroId)?.name ?? `Hero ${swaps.antiHeal.heroId}`}`;

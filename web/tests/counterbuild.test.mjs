@@ -11,6 +11,7 @@ import {
   enemyProfile,
   enemyThreats,
   hasItemData,
+  placeCandidate,
   reactionFor,
   swapsForCandidate,
   teamSwaps,
@@ -256,4 +257,16 @@ test("full board runs under 5 ms", () => {
   }
   times.sort((a, b) => a - b);
   assert.ok(times[25] < 5, `median ${times[25]} ms`);
+});
+
+test("placeCandidate moves the hero into the lane without touching the input draft", () => {
+  const bundle = makeItemBundle();
+  const draft = itemDraft(bundle, { ours: [["Tigreal", "jungle"]], enemy: ["Karrie"] });
+  const placed = placeCandidate(bundle, draft, ITEM_HERO.Tigreal, "roam");
+  assert.equal(placed.lane, "roam");
+  assert.equal(placed.draft.ourPicks.roam, ITEM_HERO.Tigreal);
+  assert.equal(placed.draft.ourPicks.jungle, null);
+  assert.equal(draft.ourPicks.jungle, ITEM_HERO.Tigreal);
+  assert.equal(placeCandidate(bundle, draft, ITEM_HERO.Tigreal, null).lane, "roam"); // usual lane
+  assert.equal(placeCandidate(bundle, draft, 999, "roam"), null);
 });
