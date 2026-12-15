@@ -25,12 +25,10 @@ OTHER_FEATURES = (
     "meta",
     "ally_synergy",
     "counter_edge",
-    "tank",
-    "fighter",
-    "assassin",
-    "mage",
-    "marksman",
-    "support",
+    "frontline",
+    "hard_cc",
+    "early_wr",
+    "late_wr",
 )
 LEAGUES = ("id", "ph", "my")
 

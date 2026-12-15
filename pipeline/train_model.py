@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 import re
+from datetime import datetime
 from itertools import combinations
 from pathlib import Path
 from typing import Any
@@ -37,16 +38,150 @@ def compute_hero_prior(heroes: list[dict], hero_ids: list[int]) -> np.ndarray:
     return np.asarray(prior, dtype=float)
 
 
-def roles_by_index(heroes: list[dict], hero_ids: list[int]) -> list[list[int]]:
+def hero_feature_vectors(heroes: list[dict], hero_ids: list[int]) -> dict[str, np.ndarray]:
+    """Derive per-hero frontline, hard-CC, and early/late win-rate vectors aligned to hero_ids."""
     by_id = {int(h["id"]): h for h in heroes}
-    result: list[list[int]] = []
+    frontline = []
+    hard_cc = []
+    early_wr = []
+    late_wr = []
     for hero_id in hero_ids:
         hero = by_id.get(int(hero_id), {})
-        indexes = sorted(
-            {ROLE_INDEX[role] for role in (hero.get("roles") or []) if role in ROLE_INDEX}
-        )
-        result.append(indexes)
-    return result
+        roles = {str(r).lower() for r in (hero.get("roles") or [])}
+        frontline.append(1.0 if ("tank" in roles or "fighter" in roles) else 0.0)
+        traits = hero.get("traits") if isinstance(hero.get("traits"), dict) else {}
+        try:
+            cc_val = float(traits.get("hardCcSkills") or 0.0)
+        except (TypeError, ValueError):
+            cc_val = 0.0
+        hard_cc.append(max(0.0, cc_val) if math.isfinite(cc_val) else 0.0)
+
+        curves = hero.get("laneCurves") if isinstance(hero.get("laneCurves"), dict) else {}
+        lane_early = []
+        lane_late = []
+        for buckets in curves.values():
+            if not isinstance(buckets, list):
+                continue
+            eb = []
+            lb = []
+            for bucket in buckets:
+                if not isinstance(bucket, dict):
+                    continue
+                rate = bucket.get("winRate")
+                if not isinstance(rate, (int, float)) or isinstance(rate, bool) or not math.isfinite(rate):
+                    continue
+                b_min = bucket.get("min")
+                b_max = bucket.get("max")
+                if b_max is not None and isinstance(b_max, (int, float)) and b_max <= 14:
+                    eb.append(float(rate))
+                if b_min is not None and isinstance(b_min, (int, float)) and b_min >= 18:
+                    lb.append(float(rate))
+            if eb:
+                lane_early.append(sum(eb) / len(eb))
+            if lb:
+                lane_late.append(sum(lb) / len(lb))
+        early_wr.append(sum(lane_early) / len(lane_early) if lane_early else 0.5)
+        late_wr.append(sum(lane_late) / len(lane_late) if lane_late else 0.5)
+
+    return {
+        "frontline": np.asarray(frontline, dtype=float),
+        "hardCc": np.asarray(hard_cc, dtype=float),
+        "earlyWr": np.asarray(early_wr, dtype=float),
+        "lateWr": np.asarray(late_wr, dtype=float),
+    }
+
+
+def compute_pre_series_elo(
+    games: list[dict],
+    *,
+    k_factor: float = config.ELO_K,
+    initial: float = config.ELO_INITIAL,
+) -> np.ndarray:
+    """Chronological pre-series Team Elo difference (blue - red) / 400.
+
+    Ratings are frozen across all games in the same series_id so games within a
+    series never leak into each other.
+    """
+    n = len(games)
+    if n == 0:
+        return np.zeros(0, dtype=float)
+
+    series_meta: dict[str, tuple[str, int, str]] = {}
+    games_by_series: dict[str, list[tuple[int, dict]]] = {}
+    for idx, game in enumerate(games):
+        sid = str(game.get("series_id") or game.get("game_id") or f"game-{idx}")
+        date_str = str(game.get("date") or "")
+        games_by_series.setdefault(sid, []).append((idx, game))
+        if sid not in series_meta:
+            series_meta[sid] = (date_str, idx, sid)
+        else:
+            prev_date, prev_idx, _ = series_meta[sid]
+            best_date = min(prev_date, date_str) if (prev_date and date_str) else (prev_date or date_str)
+            series_meta[sid] = (best_date, min(prev_idx, idx), sid)
+
+    ordered_sids = sorted(series_meta.keys(), key=lambda s: series_meta[s])
+    ratings: dict[str, float] = {}
+    elo_diff = np.zeros(n, dtype=float)
+
+    for sid in ordered_sids:
+        series_games = games_by_series[sid]
+        for idx, game in series_games:
+            bt = str(game.get("blue_team") or "").strip().lower()
+            rt = str(game.get("red_team") or "").strip().lower()
+            if bt and rt and bt != rt:
+                elo_diff[idx] = (ratings.get(bt, initial) - ratings.get(rt, initial)) / 400.0
+            else:
+                elo_diff[idx] = 0.0
+        for _, game in series_games:
+            bt = str(game.get("blue_team") or "").strip().lower()
+            rt = str(game.get("red_team") or "").strip().lower()
+            winner = game.get("blue_win")
+            if not bt or not rt or bt == rt or isinstance(winner, bool) or winner not in (0, 1):
+                continue
+            rb = ratings.get(bt, initial)
+            rr = ratings.get(rt, initial)
+            expected_blue = 1.0 / (1.0 + 10.0 ** ((rr - rb) / 400.0))
+            y_val = float(winner)
+            ratings[bt] = rb + k_factor * (y_val - expected_blue)
+            ratings[rt] = rr + k_factor * ((1.0 - y_val) - (1.0 - expected_blue))
+
+    return elo_diff
+
+
+def compute_recency_weights(dates: list[str], half_life_days: float | None) -> np.ndarray:
+    """Exponential recency weights relative to the latest valid date; missing dates get 1.0."""
+    n = len(dates)
+    if n == 0:
+        return np.zeros(0, dtype=float)
+    if half_life_days is None:
+        return np.ones(n, dtype=float)
+    half_life = float(half_life_days)
+    if half_life <= 0:
+        raise ValueError("half_life_days must be positive or None")
+
+    parsed: list[datetime | None] = []
+    for raw in dates:
+        text = str(raw or "").strip()[:10]
+        dt = None
+        if len(text) == 10:
+            try:
+                dt = datetime.strptime(text, "%Y-%m-%d")
+            except ValueError:
+                dt = None
+        parsed.append(dt)
+
+    valid_dates = [dt for dt in parsed if dt is not None]
+    if not valid_dates:
+        return np.ones(n, dtype=float)
+    ref_date = max(valid_dates)
+    weights = np.ones(n, dtype=float)
+    for i, dt in enumerate(parsed):
+        if dt is None:
+            weights[i] = 1.0
+        else:
+            days_ago = max(0.0, float((ref_date - dt).days))
+            weights[i] = 2.0 ** (-days_ago / half_life)
+    return weights
 
 
 def matchup_features(
@@ -57,9 +192,12 @@ def matchup_features(
     hero_prior: np.ndarray,
     ally_matrix: np.ndarray,
     counter_matrix: np.ndarray,
-    roles_by_idx: list[list[int]],
+    hero_frontline: np.ndarray,
+    hero_hard_cc: np.ndarray,
+    hero_early_wr: np.ndarray,
+    hero_late_wr: np.ndarray,
 ) -> np.ndarray:
-    """Build one antisymmetric feature row: [hero_diff(H), other_raw(9)]."""
+    """Build one antisymmetric feature row: [hero_diff(H), other_raw(7)]."""
     team_a = [int(i) for i in team_a_idx]
     team_b = [int(i) for i in team_b_idx]
     if len(team_a) != 5 or len(team_b) != 5:
@@ -82,6 +220,10 @@ def matchup_features(
     prior = np.asarray(hero_prior, dtype=float)
     ally = np.asarray(ally_matrix, dtype=float)
     counter = np.asarray(counter_matrix, dtype=float)
+    frontline = np.asarray(hero_frontline, dtype=float)
+    hard_cc = np.asarray(hero_hard_cc, dtype=float)
+    early_wr = np.asarray(hero_early_wr, dtype=float)
+    late_wr = np.asarray(hero_late_wr, dtype=float)
 
     meta_raw = float(np.sum(prior[a_sorted]) - np.sum(prior[b_sorted]))
 
@@ -104,20 +246,22 @@ def matchup_features(
             elif i in b_set and j in a_set:
                 counter_raw -= float(counter[i, j])
 
-    role_counts_a = [0] * len(config.ROLES)
-    role_counts_b = [0] * len(config.ROLES)
-    for idx in a_sorted:
-        for role_idx in roles_by_idx[idx]:
-            role_counts_a[role_idx] += 1
-    for idx in b_sorted:
-        for role_idx in roles_by_idx[idx]:
-            role_counts_b[role_idx] += 1
+    frontline_raw = min(float(np.sum(frontline[a_sorted])), 2.0) - min(
+        float(np.sum(frontline[b_sorted])), 2.0
+    )
+    hard_cc_raw = math.log1p(max(0.0, float(np.sum(hard_cc[a_sorted])))) - math.log1p(
+        max(0.0, float(np.sum(hard_cc[b_sorted])))
+    )
+    early_raw = float(np.sum(early_wr[a_sorted]) - np.sum(early_wr[b_sorted]))
+    late_raw = float(np.sum(late_wr[a_sorted]) - np.sum(late_wr[b_sorted]))
 
     features[hero_count] = meta_raw
     features[hero_count + 1] = ally_raw
     features[hero_count + 2] = counter_raw
-    for r in range(len(config.ROLES)):
-        features[hero_count + 3 + r] = float(role_counts_a[r] - role_counts_b[r])
+    features[hero_count + 3] = frontline_raw
+    features[hero_count + 4] = hard_cc_raw
+    features[hero_count + 5] = early_raw
+    features[hero_count + 6] = late_raw
     return features
 
 
@@ -126,7 +270,7 @@ def build_training_data(heroes: list[dict], meta: dict, games: list[dict]) -> di
     hero_count = len(hero_ids)
     index_by_id = {hero_id: i for i, hero_id in enumerate(hero_ids)}
     prior = compute_hero_prior(heroes, hero_ids)
-    roles = roles_by_index(heroes, hero_ids)
+    vectors = hero_feature_vectors(heroes, hero_ids)
     ally = np.asarray(meta.get("allyMatrix") or np.zeros((hero_count, hero_count)), dtype=float)
     counter = np.asarray(meta.get("counterMatrix") or np.zeros((hero_count, hero_count)), dtype=float)
     if ally.shape != (hero_count, hero_count) or counter.shape != (hero_count, hero_count):
@@ -143,6 +287,8 @@ def build_training_data(heroes: list[dict], meta: dict, games: list[dict]) -> di
     series_ids: list[str] = []
     dates: list[str] = []
     game_ids: list[str] = []
+    valid_games: list[dict] = []
+    pick_counts = np.zeros(hero_count, dtype=int)
     unresolved: set[str] = set()
     skipped = 0
 
@@ -176,21 +322,31 @@ def build_training_data(heroes: list[dict], meta: dict, games: list[dict]) -> di
                 hero_prior=prior,
                 ally_matrix=ally,
                 counter_matrix=counter,
-                roles_by_idx=roles,
+                hero_frontline=vectors["frontline"],
+                hero_hard_cc=vectors["hardCc"],
+                hero_early_wr=vectors["earlyWr"],
+                hero_late_wr=vectors["lateWr"],
             )
         )
+        for idx in team_a + team_b:
+            pick_counts[idx] += 1
         labels.append(float(int(winner)))
         game_id = str(game.get("game_id") or f"game-{position}")
         game_ids.append(game_id)
         series_ids.append(str(game.get("series_id") or game_id))
         dates.append(str(game.get("date") or ""))
+        valid_games.append(game)
 
     X = np.asarray(rows, dtype=float) if rows else np.zeros((0, hero_count + OTHER_COUNT))
     y = np.asarray(labels, dtype=float)
+    elo_diff = compute_pre_series_elo(valid_games)
     return {
         "heroIds": hero_ids,
         "X": X,
         "y": y,
+        "eloDiff": elo_diff,
+        "heroVectors": vectors,
+        "heroPickCounts": pick_counts,
         "seriesIds": series_ids,
         "dates": dates,
         "gameIds": game_ids,

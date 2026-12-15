@@ -18,8 +18,12 @@ def tiny_world():
     rawc = rng.normal(0, 0.01, (hero_count, hero_count))
     counter = (rawc - rawc.T) / 2
     np.fill_diagonal(counter, 0.0)
-    roles = [[0], [1], [2], [3], [4], [0], [0], [2], [3], [4], [5], [5]]
-    return hero_count, prior, ally, counter, roles
+    # 0,1,5,6 are frontline (tank/fighter); others are not.
+    frontline = np.array([1.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0])
+    hard_cc = np.array([2.0, 1.0, 0.0, 1.0, 0.0, 3.0, 2.0, 0.0, 1.0, 0.0, 1.0, 2.0])
+    early_wr = np.linspace(0.47, 0.53, hero_count)
+    late_wr = np.linspace(0.53, 0.47, hero_count)
+    return hero_count, prior, ally, counter, frontline, hard_cc, early_wr, late_wr
 
 
 def sigmoid_array(z):
@@ -41,40 +45,89 @@ class NameAliasTests(unittest.TestCase):
 
 
 class FeatureTests(unittest.TestCase):
-    def test_matchup_features_antisymmetric(self):
+    def test_hero_feature_vectors_derives_frontline_cc_and_timing(self):
+        from pipeline.train_model import hero_feature_vectors
+
+        heroes = [
+            {
+                "id": 1,
+                "roles": ["tank", "support"],
+                "traits": {"hardCcSkills": 3},
+                "laneCurves": {
+                    "roam": [
+                        {"min": 10, "max": 12, "winRate": 0.48},
+                        {"min": 12, "max": 14, "winRate": 0.50},
+                        {"min": 18, "max": 20, "winRate": 0.54},
+                        {"min": 20, "max": None, "winRate": 0.56},
+                    ],
+                    "exp": [
+                        {"min": 10, "max": 12, "winRate": 0.52},
+                        {"min": 18, "max": 20, "winRate": 0.46},
+                    ],
+                },
+            },
+            {
+                "id": 2,
+                "roles": ["mage"],
+                "traits": {},
+                "laneCurves": {},
+            },
+        ]
+        vecs = hero_feature_vectors(heroes, [1, 2])
+        self.assertEqual(list(vecs["frontline"]), [1.0, 0.0])
+        self.assertEqual(list(vecs["hardCc"]), [3.0, 0.0])
+        # Hero 1 roam early mean = 0.49, exp early mean = 0.52 -> avg = 0.505
+        # Hero 1 roam late mean = 0.55, exp late mean = 0.46 -> avg = 0.505
+        self.assertAlmostEqual(float(vecs["earlyWr"][0]), 0.505, places=12)
+        self.assertAlmostEqual(float(vecs["lateWr"][0]), 0.505, places=12)
+        self.assertAlmostEqual(float(vecs["earlyWr"][1]), 0.5, places=12)
+        self.assertAlmostEqual(float(vecs["lateWr"][1]), 0.5, places=12)
+
+    def test_matchup_features_v3_antisymmetric_and_nonlinear(self):
         from pipeline.train_model import matchup_features
 
-        hero_count, prior, ally, counter, roles = tiny_world()
-        team_a = [0, 1, 2, 3, 4]
-        team_b = [5, 6, 7, 8, 9]
+        hero_count, prior, ally, counter, frontline, hard_cc, early_wr, late_wr = tiny_world()
+        # Team A has 3 frontline heroes (0, 1, 11) -> capped at 2.0; Team B has 1 frontline (5) -> 1.0
+        team_a = [0, 1, 2, 3, 11]
+        team_b = [5, 7, 8, 9, 10]
         kwargs = dict(
             hero_count=hero_count,
             hero_prior=prior,
             ally_matrix=ally,
             counter_matrix=counter,
-            roles_by_idx=roles,
+            hero_frontline=frontline,
+            hero_hard_cc=hard_cc,
+            hero_early_wr=early_wr,
+            hero_late_wr=late_wr,
         )
         f_ab = matchup_features(team_a, team_b, **kwargs)
         f_ba = matchup_features(team_b, team_a, **kwargs)
-        self.assertEqual(f_ab.shape, (hero_count + 9,))
+        self.assertEqual(f_ab.shape, (hero_count + 7,))
         self.assertTrue(np.array_equal(f_ab, -f_ba))
-
-        # Hero indicators.
-        self.assertEqual(list(f_ab[:4]), [1.0, 1.0, 1.0, 1.0])
-        self.assertEqual(list(f_ab[4:12]), [1.0, -1.0, -1.0, -1.0, -1.0, -1.0, 0.0, 0.0])
 
         expected_meta = sum(prior[i] for i in team_a) - sum(prior[i] for i in team_b)
         expected_ally = sum(ally[i, j] for i, j in combinations(team_a, 2)) - sum(
             ally[i, j] for i, j in combinations(team_b, 2)
         )
         expected_counter = sum(counter[a, b] for a in team_a for b in team_b)
+        expected_frontline = min(sum(frontline[i] for i in team_a), 2.0) - min(
+            sum(frontline[i] for i in team_b), 2.0
+        )
+        expected_hard_cc = math.log1p(sum(hard_cc[i] for i in team_a)) - math.log1p(
+            sum(hard_cc[i] for i in team_b)
+        )
+        expected_early = sum(early_wr[i] for i in team_a) - sum(early_wr[i] for i in team_b)
+        expected_late = sum(late_wr[i] for i in team_a) - sum(late_wr[i] for i in team_b)
+
         self.assertAlmostEqual(f_ab[12], expected_meta, places=12)
         self.assertAlmostEqual(f_ab[13], expected_ally, places=12)
         self.assertAlmostEqual(f_ab[14], expected_counter, places=12)
-        # Team A: tank, fighter, assassin, mage, marksman. Team B: tank, tank, assassin, mage, marksman.
-        self.assertEqual(list(f_ab[15:21]), [-1.0, 1.0, 0.0, 0.0, 0.0, 0.0])
+        self.assertAlmostEqual(f_ab[15], 1.0, places=12)
+        self.assertAlmostEqual(f_ab[15], expected_frontline, places=12)
+        self.assertAlmostEqual(f_ab[16], expected_hard_cc, places=12)
+        self.assertAlmostEqual(f_ab[17], expected_early, places=12)
+        self.assertAlmostEqual(f_ab[18], expected_late, places=12)
 
-        # Random disjoint lineups stay exactly antisymmetric.
         rng = np.random.default_rng(11)
         for _ in range(20):
             perm = rng.permutation(hero_count)
@@ -90,18 +143,70 @@ class FeatureTests(unittest.TestCase):
     def test_matchup_features_rejects_bad_lineups(self):
         from pipeline.train_model import matchup_features
 
-        hero_count, prior, ally, counter, roles = tiny_world()
+        hero_count, prior, ally, counter, frontline, hard_cc, early_wr, late_wr = tiny_world()
         kwargs = dict(
             hero_count=hero_count,
             hero_prior=prior,
             ally_matrix=ally,
             counter_matrix=counter,
-            roles_by_idx=roles,
+            hero_frontline=frontline,
+            hero_hard_cc=hard_cc,
+            hero_early_wr=early_wr,
+            hero_late_wr=late_wr,
         )
         with self.assertRaises(ValueError):
             matchup_features([0, 1, 2, 3], [4, 5, 6, 7, 8], **kwargs)
         with self.assertRaises(ValueError):
             matchup_features([0, 1, 2, 3, 4], [3, 5, 6, 7, 8], **kwargs)
+
+    def test_compute_pre_series_elo_zero_within_series_leakage(self):
+        from pipeline.train_model import compute_pre_series_elo
+
+        # Out-of-order input rows: series s2 appears before s1 in list, must sort chronologically.
+        games = [
+            {
+                "series_id": "s2",
+                "date": "2026-09-01",
+                "blue_team": "Alpha",
+                "red_team": "Beta",
+                "blue_win": 0,
+            },
+            {
+                "series_id": "s1",
+                "date": "2026-08-01",
+                "blue_team": "Alpha",
+                "red_team": "Beta",
+                "blue_win": 1,
+            },
+            {
+                "series_id": "s1",
+                "date": "2026-08-01",
+                "blue_team": "Beta",
+                "red_team": "Alpha",
+                "blue_win": 0,
+            },
+        ]
+        elo_diff = compute_pre_series_elo(games, k_factor=32.0, initial=1500.0)
+        self.assertEqual(elo_diff.shape, (3,))
+        # Both games in s1 share frozen pre-series ratings (1500 vs 1500 -> 0.0).
+        self.assertAlmostEqual(float(elo_diff[1]), 0.0, places=12)
+        self.assertAlmostEqual(float(elo_diff[2]), 0.0, places=12)
+        # In s2, Alpha beat Beta twice in s1 -> strictly positive Elo advantage.
+        self.assertGreater(float(elo_diff[0]), 0.1)
+
+    def test_compute_recency_weights_decay_and_missing_dates(self):
+        from pipeline.train_model import compute_recency_weights
+
+        dates = ["2026-11-01", "2026-05-05", "", "not-a-date"]
+        # 2026-11-01 minus 2026-05-05 = 180 days.
+        w_180 = compute_recency_weights(dates, 180.0)
+        self.assertAlmostEqual(float(w_180[0]), 1.0, places=12)
+        self.assertAlmostEqual(float(w_180[1]), 0.5, places=12)
+        self.assertAlmostEqual(float(w_180[2]), 1.0, places=12)
+        self.assertAlmostEqual(float(w_180[3]), 1.0, places=12)
+
+        w_none = compute_recency_weights(dates, None)
+        self.assertEqual(list(w_none), [1.0, 1.0, 1.0, 1.0])
 
 
 class BuildTrainingDataTests(unittest.TestCase):
@@ -206,7 +311,7 @@ class BuildTrainingDataTests(unittest.TestCase):
         self.assertEqual(list(data["y"]), [1.0])
         self.assertEqual(data["skipped"], 5)
         self.assertEqual(data["unresolved"], ["Mystery Man"])
-        self.assertEqual(data["X"].shape, (1, 12 + 9))
+        self.assertEqual(data["X"].shape, (1, 12 + 7))
         # Hero diff: heroes 1-5 on team1; team2 is Claude(6), Mathilda(7), Atlas(8),
         # Nolan(9) and Chang'e(11), matched case/punctuation-insensitively; 10 and 12 absent.
         self.assertEqual(
@@ -218,7 +323,7 @@ class BuildTrainingDataTests(unittest.TestCase):
         from pipeline.train_model import build_training_data
 
         data = build_training_data(self.make_heroes(), self.make_meta(), [])
-        self.assertEqual(data["X"].shape, (0, 21))
+        self.assertEqual(data["X"].shape, (0, 19))
         self.assertEqual(data["skipped"], 0)
         self.assertEqual(len(data["gameIds"]), 0)
         self.assertIsNone(data["blueWinRate"])
@@ -331,13 +436,16 @@ class FitTests(unittest.TestCase):
     def test_predict_logit_antisymmetric(self):
         from pipeline.train_model import fit_model, matchup_features, predict_logit
 
-        hero_count, prior, ally, counter, roles = tiny_world()
+        hero_count, prior, ally, counter, frontline, hard_cc, early_wr, late_wr = tiny_world()
         kwargs = dict(
             hero_count=hero_count,
             hero_prior=prior,
             ally_matrix=ally,
             counter_matrix=counter,
-            roles_by_idx=roles,
+            hero_frontline=frontline,
+            hero_hard_cc=hard_cc,
+            hero_early_wr=early_wr,
+            hero_late_wr=late_wr,
         )
         rng = np.random.default_rng(8)
         rows = []
@@ -576,8 +684,8 @@ class EndToEndTrainingTests(unittest.TestCase):
             self.assertEqual(model["heroIds"], list(range(1, 13)))
             self.assertEqual(len(model["heroWeights"]), 12)
             self.assertEqual(len(model["heroPrior"]), 12)
-            self.assertEqual(len(model["otherWeights"]), 9)
-            self.assertEqual(len(model["otherScales"]), 9)
+            self.assertEqual(len(model["otherWeights"]), 7)
+            self.assertEqual(len(model["otherScales"]), 7)
             self.assertEqual(model["otherNames"][:3], ["meta", "ally_synergy", "counter_edge"])
             self.assertTrue(np.all(np.isfinite(model["heroWeights"])))
             self.assertTrue(np.all(np.isfinite(model["otherWeights"])))
@@ -591,22 +699,18 @@ class EndToEndTrainingTests(unittest.TestCase):
             self.assertEqual(model["training"]["modelKind"], on_disk_metrics["modelKind"])
             self.assertAlmostEqual(model["temperature"], on_disk_metrics["temperature"], places=8)
             if on_disk_metrics["modelKind"] == "hero_only":
-                self.assertEqual(model["otherWeights"], [0.0] * 9)
-                self.assertEqual(model["otherScales"], [1.0] * 9)
+                self.assertEqual(model["otherWeights"], [0.0] * 7)
+                self.assertEqual(model["otherScales"], [1.0] * 7)
             else:
                 self.assertTrue(np.all(np.isfinite(model["otherWeights"])))
                 self.assertTrue(np.all(np.isfinite(model["otherScales"])))
 
             # Swap symmetry using the exported artifact values.
-            from pipeline.train_model import matchup_features, predict_logit
+            from pipeline.train_model import hero_feature_vectors, matchup_features, predict_logit
 
             a = [0, 1, 2, 3, 4]
             b = [5, 6, 7, 8, 9]
-            roles_by_idx = [
-                [["tank", "fighter", "assassin", "mage", "marksman", "support"].index(role)]
-                for hero in heroes
-                for role in hero["roles"][:1]
-            ]
+            vecs = hero_feature_vectors(heroes, model["heroIds"])
             prior = np.asarray(model["heroPrior"], dtype=float)
             ally = np.asarray(model["allyMatrix"], dtype=float)
             counter = np.asarray(model["counterMatrix"], dtype=float)
@@ -615,7 +719,10 @@ class EndToEndTrainingTests(unittest.TestCase):
                 hero_prior=prior,
                 ally_matrix=ally,
                 counter_matrix=counter,
-                roles_by_idx=roles_by_idx,
+                hero_frontline=vecs["frontline"],
+                hero_hard_cc=vecs["hardCc"],
+                hero_early_wr=vecs["earlyWr"],
+                hero_late_wr=vecs["lateWr"],
             )
             f_ab = matchup_features(a, b, **kwargs)
             f_ba = matchup_features(b, a, **kwargs)
@@ -650,8 +757,8 @@ class EndToEndTrainingTests(unittest.TestCase):
             model = json.loads((out / "model.json").read_text(encoding="utf-8"))
             self.assertEqual(metrics["modelKind"], "hero_only")
             self.assertEqual(metrics["selected"]["kind"], "hero_only")
-            self.assertEqual(model["otherWeights"], [0.0] * 9)
-            self.assertEqual(model["otherScales"], [1.0] * 9)
+            self.assertEqual(model["otherWeights"], [0.0] * 7)
+            self.assertEqual(model["otherScales"], [1.0] * 7)
             self.assertEqual(set(metrics["variants"]), {"full", "tunedHeroOnly"})
             self.assertEqual(set(metrics["baselines"]), {"constant50", "metaOnly", "heroOnly"})
             self.assertNotEqual(metrics["variants"]["tunedHeroOnly"], metrics["baselines"]["heroOnly"])
