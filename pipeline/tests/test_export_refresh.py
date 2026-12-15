@@ -38,6 +38,9 @@ def make_processed(processed: Path):
     ]
     summary = {
         "builtAt": "2026-12-15T04:05:06Z",
+        "snapshotDate": "2026-12-14",
+        "dataFetchedOldest": "2026-12-14T20:00:00Z",
+        "dataFetchedLatest": "2026-12-15T04:00:00Z",
         "heroCount": 2,
         "proGameCount": 3,
         "proSeriesCount": 2,
@@ -145,6 +148,7 @@ class ExportBundleTests(unittest.TestCase):
             {
                 "generatedAt",
                 "snapshotDate",
+                "dataFetchedAt",
                 "source",
                 "attribution",
                 "rank",
@@ -156,7 +160,11 @@ class ExportBundleTests(unittest.TestCase):
             },
         )
         self.assertEqual(meta["generatedAt"], "2026-12-15T04:05:06Z")
-        self.assertEqual(meta["snapshotDate"], "2026-12-15")
+        self.assertEqual(meta["snapshotDate"], "2026-12-14")
+        self.assertEqual(
+            meta["dataFetchedAt"],
+            {"oldest": "2026-12-14T20:00:00Z", "latest": "2026-12-15T04:00:00Z"},
+        )
         self.assertEqual(meta["attribution"], config.ATTRIBUTION)
         self.assertEqual(meta["source"], config.SOURCE_NAME)
         self.assertEqual(meta["rank"], "mythic")

@@ -386,6 +386,52 @@ test("ban rows identify an available enemy best reply and matching leaf value", 
   }
 });
 
+test("ban leaving the enemy unable to fill a lane reports full denial instead of throwing", () => {
+  const base = makeBundle({ heroCount: 14 });
+  const heroes = base.heroes.map((hero, i) => {
+    const id = i + 1;
+    if (id <= 2) {
+      return {
+        ...hero,
+        lanes: ["exp"],
+        laneWinRates: { exp: 0.5 },
+        roles: ["tank"],
+        winRate: 0.5,
+        pickRate: 0.05,
+      };
+    }
+    return {
+      ...hero,
+      lanes: ["roam", "jungle", "mid", "gold"],
+      laneWinRates: { roam: 0.5, jungle: 0.5, mid: 0.5, gold: 0.5 },
+      roles: ["fighter"],
+      winRate: 0.5,
+      pickRate: 0.05,
+    };
+  });
+  const bundle = { ...base, heroes };
+  const ourPicks = emptyPicks(bundle.lanes);
+  ourPicks.exp = 1; // hero 2 is now the only available exp-eligible hero for the enemy
+  const state = makeState(bundle, { ourPicks });
+
+  const result = recommendBans(bundle, state, { k: 12 });
+  assert.equal(result.available, true);
+  const row = result.rows.find((candidate) => candidate.heroId === 2);
+  assert.ok(row, "expected a ban row for the last enemy-eligible exp hero");
+  assert.equal(row.ourProbabilityAfter, 1);
+  assert.equal(row.enemyProbabilityAfter, 0);
+  assert.equal(row.enemyBestReply, null);
+  close(row.banValuePp, result.baseline.enemyProbability * 100, 1e-9);
+  assert.deepEqual(
+    Object.keys(row.breakdown).sort(),
+    ["ally", "composition", "counter", "hero", "meta"]
+  );
+  for (const candidate of result.rows) {
+    assert.ok(Number.isFinite(candidate.banValuePp));
+    assert.equal(candidate.enemyProbabilityAfter, 1 - candidate.ourProbabilityAfter);
+  }
+});
+
 test("optimizer handles all lanes on an empty 24-hero draft", () => {
   const bundle = makeBundle({ heroCount: 24 });
   const state = makeState(bundle);

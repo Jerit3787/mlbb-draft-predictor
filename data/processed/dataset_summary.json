@@ -1,5 +1,7 @@
 {
-  "builtAt": "2026-12-15T05:49:25Z",
+  "builtAt": "2026-12-15T06:03:30Z",
+  "dataFetchedLatest": "2026-12-15T05:22:10Z",
+  "dataFetchedOldest": "2026-12-15T05:08:23Z",
   "heroCount": 133,
   "leagues": {
     "id": 215,
@@ -9,6 +11,7 @@
   "proGameCount": 452,
   "proSeriesCount": 200,
   "skippedGames": 70,
+  "snapshotDate": "2026-12-15",
   "unresolvedHeroes": [],
   "winnerSources": {
     "series_inference": 102,

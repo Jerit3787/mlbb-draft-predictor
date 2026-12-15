@@ -898,11 +898,18 @@ function renderHowBody() {
   const selected = metrics.selected ?? {};
   const nodes = [];
 
+  const fetchedAt = meta.dataFetchedAt ?? {};
+  const fetchedCopy =
+    fetchedAt.oldest && fetchedAt.latest
+      ? fetchedAt.oldest === fetchedAt.latest
+        ? `, data fetched ${fetchedAt.latest}`
+        : `, data fetched ${fetchedAt.oldest} → ${fetchedAt.latest}`
+      : "";
   nodes.push(
     h("p", {
       text: `Draft Room reads a Rone Arena snapshot (generated ${meta.generatedAt ?? "—"}, snapshot ${
         meta.snapshotDate ?? "—"
-      }). It estimates draft strength from professional match lineups and current Mythic aggregate statistics.`,
+      }${fetchedCopy}). The snapshot date is the fetch date of the oldest cached response used; a cached rebuild does not advance it. It estimates draft strength from professional match lineups and current Mythic aggregate statistics.`,
     })
   );
 

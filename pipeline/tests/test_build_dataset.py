@@ -279,6 +279,9 @@ class BuildAllTests(unittest.TestCase):
             set(summary.keys()),
             {
                 "builtAt",
+                "snapshotDate",
+                "dataFetchedOldest",
+                "dataFetchedLatest",
                 "heroCount",
                 "proGameCount",
                 "proSeriesCount",
@@ -288,6 +291,9 @@ class BuildAllTests(unittest.TestCase):
                 "unresolvedHeroes",
             },
         )
+        self.assertEqual(summary["snapshotDate"], "2026-12-15")
+        self.assertEqual(summary["dataFetchedOldest"], "2026-12-15T00:00:00Z")
+        self.assertEqual(summary["dataFetchedLatest"], "2026-12-15T00:00:00Z")
         self.assertEqual(summary["heroCount"], 10)
         self.assertEqual(summary["proGameCount"], 6)
         self.assertEqual(summary["proSeriesCount"], 4)
@@ -358,6 +364,26 @@ class BuildAllTests(unittest.TestCase):
         self.assertEqual((ph_decider["team1"], ph_decider["team2"]), ("FLCN", "TLPH"))
         self.assertEqual(ph_decider["winner_side"], 1)
         self.assertEqual(ph_decider["winner_source"], "series_inference")
+
+    def test_build_all_snapshot_date_comes_from_raw_fetch_times(self):
+        from pipeline.build_dataset import build_all
+        from pipeline.fetch import load_raw, write_raw as raw_write
+
+        # A used raw response fetched on an older day must set the snapshot date,
+        # even though the dataset is rebuilt today.
+        old_fetched = "2026-12-10T08:30:00Z"
+        raw_write(
+            self.raw_dir,
+            "hero_001_gold_builds",
+            path="/academy/heroes/1/builds",
+            body=load_raw(self.raw_dir, "hero_001_gold_builds"),
+            fetched_at=old_fetched,
+        )
+        summary = build_all(self.raw_dir, self.out_dir)
+        self.assertEqual(summary["snapshotDate"], "2026-12-10")
+        self.assertEqual(summary["dataFetchedOldest"], old_fetched)
+        self.assertEqual(summary["dataFetchedLatest"], "2026-12-15T00:00:00Z")
+        self.assertNotEqual(summary["snapshotDate"], summary["builtAt"][:10])
 
     def test_build_all_missing_optional_hero_files_is_fine(self):
         from pipeline.build_dataset import build_all

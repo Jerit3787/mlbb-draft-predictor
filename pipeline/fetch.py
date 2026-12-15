@@ -34,10 +34,13 @@ def raw_exists(raw_dir: str | Path, cache_name: str) -> bool:
     return get_raw_path(raw_dir, cache_name).is_file()
 
 
-def load_raw(raw_dir: str | Path, cache_name: str) -> Any:
+def load_raw_envelope(raw_dir: str | Path, cache_name: str) -> dict:
     with get_raw_path(raw_dir, cache_name).open("r", encoding="utf-8") as handle:
-        envelope = json.load(handle)
-    return envelope["body"]
+        return json.load(handle)
+
+
+def load_raw(raw_dir: str | Path, cache_name: str) -> Any:
+    return load_raw_envelope(raw_dir, cache_name)["body"]
 
 
 def write_raw(

@@ -28,10 +28,15 @@ def build_bundle(processed_dir: str | Path = config.DATA_PROCESSED) -> dict:
     metrics = _read_json(processed / "model_metrics.json")
 
     built_at = str(summary.get("builtAt") or "")
-    snapshot_date = built_at[:10] if len(built_at) >= 10 else built_at
+    snapshot_date = str(
+        summary.get("snapshotDate") or (built_at[:10] if len(built_at) >= 10 else built_at)
+    )
+    fetched_oldest = str(summary.get("dataFetchedOldest") or built_at)
+    fetched_latest = str(summary.get("dataFetchedLatest") or built_at)
     meta = {
         "generatedAt": built_at,
         "snapshotDate": snapshot_date,
+        "dataFetchedAt": {"oldest": fetched_oldest, "latest": fetched_latest},
         "source": config.SOURCE_NAME,
         "attribution": config.ATTRIBUTION,
         "rank": config.RANK,

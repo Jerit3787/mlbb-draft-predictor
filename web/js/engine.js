@@ -232,6 +232,10 @@ function heroName(ctx, heroId) {
   return ctx.heroById.get(heroId)?.hero?.name ?? "";
 }
 
+function isCompletionError(error) {
+  return error instanceof Error && error.message === "Cannot complete draft";
+}
+
 function leafTerms(bundle, ourPicks, enemyPicks, bans) {
   const ctx = compileBundle(bundle);
   const termsFor = (completed) => {
@@ -277,7 +281,16 @@ export function topEnemyReplies(bundle, state, k = 12) {
       if (taken >= perLaneCap) break;
       taken += 1;
       const enemyAfter = { ...enemy, [lane]: hero.id };
-      const quickScore = 1 - valueForUs(bundle, our, enemyAfter, bans);
+      let quickScore;
+      try {
+        quickScore = 1 - valueForUs(bundle, our, enemyAfter, bans);
+      } catch (error) {
+        // In a degenerate hero pool an action can make the remaining draft
+        // unfillable; such an action is not a legal reply (e.g. banning the last
+        // hero eligible for an open enemy lane).
+        if (isCompletionError(error)) continue;
+        throw error;
+      }
       actions.push({ heroId: hero.id, lane, quickScore });
     }
   }
@@ -335,33 +348,39 @@ export function recommendPicks(bundle, state, { k = 12, laneFocus = "all" } = {}
         ourBans: state.ourBans ?? [],
         enemyBans: state.enemyBans ?? [],
       };
-      const replies = topEnemyReplies(bundle, stateAfter, k);
-      const preReplyProbability = valueForUs(bundle, ourAfter, enemy, bans);
+      try {
+        const replies = topEnemyReplies(bundle, stateAfter, k);
+        const preReplyProbability = valueForUs(bundle, ourAfter, enemy, bans);
 
-      let probability = preReplyProbability;
-      let worstReply = null;
-      let leafEnemy = enemy;
-      if (replies.length > 0) {
-        // quickScore is exactly 1 - valueForUs(after the reply), and replies are
-        // sorted by quickScore descending, so the first reply is the worst for us.
-        const top = replies[0];
-        probability = 1 - top.quickScore;
-        worstReply = { heroId: top.heroId, lane: top.lane };
-        leafEnemy = { ...enemy, [top.lane]: top.heroId };
-      }
+        let probability = preReplyProbability;
+        let worstReply = null;
+        let leafEnemy = enemy;
+        if (replies.length > 0) {
+          // quickScore is exactly 1 - valueForUs(after the reply), and replies are
+          // sorted by quickScore descending, so the first reply is the worst for us.
+          const top = replies[0];
+          probability = 1 - top.quickScore;
+          worstReply = { heroId: top.heroId, lane: top.lane };
+          leafEnemy = { ...enemy, [top.lane]: top.heroId };
+        }
 
-      const row = {
-        heroId: hero.id,
-        lane,
-        probability,
-        preReplyProbability,
-        swingPp: (probability - baseline) * 100,
-        worstReply,
-        breakdown: leafTerms(bundle, ourAfter, leafEnemy, bans),
-      };
-      const existing = bestByHero.get(hero.id);
-      if (!existing || rowBeats(row, existing, ctx.laneIndex)) {
-        bestByHero.set(hero.id, row);
+        const row = {
+          heroId: hero.id,
+          lane,
+          probability,
+          preReplyProbability,
+          swingPp: (probability - baseline) * 100,
+          worstReply,
+          breakdown: leafTerms(bundle, ourAfter, leafEnemy, bans),
+        };
+        const existing = bestByHero.get(hero.id);
+        if (!existing || rowBeats(row, existing, ctx.laneIndex)) {
+          bestByHero.set(hero.id, row);
+        }
+      } catch (error) {
+        // Skip a candidate only when taking it makes the draft unfillable; this can
+        // only happen in degenerate pools where a lane has no remaining eligible hero.
+        if (!isCompletionError(error)) throw error;
       }
     }
   }
@@ -443,7 +462,9 @@ export function recommendBans(bundle, state, { k = 12 } = {}) {
         ourProbabilityAfter: 1,
         enemyProbabilityAfter: 0,
         enemyBestReply: null,
-        breakdown: leafTerms(bundle, our, enemy, nextBans),
+        // The post-ban board cannot be completed (no legal reply exists), so reuse the
+        // pre-ban leaf breakdown rather than attempting an impossible completion.
+        breakdown: noBan.breakdown,
       });
       continue;
     }

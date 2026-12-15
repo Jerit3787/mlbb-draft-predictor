@@ -19,11 +19,13 @@ From the repository root in PowerShell:
 py -m venv .venv
 .venv\Scripts\python -m pip install -r pipeline\requirements.txt
 
-npm run refresh     # fetch Rone Arena data, build datasets, train/validate, export the web bundle
+npm run refresh     # fetch missing Rone Arena data, build datasets, train/validate, export the web bundle
 npm run dev         # serve the app at http://127.0.0.1:5173
 ```
 
-Open <http://127.0.0.1:5173> in a desktop browser while MLBB is open on your phone. Keep the data snapshot current by running `npm run refresh` again before a session (cached responses make repeat runs fast; the first fetch takes several minutes).
+Open <http://127.0.0.1:5173> in a desktop browser while MLBB is open on your phone.
+
+`npm run refresh` is **cache-first**: it only makes HTTP requests for raw responses that are not cached yet. Repeat runs are fast but reuse existing cached responses and keep their original snapshot date. To pull fresh upstream data before a session, run `npm run refresh -- --force` (a full fetch makes ~800 requests and takes several minutes).
 
 Optional checks:
 
@@ -50,7 +52,7 @@ npm run benchmark   # real-bundle optimizer latency check
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Serves `web/` on `127.0.0.1:5173` (set `PORT` to change). |
-| `npm run refresh` | Runs `.venv\Scripts\python -m pipeline.refresh`: fetch → build datasets → train/validate → export bundle. Replaces `web/data/` only if every stage succeeds. |
+| `npm run refresh` | Runs `.venv\Scripts\python -m pipeline.refresh`: fetch (cache-first; only missing raw responses) → build datasets → train/validate → export bundle. Replaces `web/data/` only if every stage succeeds. The snapshot date is the fetch date of the oldest raw response used. |
 | `npm run refresh -- --no-fetch` | Rebuild/train/export from cached raw data only. |
 | `npm run refresh -- --no-train` | Reuse the existing processed model artifact (still re-exports the bundle). |
 | `npm run refresh -- --allow-stale` | On failure, keep the previous bundle and exit 0 with the error printed. |
@@ -83,6 +85,8 @@ All external data is fetched from the public [Rone Arena API](https://arena.rone
 - Winner labels: 350 from explicit team winner flags; 102 inferred from the series score in PH details (see below).
 - 70 games skipped (invalid/incomplete lineups, unknown winner labels, or unresolved names); `unresolvedHeroes` is empty in the current snapshot.
 - **163 hero-lane reference builds** covering all 133 heroes and every eligible lane.
+
+**Snapshot date vs. generation time:** the `snapshotDate` shown in the header, footer, and How it works is the calendar date of the **oldest raw response used** to assemble the bundle (its `fetchedAt` timestamp). `generatedAt` is when the bundle was built. How it works also shows the oldest → latest fetch timestamps. Rebuilding from cached raw responses (a normal repeat `npm run refresh`) updates `generatedAt` but does not advance the snapshot date; use `npm run refresh -- --force` to refetch upstream data.
 
 Parsing notes:
 
@@ -187,12 +191,12 @@ Available while our side has an open ban slot and the enemy has an open pick slo
 
 | Case | Median | Min | Max |
 | --- | ---: | ---: | ---: |
-| Pick — empty board (all lanes) | 184.0 ms | 146.0 ms | 199.0 ms |
-| Pick — mid-draft (2v2 picks, 3v3 bans) | 45.3 ms | 44.0 ms | 48.4 ms |
-| Pick — mid-draft, Mid focus | 13.3 ms | 12.4 ms | 13.7 ms |
-| Ban — mid-draft (3 of 5 ban slots used) | 60.8 ms | 57.3 ms | 73.2 ms |
+| Pick — empty board (all lanes) | 162.6 ms | 151.2 ms | 212.8 ms |
+| Pick — mid-draft (2v2 picks, 3v3 bans) | 44.8 ms | 43.1 ms | 47.4 ms |
+| Pick — mid-draft, Mid focus | 13.1 ms | 12.3 ms | 15.2 ms |
+| Ban — mid-draft (3 of 5 ban slots used) | 59.4 ms | 57.0 ms | 63.0 ms |
 
-All medians are below the 300 ms target. Timings depend on the machine.
+All medians are below the 300 ms target. Timings vary by run and machine; an earlier run measured the empty board at 184 ms.
 
 ### Reference builds
 
@@ -223,7 +227,7 @@ pipeline/                  Python data + model pipeline
   build_dataset.py         assembles data/processed/*
   train_model.py           features, grouped CV, calibration, metrics, CLI
   export_app.py            bundle builder + atomic directory export
-  tests/                   49 unittest tests (fixtures mirror real API shapes)
+  tests/                   50 unittest tests (fixtures mirror real API shapes)
 data/
   raw/                     git-ignored raw API cache
   processed/               committed processed datasets + model artifacts
@@ -236,7 +240,7 @@ web/
     state.js               immutable draft state + localStorage (de)serialisation
     app.js                 DOM rendering, modals, events, how-it-works content
   data/draft-data.json     generated bundle consumed by the app
-  tests/                   42 node:test tests + synthetic bundle helper
+  tests/                   43 node:test tests + synthetic bundle helper
 scripts/
   serve.mjs                dependency-free static server
   benchmark.mjs            real-bundle performance check
@@ -250,12 +254,12 @@ Refresh flow: `fetch_all` → `build_all` → `train_and_validate` → `build_bu
 ## Troubleshooting
 
 - **`Could not load draft data. Run the refresh command first.`** — `web/data/draft-data.json` is missing or invalid. Run `npm run refresh` (or check that `npm run dev` was started from the repo root).
-- **First refresh takes minutes** — it fetches ~800 endpoints sequentially to respect Rone Arena's rate limit. Raw responses are cached under `data/raw/`; reruns skip HTTP unless `--force` is passed. If the upstream returns 429 or 503, the client backs off and retries; if a run is interrupted, rerun `npm run refresh` and cached responses are reused.
+- **First refresh takes minutes / data looks stale** — a full fetch requests ~800 endpoints sequentially to respect Rone Arena's rate limit. Raw responses are cached under `data/raw/`; reruns reuse them and skip HTTP unless `--force` is passed. If the snapshot date in the header is old, run `npm run refresh -- --force`. If the upstream returns 429 or 503, the client backs off and retries; if a run is interrupted, rerun `npm run refresh` and cached responses are reused.
 - **Refresh failed mid-way / want to keep the old bundle** — `npm run refresh -- --allow-stale` keeps the previous `web/data` and reports the error. Fix connectivity/upstream and rerun.
 - **`py` cannot find numpy/scipy/requests** — use `.venv\Scripts\python` directly (for example `.venv\Scripts\python -m pipeline.refresh`), or run `npm run refresh`, which uses the virtual environment.
 - **Port 5173 in use** — set `PORT` in PowerShell before `npm run dev` (for example `$env:PORT=5174; npm run dev`).
 - **Portraits or item icons do not load** — images are remote URLs from Rone Arena/Moonton through `wsrv.nl`; offline or blocked image hosts show initials or fallback tiles while names, builds, and recommendations keep working.
-- **Slow recommendations on an older laptop** — the app recomputes synchronously on board/tab/focus changes; typical mid-draft updates are tens of milliseconds, while an empty 133-hero board is the largest case (~185 ms median on the test machine). `npm run benchmark` checks the 300 ms median budget.
+- **Slow recommendations on an older laptop** — the app recomputes synchronously on board/tab/focus changes; typical mid-draft updates are tens of milliseconds, while an empty 133-hero board is the largest case (~160–185 ms median on the test machine). `npm run benchmark` checks the 300 ms median budget.
 - **Data accuracy or ladders changed** — run `npm run refresh -- --force` (then `npm test`). Unresolved pro hero names appear in `data/processed/dataset_summary.json` under `unresolvedHeroes`; add normalized aliases in `pipeline/config.py` (`HERO_NAME_ALIASES`) with a regression test.
 
 ---

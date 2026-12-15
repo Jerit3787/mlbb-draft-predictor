@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, Iterator
 
 from . import config
-from .fetch import load_raw, raw_exists
+from .fetch import load_raw_envelope, raw_exists
 
 
 def slugify_id(value: Any) -> str:
@@ -260,27 +260,43 @@ def _new_stats(stats: dict | None) -> dict:
     return stats
 
 
-def parse_pro_games(raw_dir: str | Path, stats: dict | None = None) -> list[dict]:
-    """Read cached pro match details and return valid games with a known winner."""
+def parse_pro_games(
+    raw_dir: str | Path,
+    stats: dict | None = None,
+    fetched_times: list[str] | None = None,
+) -> list[dict]:
+    """Read cached pro match details and return valid games with a known winner.
+
+    When fetched_times is provided, the fetchedAt timestamp of every raw envelope read
+    is appended so the dataset summary can record when the underlying data was fetched.
+    """
     raw_dir = Path(raw_dir)
     stats = _new_stats(stats)
     valid: list[dict] = []
     seen_games: set[str] = set()
+
+    def read_body(cache_name: str) -> Any:
+        envelope = load_raw_envelope(raw_dir, cache_name)
+        if fetched_times is not None:
+            fetched = envelope.get("fetchedAt")
+            if isinstance(fetched, str) and fetched:
+                fetched_times.append(fetched)
+        return envelope.get("body", {})
 
     for league in config.LEAGUES:
         sched_name = f"esports_{league}_schedule"
         playoff_name = f"esports_{league}_playoffs"
         if not raw_exists(raw_dir, sched_name) and not raw_exists(raw_dir, playoff_name):
             continue
-        schedule_body = load_raw(raw_dir, sched_name) if raw_exists(raw_dir, sched_name) else {}
-        playoffs_body = load_raw(raw_dir, playoff_name) if raw_exists(raw_dir, playoff_name) else {}
+        schedule_body = read_body(sched_name) if raw_exists(raw_dir, sched_name) else {}
+        playoffs_body = read_body(playoff_name) if raw_exists(raw_dir, playoff_name) else {}
 
         for series in collect_series(league, schedule_body, playoffs_body):
             cache_name = match_cache_name(league, series["match_id"])
             if not raw_exists(raw_dir, cache_name):
                 stats["missing_detail"] += 1
                 continue
-            detail = load_raw(raw_dir, cache_name)
+            detail = read_body(cache_name)
             for row in parse_match_games(series, detail):
                 stats["raw_games"] += 1
                 if row["winner_side"] is None:
