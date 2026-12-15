@@ -1,0 +1,546 @@
+{
+  "games": 788,
+  "generatedAt": "2026-12-15T18:40:40Z",
+  "license": "CC BY-SA 3.0",
+  "scope": "remaining B/C-tier 2022 catalog titles (515 All Stars, IESF 2022, MPL Cambodia 2022, MSC 2022 regional, NACT 2022, Piala Presiden, SES, Turkiye Sampiyonasi, etc.)",
+  "series": 361,
+  "source": "https://liquipedia.net/mobilelegends",
+  "summaries": [
+    {
+      "error": null,
+      "games": 14,
+      "tier": "B/C-Tier",
+      "tournament": "515 All Stars/2022"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "515 All Stars/2022/Cambodia"
+    },
+    {
+      "error": null,
+      "games": 10,
+      "tier": "B/C-Tier",
+      "tournament": "515 All Stars/2022/Indonesia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "515 All Stars/2022/Malaysia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "515 All Stars/2022/Myanmar"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "515 All Stars/2022/Philippines"
+    },
+    {
+      "error": null,
+      "games": 4,
+      "tier": "B/C-Tier",
+      "tournament": "515 All Stars/2022/Singapore"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "ACS Season 1 MLBB/2022"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "DLive Tournament/Winter Cup/2022"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Dawn of Heroes/2022/March/LAS"
+    },
+    {
+      "error": null,
+      "games": 65,
+      "tier": "B/C-Tier",
+      "tournament": "Dunia Games WIB/2022"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Dunia Games WIB/2022/Ladies"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Erafone National Tournament/2022"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Gladiatrix Cup/2022"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Hari Sukan Negara/2022"
+    },
+    {
+      "error": null,
+      "games": 29,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2022"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2022/Africa"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2022/Africa/Northern Africa"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2022/Asia"
+    },
+    {
+      "error": null,
+      "games": 3,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2022/Central Asia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2022/Europe"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2022/PANAM Open"
+    },
+    {
+      "error": null,
+      "games": 5,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2022/South Asia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2022/South East Asia"
+    },
+    {
+      "error": null,
+      "games": 4,
+      "tier": "B/C-Tier",
+      "tournament": "IESF/World Esports Championships/2022/West Asia"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Interuniversitario/2022"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Jig Jug/National Championship/2022"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Jig Jug/Winter Showdown/2022"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Juicy Legends Tournament/2022/Q2"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Juicy Legends Tournament/2022/Q3"
+    },
+    {
+      "error": null,
+      "games": 9,
+      "tier": "B/C-Tier",
+      "tournament": "LPEE 2022 - Liga Paulista de Esportes Eletr\u00f4nicos"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "LPEE 2022 - Liga Paulista de Esportes Eletr\u00f4nicos 2"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Laos National Championship/2022/Men"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Laos National Championship/2022/Women"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Last Victory/Invitational/2022"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "MLBB Borobudur League/2022"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "MLBB Female Tournament/Cambodia/2022"
+    },
+    {
+      "error": null,
+      "games": 34,
+      "tier": "B/C-Tier",
+      "tournament": "MLBB Women's Invitational/2022"
+    },
+    {
+      "error": null,
+      "games": 80,
+      "tier": "B/C-Tier",
+      "tournament": "MPL/Cambodia/2022/Autumn"
+    },
+    {
+      "error": null,
+      "games": 83,
+      "tier": "B/C-Tier",
+      "tournament": "MPL/Cambodia/2022/Spring"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "MPL/Cambodia/2022/Spring/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 26,
+      "tier": "B/C-Tier",
+      "tournament": "MSC/2022/Mekong"
+    },
+    {
+      "error": null,
+      "games": 38,
+      "tier": "B/C-Tier",
+      "tournament": "MSC/2022/Myanmar"
+    },
+    {
+      "error": null,
+      "games": 60,
+      "tier": "B/C-Tier",
+      "tournament": "Mahar Invitational Cup/2022/Season 1"
+    },
+    {
+      "error": null,
+      "games": 20,
+      "tier": "B/C-Tier",
+      "tournament": "NACT/2022/April"
+    },
+    {
+      "error": null,
+      "games": 53,
+      "tier": "B/C-Tier",
+      "tournament": "NACT/2022/Fall"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "NACT/2022/July"
+    },
+    {
+      "error": null,
+      "games": 78,
+      "tier": "B/C-Tier",
+      "tournament": "Piala Presiden/2022"
+    },
+    {
+      "error": null,
+      "games": 31,
+      "tier": "B/C-Tier",
+      "tournament": "Piala Presiden/2022/Closed Qualifier"
+    },
+    {
+      "error": null,
+      "games": 7,
+      "tier": "B/C-Tier",
+      "tournament": "Piala Presiden/2022/Open Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Piala Presiden/2022/Regional Qualifier/East"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Piala Presiden/2022/Regional Qualifier/West"
+    },
+    {
+      "error": null,
+      "games": 9,
+      "tier": "B/C-Tier",
+      "tournament": "SES/2022/Final Week"
+    },
+    {
+      "error": null,
+      "games": 8,
+      "tier": "B/C-Tier",
+      "tournament": "SES/2022/Week 1"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "SES/2022/Week 2"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "SES/2022/Week 3"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "SES/2022/Week 4"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "SES/2022/Week 5"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "SES/2022/Week 6"
+    },
+    {
+      "error": null,
+      "games": 3,
+      "tier": "B/C-Tier",
+      "tournament": "SES/2022/Week 7"
+    },
+    {
+      "error": null,
+      "games": 2,
+      "tier": "B/C-Tier",
+      "tournament": "SES/2022/Week 8"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "SIBOL 2022 National Team Selection/14th IESF"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "SIBOL 2022 National Team Selection/31st Sea Games"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Seleknas IESF Bali 2022"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Seleknas IESF Bali 2022/Qualifier"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Skyesports/2022/SEA Championship"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Squad Up Athena/2022"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "T.Y Media Academy Cup/2022"
+    },
+    {
+      "error": null,
+      "games": 44,
+      "tier": "B/C-Tier",
+      "tournament": "Top Clans/2022/Summer Invitational"
+    },
+    {
+      "error": null,
+      "games": 22,
+      "tier": "B/C-Tier",
+      "tournament": "Top Clans/2022/Winter Invitational"
+    },
+    {
+      "error": null,
+      "games": 18,
+      "tier": "B/C-Tier",
+      "tournament": "Turkiye Sampiyonasi/2022"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Turkiye Sampiyonasi/2022/Qualifier/1"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Turkiye Sampiyonasi/2022/Qualifier/2"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Turkiye Sampiyonasi/2022/Qualifier/3"
+    },
+    {
+      "error": null,
+      "games": 0,
+      "tier": "B/C-Tier",
+      "tournament": "Turkiye Sampiyonasi/2022/Qualifier/4"
+    },
+    {
+      "error": null,
+      "games": 29,
+      "tier": "B/C-Tier",
+      "tournament": "Unipin Ladies Series SEA Championship/2022"
+    }
+  ],
+  "tier": "B/C-Tier",
+  "titles": [
+    "515 All Stars/2022",
+    "515 All Stars/2022/Cambodia",
+    "515 All Stars/2022/Indonesia",
+    "515 All Stars/2022/Malaysia",
+    "515 All Stars/2022/Myanmar",
+    "515 All Stars/2022/Philippines",
+    "515 All Stars/2022/Singapore",
+    "ACS Season 1 MLBB/2022",
+    "DLive Tournament/Winter Cup/2022",
+    "Dawn of Heroes/2022/March/LAS",
+    "Dunia Games WIB/2022",
+    "Dunia Games WIB/2022/Ladies",
+    "Erafone National Tournament/2022",
+    "Gladiatrix Cup/2022",
+    "Hari Sukan Negara/2022",
+    "IESF/World Esports Championships/2022",
+    "IESF/World Esports Championships/2022/Africa",
+    "IESF/World Esports Championships/2022/Africa/Northern Africa",
+    "IESF/World Esports Championships/2022/Asia",
+    "IESF/World Esports Championships/2022/Central Asia",
+    "IESF/World Esports Championships/2022/Europe",
+    "IESF/World Esports Championships/2022/PANAM Open",
+    "IESF/World Esports Championships/2022/South Asia",
+    "IESF/World Esports Championships/2022/South East Asia",
+    "IESF/World Esports Championships/2022/West Asia",
+    "Interuniversitario/2022",
+    "Jig Jug/National Championship/2022",
+    "Jig Jug/Winter Showdown/2022",
+    "Juicy Legends Tournament/2022/Q2",
+    "Juicy Legends Tournament/2022/Q3",
+    "LPEE 2022 - Liga Paulista de Esportes Eletr\u00f4nicos",
+    "LPEE 2022 - Liga Paulista de Esportes Eletr\u00f4nicos 2",
+    "Laos National Championship/2022/Men",
+    "Laos National Championship/2022/Women",
+    "Last Victory/Invitational/2022",
+    "MLBB Borobudur League/2022",
+    "MLBB Female Tournament/Cambodia/2022",
+    "MLBB Women's Invitational/2022",
+    "MPL/Cambodia/2022/Autumn",
+    "MPL/Cambodia/2022/Spring",
+    "MPL/Cambodia/2022/Spring/Qualifier",
+    "MSC/2022/Mekong",
+    "MSC/2022/Myanmar",
+    "Mahar Invitational Cup/2022/Season 1",
+    "NACT/2022/April",
+    "NACT/2022/Fall",
+    "NACT/2022/July",
+    "Piala Presiden/2022",
+    "Piala Presiden/2022/Closed Qualifier",
+    "Piala Presiden/2022/Open Qualifier",
+    "Piala Presiden/2022/Regional Qualifier/East",
+    "Piala Presiden/2022/Regional Qualifier/West",
+    "SES/2022/Final Week",
+    "SES/2022/Week 1",
+    "SES/2022/Week 2",
+    "SES/2022/Week 3",
+    "SES/2022/Week 4",
+    "SES/2022/Week 5",
+    "SES/2022/Week 6",
+    "SES/2022/Week 7",
+    "SES/2022/Week 8",
+    "SIBOL 2022 National Team Selection/14th IESF",
+    "SIBOL 2022 National Team Selection/31st Sea Games",
+    "Seleknas IESF Bali 2022",
+    "Seleknas IESF Bali 2022/Qualifier",
+    "Skyesports/2022/SEA Championship",
+    "Squad Up Athena/2022",
+    "T.Y Media Academy Cup/2022",
+    "Top Clans/2022/Summer Invitational",
+    "Top Clans/2022/Winter Invitational",
+    "Turkiye Sampiyonasi/2022",
+    "Turkiye Sampiyonasi/2022/Qualifier/1",
+    "Turkiye Sampiyonasi/2022/Qualifier/2",
+    "Turkiye Sampiyonasi/2022/Qualifier/3",
+    "Turkiye Sampiyonasi/2022/Qualifier/4",
+    "Unipin Ladies Series SEA Championship/2022"
+  ],
+  "tournaments": 28
+}

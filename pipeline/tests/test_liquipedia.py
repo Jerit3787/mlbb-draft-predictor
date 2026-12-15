@@ -91,6 +91,7 @@ class DateTests(unittest.TestCase):
             "Apr 21 2026 18:00": "2026-04-21",
             "Sept 15,2023 - 21:00": "2023-09-15",
             "19 October 2023 - 19:00": "2023-10-19",
+            "July 27. 2022 - 18:00": "2022-07-27",
         }
         for raw, expected in cases.items():
             self.assertEqual(parse_liquipedia_date(raw), expected, raw)
