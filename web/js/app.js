@@ -12,6 +12,14 @@ import {
   serializeDraft,
   deserializeDraft,
 } from "./state.js";
+import { recommendPicks, recommendBans, staticLaneScore } from "./engine.js";
+import {
+  formatPercent,
+  formatPp,
+  describeBreakdown,
+  explanationSummary,
+  buildCardFor,
+} from "./explain.js";
 
 const STORAGE_KEY = "mlbb-draft-assistant:v1";
 const MAX_HISTORY = 50;
@@ -21,6 +29,7 @@ const app = {
   heroById: new Map(),
   draft: null,
   history: [],
+  recs: { mode: null, rows: [], baseline: null, available: true, reason: null, error: null },
   picker: { open: false, purpose: "pick", side: "our", lane: null, search: "" },
   howOpen: false,
   toastTimer: null,
@@ -150,6 +159,7 @@ function render() {
   renderHeader();
   renderControls();
   renderBoard();
+  computeRecommendations();
   renderRecommendations();
   renderDetail();
 }
@@ -160,6 +170,7 @@ function renderHeader() {
   $("attribution").textContent =
     meta.attribution ??
     "Data from Rone Arena API (https://arena.rone.dev). Game data © Moonton.";
+  $("footer-snapshot").textContent = meta.snapshotDate ? `Snapshot ${meta.snapshotDate}` : "";
   $("undo-btn").disabled = app.history.length === 0;
 }
 
@@ -317,7 +328,191 @@ function renderBoard() {
   renderBans("enemy");
 }
 
-// Task 9 placeholder hooks; Task 10 replaces these with recommendation/detail/build rendering.
+/* Recommendations and model details */
+
+function heroName(heroId) {
+  return app.heroById.get(Number(heroId))?.name ?? `Hero ${heroId}`;
+}
+
+function bestLaneForHero(hero) {
+  let best = null;
+  for (const lane of app.bundle.lanes) {
+    if (!hero.lanes.includes(lane)) continue;
+    const score = staticLaneScore(app.bundle, hero.id, lane);
+    if (!Number.isFinite(score)) continue;
+    // Lanes are visited in tie order, so equal scores keep the earlier lane.
+    if (best === null || score > best.score) best = { lane, score };
+  }
+  return best?.lane ?? null;
+}
+
+function reconcileSelection() {
+  if (!app.draft) return;
+  const recs = app.recs;
+  const current = app.draft.selected;
+  let next = null;
+  if (current && !recs.error && current.tab === recs.mode) {
+    const existing = recs.rows.find((row) =>
+      recs.mode === "pick"
+        ? Number(row.heroId) === Number(current.heroId) && row.lane === current.lane
+        : Number(row.heroId) === Number(current.heroId)
+    );
+    if (existing) next = current;
+  }
+  if (!next && recs.rows.length > 0) {
+    const first = recs.rows[0];
+    next = {
+      heroId: first.heroId,
+      lane: recs.mode === "pick" ? first.lane : null,
+      tab: recs.mode,
+    };
+  }
+  app.draft = { ...app.draft, selected: next };
+}
+
+function computeRecommendations() {
+  const tab = app.draft.tab;
+  try {
+    if (tab === "pick") {
+      const result = recommendPicks(app.bundle, app.draft, {
+        k: 12,
+        laneFocus: app.draft.laneFocus,
+      });
+      app.recs = {
+        mode: "pick",
+        rows: result.rows,
+        baseline: result.baseline,
+        available: true,
+        reason: null,
+        error: null,
+      };
+    } else {
+      const result = recommendBans(app.bundle, app.draft, { k: 12 });
+      app.recs = {
+        mode: "ban",
+        rows: result.rows ?? [],
+        baseline: result.baseline ?? null,
+        available: result.available !== false,
+        reason: result.reason ?? null,
+        error: null,
+      };
+    }
+  } catch (error) {
+    app.recs = {
+      mode: tab,
+      rows: [],
+      baseline: null,
+      available: false,
+      reason: null,
+      error: error instanceof Error ? error.message : String(error),
+    };
+  }
+  reconcileSelection();
+}
+
+function swingChip(swingPp) {
+  const cls = swingPp >= 0.05 ? "pos" : swingPp <= -0.05 ? "neg" : "neutral";
+  return h("span", {
+    class: `rec-swing ${cls}`,
+    text: formatPp(swingPp),
+    title: "Swing versus the neutral-completion baseline",
+  });
+}
+
+function isRowSelected(mode, row) {
+  const selected = app.draft.selected;
+  if (!selected || selected.tab !== mode) return false;
+  if (Number(selected.heroId) !== Number(row.heroId)) return false;
+  return mode === "pick" ? selected.lane === row.lane : true;
+}
+
+function recommendationButton(mode, row, rank) {
+  const hero = app.heroById.get(Number(row.heroId)) ?? {
+    name: heroName(row.heroId),
+    portrait: "",
+    roles: [],
+  };
+  const primary = rank <= 3;
+  const selected = isRowSelected(mode, row);
+  const button = h("button", {
+    type: "button",
+    class: `rec-row ${primary ? "primary" : "compact"} ${mode} ${selected ? "selected" : ""}`.trim(),
+    dataset: {
+      action: "rec-row",
+      heroId: String(row.heroId),
+      lane: mode === "pick" ? row.lane ?? "" : "",
+    },
+    "aria-pressed": selected ? "true" : "false",
+  });
+  button.appendChild(h("span", { class: "rec-rank", text: `#${rank}` }));
+  button.appendChild(portraitEl(hero, primary ? "" : "tiny"));
+
+  const main = h("span", { class: "rec-main" });
+  const titleLine = h(
+    "span",
+    { class: "rec-title-line" },
+    h("span", { class: "rec-name", text: hero.name }),
+    mode === "pick"
+      ? h("span", { class: "lane-badge", text: laneLabel(row.lane) })
+      : h("span", { class: "lane-badge ban-badge", text: "Ban" })
+  );
+  main.appendChild(titleLine);
+
+  let metric;
+  if (mode === "pick") {
+    const replyCopy = row.worstReply
+      ? `Worst reply: ${heroName(row.worstReply.heroId)} — edge falls to ${formatPercent(row.probability)}`
+      : "No enemy picks left";
+    main.appendChild(h("span", { class: "rec-reply", text: replyCopy }));
+    main.appendChild(
+      h("span", {
+        class: "rec-reason",
+        text: `Why: ${explanationSummary(app.bundle, row.breakdown)}`,
+      })
+    );
+    metric = h(
+      "span",
+      { class: "rec-metric" },
+      h("span", { class: "rec-prob", text: formatPercent(row.probability) }),
+      h("span", { class: "rec-prob-label", text: "Model estimate" }),
+      swingChip(row.swingPp)
+    );
+  } else {
+    const replyName = row.enemyBestReply
+      ? heroName(row.enemyBestReply.heroId)
+      : "no legal pick";
+    main.appendChild(
+      h("span", {
+        class: "rec-reply",
+        text: `Our estimate after ban: ${formatPercent(row.ourProbabilityAfter)}`,
+      })
+    );
+    main.appendChild(
+      h("span", {
+        class: "rec-reply",
+        text: `Enemy's best remaining pick: ${replyName} (${formatPercent(
+          row.enemyProbabilityAfter
+        )})`,
+      })
+    );
+    main.appendChild(
+      h("span", {
+        class: "rec-reason",
+        text: `Why: ${explanationSummary(app.bundle, row.breakdown)}`,
+      })
+    );
+    metric = h(
+      "span",
+      { class: "rec-metric" },
+      h("span", { class: "rec-prob", text: formatPp(row.banValuePp) }),
+      h("span", { class: "rec-prob-label", text: "Denied edge" })
+    );
+  }
+  button.appendChild(main);
+  button.appendChild(metric);
+  return button;
+}
+
 function renderRecommendations() {
   const tab = app.draft.tab;
   for (const button of document.querySelectorAll(".tab-btn")) {
@@ -326,16 +521,202 @@ function renderRecommendations() {
     button.setAttribute("aria-selected", active ? "true" : "false");
   }
   $("rec-sub").textContent =
-    tab === "pick" ? "Model estimate · bounded enemy reply" : "Model estimate · enemy's best remaining pick";
-  $("rec-body").replaceChildren(
+    tab === "pick"
+      ? app.draft.laneFocus === "all"
+        ? "Model estimate · worst-case enemy reply"
+        : `${laneLabel(app.draft.laneFocus)} focus · model estimate · worst-case enemy reply`
+      : "Model estimate · reduction in the enemy's best pick";
+
+  const body = $("rec-body");
+  const recs = app.recs;
+  if (recs.error) {
+    body.replaceChildren(
+      h("p", {
+        class: "placeholder rec-empty rec-error",
+        text: `Could not compute recommendations. ${recs.error}`,
+      })
+    );
+    return;
+  }
+
+  if (tab === "pick") {
+    if (recs.rows.length === 0) {
+      const ourTeamFull = app.bundle.lanes.every((lane) => app.draft.ourPicks[lane] !== null);
+      body.replaceChildren(
+        h("p", {
+          class: "placeholder rec-empty",
+          text: ourTeamFull ? "Draft is complete." : "No open lanes match this focus.",
+        })
+      );
+      return;
+    }
+    const list = h("div", { class: "rec-list" });
+    recs.rows.forEach((row, index) => {
+      list.appendChild(recommendationButton("pick", row, index + 1));
+    });
+    body.replaceChildren(list);
+    return;
+  }
+
+  if (!recs.available) {
+    body.replaceChildren(
+      h("p", {
+        class: "placeholder rec-empty",
+        text: recs.reason ?? "Ban recommendations are unavailable for this draft.",
+      })
+    );
+    return;
+  }
+
+  const nodes = [];
+  if (recs.baseline) {
+    const reply = recs.baseline.enemyBestReply;
+    const replyName = reply ? heroName(reply.heroId) : "—";
+    nodes.push(
+      h(
+        "div",
+        { class: "ban-baseline" },
+        h("span", {
+          text: `Enemy's best pick now: ${replyName} (${formatPercent(
+            recs.baseline.enemyProbability
+          )} enemy win estimate)`,
+        }),
+        h("span", {
+          class: "muted",
+          text: `Our estimate: ${formatPercent(recs.baseline.ourProbability)}`,
+        })
+      )
+    );
+  }
+  if (recs.rows.length === 0) {
+    nodes.push(h("p", { class: "placeholder rec-empty", text: "No legal ban targets are available." }));
+    body.replaceChildren(...nodes);
+    return;
+  }
+  const list = h("div", { class: "rec-list" });
+  recs.rows.forEach((row, index) => {
+    list.appendChild(recommendationButton("ban", row, index + 1));
+  });
+  nodes.push(list);
+  body.replaceChildren(...nodes);
+}
+
+function buildIcon(url, fallback = "?") {
+  const wrap = h("span", { class: "build-icon", "aria-hidden": "true" });
+  wrap.appendChild(h("span", { class: "build-icon-fallback", text: fallback }));
+  if (typeof url === "string" && /^https?:\/\//i.test(url)) {
+    const img = h("img", {
+      src: url,
+      alt: "",
+      loading: "lazy",
+      decoding: "async",
+      referrerpolicy: "no-referrer",
+    });
+    img.addEventListener("error", () => img.remove());
+    wrap.appendChild(img);
+  }
+  return wrap;
+}
+
+function buildSection(hero, lane, build) {
+  const card = h("section", { class: "build-card", "aria-label": "Reference build" });
+  card.appendChild(
+    h(
+      "div",
+      { class: "build-head" },
+      h("span", { class: "build-eyebrow", text: "Reference build" }),
+      lane ? h("span", { class: "build-lane", text: laneLabel(lane) }) : null
+    )
+  );
+  card.appendChild(
     h("p", {
-      class: "placeholder",
-      text:
-        tab === "pick"
-          ? "Pick suggestions are being prepared."
-          : "Ban suggestions are being prepared.",
+      class: "build-source",
+      text: "Reference build from Rone Arena — not produced by the draft model.",
     })
   );
+
+  if (!build) {
+    const laneText = lane ? ` in ${laneLabel(lane)}` : "";
+    card.appendChild(
+      h("p", { class: "build-empty", text: `No lane build published for ${hero.name}${laneText}.` })
+    );
+    return card;
+  }
+
+  const itemsLabel = h("span", { class: "build-section-label", text: "Items" });
+  const items = h("div", { class: "build-items" });
+  const rawItems = Array.isArray(build.items) ? build.items : [];
+  if (rawItems.length === 0) {
+    items.appendChild(h("span", { class: "build-empty", text: "No items listed." }));
+  } else {
+    for (const item of rawItems) {
+      items.appendChild(
+        h(
+          "div",
+          { class: "build-item" },
+          buildIcon(item?.icon, "?"),
+          h("span", { class: "build-strong", text: item?.name ?? "Unknown item" })
+        )
+      );
+    }
+  }
+  card.appendChild(itemsLabel);
+  card.appendChild(items);
+
+  const emblem = build.emblem ?? {};
+  const emblemRow = h(
+    "div",
+    { class: "build-row" },
+    buildIcon(emblem.icon, initials(emblem.name || "E")),
+    h(
+      "div",
+      { class: "build-row-text" },
+      h("span", { class: "build-strong", text: emblem.name || "Emblem not listed" }),
+      emblem.attrs ? h("span", { class: "build-attrs", text: emblem.attrs }) : null
+    )
+  );
+  card.appendChild(emblemRow);
+
+  const spell = build.spell ?? {};
+  card.appendChild(
+    h(
+      "div",
+      { class: "build-row" },
+      buildIcon(spell.icon, initials(spell.name || "S")),
+      h(
+        "div",
+        { class: "build-row-text" },
+        h("span", { class: "build-section-label", text: "Battle spell" }),
+        h("span", { class: "build-strong", text: spell.name || "Spell not listed" })
+      )
+    )
+  );
+
+  const runes = Array.isArray(build.runes) ? build.runes : [];
+  if (runes.length > 0) {
+    const runeWrap = h("div", { class: "build-runes" });
+    for (const rune of runes) {
+      runeWrap.appendChild(h("span", { class: "rune-chip", text: rune?.name ?? "Talent" }));
+    }
+    card.appendChild(
+      h(
+        "div",
+        { class: "build-runes-wrap" },
+        h("span", { class: "build-section-label", text: "Talents" }),
+        runeWrap
+      )
+    );
+  }
+
+  card.appendChild(
+    h("p", {
+      class: "build-rates",
+      text: `Published pick rate ${formatPercent(build.pickRate)} · win rate ${formatPercent(
+        build.winRate
+      )}`,
+    })
+  );
+  return card;
 }
 
 function renderDetail() {
@@ -351,21 +732,345 @@ function renderDetail() {
     return;
   }
   const hero = app.heroById.get(Number(selected.heroId));
-  body.replaceChildren(
-    h("p", {
-      class: "placeholder",
-      text: hero
-        ? `${hero.name} selected. Score breakdown and reference build will appear here.`
-        : "Select a recommendation.",
-    })
+  if (!hero) {
+    body.replaceChildren(h("p", { class: "placeholder", text: "Select a recommendation." }));
+    return;
+  }
+
+  const mode = selected.tab === "ban" ? "ban" : "pick";
+  const isPick = mode === "pick";
+  const recs = app.recs;
+  const row =
+    recs.mode === mode
+      ? recs.rows.find(
+          (candidate) =>
+            Number(candidate.heroId) === Number(hero.id) &&
+            (isPick ? candidate.lane === selected.lane : true)
+        ) ?? null
+      : null;
+
+  const buildLane = isPick
+    ? selected.lane ?? row?.lane ?? bestLaneForHero(hero)
+    : bestLaneForHero(hero);
+  const build = buildCardFor(app.bundle, hero.id, buildLane);
+  const contextLabel = isPick
+    ? selected.lane
+      ? `${laneLabel(selected.lane)} pick`
+      : "Pick target"
+    : "Ban target";
+
+  const nodes = [];
+  nodes.push(
+    h(
+      "div",
+      { class: "detail-head" },
+      portraitEl(hero),
+      h(
+        "div",
+        { class: "detail-identity" },
+        h("p", { class: "eyebrow", text: "Hero detail" }),
+        h("h3", { class: "detail-name", text: hero.name }),
+        h(
+          "div",
+          { class: "detail-tags" },
+          h("span", { class: "context-chip", text: contextLabel }),
+          h("span", {
+            class: "muted",
+            text: `${hero.roles.map(roleLabel).join(" / ")} · ${hero.lanes
+              .map(laneLabel)
+              .join(" / ")}`,
+          })
+        )
+      )
+    )
   );
+
+  if (row && isPick) {
+    nodes.push(
+      h(
+        "div",
+        { class: "detail-metric" },
+        h("span", { class: "detail-prob", text: formatPercent(row.probability) }),
+        h("span", { class: "detail-prob-label", text: "Model estimate" }),
+        swingChip(row.swingPp)
+      )
+    );
+    nodes.push(
+      h("p", {
+        class: "detail-note",
+        text: row.worstReply
+          ? `Worst reply: ${heroName(row.worstReply.heroId)}. The estimate is after that reply and neutrally filling the rest of the draft.`
+          : "No enemy picks left; the estimate is after neutrally filling the rest of the draft.",
+      })
+    );
+  } else if (row && mode === "ban") {
+    nodes.push(
+      h(
+        "div",
+        { class: "detail-metric" },
+        h("span", { class: "detail-prob", text: formatPercent(row.ourProbabilityAfter) }),
+        h("span", { class: "detail-prob-label", text: "Our estimate after ban + enemy reply" })
+      )
+    );
+    const replyText = row.enemyBestReply
+      ? `Their best remaining pick is ${heroName(row.enemyBestReply.heroId)} (${formatPercent(
+          row.enemyProbabilityAfter
+        )} enemy win estimate).`
+      : "No legal enemy pick remains.";
+    nodes.push(
+      h("p", {
+        class: "detail-note",
+        text: `Denies ${formatPp(row.banValuePp)} of the enemy's best-pick value. ${replyText}`,
+      })
+    );
+  } else {
+    nodes.push(
+      h("p", {
+        class: "detail-note",
+        text: "Board selection — showing hero details and a reference build. Select a recommendation row to see its model estimate and breakdown.",
+      })
+    );
+  }
+
+  if (row) {
+    nodes.push(h("p", { class: "detail-section-title", text: "Why (worst-case reply board)" }));
+    const described = describeBreakdown(app.bundle, row.breakdown, { maxPerSide: 4 });
+    const entries = [...described.positives, ...described.negatives];
+    if (entries.length === 0) {
+      nodes.push(
+        h("p", {
+          class: "placeholder",
+          text: "Balanced draft — no component moves the estimate by 0.005 or more.",
+        })
+      );
+    } else {
+      const maxAbs = Math.max(...entries.map((entry) => Math.abs(entry.contribution)), 1e-9);
+      const list = h("div", { class: "breakdown" });
+      for (const entry of entries) {
+        const positive = entry.contribution > 0;
+        const track = h("span", { class: "breakdown-bar" });
+        const fill = h("span", { class: `breakdown-fill ${positive ? "pos" : "neg"}` });
+        fill.style.width = `${Math.max(4, Math.round((Math.abs(entry.contribution) / maxAbs) * 100))}%`;
+        track.appendChild(fill);
+        list.appendChild(
+          h(
+            "div",
+            { class: "breakdown-row" },
+            h("span", { class: "breakdown-label", text: entry.label }),
+            track,
+            h("span", {
+              class: `breakdown-value ${positive ? "pos-text" : "neg-text"}`,
+              text: `${positive ? "+" : ""}${entry.contribution.toFixed(2)}`,
+            })
+          )
+        );
+      }
+      nodes.push(list);
+    }
+  }
+
+  nodes.push(
+    buildSection(hero, buildLane ?? (isPick ? selected.lane ?? null : null), build)
+  );
+  body.replaceChildren(...nodes);
 }
 
-// Task 10 replaces this with the full Model & data content.
+function metricCell(value, digits = 4) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number.toFixed(digits) : "—";
+}
+
+function accuracyCell(value) {
+  const number = Number(value);
+  return Number.isFinite(number) ? formatPercent(number) : "—";
+}
+
+function tableCell(text, className = "") {
+  return h("td", { class: className, text });
+}
+
 function renderHowBody() {
-  $("how-body").replaceChildren(
-    h("p", { class: "placeholder", text: "Model and data notes are being prepared." })
+  const bundle = app.bundle;
+  const meta = bundle.meta ?? {};
+  const model = bundle.model ?? {};
+  const metrics = model.metrics ?? {};
+  const training = model.training ?? {};
+  const selected = metrics.selected ?? {};
+  const nodes = [];
+
+  nodes.push(
+    h("p", {
+      text: `Draft Room reads a Rone Arena snapshot (generated ${meta.generatedAt ?? "—"}, snapshot ${
+        meta.snapshotDate ?? "—"
+      }). It estimates draft strength from professional match lineups and current Mythic aggregate statistics.`,
+    })
   );
+
+  const leagues = Object.entries(meta.leagues ?? {})
+    .map(([league, count]) => `${league.toUpperCase()} ${count}`)
+    .join(" · ");
+  const winners = Object.entries(meta.winnerSources ?? {})
+    .map(([source, count]) => `${source.replace("_", " ")} ${count}`)
+    .join(" · ");
+  const coverage = metrics.heroCoverage ?? {};
+  const stats = [
+    ["Heroes", String(meta.heroCount ?? bundle.heroes.length)],
+    ["Pro games", String(meta.proGameCount ?? metrics.nGames ?? "—")],
+    ["Pro series", String(meta.proSeriesCount ?? metrics.nSeries ?? "—")],
+    ["Leagues", leagues || "—"],
+    ["Winner labels", winners || "—"],
+    [
+      "Hero coverage",
+      `${coverage.heroesWithAnyPick ?? "—"} / ${coverage.totalHeroes ?? meta.heroCount ?? "—"} seen in training`,
+    ],
+  ];
+  nodes.push(
+    h(
+      "div",
+      { class: "how-meta-grid" },
+      ...stats.map(([label, value]) =>
+        h(
+          "div",
+          { class: "how-stat" },
+          h("span", { class: "how-stat-label", text: label }),
+          h("span", { class: "how-stat-value", text: value })
+        )
+      )
+    )
+  );
+
+  nodes.push(h("h3", { text: "Validation (pro games, grouped by series)" }));
+  const baselines = metrics.baselines ?? {};
+  const cv = metrics.cv ?? {};
+  const chrono = metrics.chronological ?? {};
+  const rows = [
+    ["Cross-validation", cv.logLoss, cv.brier, cv.accuracy, cv.n],
+    ["Constant 50% probability", baselines.constant50?.logLoss, baselines.constant50?.brier, baselines.constant50?.accuracy, baselines.constant50?.n],
+    ["Mythic prior only", baselines.metaOnly?.logLoss, baselines.metaOnly?.brier, baselines.metaOnly?.accuracy, baselines.metaOnly?.n],
+    ["Hero strength only", baselines.heroOnly?.logLoss, baselines.heroOnly?.brier, baselines.heroOnly?.accuracy, baselines.heroOnly?.n],
+    [
+      `Chronological holdout (${chrono.nTrain ?? "—"} train)`,
+      chrono.logLoss,
+      chrono.brier,
+      chrono.accuracy,
+      chrono.nTest,
+    ],
+  ];
+  const table = h("table", { class: "how-table" });
+  table.appendChild(
+    h(
+      "thead",
+      {},
+      h(
+        "tr",
+        {},
+        h("th", { text: "Check" }),
+        h("th", { class: "num", text: "Log loss" }),
+        h("th", { class: "num", text: "Brier" }),
+        h("th", { class: "num", text: "Accuracy" }),
+        h("th", { class: "num", text: "Games" })
+      )
+    )
+  );
+  const tbody = h("tbody", {});
+  for (const [label, logLoss, brier, accuracy, games] of rows) {
+    tbody.appendChild(
+      h(
+        "tr",
+        {},
+        h("td", { text: label }),
+        tableCell(metricCell(logLoss), "num"),
+        tableCell(metricCell(brier), "num"),
+        tableCell(accuracyCell(accuracy), "num"),
+        tableCell(Number.isFinite(Number(games)) ? String(Number(games)) : "—", "num")
+      )
+    );
+  }
+  table.appendChild(tbody);
+  nodes.push(h("div", { class: "how-table-wrap" }, table));
+  nodes.push(
+    h("p", {
+      class: "how-callout",
+      text: `Read the holdout row too: on the latest ${chrono.nTest ?? "—"} pro games the log loss is ${metricCell(
+        chrono.logLoss
+      )} versus 0.6931 for always-50%. With ${metrics.nGames ?? meta.proGameCount ?? "a few hundred"} pro games and ${
+        meta.heroCount ?? 133
+      } heroes, edges are small. Treat every probability as a model estimate, not a guaranteed win rate.`,
+    })
+  );
+
+  const calibration = Array.isArray(metrics.calibration) ? metrics.calibration : [];
+  nodes.push(h("h3", { text: "Calibration (out-of-fold pro games)" }));
+  if (calibration.length === 0) {
+    nodes.push(h("p", { class: "placeholder", text: "No calibration bins available." }));
+  } else {
+    const calTable = h("table", { class: "how-table" });
+    calTable.appendChild(
+      h(
+        "thead",
+        {},
+        h(
+          "tr",
+          {},
+          h("th", { text: "Estimated range" }),
+          h("th", { class: "num", text: "Games" }),
+          h("th", { class: "num", text: "Mean estimate" }),
+          h("th", { class: "num", text: "Observed win rate" })
+        )
+      )
+    );
+    const calBody = h("tbody", {});
+    for (const bin of calibration) {
+      calBody.appendChild(
+        h(
+          "tr",
+          {},
+          h("td", {
+            text: `${formatPercent(bin.lo)} – ${formatPercent(bin.hi)}`,
+          }),
+          tableCell(String(bin.n), "num"),
+          tableCell(accuracyCell(bin.predicted), "num"),
+          tableCell(accuracyCell(bin.observed), "num")
+        )
+      );
+    }
+    calTable.appendChild(calBody);
+    nodes.push(h("div", { class: "how-table-wrap" }, calTable));
+    nodes.push(
+      h("p", {
+        class: "muted",
+        text: "Bins group out-of-fold predictions by estimated probability; observed is the actual win rate within each bin.",
+      })
+    );
+  }
+
+  nodes.push(h("h3", { text: "Model settings" }));
+  nodes.push(
+    h("p", {
+      text: `Symmetric logistic model: hero weights shrink toward a scaled Mythic win-rate prior; ally synergy, counter matchups and composition terms are fitted from pro games. Selected gamma ${selected.gamma ?? training.gamma ?? "—"}, L2 hero ${selected.l2Hero ?? training.l2Hero ?? "—"}, L2 other ${selected.l2Other ?? training.l2Other ?? "—"}, temperature ${metricCell(metrics.temperature ?? model.temperature, 3)}; ${training.folds ?? "—"} grouped folds, seed ${training.seed ?? "—"}, trained on ${training.nGames ?? metrics.nGames ?? "—"} games from ${training.nSeries ?? metrics.nSeries ?? "—"} series.`,
+    })
+  );
+
+  nodes.push(h("h3", { text: "What this model can and cannot know" }));
+  const limits = [
+    "Training outcomes are MPL pro games (Indonesia, Malaysia, Philippines), not your ranked games. Philippine games without winner flags are kept only when the series score makes the winner certain.",
+    "Pro records contain final five-hero lineups, not pick order or bans. The model learns hero and composition value, not draft order or blue/red side advantage, so both teams are treated symmetrically.",
+    "Unknown future picks are filled by a deterministic neutral-completion heuristic, not a forecast of what either team will actually take.",
+    "Pick and ban values use one adversarial reply from a bounded shortlist and then neutral completion. This is not a full draft simulator.",
+    "Mythic hero rates and pair effects are aggregate statistics. Pair effects are shrunk for rarely picked pairs, and reading a positive Moonton pair delta as favourable to the hero is an assumption that validation checks.",
+    "Reference builds are published Rone Arena build data, not produced by the draft model.",
+    "Every probability shown is a model estimate of draft strength, not a guarantee or an official win rate.",
+  ];
+  nodes.push(h("ul", { class: "how-list" }, ...limits.map((text) => h("li", { text }))));
+
+  nodes.push(
+    h("p", {
+      class: "how-attribution",
+      text: `${meta.attribution ?? "Data from Rone Arena API (https://arena.rone.dev). Game data © Moonton."} Not affiliated with Moonton.`,
+    })
+  );
+
+  $("how-body").replaceChildren(...nodes);
 }
 
 /* Modals */
@@ -545,10 +1250,13 @@ function handleClick(event) {
         if (heroId === null || heroId === undefined) {
           openPicker("pick", side, lane);
         } else {
-          commit(
-            selectCandidate(app.draft, { heroId: Number(heroId), lane, tab: "pick" }),
-            { pushHistory: false }
-          );
+          app.draft = selectCandidate(app.draft, {
+            heroId: Number(heroId),
+            lane,
+            tab: "pick",
+          });
+          renderRecommendations();
+          renderDetail();
         }
         break;
       }
@@ -559,18 +1267,34 @@ function handleClick(event) {
         openPicker("ban", target.dataset.side, null);
         break;
       case "ban-chip":
-        commit(
-          selectCandidate(app.draft, {
-            heroId: Number(target.dataset.heroId),
-            lane: null,
-            tab: "ban",
-          }),
-          { pushHistory: false }
-        );
+        app.draft = selectCandidate(app.draft, {
+          heroId: Number(target.dataset.heroId),
+          lane: null,
+          tab: "ban",
+        });
+        renderRecommendations();
+        renderDetail();
         break;
       case "remove-ban":
         commit(removeBan(app.draft, target.dataset.side, Number(target.dataset.heroId)));
         break;
+      case "rec-row": {
+        if (!app.recs.mode) break;
+        const lane = target.dataset.lane ? target.dataset.lane : null;
+        app.draft = selectCandidate(app.draft, {
+          heroId: Number(target.dataset.heroId),
+          lane: app.recs.mode === "pick" ? lane : null,
+          tab: app.recs.mode,
+        });
+        renderRecommendations();
+        renderDetail();
+        // In the stacked layout the detail panel sits below the list; bring it into view.
+        if (window.matchMedia("(max-width: 900px)").matches) {
+          const detail = $("detail-panel");
+          if (detail) detail.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        break;
+      }
       case "choose-hero": {
         if (!app.picker.open) break;
         const heroId = Number(target.dataset.heroId);

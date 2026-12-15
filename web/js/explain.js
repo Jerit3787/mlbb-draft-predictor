@@ -1,0 +1,84 @@
+/**
+ * Pure formatting and explanation helpers for recommendation rows and builds.
+ */
+
+import { staticLaneScore, LANES } from "./engine.js";
+
+const TERMS = [
+  ["hero", "Hero strength"],
+  ["meta", "Mythic meta prior"],
+  ["ally", "Ally synergy"],
+  ["counter", "Counter matchups"],
+  ["composition", "Team composition"],
+];
+
+const MIN_TERM = 0.005;
+
+export function formatPercent(probability) {
+  const value = Number(probability);
+  if (!Number.isFinite(value)) return "0.0%";
+  const clamped = Math.max(0, Math.min(1, value));
+  return `${(clamped * 100).toFixed(1)}%`;
+}
+
+export function formatPp(points) {
+  const value = Number(points);
+  if (!Number.isFinite(value) || Math.abs(value) < 0.05) return "0.0 pp";
+  return `${value > 0 ? "+" : "-"}${Math.abs(value).toFixed(1)} pp`;
+}
+
+/**
+ * Split a model logit breakdown into positive and negative contributors.
+ * Contributions with |value| < 0.005 are treated as noise and omitted.
+ */
+export function describeBreakdown(bundle, breakdown, { maxPerSide = 3 } = {}) {
+  void bundle;
+  const positives = [];
+  const negatives = [];
+  for (const [key, label] of TERMS) {
+    const contribution = Number(breakdown?.[key] ?? 0);
+    if (!Number.isFinite(contribution) || Math.abs(contribution) < MIN_TERM) continue;
+    const text = `${label} (${contribution > 0 ? "+" : ""}${contribution.toFixed(2)})`;
+    const entry = { label, contribution, text };
+    if (contribution > 0) positives.push(entry);
+    else negatives.push(entry);
+  }
+  positives.sort((a, b) => b.contribution - a.contribution);
+  negatives.sort((a, b) => a.contribution - b.contribution);
+  const limit = Math.max(0, Number(maxPerSide) || 0);
+  return {
+    positives: positives.slice(0, limit),
+    negatives: negatives.slice(0, limit),
+  };
+}
+
+export function explanationSummary(bundle, breakdown) {
+  const { positives, negatives } = describeBreakdown(bundle, breakdown, { maxPerSide: 1 });
+  const parts = [];
+  if (positives[0]) parts.push(`${positives[0].label} +${positives[0].contribution.toFixed(2)}`);
+  if (negatives[0]) parts.push(`${negatives[0].label} ${negatives[0].contribution.toFixed(2)}`);
+  return parts.length ? parts.join("; ") : "Balanced draft";
+}
+
+/**
+ * Return the published build for hero + lane. When lane is null (e.g. a ban target),
+ * use the hero's highest-static-score eligible lane.
+ */
+export function buildCardFor(bundle, heroId, lane) {
+  const id = Number(heroId);
+  const hero = (bundle.heroes ?? []).find((h) => Number(h.id) === id);
+  if (!hero) return null;
+  let chosenLane = lane ?? null;
+  if (!chosenLane) {
+    let best = null;
+    for (const candidate of bundle.lanes ?? LANES) {
+      if (!hero.lanes.includes(candidate)) continue;
+      const score = staticLaneScore(bundle, id, candidate);
+      if (!Number.isFinite(score)) continue;
+      if (best === null || score > best.score) best = { lane: candidate, score };
+    }
+    chosenLane = best?.lane ?? null;
+  }
+  if (!chosenLane) return null;
+  return bundle.builds?.[String(id)]?.[chosenLane] ?? null;
+}
