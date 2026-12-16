@@ -765,11 +765,23 @@ class BuildAllSaSupplementTests(unittest.TestCase):
             a_csv,
         )
 
+        mpl_drafts_csv = Path(self._tmp.name) / "mpl-drafts.csv"
+        with mpl_drafts_csv.open("w", newline="", encoding="utf-8-sig") as handle:
+            writer = csv.DictWriter(
+                handle, fieldnames=["match_id", "game_no", "hero_name", "pick_slot"]
+            )
+            writer.writeheader()
+            for g in range(1, 4):
+                writer.writerow({"match_id": "900", "game_no": str(g), "hero_name": "Miya", "pick_slot": "5"})
+            for g in range(4, 6):
+                writer.writerow({"match_id": "900", "game_no": str(g), "hero_name": "Miya", "pick_slot": "2"})
+
         summary = build_all(
             self.raw_dir,
             self.out_dir,
             external_csv=self.csv_path,
             sa_supplement_csvs=[("S", s_csv), ("A", a_csv)],
+            mpl_id_drafts_csv=mpl_drafts_csv,
         )
         pro_data = summary["proData"]
         self.assertEqual(pro_data["csvGames"], 3)
@@ -780,6 +792,8 @@ class BuildAllSaSupplementTests(unittest.TestCase):
         self.assertIn("A-Tier", pro_data["leagues"])
         # Non-MPL string year seasons must NOT pollute MPL integer season keys
         self.assertNotIn("2025", pro_data["seasons"])
+        self.assertEqual(summary["proIntel"]["laneSplits"]["games"], 5)
+        self.assertEqual(summary["proIntel"]["laneSplits"]["heroesCovered"], 1)
 
         pro_games = json.loads((self.out_dir / "pro_games.json").read_text(encoding="utf-8"))
         self.assertEqual(len(pro_games), 5)
@@ -791,6 +805,9 @@ class BuildAllSaSupplementTests(unittest.TestCase):
         heroes = json.loads((self.out_dir / "heroes.json").read_text(encoding="utf-8"))
         zetian = next(h for h in heroes if h["name"] == "Zetian")
         self.assertEqual(zetian["pro"]["picks"], 0)
+        miya = next(h for h in heroes if h["name"] == "Miya")
+        self.assertEqual(miya["proLanes"]["games"], 5)
+        self.assertEqual(miya["proLanes"]["lanes"][0]["lane"], "gold")
 
 
 if __name__ == "__main__":

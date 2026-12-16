@@ -5,7 +5,7 @@ Draft Room scores a completed 10-hero draft with one of two **antisymmetric** lo
 | Lens | What it is | Trained on |
 | --- | --- | --- |
 | `Ranked` (default; `Epic` / `Legend` / `Mythic` / `Honor` / `Glory`) | Empirical-Bayes current-patch model: per-tier 7-day hero priors + Mythic ally synergy, enemy counters, frontline and hard-CC guardrails | Not fit on game outcomes (none are public); built from Rone Arena 7-day rank snapshots (`data/external/rone_weekly_meta/`) + Mythic academy pairs |
-| `Pro · MPL` | Recency-weighted, Team-Elo de-confounded logistic model | **11,296 Liquipedia pro games / 4,467 series**, 2024-01-12 → 2026-11-15 (MPL S16–S18 CSV + deduplicated 2024–2026 S-tier and A-tier Liquipedia tournaments: 5,196 S-tier incl. 4,336 Tier-1 MPL/MSC/M-Series, 6,100 A-tier) |
+| `Pro · MPL` | Recency-weighted, Team-Elo de-confounded logistic model | **11,296 Liquipedia pro games / 4,467 series**, 2024-01-20 → 2026-12-13 (MPL S16–S18 CSV + deduplicated 2024–2026 S-tier and A-tier Liquipedia tournaments: 5,196 S-tier incl. 4,336 Tier-1 MPL/MSC/M-Series, 6,100 A-tier) |
 
 ## Features
 

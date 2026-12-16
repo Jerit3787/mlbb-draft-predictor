@@ -2231,6 +2231,9 @@ function proIntelBlock(hero, selected) {
     );
   }
 
+  const duoMatchTone = intel.perspective === "enemy" ? "bad" : "good";
+  const counterMatchTone = intel.perspective === "enemy" ? "good" : "bad";
+
   if (intel.duos.length > 0) {
     card.appendChild(
       h(
@@ -2242,7 +2245,7 @@ function proIntelBlock(hero, selected) {
           { class: "pro-intel-chips" },
           ...intel.duos.map((entry) =>
             h("span", {
-              class: `pro-intel-chip duo${entry.matchedOnBoard ? " matched" : ""}`,
+              class: `pro-intel-chip duo${entry.matchedOnBoard ? ` matched ${duoMatchTone}` : ""}`,
               text: `${entry.name} ${formatPercent(entry.winRate)} (${formatSignedPp(entry.liftPp)}, ${entry.games}g)`,
             })
           )
@@ -2262,7 +2265,7 @@ function proIntelBlock(hero, selected) {
           { class: "pro-intel-chips" },
           ...intel.counters.map((entry) =>
             h("span", {
-              class: `pro-intel-chip counter${entry.matchedOnBoard ? " matched" : ""}`,
+              class: `pro-intel-chip counter${entry.matchedOnBoard ? ` matched ${counterMatchTone}` : ""}`,
               text: `vs ${entry.name} ${formatPercent(entry.winRate)} (${formatSignedPp(entry.liftPp)}, ${entry.games}g)`,
             })
           )
@@ -2837,7 +2840,7 @@ function renderHowBody() {
   const limits = [
     "Training outcomes are 2024\u20132026 Liquipedia S-tier and A-tier pro games, not your ranked games (evaluated on Tier-1 MPL/MSC/M-Series series; 13 invalid base CSV rows are skipped and one unresolved ban name val is omitted from ban counts). Hero pro pick and ban rates in Meta & pool still describe MPL S16\u2013S18 only.",
     "Pro draft intel in Hero detail shows empirical-Bayes shrunk 2025\u20132026 S+A pro duos and toughest opponents (n \u2265 20) plus MPL Indonesia S18 lane splits (n \u2265 5, derived from slot-role order 1=Exp to 5=Gold, not chronological pick order). It is descriptive evidence only and never modifies model probabilities.",
-    "Pro records contain final five-hero lineups and per-side bans, not chronological pick order; bans are not model inputs. The model learns hero and composition value and treats both teams symmetrically (no Blue/Red side intercept; the 52.5% Blue win rate in this sample is context only).",
+    `Pro records contain final five-hero lineups and per-side bans, not chronological pick order; bans are not model inputs. The model learns hero and composition value and treats both teams symmetrically (no Blue/Red side intercept; the ${blueWinRate} Blue win rate in this sample is context only).`,
     "Unknown future picks are filled by a deterministic neutral-completion heuristic, not a forecast of what either team will actually take.",
     "Pick and ban values use one adversarial reply from a lens- and counter-aware shortlist and then neutral completion; bans score weighted denial across the enemy's top threat pool, and unplaced Enemy Flex picks are resolved jointly into open lanes. This is not a full draft simulator.",
     "The WIN/LOSE draft prediction is a threshold call on the calibrated model estimate for your side: partial boards are filled by neutral completion and averaged over both starting orders; 50% is even, above is WIN and below is LOSE. It is an estimate, not a guarantee.",

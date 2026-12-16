@@ -201,6 +201,37 @@ class ExportBundleTests(unittest.TestCase):
         self.addCleanup(self._tmp.cleanup)
         self.fixture = make_processed(self.processed)
 
+    def test_build_bundle_passes_through_optional_pro_intel_and_strips_supplement_files(self):
+        from pipeline.export_app import build_bundle
+
+        bundle_without = build_bundle(self.processed)
+        self.assertNotIn("proIntel", bundle_without["meta"])
+
+        pro_intel = {
+            "matchups": {"games": 100, "minDate": "2025-01-01", "minGames": 20, "shrinkK": 25.0},
+            "laneSplits": {
+                "source": "MPL Indonesia S18 (id-mpl.com via MPLAnalisis)",
+                "license": "CC BY 4.0",
+                "games": 215,
+                "heroesCovered": 64,
+            },
+        }
+        summary = {
+            **self.fixture["summary"],
+            "proData": {
+                **self.fixture["summary"]["proData"],
+                "supplement": {
+                    "games": 10,
+                    "files": [{"tier": "S", "file": "s.csv", "csvSha256": "f" * 64}],
+                },
+            },
+            "proIntel": pro_intel,
+        }
+        (self.processed / "dataset_summary.json").write_text(json.dumps(summary), encoding="utf-8")
+        bundle_with = build_bundle(self.processed)
+        self.assertEqual(bundle_with["meta"]["proIntel"], pro_intel)
+        self.assertEqual(bundle_with["meta"]["proData"]["supplement"], {"games": 10})
+
     def test_build_bundle_schema(self):
         from pipeline.export_app import build_bundle
 
@@ -685,29 +716,6 @@ class FetchItemSourcesTests(unittest.TestCase):
         self.assertEqual(NoNetwork.calls, 0)
         self.assertEqual(summary["fetched"], 0)
         self.assertEqual(summary["cached"], summary["requests"])
-
-    def test_build_bundle_passes_through_optional_pro_intel(self):
-        from pipeline.export_app import build_bundle
-
-        with tempfile.TemporaryDirectory() as tmp:
-            processed = Path(tmp) / "processed"
-            fixture = make_processed(processed)
-            bundle_without = build_bundle(processed)
-            self.assertNotIn("proIntel", bundle_without["meta"])
-
-            pro_intel = {
-                "matchups": {"games": 100, "minDate": "2025-01-01", "minGames": 20, "shrinkK": 25.0},
-                "laneSplits": {
-                    "source": "MPL Indonesia S18 (id-mpl.com via MPLAnalisis)",
-                    "license": "CC BY 4.0",
-                    "games": 215,
-                    "heroesCovered": 64,
-                },
-            }
-            summary = {**fixture["summary"], "proIntel": pro_intel}
-            (processed / "dataset_summary.json").write_text(json.dumps(summary), encoding="utf-8")
-            bundle_with = build_bundle(processed)
-            self.assertEqual(bundle_with["meta"]["proIntel"], pro_intel)
 
 
 if __name__ == "__main__":

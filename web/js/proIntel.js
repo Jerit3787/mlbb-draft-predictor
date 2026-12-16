@@ -25,22 +25,22 @@ function toIdSet(values) {
  */
 export function detailPerspective(selected, draft) {
   if (!selected) return "ours";
-  if (selected.tab === "ban") return "enemy";
   const heroId = Number(selected.heroId);
-  if (!Number.isFinite(heroId)) return "ours";
-  const enemyIds = new Set([
-    ...toIdSet(draft?.enemyPicks),
-    ...toIdSet(draft?.enemyFlex),
-  ]);
-  if (enemyIds.has(heroId)) return "enemy";
-  const ourIds = toIdSet(draft?.ourPicks);
-  if (ourIds.has(heroId)) return "ours";
-  const bannedIds = new Set([
-    ...toIdSet(draft?.ourBans),
-    ...toIdSet(draft?.enemyBans),
-  ]);
-  if (bannedIds.has(heroId)) return "neutral";
-  return "ours";
+  if (Number.isFinite(heroId)) {
+    const enemyIds = new Set([
+      ...toIdSet(draft?.enemyPicks),
+      ...toIdSet(draft?.enemyFlex),
+    ]);
+    if (enemyIds.has(heroId)) return "enemy";
+    const ourIds = toIdSet(draft?.ourPicks);
+    if (ourIds.has(heroId)) return "ours";
+    const bannedIds = new Set([
+      ...toIdSet(draft?.ourBans),
+      ...toIdSet(draft?.enemyBans),
+    ]);
+    if (bannedIds.has(heroId)) return "neutral";
+  }
+  return selected.tab === "ban" ? "enemy" : "ours";
 }
 
 function buildNameMap(bundle) {

@@ -47,7 +47,7 @@ Python tests:
 | Recommended builds & guides | Rone Arena `/academy/heroes/{id}/builds?lane={lane}&rank=mythic&size=3` + guides | Reference builds and hero item affinity |
 | Equipment, spells, emblems/talents | Rone Arena `/academy/equipment`, `/academy/spells`, `/academy/emblems` | Resolving build names/icons and item counter tags |
 | Pro match item rows | Rone esports match details (522 games, Aug–Nov 2026) | Empirical counter-build swap evidence |
-| Pro draft outcomes (training + pro matchups + pro hero stats) | Committed `data/external/liquipedia_mpl_drafts.csv` (1,607 games) + 2024–2026 S-tier & A-tier Liquipedia supplements (9,689 games), **CC BY-SA 3.0** | **11,296 valid pro games / 4,467 series** (2024-01-12 → 2026-11-15); 7,850 games (2025–2026) for Pro duos/counters |
+| Pro draft outcomes (training + pro matchups + pro hero stats) | Committed `data/external/liquipedia_mpl_drafts.csv` (1,607 games) + 2024–2026 S-tier & A-tier Liquipedia supplements (9,689 games), **CC BY-SA 3.0** | **11,296 valid pro games / 4,467 series** (2024-01-20 → 2026-12-13); 7,850 games (2025–2026) for Pro duos/counters |
 | MPL Indonesia S18 lane splits | Committed `data/external/mpl_id_s18/mpl-drafts.csv` (id-mpl.com via MPLAnalisis), **CC BY 4.0** | **215 games / 64 heroes** (`pick_slot` 1–5 → `Exp/Jungle/Mid/Roam/Gold`) |
 
 ## Parsing notes

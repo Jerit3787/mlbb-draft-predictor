@@ -144,11 +144,18 @@ test("detailPerspective classifies pick, ban, enemy pick, enemyFlex, our pick, a
     ourBans: [17],
     enemyBans: [103],
   };
-  assert.equal(detailPerspective({ tab: "ban", heroId: 17 }, draft), "enemy");
+  // Unplaced Ban recommendation -> enemy perspective
+  assert.equal(detailPerspective({ tab: "ban", heroId: 50 }, draft), "enemy");
+  // Clicking an enemy pick or enemyFlex -> enemy perspective
   assert.equal(detailPerspective({ tab: "pick", heroId: 44 }, draft), "enemy");
   assert.equal(detailPerspective({ tab: "pick", heroId: 77 }, draft), "enemy");
+  // Clicking our pick -> ours perspective
   assert.equal(detailPerspective({ tab: "pick", heroId: 1 }, draft), "ours");
+  // Clicking a banned hero chip (board ban-chip passes tab: "ban") -> neutral perspective
+  assert.equal(detailPerspective({ tab: "ban", heroId: 17 }, draft), "neutral");
+  assert.equal(detailPerspective({ tab: "ban", heroId: 103 }, draft), "neutral");
   assert.equal(detailPerspective({ tab: "pick", heroId: 17 }, draft), "neutral");
   assert.equal(detailPerspective({ tab: "pick", heroId: 103 }, draft), "neutral");
+  // Unplaced Pick recommendation / Meta hero -> ours perspective
   assert.equal(detailPerspective({ tab: "pick", heroId: 50 }, draft), "ours");
 });

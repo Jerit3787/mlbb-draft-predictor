@@ -246,7 +246,7 @@ class ProSupplementTests(unittest.TestCase):
         existing = [{"date": "2025-05-01", "blue_heroes": alt_red, "red_heroes": red}]
 
         result = select_pro_sa_supplement(
-            [("A", "a.csv", a_batch), ("S", "s.csv", s_batch)],
+            [("A-Tier", "a.csv", a_batch), ("S-Tier", "s.csv", s_batch)],
             existing,
             min_date="2024-01-01",
         )

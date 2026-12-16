@@ -3198,13 +3198,13 @@ body.modal-open {
   font-variant-numeric: tabular-nums;
 }
 
-.pro-intel-chip.duo.matched {
+.pro-intel-chip.matched.good {
   border-color: rgba(52, 211, 153, 0.55);
   background: rgba(52, 211, 153, 0.16);
   color: #bbf7d0;
 }
 
-.pro-intel-chip.counter.matched {
+.pro-intel-chip.matched.bad {
   border-color: rgba(251, 113, 133, 0.55);
   background: rgba(251, 113, 133, 0.16);
   color: #fecdd3;

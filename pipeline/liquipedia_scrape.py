@@ -720,10 +720,9 @@ def select_pro_sa_supplement(scraped_batches, existing_games, *, min_date=config
     games = []
     candidate_games = 0
 
-    tier_rank = {"S": 0, "A": 1}
     ordered_batches = sorted(
         enumerate(scraped_batches),
-        key=lambda item: (tier_rank.get(str(item[1][0]).upper(), 2), item[0]),
+        key=lambda item: (0 if str(item[1][0]).strip().upper().startswith("S") else 1, item[0]),
     )
 
     for _, (raw_tier, _source_name, batch_games) in ordered_batches:
