@@ -30,6 +30,7 @@ from .liquipedia_scrape import (
     select_pro_supplement,
 )
 from .meta_weekly import load_rank_meta
+from .pro_intel import compute_pro_matchups, load_pro_lane_splits
 from .names import normalize_name
 
 _normalize_name = normalize_name
@@ -93,6 +94,7 @@ def build_all(
     supplement_csv: str | Path | None = None,
     weekly_meta_dir: str | Path | None = None,
     sa_supplement_csvs: list[tuple[str, str | Path]] | None = None,
+    mpl_id_drafts_csv: str | Path | None = None,
 ) -> dict:
     """Build processed datasets.
 
@@ -118,6 +120,12 @@ def build_all(
             supplement_csv = config.PRO_SUPPLEMENT_CSV
     if weekly_meta_dir is None and external_csv is None and config.WEEKLY_META_DIR.is_dir():
         weekly_meta_dir = config.WEEKLY_META_DIR
+    if (
+        mpl_id_drafts_csv is None
+        and external_csv is None
+        and config.MPL_ID_S18_DRAFTS_CSV.is_file()
+    ):
+        mpl_id_drafts_csv = config.MPL_ID_S18_DRAFTS_CSV
 
     fetched_times: list[str] = []
 
@@ -277,6 +285,24 @@ def build_all(
             if hero_id in momentum_by_hero:
                 hero["momentum"] = momentum_by_hero[hero_id]
 
+    pro_matchups_bundle = compute_pro_matchups(pro_games, heroes, min_date=config.PRO_INTEL_MIN_DATE)
+    pro_lanes_bundle = (
+        load_pro_lane_splits(mpl_id_drafts_csv, heroes) if mpl_id_drafts_csv is not None else None
+    )
+    pro_intel_summary: dict[str, Any] = {}
+    if pro_matchups_bundle["byHeroId"]:
+        for hero in heroes:
+            hero_id = int(hero["id"])
+            if hero_id in pro_matchups_bundle["byHeroId"]:
+                hero["proMatchups"] = pro_matchups_bundle["byHeroId"][hero_id]
+        pro_intel_summary["matchups"] = pro_matchups_bundle["summary"]
+    if pro_lanes_bundle is not None and pro_lanes_bundle["byHeroId"]:
+        for hero in heroes:
+            hero_id = int(hero["id"])
+            if hero_id in pro_lanes_bundle["byHeroId"]:
+                hero["proLanes"] = pro_lanes_bundle["byHeroId"][hero_id]
+        pro_intel_summary["laneSplits"] = pro_lanes_bundle["summary"]
+
     built_at = _utc_now()
     if fetched_times:
         ordered_fetches = sorted(fetched_times)
@@ -343,6 +369,8 @@ def build_all(
     }
     if rank_meta is not None:
         summary["rankMeta"] = rank_meta
+    if pro_intel_summary:
+        summary["proIntel"] = pro_intel_summary
 
     _write_json(processed_dir / "heroes.json", heroes)
     _write_json(

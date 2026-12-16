@@ -52,6 +52,8 @@ def build_bundle(processed_dir: str | Path = config.DATA_PROCESSED) -> dict:
     }
     if summary.get("rankMeta"):
         meta["rankMeta"] = summary["rankMeta"]
+    if summary.get("proIntel"):
+        meta["proIntel"] = summary["proIntel"]
     bundle_model = dict(model)
     bundle_model["metrics"] = metrics
     return {
