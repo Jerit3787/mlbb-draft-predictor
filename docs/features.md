@@ -50,6 +50,17 @@ For each of your heroes (and pick suggestions as if placed), the hero panel show
 
 Top published Rone Arena build per hero-lane (by pick rate, then win rate), labelled `Reference build from Rone Arena — not produced by the draft model.` Ban targets show the build for the hero's best lane.
 
+## Pro draft intel
+
+Shown inside **Hero detail** whenever a hero has recent pro pair data (`proMatchups`) or MPL Indonesia S18 lane splits (`proLanes`). Purely descriptive — never alters model probabilities.
+
+- **Pro duos & toughest opponents (`2025–2026` S+A, 7,850 games, `n ≥ 20`):** top 3 ally partners and top 3 toughest opponents ranked by empirical-Bayes shrunk win-rate lift `(n / (n + 25)) × (pairWR − heroWR)`.
+- **Perspective-aware live-board alerts (`web/js/proIntel.js`):**
+  - Pick recommendations, our picks, and Meta selections highlight allies on `ourPicks` (`Pro duo on team`) and opponents on `enemyPicks` / `enemyFlex` (`Pro counter on enemy`).
+  - Ban recommendations and enemy board picks flip perspective (`Pro duo on enemy` warning when a ban breaks their pro combo; `Countered by our team` when we already hold a pro counter).
+  - Banned heroes show neutral pro stats without misleading team alerts.
+- **MPL Indonesia S18 lane splits (215 games, 64 heroes, `n ≥ 5`, CC BY 4.0):** derived from `pick_slot` role order (`1=Exp`, `2=Jungle`, `3=Mid`, `4=Roam`, `5=Gold`), marking heroes with ≥ 15% secondary lane share as `Pro flex`.
+
 ## Draft state (v5)
 
 - Fields: `{version, ourSide, ourPicks, enemyPicks, enemyFlex, ourBans, enemyBans, laneFocus, modelLens, rankTier, tab, selected, preferPool, poolOnly, prioritizeBan, soundsEnabled}`.
@@ -64,11 +75,11 @@ Top published Rone Arena build per hero-lane (by pick rate, then win rate), labe
 
 | Case | Median |
 | --- | ---: |
-| Pick — empty board (all lanes) | 45.8 ms |
-| Pick — mid-draft (2v2 picks, 3v3 bans) | 18.4 ms |
-| Pick — mid-draft, Mid focus | 4.9 ms |
-| Ban — mid-draft (3 of 5 ban slots used) | 5.6 ms |
-| Strategy — empty board | 49.1 ms |
+| Pick — empty board (all lanes) | 54.3 ms |
+| Pick — mid-draft (2v2 picks, 3v3 bans) | 22.2 ms |
+| Pick — mid-draft, Mid focus | 9.6 ms |
+| Ban — mid-draft (3 of 5 ban slots used) | 6.4 ms |
+| Strategy — empty board | 60.8 ms |
 
 Timings vary by machine. Pool edits re-rank rows without recomputing the engine.
 

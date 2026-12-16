@@ -318,7 +318,7 @@ def build_all(
     seasons = dict(liq_summary["seasons"])
     for game in supplement_games:
         leagues[game["league"]] = leagues.get(game["league"], 0) + 1
-        if isinstance(game["season"], int):
+        if game.get("isTier1") and isinstance(game["season"], int):
             key = str(game["season"])
             seasons[key] = seasons.get(key, 0) + 1
     pro_dates = sorted(g["date"] for g in pro_games if g["date"])

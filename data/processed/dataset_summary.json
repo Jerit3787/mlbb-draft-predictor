@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-15T19:20:07Z",
+  "builtAt": "2026-12-16T03:08:12Z",
   "dataFetchedLatest": "2026-12-15T06:40:54Z",
   "dataFetchedOldest": "2026-12-15T05:08:23Z",
   "heroCount": 133,
@@ -11,27 +11,33 @@
     "unmatchedHeroRows": 0
   },
   "proData": {
+    "aTierGames": 6100,
     "attribution": "Pro draft data from Liquipedia Mobile Legends (https://liquipedia.net/mobilelegends), CC BY-SA 3.0.",
-    "blueWinRate": 0.522370848708487,
+    "blueWinRate": 0.5111543909348442,
     "csvGames": 1607,
     "csvRetrievedAt": "2026-12-15",
     "csvSha256": "0bd26396f1737c776c8a307309d85c815cae12e9aa1881ec9b098e2ad117d997",
     "dateRange": {
-      "latest": "2026-11-15",
-      "oldest": "2024-03-08"
+      "latest": "2026-12-13",
+      "oldest": "2024-01-20"
     },
-    "games": 4336,
+    "games": 11296,
     "leagues": {
-      "Cambodia": 378,
-      "Indonesia": 1264,
+      "A-Tier": 4560,
+      "Cambodia": 674,
+      "Indonesia": 1270,
+      "LATAM": 408,
       "M-Series": 270,
+      "MENA": 585,
       "MSC": 324,
       "Malaysia": 878,
+      "Other S-Tier": 860,
       "Philippines": 1016,
-      "Singapore": 206
+      "Singapore": 451
     },
     "license": "CC BY-SA 3.0",
     "mirrorUrl": "https://raw.githubusercontent.com/RynLarps/mlbb-draft-predictor/main/data/drafts.csv",
+    "sTierGames": 5196,
     "seasons": {
       "10": 218,
       "11": 225,
@@ -44,7 +50,7 @@
       "18": 556,
       "9": 99
     },
-    "series": 1681,
+    "series": 4467,
     "skippedReasons": {
       "dup_ban_same_team": 3,
       "dup_pick_team": 2,
@@ -53,40 +59,113 @@
     "skippedRows": 13,
     "source": "Liquipedia Mobile Legends",
     "supplement": {
-      "candidateGames": 3509,
-      "csvSha256": "0f9b09a776de6bc49ee04120ecef8be00dab6a96ad102a3c1fb8e8afc8fa605c",
+      "candidateGames": 19508,
       "dateRange": {
-        "latest": "2026-11-15",
-        "oldest": "2024-03-08"
+        "latest": "2026-12-13",
+        "oldest": "2024-01-20"
       },
       "droppedReasons": {
-        "out_of_scope": 779,
-        "repeated_draft_in_series": 1
+        "already_in_csv": 1598,
+        "before_min_date": 7869,
+        "repeated_draft_in_series": 352
       },
-      "games": 2729,
+      "files": [
+        {
+          "csvSha256": "0f9b09a776de6bc49ee04120ecef8be00dab6a96ad102a3c1fb8e8afc8fa605c",
+          "file": "liquipedia_s_tier_2025_2026_games.csv",
+          "games": 3509,
+          "tier": "S"
+        },
+        {
+          "csvSha256": "45bfd48df69039a227884fbac7da98fd6d62e1741bcc52694f45b4ef0a7d688b",
+          "file": "liquipedia_s_tier_remaining_games.csv",
+          "games": 1137,
+          "tier": "S"
+        },
+        {
+          "csvSha256": "747ac2002819b8a0850d85cb8644664e12f2c5c9c3dad768e62b36e9d0890cd8",
+          "file": "liquipedia_a_tier_2025_2026_games.csv",
+          "games": 1051,
+          "tier": "A"
+        },
+        {
+          "csvSha256": "dda1ff22e5e0eae9be1cb91e8773a5bb2332460cd5993e48a22a904e96e0dd56",
+          "file": "liquipedia_a_tier_leagues_games.csv",
+          "games": 5778,
+          "tier": "A"
+        },
+        {
+          "csvSha256": "4b2d6e4f140fd11dd85ac3525de864dedc1561442dc68aa1348b7da167033e94",
+          "file": "liquipedia_a_tier_older_games.csv",
+          "games": 4228,
+          "tier": "A"
+        },
+        {
+          "csvSha256": "504a63ee89f02e90fd417544d2f1e5108e604e92a73667153dd411a787e1cd44",
+          "file": "liquipedia_a_tier_regional_games.csv",
+          "games": 2986,
+          "tier": "A"
+        },
+        {
+          "csvSha256": "98a3cc1ca329217a6bc29eb330cec0f62bbe99a4d37ac86229e183f312f4972e",
+          "file": "liquipedia_a_tier_remaining_games.csv",
+          "games": 819,
+          "tier": "A"
+        }
+      ],
+      "games": 9689,
       "leagues": {
-        "Cambodia": 378,
-        "Indonesia": 640,
+        "A-Tier": 4560,
+        "Cambodia": 674,
+        "Indonesia": 646,
+        "LATAM": 408,
         "M-Series": 270,
+        "MENA": 585,
         "MSC": 324,
         "Malaysia": 410,
+        "Other S-Tier": 860,
         "Philippines": 501,
-        "Singapore": 206
+        "Singapore": 451
       },
-      "scope": "MPL regional seasons, MSC and M-series main stages",
-      "series": 1067,
-      "skippedReasons": {},
-      "skippedRows": 0,
+      "minDate": "2024-01-01",
+      "scope": "2024-2026 Liquipedia S-tier and A-tier (minDate=2024-01-01)",
+      "series": 3853,
+      "skippedReasons": {
+        "pick_and_ban": 1
+      },
+      "skippedRows": 1,
       "source": "liquipedia-scrape",
+      "tier1Games": 2729,
+      "tierCounts": {
+        "A": 6100,
+        "S": 3589
+      },
       "unresolvedPicks": []
     },
+    "tier1Games": 4336,
     "unresolvedBanNames": [
       "val"
     ],
     "unresolvedPicks": []
   },
-  "proGameCount": 4336,
-  "proSeriesCount": 1681,
+  "proGameCount": 11296,
+  "proIntel": {
+    "laneSplits": {
+      "games": 215,
+      "heroesCovered": 64,
+      "license": "CC BY 4.0",
+      "source": "MPL Indonesia S18 (id-mpl.com via MPLAnalisis)"
+    },
+    "matchups": {
+      "games": 7850,
+      "heroesWithCounters": 97,
+      "heroesWithDuos": 97,
+      "minDate": "2025-01-01",
+      "minGames": 20,
+      "shrinkK": 25.0
+    }
+  },
+  "proSeriesCount": 4467,
   "rankMeta": {
     "defaultTier": "mythic",
     "latestVersion": "2.1.18",

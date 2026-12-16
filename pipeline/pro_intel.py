@@ -210,7 +210,7 @@ def load_pro_lane_splits(
     lane_counts: dict[int, Counter[str]] = {}
     distinct_games: set[tuple[str, str]] = set()
 
-    with path.open("r", encoding="utf-8", newline="") as handle:
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
         for row in reader:
             match_id = str(row.get("match_id") or "").strip()

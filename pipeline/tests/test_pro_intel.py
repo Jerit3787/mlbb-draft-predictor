@@ -181,7 +181,7 @@ class ProLaneSplitsTests(unittest.TestCase):
                         "pick_slot": str(slot),
                     }
                 )
-            with csv_path.open("w", newline="", encoding="utf-8") as handle:
+            with csv_path.open("w", newline="", encoding="utf-8-sig") as handle:
                 writer = csv.DictWriter(
                     handle, fieldnames=["match_id", "game_no", "hero_name", "pick_slot"]
                 )

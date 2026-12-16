@@ -132,7 +132,9 @@ MAX_BANS = 5
 
 ELO_K = 32.0
 ELO_INITIAL = 1500.0
-RECENCY_HALF_LIFE_GRID = (None, 365.0, 180.0)
+# Recency decay half-lives (days) tuned in CV. Uniform weighting across 3 years
+# (2024-2026) over-weights stale patches on forward chronological holdout.
+RECENCY_HALF_LIFE_GRID = (365.0, 180.0)
 RANKED_LENS_WEIGHTS = {
     "meta": 0.60,
     "ally_synergy": 1.80,

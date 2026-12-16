@@ -5,7 +5,7 @@ Draft Room scores a completed 10-hero draft with one of two **antisymmetric** lo
 | Lens | What it is | Trained on |
 | --- | --- | --- |
 | `Ranked` (default; `Epic` / `Legend` / `Mythic` / `Honor` / `Glory`) | Empirical-Bayes current-patch model: per-tier 7-day hero priors + Mythic ally synergy, enemy counters, frontline and hard-CC guardrails | Not fit on game outcomes (none are public); built from Rone Arena 7-day rank snapshots (`data/external/rone_weekly_meta/`) + Mythic academy pairs |
-| `Pro · MPL` | Recency-capable, Team-Elo de-confounded logistic model | **4,336 Liquipedia pro games / 1,681 series**, 2024-03-08 → 2026-11-15 (MPL S16–S18 CSV + MPL regional seasons, MSC and M-series main-stage supplement) |
+| `Pro · MPL` | Recency-weighted, Team-Elo de-confounded logistic model | **11,296 Liquipedia pro games / 4,467 series**, 2024-01-12 → 2026-11-15 (MPL S16–S18 CSV + deduplicated 2024–2026 S-tier and A-tier Liquipedia tournaments: 5,196 S-tier incl. 4,336 Tier-1 MPL/MSC/M-Series, 6,100 A-tier) |
 
 ## Features
 
@@ -26,25 +26,27 @@ There is no intercept, so `p(A beats B) + p(B beats A) = 1` exactly, and Python/
 ## Pro lens training
 
 - **Team-strength de-confounding.** Pre-series Team Elo (`K = 32`, start 1500, frozen per series so Bo3/Bo5 games don't leak) is an unregularised offset during training. At draft time `elo_diff = 0`, so the lens estimates draft value between equal teams.
-- **Tuning.** L2-regularised logistic loss (`L-BFGS-B`); grid over recency half-life (`None / 365 / 180` days), `gamma`, `L2 hero`, `L2 other`; `full` vs `hero_only` variants on 5 folds grouped by series. Parsimony keeps `hero_only` when within `0.0005` log loss of `full`.
+- **Tuning.** L2-regularised logistic loss (`L-BFGS-B`); grid over recency half-life (`365 / 180` days), A-tier sample weight (`0.5 / 1.0`), `gamma`, `L2 hero`, `L2 other`; `full` vs `hero_only` variants on 5 folds grouped by series. When mixed S+A tiers exist, CV selection, temperature calibration, baselines, and the 20% chronological holdout (with strict `date < cutoff` training split) evaluate on Tier-1 MPL/MSC/M-Series games so A-tier volume cannot bias Tier-1 calibration. Parsimony keeps `hero_only` when within `0.0005` log loss of `full`.
 - **Calibration.** Grid choice uses residual-calibrated Elo + Draft out-of-fold log loss; the exported temperature is fit on Draft-only out-of-fold logits.
 - **Unseen heroes.** Heroes with no pro picks get `scale × heroPrior` instead of `0`.
-- **Selected (current snapshot):** `full`, `gamma 0.0`, `L2 hero 0.3`, `L2 other 3.0`, no half-life, `T_draft 0.202`, `T_elo_draft 0.186`; 129 of 133 heroes picked at least once, 4 unseen heroes with fallback scale `0.056`.
+- **Selected (current snapshot):** `hero_only`, `half-life 365` days, `aTierWeight 1.0`, `gamma 0.0`, `L2 hero 0.3`, `T_draft 0.165`, `T_elo_draft 0.160`; **133 of 133 heroes** picked at least once (0 unseen heroes).
 
-## Metrics (snapshot 2026-12-15, 4,336 games)
+## Metrics (snapshot 2026-12-15, 11,296 train games · Tier-1 MPL/MSC/M-Series evaluation)
 
 | Check | Log loss | Brier | Accuracy | Games |
 | --- | ---: | ---: | ---: | ---: |
-| Team Elo only | 0.6590 | 0.2335 | 60.7% | 4,336 |
-| **Elo + Draft CV** | **0.6513** | **0.2299** | **61.5%** | 4,336 |
-| Chronological holdout — Elo + Draft (3,459 train) | 0.6437 | 0.2265 | 63.3% | 877 |
-| **Draft-only CV (`elo = 0`)** | **0.6861** | **0.2465** | **54.5%** | 4,336 |
-| Chronological holdout — Draft-only | 0.6904 | 0.2486 | 54.0% | 877 |
-| Hero strength only | 0.6883 | 0.2476 | 54.5% | 4,336 |
-| Mythic prior only | 0.6932 | 0.2500 | 49.6% | 4,336 |
+| Team Elo only | 0.6611 | 0.2342 | 60.7% | 4,336 |
+| **Elo + Draft CV (Tier-1)** | **0.6555** | **0.2316** | **61.0%** | 4,336 |
+| Elo + Draft CV (all S+A) | 0.6429 | 0.2262 | 62.0% | 11,296 |
+| **Chronological holdout — Elo + Draft (9,078 train, cutoff 2026-06-11)** | **0.6436** | **0.2254** | **63.6%** | 877 |
+| **Draft-only CV (`elo = 0`, Tier-1)** | **0.6873** | **0.2471** | **55.4%** | 4,336 |
+| Draft-only CV (`elo = 0`, all S+A) | 0.6876 | 0.2472 | 54.3% | 11,296 |
+| **Chronological holdout — Draft-only (9,078 train)** | **0.6894** | **0.2481** | **54.7%** | 877 |
+| Hero strength only (fixed v1 baseline) | 0.6890 | 0.2480 | 55.2% | 4,336 |
+| Mythic prior only | 0.6931 | 0.2500 | 49.9% | 4,336 |
 | Constant 50% | 0.6931 | 0.2500 | 52.2% | 4,336 |
 
-**Ranked lens, cross-checked on pro outcomes:** latest 877-game holdout log loss **0.6860**, Brier 0.2464, accuracy **55.0%**; all 4,336 games 0.6966 / 0.2517 / 50.5% (older patches hurt a current-patch model). Spread across real boards: 41.5%–58.2% (5th–95th percentile).
+**Ranked lens, cross-checked on pro outcomes:** latest 877-game Tier-1 holdout log loss **0.6860**, Brier 0.2464, accuracy **55.0%**; all 11,296 games 0.6957 / 0.2512 / 50.6% (older patches hurt a current-patch model). Spread across real boards: 41.7%–58.3% (5th–95th percentile).
 
 > [!NOTE]
 > Draft alone explains only a small slice of pro results (≈54–55% accuracy versus 52% for always picking Blue). Team strength dominates. Treat every probability as a draft-strength estimate, not a match forecast.
