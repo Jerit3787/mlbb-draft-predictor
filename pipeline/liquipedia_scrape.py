@@ -701,6 +701,120 @@ def select_pro_supplement(scraped_games, existing_games):
     return {"games": games, "summary": summary}
 
 
+_ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def select_pro_sa_supplement(scraped_batches, existing_games, *, min_date=config.PRO_MIN_DATE):
+    """Select deduplicated 2024+ S-tier and A-tier scraped games for Pro Model v4.
+
+    ``scraped_batches`` is an iterable of ``(tier_label, source_name, games)``
+    where ``tier_label`` is ``"S"`` or ``"A"``. Batches are processed with ``"S"``
+    strictly before ``"A"`` so S-tier metadata takes precedence on overlap.
+    Each returned game carries both ``tier`` (``"S"`` or ``"A"``) and
+    ``isTier1`` (``True`` only for S-tier MPL/MSC/M-Series main stages).
+    """
+    existing = {_draft_fingerprint(game) for game in existing_games}
+    seen_selected = set()
+    seen_series_drafts = set()
+    dropped = Counter()
+    games = []
+    candidate_games = 0
+
+    tier_rank = {"S": 0, "A": 1}
+    ordered_batches = sorted(
+        enumerate(scraped_batches),
+        key=lambda item: (tier_rank.get(str(item[1][0]).upper(), 2), item[0]),
+    )
+
+    for _, (raw_tier, _source_name, batch_games) in ordered_batches:
+        tier = "S" if str(raw_tier).strip().upper().startswith("S") else "A"
+        candidate_games += len(batch_games)
+        ordered = sorted(
+            batch_games,
+            key=lambda g: (
+                str(g.get("series_id") or ""),
+                str(g.get("game_number") or ""),
+                str(g.get("game_id") or ""),
+            ),
+        )
+        for game in ordered:
+            date = str(game.get("date") or "").strip()[:10]
+            if not _ISO_DATE_RE.match(date):
+                dropped["missing_date"] += 1
+                continue
+            if min_date and date < str(min_date):
+                dropped["before_min_date"] += 1
+                continue
+            series_draft = (str(game.get("series_id") or ""), _lineups(game))
+            if series_draft in seen_series_drafts:
+                dropped["repeated_draft_in_series"] += 1
+                continue
+            seen_series_drafts.add(series_draft)
+            fp = (date, _lineups(game))
+            if fp in existing:
+                dropped["already_in_csv"] += 1
+                continue
+            if fp in seen_selected:
+                dropped["duplicate_draft"] += 1
+                continue
+            seen_selected.add(fp)
+
+            page = str(game.get("page") or "")
+            mapped = pro_league_season(game.get("tournament"))
+            is_side_event = bool(_SIDE_EVENT_PAGE_RE.search(page))
+            is_tier1 = (tier == "S") and (mapped is not None) and (not is_side_event)
+            if mapped is not None and not is_side_event:
+                league, season = mapped
+            else:
+                league = "Other S-Tier" if tier == "S" else "A-Tier"
+                season = date[:4]
+
+            games.append(
+                {
+                    "game_id": str(game.get("game_id") or ""),
+                    "source": SUPPLEMENT_SOURCE,
+                    "tier": tier,
+                    "isTier1": is_tier1,
+                    "league": league,
+                    "season": season,
+                    "tournament": str(game.get("tournament") or ""),
+                    "page": page,
+                    "date": date,
+                    "game_number": game.get("game_number"),
+                    "blue_team": str(game.get("blue_team") or ""),
+                    "red_team": str(game.get("red_team") or ""),
+                    "blue_heroes": list(game["blue_heroes"]),
+                    "red_heroes": list(game["red_heroes"]),
+                    "blue_bans": list(game.get("blue_bans") or []),
+                    "red_bans": list(game.get("red_bans") or []),
+                    "blue_win": int(game["blue_win"]),
+                    "duration_seconds": game.get("duration_seconds"),
+                    "series_id": str(game.get("series_id") or ""),
+                }
+            )
+
+    games.sort(key=lambda g: (g["date"], g["series_id"], str(g["game_number"])))
+    dates = [g["date"] for g in games]
+    tier_counts = dict(sorted(Counter(g["tier"] for g in games).items()))
+    summary = {
+        "source": SUPPLEMENT_SOURCE,
+        "scope": f"2024-2026 Liquipedia S-tier and A-tier (minDate={min_date})",
+        "minDate": min_date,
+        "candidateGames": candidate_games,
+        "games": len(games),
+        "series": len({g["series_id"] for g in games}),
+        "tierCounts": tier_counts,
+        "tier1Games": sum(1 for g in games if g["isTier1"]),
+        "droppedReasons": dict(sorted(dropped.items())),
+        "leagues": dict(sorted(Counter(g["league"] for g in games).items())),
+        "dateRange": {
+            "oldest": min(dates) if dates else None,
+            "latest": max(dates) if dates else None,
+        },
+    }
+    return {"games": games, "summary": summary}
+
+
 def write_games_csv(games, path):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)

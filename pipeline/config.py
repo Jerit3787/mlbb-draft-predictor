@@ -163,9 +163,20 @@ PRO_DATA_ATTRIBUTION = (
     "CC BY-SA 3.0."
 )
 PRO_DATA_MIRROR_CREDIT = "CSV mirror: RynLarps/mlbb-draft-predictor (GitHub)."
-# Own Liquipedia wikitext scrape (pipeline.liquipedia_scrape); its tier-1 rows
-# (MPL S13-S15 regional leagues, MSC, M6/M7) supplement the Pro lens training set.
+# Own Liquipedia wikitext scrape (pipeline.liquipedia_scrape); its 2024-2026 S-tier and
+# A-tier CSVs supplement the Pro lens training set (deduplicated S-before-A).
 PRO_SUPPLEMENT_CSV = EXTERNAL_DIR / "liquipedia_s_tier_2025_2026_games.csv"
+PRO_MIN_DATE = "2024-01-01"
+PRO_INTEL_MIN_DATE = "2025-01-01"
+PRO_SA_SUPPLEMENT_CSVS = (
+    ("S", EXTERNAL_DIR / "liquipedia_s_tier_2025_2026_games.csv"),
+    ("S", EXTERNAL_DIR / "liquipedia_s_tier_remaining_games.csv"),
+    ("A", EXTERNAL_DIR / "liquipedia_a_tier_2025_2026_games.csv"),
+    ("A", EXTERNAL_DIR / "liquipedia_a_tier_leagues_games.csv"),
+    ("A", EXTERNAL_DIR / "liquipedia_a_tier_older_games.csv"),
+    ("A", EXTERNAL_DIR / "liquipedia_a_tier_regional_games.csv"),
+    ("A", EXTERNAL_DIR / "liquipedia_a_tier_remaining_games.csv"),
+)
 
 # Additional external datasets (see data/external/SOURCES.md and source_files.json).
 HISTORICAL_DIR = EXTERNAL_DIR / "liquipedia_historical"
@@ -175,11 +186,18 @@ HISTORICAL_HERO_INFO_CSV = HISTORICAL_DIR / "hero_info.csv"
 HISTORICAL_SOURCE = "liquipedia-historical-20240505"
 HISTORICAL_RETRIEVED_AT = "2026-12-15"
 MPL_ID_S18_DIR = EXTERNAL_DIR / "mpl_id_s18"
+MPL_ID_S18_DRAFTS_CSV = MPL_ID_S18_DIR / "mpl-drafts.csv"
+MPL_ID_S18_ATTRIBUTION = (
+    "MPL Indonesia S18 lane splits from id-mpl.com via MPLAnalisis (CC BY 4.0)."
+)
 MLBB_API_DIR = EXTERNAL_DIR / "mlbb_api"
 WEEKLY_META_DIR = EXTERNAL_DIR / "rone_weekly_meta"
 
 CV_FOLDS = 5
 TRAIN_SEED = 17
+A_TIER_WEIGHT_GRID = (0.5, 1.0)
+TIER1_OOF_MIN_GAMES = 500
+TIER1_CHRONO_MIN_SERIES = 20
 FULL_GAMMA_GRID = (0.0, 0.25, 0.5, 1.0)
 FULL_L2_HERO_GRID = (0.3, 1.0, 3.0, 10.0)
 FULL_L2_OTHER_GRID = (1.0, 3.0, 10.0, 30.0)
@@ -188,6 +206,6 @@ HERO_ONLY_L2_HERO_GRID = (0.3, 1.0, 3.0, 10.0)
 PARSIMONY_TOL = 0.0005
 FIXED_HERO_ONLY_GAMMA = 0.0
 FIXED_HERO_ONLY_L2_HERO = 3.0
-DATA_SOURCE = "liquipedia-mpl-s16-s18+tier1-2024-2026"
+DATA_SOURCE = "liquipedia-pro-sa-2024-2026"
 
 MIN_REQUEST_INTERVAL = 0.25

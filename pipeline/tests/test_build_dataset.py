@@ -372,6 +372,9 @@ class BuildAllTests(unittest.TestCase):
                 "leagues",
                 "games",
                 "series",
+                "sTierGames",
+                "aTierGames",
+                "tier1Games",
                 "skippedRows",
                 "skippedReasons",
                 "unresolvedBanNames",
@@ -490,6 +493,8 @@ class BuildAllTests(unittest.TestCase):
             {
                 "game_id",
                 "source",
+                "tier",
+                "isTier1",
                 "league",
                 "season",
                 "page",
@@ -687,6 +692,105 @@ class BuildAllItemDataTests(unittest.TestCase):
         self.assertEqual(heroes[0]["itemAffinity"], {"builds": 0, "items": {}, "byLane": {}})
         self.assertEqual(summary["itemData"]["items"], 0)
         self.assertEqual(summary["itemData"]["proGames"], 0)
+
+
+class BuildAllSaSupplementTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.raw_dir = Path(self._tmp.name) / "raw"
+        self.out_dir = Path(self._tmp.name) / "processed"
+        self.csv_path = Path(self._tmp.name) / "fixture_drafts.csv"
+        self.raw_dir.mkdir(parents=True)
+        self.addCleanup(self._tmp.cleanup)
+        write_fixture_tree(self.raw_dir)
+        write_fixture_csv(self.csv_path)
+
+    def test_build_all_with_sa_supplement_csvs_records_tiers_and_preserves_hero_pro_scope(self):
+        from pipeline.build_dataset import build_all
+        from pipeline.liquipedia_scrape import write_games_csv
+
+        s_csv = Path(self._tmp.name) / "s_tier.csv"
+        a_csv = Path(self._tmp.name) / "a_tier.csv"
+        alt_blue = HERO_NAMES[10:15]
+        write_games_csv(
+            [
+                {
+                    "source": "liquipedia-scrape",
+                    "tournament": "MSC/2025",
+                    "tier": "S-Tier",
+                    "page": "MSC/2025/Group Stage",
+                    "date": "2025-07-10",
+                    "series_id": "msc-1",
+                    "game_number": 1,
+                    "blue_team": "T1",
+                    "red_team": "T2",
+                    "blue_heroes": alt_blue,
+                    "red_heroes": SIDE_B,
+                    "blue_bans": [],
+                    "red_bans": [],
+                    "blue_win": 1,
+                    "duration_seconds": 900,
+                    "best_of": 3,
+                    "map_name": "",
+                    "source_url": "",
+                    "game_id": "msc-1:1",
+                }
+            ],
+            s_csv,
+        )
+        write_games_csv(
+            [
+                {
+                    "source": "liquipedia-scrape",
+                    "tournament": "ESL Snapdragon/Season 6",
+                    "tier": "A-Tier",
+                    "page": "ESL/S6",
+                    "date": "2025-08-12",
+                    "series_id": "esl-1",
+                    "game_number": 1,
+                    "blue_team": "T3",
+                    "red_team": "T4",
+                    "blue_heroes": SIDE_A,
+                    "red_heroes": alt_blue,
+                    "blue_bans": [],
+                    "red_bans": [],
+                    "blue_win": 0,
+                    "duration_seconds": 800,
+                    "best_of": 3,
+                    "map_name": "",
+                    "source_url": "",
+                    "game_id": "esl-1:1",
+                }
+            ],
+            a_csv,
+        )
+
+        summary = build_all(
+            self.raw_dir,
+            self.out_dir,
+            external_csv=self.csv_path,
+            sa_supplement_csvs=[("S", s_csv), ("A", a_csv)],
+        )
+        pro_data = summary["proData"]
+        self.assertEqual(pro_data["csvGames"], 3)
+        self.assertEqual(pro_data["sTierGames"], 4)
+        self.assertEqual(pro_data["aTierGames"], 1)
+        self.assertEqual(pro_data["tier1Games"], 4)
+        self.assertEqual(pro_data["games"], 5)
+        self.assertIn("A-Tier", pro_data["leagues"])
+        # Non-MPL string year seasons must NOT pollute MPL integer season keys
+        self.assertNotIn("2025", pro_data["seasons"])
+
+        pro_games = json.loads((self.out_dir / "pro_games.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(pro_games), 5)
+        self.assertEqual(sum(1 for g in pro_games if g.get("tier") == "S"), 4)
+        self.assertEqual(sum(1 for g in pro_games if g.get("tier") == "A"), 1)
+        self.assertEqual(sum(1 for g in pro_games if g.get("isTier1")), 4)
+
+        # Hero pro stats stay scoped to the base MPL CSV (Zetian/Akai/Baxia/Fanny/Zilong have 0 picks in base CSV)
+        heroes = json.loads((self.out_dir / "heroes.json").read_text(encoding="utf-8"))
+        zetian = next(h for h in heroes if h["name"] == "Zetian")
+        self.assertEqual(zetian["pro"]["picks"], 0)
 
 
 if __name__ == "__main__":
