@@ -3224,3 +3224,213 @@ body.modal-open {
   font-size: 0.67rem;
   line-height: 1.35;
 }
+
+/* Phase 5C: Hero combat profile, skill combos, and multi-build switcher */
+
+.profile-card {
+  margin: 8px 0 10px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: rgba(6, 14, 27, 0.44);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.profile-meters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 12px;
+}
+
+.profile-meter {
+  display: grid;
+  grid-template-columns: 62px 1fr 24px;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+}
+
+.profile-meter-label {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.profile-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.16);
+  overflow: hidden;
+}
+
+.profile-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--teal);
+}
+
+.profile-bar-fill.durability {
+  background: #60a5fa;
+}
+
+.profile-bar-fill.offense {
+  background: #fb7185;
+}
+
+.profile-bar-fill.control {
+  background: #c084fc;
+}
+
+.profile-bar-fill.difficulty {
+  background: #fbbf24;
+}
+
+.profile-meter-val {
+  color: #cbd5e1;
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-skill-order {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.73rem;
+}
+
+.profile-order-label {
+  color: var(--muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+}
+
+.profile-order-chain {
+  color: #e2e8f0;
+  font-weight: 700;
+}
+
+.combo-card {
+  margin: 10px 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(6, 14, 27, 0.52);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.combo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.combo-eyebrow {
+  color: var(--teal);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.combo-tabs,
+.build-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.combo-tab-btn,
+.build-tab-btn {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  background: rgba(15, 29, 54, 0.65);
+  color: #cbd5e1;
+  font-size: 0.67rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.combo-tab-btn:hover,
+.build-tab-btn:hover {
+  border-color: rgba(45, 212, 191, 0.55);
+  color: #eafffb;
+}
+
+.combo-tab-btn.active,
+.build-tab-btn.active {
+  border-color: rgba(45, 212, 191, 0.65);
+  background: rgba(45, 212, 191, 0.18);
+  color: #99f6e4;
+}
+
+.combo-phase-label {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.combo-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.combo-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(45, 212, 191, 0.4);
+  background: rgba(45, 212, 191, 0.13);
+  color: #ccfbf1;
+  font-size: 0.73rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.combo-pill.ult {
+  border-color: rgba(251, 191, 36, 0.55);
+  background: rgba(251, 191, 36, 0.16);
+  color: #fde68a;
+}
+
+.combo-pill.ba,
+.combo-pill.pass {
+  border-color: rgba(148, 163, 184, 0.3);
+  background: rgba(148, 163, 184, 0.12);
+  color: #cbd5e1;
+}
+
+.combo-arrow {
+  color: #64748b;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.combo-legend {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+
+.combo-desc {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 0.74rem;
+  line-height: 1.42;
+}

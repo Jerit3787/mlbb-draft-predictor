@@ -92,6 +92,7 @@ import {
   blindSafetyInfo,
 } from "./explain.js";
 import { heroProIntel, detailPerspective } from "./proIntel.js";
+import { heroProfileSummary, heroCombos, resolveBuildVariants } from "./cheatSheet.js";
 
 const STORAGE_KEY = "mlbb-draft-assistant:v1";
 const MAX_HISTORY = 50;
@@ -143,6 +144,9 @@ const app = {
   results: createEmptyResults(),
   command: { open: false, text: "", highlight: 0, rows: [], status: "", statusError: false },
   toastTimer: null,
+  detailContextKey: null,
+  detailBuildIdx: 0,
+  detailComboIdx: 0,
   lastFocus: null,
 };
 
@@ -1721,22 +1725,46 @@ function buildIcon(url, fallback = "?") {
 
 function buildSection(hero, lane, build) {
   const card = h("section", { class: "build-card", "aria-label": "Reference build" });
+  const variants = resolveBuildVariants(app.bundle, build);
+  const activeIdx =
+    variants.length > 0 ? Math.min(Math.max(0, app.detailBuildIdx), variants.length - 1) : 0;
+  const activeBuild = variants[activeIdx] ?? null;
+
+  const switcher =
+    variants.length > 1
+      ? h(
+          "div",
+          { class: "build-switcher", role: "group", "aria-label": "Published build variants" },
+          ...variants.map((variant, idx) =>
+            h("button", {
+              class: `build-tab-btn${idx === activeIdx ? " active" : ""}`,
+              type: "button",
+              "data-action": "select-build-variant",
+              "data-index": String(idx),
+              "aria-pressed": idx === activeIdx ? "true" : "false",
+              text: variant.label,
+            })
+          )
+        )
+      : null;
+
   card.appendChild(
     h(
       "div",
       { class: "build-head" },
       h("span", { class: "build-eyebrow", text: "Reference build" }),
-      lane ? h("span", { class: "build-lane", text: laneLabel(lane) }) : null
+      lane ? h("span", { class: "build-lane", text: laneLabel(lane) }) : null,
+      switcher
     )
   );
   card.appendChild(
     h("p", {
       class: "build-source",
-      text: "Reference build from Rone Arena — not produced by the draft model.",
+      text: "Reference builds from Rone Arena — not produced by the draft model.",
     })
   );
 
-  if (!build) {
+  if (!activeBuild) {
     const laneText = lane ? ` in ${laneLabel(lane)}` : "";
     card.appendChild(
       h("p", { class: "build-empty", text: `No lane build published for ${hero.name}${laneText}.` })
@@ -1746,7 +1774,7 @@ function buildSection(hero, lane, build) {
 
   const itemsLabel = h("span", { class: "build-section-label", text: "Items" });
   const items = h("div", { class: "build-items" });
-  const rawItems = Array.isArray(build.items) ? build.items : [];
+  const rawItems = Array.isArray(activeBuild.items) ? activeBuild.items : [];
   if (rawItems.length === 0) {
     items.appendChild(h("span", { class: "build-empty", text: "No items listed." }));
   } else {
@@ -1764,7 +1792,7 @@ function buildSection(hero, lane, build) {
   card.appendChild(itemsLabel);
   card.appendChild(items);
 
-  const emblem = build.emblem ?? {};
+  const emblem = activeBuild.emblem ?? {};
   const emblemRow = h(
     "div",
     { class: "build-row" },
@@ -1778,7 +1806,7 @@ function buildSection(hero, lane, build) {
   );
   card.appendChild(emblemRow);
 
-  const spell = build.spell ?? {};
+  const spell = activeBuild.spell ?? {};
   card.appendChild(
     h(
       "div",
@@ -1793,7 +1821,7 @@ function buildSection(hero, lane, build) {
     )
   );
 
-  const runes = Array.isArray(build.runes) ? build.runes : [];
+  const runes = Array.isArray(activeBuild.runes) ? activeBuild.runes : [];
   if (runes.length > 0) {
     const runeWrap = h("div", { class: "build-runes" });
     for (const rune of runes) {
@@ -1812,8 +1840,8 @@ function buildSection(hero, lane, build) {
   card.appendChild(
     h("p", {
       class: "build-rates",
-      text: `Published pick rate ${formatPercent(build.pickRate)} · win rate ${formatPercent(
-        build.winRate
+      text: `Published pick rate ${formatPercent(activeBuild.pickRate)} · win rate ${formatPercent(
+        activeBuild.winRate
       )}`,
     })
   );
@@ -2012,6 +2040,12 @@ function renderDetail() {
   // An off-lane pick has no timing curve or build for that lane, so show its usual lane's.
   const offLane = placedLane !== null && !(hero.lanes ?? []).includes(placedLane);
   const buildLane = placedLane !== null && !offLane ? placedLane : fallbackLane;
+  const ctxKey = `${hero.id}:${buildLane ?? ""}`;
+  if (app.detailContextKey !== ctxKey) {
+    app.detailContextKey = ctxKey;
+    app.detailBuildIdx = 0;
+    app.detailComboIdx = 0;
+  }
   const build = buildCardFor(app.bundle, hero.id, buildLane);
   const contextLabel = isPick
     ? selected.lane
@@ -2141,9 +2175,13 @@ function renderDetail() {
   }
   nodes.push(poolControl(hero));
   nodes.push(traitsBlock(hero));
+  const profileEl = profileBlock(hero);
+  if (profileEl) nodes.push(profileEl);
   nodes.push(timingBlock(hero, buildLane));
   const proIntelEl = proIntelBlock(hero, selected);
   if (proIntelEl) nodes.push(proIntelEl);
+  const combosEl = combosBlock(hero);
+  if (combosEl) nodes.push(combosEl);
 
   if (row) {
     nodes.push(h("p", { class: "detail-section-title", text: "Why (worst-case reply board)" }));
@@ -2191,9 +2229,111 @@ function renderDetail() {
   );
   if (isPick) {
     const counter = counterBuildFor(hero.id, placedLane);
-    if (counter) nodes.push(counterBuildSection(hero, counter));
+    if (counter) {
+      nodes.push(counterBuildSection(hero, counter, { viewingAltBuild: app.detailBuildIdx > 0 }));
+    }
   }
   body.replaceChildren(...nodes);
+}
+
+function profileBlock(hero) {
+  const summary = heroProfileSummary(hero);
+  if (!summary) return null;
+  const card = h("section", { class: "profile-card", "aria-label": "Hero combat profile" });
+  if (summary.ratings.length > 0) {
+    const meters = h("div", { class: "profile-meters" });
+    for (const axis of summary.ratings) {
+      const fill = h("span", { class: `profile-bar-fill ${axis.key}` });
+      fill.style.width = `${axis.value}%`;
+      meters.appendChild(
+        h(
+          "div",
+          { class: "profile-meter" },
+          h("span", { class: "profile-meter-label", text: axis.label }),
+          h("span", { class: "profile-bar" }, fill),
+          h("span", { class: "profile-meter-val", text: String(axis.value) })
+        )
+      );
+    }
+    card.appendChild(meters);
+  }
+  if (summary.skillOrder.length > 0) {
+    card.appendChild(
+      h(
+        "p",
+        { class: "profile-skill-order" },
+        h("span", { class: "profile-order-label", text: "Skill max:" }),
+        h("span", { class: "profile-order-chain", text: summary.skillOrder.join(" \u2192 ") })
+      )
+    );
+  }
+  return card;
+}
+
+function combosBlock(hero) {
+  const combos = heroCombos(hero);
+  if (combos.length === 0) return null;
+  const activeIdx = Math.min(Math.max(0, app.detailComboIdx), combos.length - 1);
+  const active = combos[activeIdx];
+  const card = h("section", { class: "combo-card", "aria-label": "Skill combos" });
+  const tabs =
+    combos.length > 1
+      ? h(
+          "div",
+          { class: "combo-tabs", role: "group", "aria-label": "Combo phase" },
+          ...combos.map((combo, idx) =>
+            h("button", {
+              class: `combo-tab-btn${idx === activeIdx ? " active" : ""}`,
+              type: "button",
+              "data-action": "select-combo-tab",
+              "data-index": String(idx),
+              "aria-pressed": idx === activeIdx ? "true" : "false",
+              text: combo.title,
+            })
+          )
+        )
+      : h("span", { class: "combo-phase-label", text: active.title });
+
+  card.appendChild(
+    h(
+      "div",
+      { class: "combo-head" },
+      h("span", { class: "combo-eyebrow", text: "Skill combos" }),
+      tabs
+    )
+  );
+
+  if (active.steps.length > 0) {
+    const chain = h("div", { class: "combo-steps" });
+    active.steps.forEach((step, idx) => {
+      if (idx > 0) chain.appendChild(h("span", { class: "combo-arrow", text: "\u2192" }));
+      const keyLower = step.key.toLowerCase();
+      const tone =
+        keyLower === "ult" ? " ult" : keyLower === "ba" ? " ba" : keyLower === "pass" ? " pass" : "";
+      chain.appendChild(
+        h("span", {
+          class: `combo-pill${tone}`,
+          title: step.name,
+          text: step.key,
+        })
+      );
+    });
+    card.appendChild(chain);
+    const legend = [];
+    const seen = new Set();
+    for (const step of active.steps) {
+      if (step.key === "BA" || seen.has(step.key)) continue;
+      seen.add(step.key);
+      if (step.name && step.name !== step.key) legend.push(`${step.key} ${step.name}`);
+    }
+    if (legend.length > 0) {
+      card.appendChild(h("p", { class: "combo-legend", text: legend.join(" \u00b7 ") }));
+    }
+  }
+  if (active.desc) {
+    card.appendChild(h("p", { class: "combo-desc", text: active.desc }));
+  }
+  return card;
 }
 
 function proIntelBlock(hero, selected) {
@@ -2347,7 +2487,7 @@ function counterBuildFor(heroId, lane) {
   return entry?.advice ? { result, entry } : null;
 }
 
-function counterBuildSection(hero, { result, entry }) {
+function counterBuildSection(hero, { result, entry }, { viewingAltBuild = false } = {}) {
   const bundle = app.bundle;
   const itemName = (id) => bundle.items?.[String(id)]?.name ?? `Item ${id}`;
   const heroName = (id) => app.heroById.get(Number(id))?.name ?? `Hero ${id}`;
@@ -2358,7 +2498,8 @@ function counterBuildSection(hero, { result, entry }) {
       "div",
       { class: "build-head" },
       h("span", { class: "build-eyebrow", text: "vs this enemy" }),
-      profileText ? h("span", { class: "counter-profile", text: `(${profileText})` }) : null
+      profileText ? h("span", { class: "counter-profile", text: `(${profileText})` }) : null,
+      viewingAltBuild ? h("span", { class: "counter-profile", text: "· based on Build 1" }) : null
     )
   );
 
@@ -2847,7 +2988,7 @@ function renderHowBody() {
     "CC and hard-CC counts are derived from Moonton skill tags/descriptions with a curated keyword table; they are analysis heuristics, not frame-perfect combat simulation. Early/late timing compares historical win rate by game length, not a causal power spike.",
     "Pool tiers (Main +2.0, Comfort +1.0, Learning +0.5 pp) and Prefer my pool change pick ordering only; the displayed calibrated estimate never changes. Pool-only filtering and lane focus apply to Pick for me only; Draft strategy always covers all lanes.",
     "Ranked bans are blind, so the same hero can be banned by both teams; duplicate bans consume one slot per side, are marked wasted, and remove the hero once.",
-    "Reference builds are published Rone Arena build data, not produced by the draft model. Sound cues are original synthesized Web Audio tones, not Moonton audio.",
+    "Reference builds (up to 3 published builds per hero-lane), combat ratings, skill max priority, and official skill combos come from Rone Arena reference data, not the draft model. Sound cues are original synthesized Web Audio tones, not Moonton audio.",
     "In Ranked mode, the selected Rank tier swaps hero priors and neutral-completion lane scores using Rone's 7-day bracket stats (Epic through Glory); teammate synergy, counter matchups, and lane timelines remain Mythic-wide because Rone publishes academy pairs for Mythic only. Pro · MPL ignores Rank tier. Momentum badges compare 7-day rates against the previous weekly snapshot when available, or against the 30-day window otherwise.",
     "Every probability shown is a model estimate of draft strength, not a guarantee or an official win rate.",
   ];
@@ -3887,6 +4028,14 @@ function handleClick(event) {
           tab: "ban",
         });
         renderRecommendations();
+        renderDetail();
+        break;
+      case "select-build-variant":
+        app.detailBuildIdx = Math.max(0, Number(target.dataset.index) || 0);
+        renderDetail();
+        break;
+      case "select-combo-tab":
+        app.detailComboIdx = Math.max(0, Number(target.dataset.index) || 0);
         renderDetail();
         break;
       case "remove-ban":
