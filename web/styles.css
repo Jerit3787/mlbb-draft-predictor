@@ -3094,3 +3094,133 @@ body.modal-open {
 .delta-neg {
   color: #fda4af;
 }
+
+/* Phase 5B: Pro Draft Intel card in Hero detail */
+
+.pro-intel-card {
+  margin: 10px 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(6, 14, 27, 0.52);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pro-intel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pro-intel-eyebrow {
+  color: var(--teal);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pro-flex-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 114, 182, 0.42);
+  background: rgba(244, 114, 182, 0.14);
+  color: #f9a8d4;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pro-intel-alerts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.pro-intel-alert {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pro-intel-alert.good {
+  color: #86efac;
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  background: rgba(52, 211, 153, 0.14);
+}
+
+.pro-intel-alert.bad {
+  color: #fda4af;
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  background: rgba(251, 113, 133, 0.14);
+}
+
+.pro-intel-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pro-intel-label {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.pro-intel-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.pro-intel-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(15, 29, 54, 0.65);
+  color: #cbd5e1;
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pro-intel-chip.duo.matched {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: rgba(52, 211, 153, 0.16);
+  color: #bbf7d0;
+}
+
+.pro-intel-chip.counter.matched {
+  border-color: rgba(251, 113, 133, 0.55);
+  background: rgba(251, 113, 133, 0.16);
+  color: #fecdd3;
+}
+
+.pro-intel-lanes {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 0.74rem;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.pro-intel-note {
+  margin: 0;
+  color: #7c90ac;
+  font-size: 0.67rem;
+  line-height: 1.35;
+}
