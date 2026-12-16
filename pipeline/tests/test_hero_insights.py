@@ -281,6 +281,10 @@ class HeroProfileAndCombosTest(unittest.TestCase):
         )
         self.assertIsNone(parse_hero_profile({}))
         self.assertIsNone(parse_hero_profile(None))
+        # Malformed abilityshow (inf, bool, wrong length) must not crash or emit bogus ratings
+        self.assertIsNone(parse_hero_profile(_detail_with(["inf", "70", "40", "10"])))
+        self.assertIsNone(parse_hero_profile(_detail_with([True, 70, 40, 10])))
+        self.assertIsNone(parse_hero_profile(_detail_with(["10", "20"])))
 
     def test_parse_skill_combos_resolves_hanzo_guinevere_pharsa_and_orders_phases(self):
         from pipeline.hero_insights import parse_skill_combos
@@ -398,6 +402,24 @@ class HeroProfileAndCombosTest(unittest.TestCase):
 
         self.assertEqual(parse_skill_combos({}, {}), [])
         self.assertEqual(parse_skill_combos(None, None), [])
+
+        # Jungler title normalization + tens-digit fallback when skillid is absent from detail
+        jungler_combos = {
+            "data": {
+                "records": [
+                    {
+                        "data": {
+                            "title": "JUNGLER COMBOS",
+                            "skill_id": [{"data": {"skillid": 9921}}],
+                            "desc": "Clear jungle.",
+                        }
+                    }
+                ]
+            }
+        }
+        parsed_jungler = parse_skill_combos(jungler_combos, {})
+        self.assertEqual(parsed_jungler[0]["title"], "Jungler")
+        self.assertEqual(parsed_jungler[0]["steps"], [["S2"]])
 
 
 if __name__ == "__main__":

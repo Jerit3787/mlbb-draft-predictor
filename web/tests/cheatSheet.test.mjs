@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   heroProfileSummary,
   heroCombos,
+  comboLegendEntries,
   resolveBuildVariants,
 } from "../js/cheatSheet.js";
 
@@ -134,4 +135,58 @@ test("resolveBuildVariants resolves alts via bundle.items + buildCatalog and pre
   assert.equal(variants[1].winRate, 0.58);
   // Original build object was not mutated
   assert.equal(primary.label, undefined);
+});
+
+test("heroProfileSummary rejects null, empty string, and boolean ratings", () => {
+  assert.equal(
+    heroProfileSummary({ id: 1, profile: { ratings: [80, null, "", false], skillOrder: [] } }),
+    null
+  );
+  const partial = heroProfileSummary({
+    id: 1,
+    profile: { ratings: { durability: 80, offense: null, control: 60, difficulty: 40 }, skillOrder: ["Ult", "S1"] },
+  });
+  assert.deepEqual(partial, { ratings: [], skillOrder: ["Ult", "S1"] });
+});
+
+test("comboLegendEntries preserves alternate-form skills under the same key", () => {
+  const steps = [
+    { key: "Ult", name: "Bravest Fighter" },
+    { key: "Ult", name: "Raging Slash" },
+    { key: "BA", name: "Basic Attack" },
+    { key: "S1", name: "Justice Blade" },
+    { key: "S1", name: "Land Shaker" },
+    { key: "Ult", name: "Raging Slash" },
+  ];
+  assert.deepEqual(comboLegendEntries(steps), [
+    "Ult Bravest Fighter / Raging Slash",
+    "S1 Justice Blade / Land Shaker",
+  ]);
+});
+
+test("resolveBuildVariants keeps sequential labels on malformed alts, filters null IDs, and tolerates missing buildCatalog", () => {
+  const build = {
+    items: [],
+    emblem: {},
+    spell: {},
+    runes: [],
+    pickRate: 0.2,
+    winRate: 0.5,
+    alts: [
+      null,
+      {
+        itemIds: [null, "", "3005", undefined],
+        spellId: "20030",
+        emblem: "Marksman",
+        runeIds: [null, "1211", ""],
+        pickRate: 0.1,
+        winRate: 0.55,
+      },
+    ],
+  };
+  const variants = resolveBuildVariants({}, build);
+  assert.equal(variants.length, 2);
+  assert.equal(variants[1].label, "Build 2");
+  assert.deepEqual(variants[1].items, [{ id: "3005", name: "Item 3005", icon: "" }]);
+  assert.deepEqual(variants[1].runes, [{ id: "1211", name: "Talent 1211" }]);
 });

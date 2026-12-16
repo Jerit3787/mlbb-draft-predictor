@@ -535,6 +535,40 @@ class ParseBuildsTests(unittest.TestCase):
         self.assertIn("Marksman", catalog["emblems"])
         self.assertEqual(catalog["runes"], {"1211": "Fatal", "521": "Bargain Hunter"})
 
+    def test_parse_builds_with_alts_single_build_truncation_and_winrate_tiebreak(self):
+        from pipeline.fantasy import parse_builds_with_alts
+
+        # Single build omits alts and yields empty catalog
+        single_bodies = {
+            (1, "gold"): builds_body(
+                [build_entry(pick_rate=0.2, win_rate=0.5, equipids=[3005], runes=[1211], spell_id=20030)]
+            )
+        }
+        s_builds, s_cat = parse_builds_with_alts(
+            [{"id": 1}], single_bodies, equipment_body(), spells_body(), emblems_body()
+        )
+        self.assertNotIn("alts", s_builds["1"]["gold"])
+        self.assertEqual(s_cat, {})
+
+        # 4 distinct builds with equal pick_rate tie-broken by win_rate, truncated to max_builds=3
+        four_bodies = {
+            (1, "gold"): builds_body(
+                [
+                    build_entry(pick_rate=0.10, win_rate=0.52, equipids=[3005], runes=[], spell_id=20030),
+                    build_entry(pick_rate=0.10, win_rate=0.58, equipids=[3006], runes=[], spell_id=20030),
+                    build_entry(pick_rate=0.10, win_rate=0.55, equipids=[3005, 3006], runes=[], spell_id=20030),
+                    build_entry(pick_rate=0.10, win_rate=0.49, equipids=[3006, 3005], runes=[], spell_id=20030),
+                ]
+            )
+        }
+        f_builds, _ = parse_builds_with_alts(
+            [{"id": 1}], four_bodies, equipment_body(), spells_body(), emblems_body(), max_builds=3
+        )
+        gold = f_builds["1"]["gold"]
+        self.assertEqual([i["id"] for i in gold["items"]], ["3006"])  # win_rate 0.58 wins tie-break
+        self.assertEqual(len(gold["alts"]), 2)
+        self.assertEqual([a["winRate"] for a in gold["alts"]], [0.55, 0.52])
+
 
 class ReliabilityTests(unittest.TestCase):
     def test_hero_reliability(self):

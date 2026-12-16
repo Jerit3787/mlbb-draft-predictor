@@ -92,7 +92,12 @@ import {
   blindSafetyInfo,
 } from "./explain.js";
 import { heroProIntel, detailPerspective } from "./proIntel.js";
-import { heroProfileSummary, heroCombos, resolveBuildVariants } from "./cheatSheet.js";
+import {
+  heroProfileSummary,
+  heroCombos,
+  comboLegendEntries,
+  resolveBuildVariants,
+} from "./cheatSheet.js";
 
 const STORAGE_KEY = "mlbb-draft-assistant:v1";
 const MAX_HISTORY = 50;
@@ -1723,11 +1728,15 @@ function buildIcon(url, fallback = "?") {
   return wrap;
 }
 
-function buildSection(hero, lane, build) {
+function buildSection(hero, lane, build, { variants: preResolved = null, activeIdx: preIdx = null } = {}) {
   const card = h("section", { class: "build-card", "aria-label": "Reference build" });
-  const variants = resolveBuildVariants(app.bundle, build);
+  const variants = preResolved ?? resolveBuildVariants(app.bundle, build);
   const activeIdx =
-    variants.length > 0 ? Math.min(Math.max(0, app.detailBuildIdx), variants.length - 1) : 0;
+    preIdx !== null
+      ? preIdx
+      : variants.length > 0
+        ? Math.min(Math.max(0, app.detailBuildIdx), variants.length - 1)
+        : 0;
   const activeBuild = variants[activeIdx] ?? null;
 
   const switcher =
@@ -2008,6 +2017,9 @@ function renderDetail() {
   const body = $("detail-body");
   const selected = app.draft.selected;
   if (!selected) {
+    app.detailContextKey = null;
+    app.detailBuildIdx = 0;
+    app.detailComboIdx = 0;
     body.replaceChildren(
       h("p", {
         class: "placeholder",
@@ -2018,6 +2030,9 @@ function renderDetail() {
   }
   const hero = app.heroById.get(Number(selected.heroId));
   if (!hero) {
+    app.detailContextKey = null;
+    app.detailBuildIdx = 0;
+    app.detailComboIdx = 0;
     body.replaceChildren(h("p", { class: "placeholder", text: "Select a recommendation." }));
     return;
   }
@@ -2224,13 +2239,21 @@ function renderDetail() {
     }
   }
 
+  const buildVariants = resolveBuildVariants(app.bundle, build);
+  const activeBuildIdx =
+    buildVariants.length > 0
+      ? Math.min(Math.max(0, app.detailBuildIdx), buildVariants.length - 1)
+      : 0;
   nodes.push(
-    buildSection(hero, buildLane ?? (isPick ? selected.lane ?? null : null), build)
+    buildSection(hero, buildLane ?? (isPick ? selected.lane ?? null : null), build, {
+      variants: buildVariants,
+      activeIdx: activeBuildIdx,
+    })
   );
   if (isPick) {
     const counter = counterBuildFor(hero.id, placedLane);
     if (counter) {
-      nodes.push(counterBuildSection(hero, counter, { viewingAltBuild: app.detailBuildIdx > 0 }));
+      nodes.push(counterBuildSection(hero, counter, { viewingAltBuild: activeBuildIdx > 0 }));
     }
   }
   body.replaceChildren(...nodes);
@@ -2319,13 +2342,7 @@ function combosBlock(hero) {
       );
     });
     card.appendChild(chain);
-    const legend = [];
-    const seen = new Set();
-    for (const step of active.steps) {
-      if (step.key === "BA" || seen.has(step.key)) continue;
-      seen.add(step.key);
-      if (step.name && step.name !== step.key) legend.push(`${step.key} ${step.name}`);
-    }
+    const legend = comboLegendEntries(active.steps);
     if (legend.length > 0) {
       card.appendChild(h("p", { class: "combo-legend", text: legend.join(" \u00b7 ") }));
     }
@@ -2493,13 +2510,15 @@ function counterBuildSection(hero, { result, entry }, { viewingAltBuild = false 
   const heroName = (id) => app.heroById.get(Number(id))?.name ?? `Hero ${id}`;
   const card = h("section", { class: "build-card counter-block", "aria-label": "Swaps vs this enemy" });
   const profileText = enemyProfileText(bundle, result.profile, { names: false });
+  const headerSub = [profileText, viewingAltBuild ? "based on Build 1" : ""]
+    .filter(Boolean)
+    .join(" \u00b7 ");
   card.appendChild(
     h(
       "div",
       { class: "build-head" },
       h("span", { class: "build-eyebrow", text: "vs this enemy" }),
-      profileText ? h("span", { class: "counter-profile", text: `(${profileText})` }) : null,
-      viewingAltBuild ? h("span", { class: "counter-profile", text: "· based on Build 1" }) : null
+      headerSub ? h("span", { class: "counter-profile", text: `(${headerSub})` }) : null
     )
   );
 
@@ -4030,14 +4049,26 @@ function handleClick(event) {
         renderRecommendations();
         renderDetail();
         break;
-      case "select-build-variant":
-        app.detailBuildIdx = Math.max(0, Number(target.dataset.index) || 0);
+      case "select-build-variant": {
+        const idx = Math.max(0, Number(target.dataset.index) || 0);
+        app.detailBuildIdx = idx;
         renderDetail();
+        const btn = $("detail-body")?.querySelector(
+          `[data-action="select-build-variant"][data-index="${idx}"]`
+        );
+        if (btn && typeof btn.focus === "function") btn.focus();
         break;
-      case "select-combo-tab":
-        app.detailComboIdx = Math.max(0, Number(target.dataset.index) || 0);
+      }
+      case "select-combo-tab": {
+        const idx = Math.max(0, Number(target.dataset.index) || 0);
+        app.detailComboIdx = idx;
         renderDetail();
+        const btn = $("detail-body")?.querySelector(
+          `[data-action="select-combo-tab"][data-index="${idx}"]`
+        );
+        if (btn && typeof btn.focus === "function") btn.focus();
         break;
+      }
       case "remove-ban":
         commit(removeBan(app.draft, target.dataset.side, Number(target.dataset.heroId)), {
           pushHistory: true,

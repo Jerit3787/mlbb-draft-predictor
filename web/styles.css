@@ -1311,6 +1311,7 @@ body.modal-open {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -3359,6 +3360,7 @@ body.modal-open {
   color: #cbd5e1;
   font-size: 0.67rem;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
   transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
 }

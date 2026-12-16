@@ -868,6 +868,44 @@ class BuildAllSaSupplementTests(unittest.TestCase):
             ],
         )
 
+    def test_build_all_exports_multi_build_alts_and_deduplicates_build_catalog(self):
+        from pipeline.build_dataset import build_all
+
+        # Give Miya gold 2 distinct builds; include item 3005 in expanded items so catalog deduplicates it
+        alt_entry = build_entry()
+        alt_entry["build_pick_rate"] = 0.12
+        alt_entry["build_win_rate"] = 0.58
+        alt_entry["equipid"] = [3005, 3006]
+        write_raw(
+            self.raw_dir,
+            "equipment",
+            api_records(
+                [
+                    {"data": {"equipid": 3005, "equipname": "Swift Boots", "equipicon": "swift.png"}},
+                    {"data": {"equipid": 3006, "equipname": "Warrior Boots", "equipicon": "warrior.png"}},
+                ]
+            ),
+        )
+        write_raw(
+            self.raw_dir,
+            "hero_001_gold_builds",
+            api_records([{"data": {"build": [build_entry(), alt_entry]}}]),
+        )
+        expanded = json.loads((PHASE3 / "equipment_expanded.json").read_text(encoding="utf-8"))
+        # Inject 3005 into expanded equipment so items.json contains 3005, leaving only 3006 in buildCatalog.items
+        expanded["data"]["records"].append(
+            {"data": {"equipid": 3005, "equipname": "Swift Boots", "equipicon": "swift.png", "equips": ""}}
+        )
+        write_raw(self.raw_dir, "extra_global_academy_equipment_expanded", expanded)
+
+        build_all(self.raw_dir, self.out_dir, external_csv=self.csv_path)
+        builds = json.loads((self.out_dir / "builds.json").read_text(encoding="utf-8"))
+        catalog = json.loads((self.out_dir / "build_catalog.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(builds["1"]["gold"]["alts"]), 1)
+        self.assertNotIn("3005", catalog["items"])
+        self.assertIn("3006", catalog["items"])
+        self.assertEqual(catalog["runes"]["1211"], "Fatal")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -12,6 +12,8 @@ const RATING_AXES = [
 ];
 
 function clampRating(value) {
+  if (value === null || value === undefined || typeof value === "boolean") return null;
+  if (typeof value === "string" && value.trim() === "") return null;
   const num = Number(value);
   if (!Number.isFinite(num)) return null;
   return Math.max(0, Math.min(100, Math.round(num)));
@@ -90,6 +92,27 @@ export function heroCombos(hero) {
 }
 
 /**
+ * Format compact skill legend strings grouping distinct names per key (preserves morph-hero forms).
+ */
+export function comboLegendEntries(steps) {
+  if (!Array.isArray(steps) || steps.length === 0) return [];
+  const byKey = new Map();
+  for (const step of steps) {
+    if (!step || step.key === "BA") continue;
+    const key = String(step.key || "").trim();
+    const name = String(step.name || "").trim();
+    if (!key || !name || name === key) continue;
+    let names = byKey.get(key);
+    if (!names) {
+      names = [];
+      byKey.set(key, names);
+    }
+    if (!names.includes(name)) names.push(name);
+  }
+  return [...byKey.entries()].map(([key, names]) => `${key} ${names.join(" / ")}`);
+}
+
+/**
  * Expand a hero-lane build (primary + optional compact alts) into uniform build variant cards.
  */
 export function resolveBuildVariants(bundle, build) {
@@ -114,11 +137,14 @@ export function resolveBuildVariants(bundle, build) {
   const catRunes = catalog.runes && typeof catalog.runes === "object" ? catalog.runes : {};
 
   const variants = [primary];
-  alts.forEach((alt, idx) => {
-    if (!alt || typeof alt !== "object") return;
-    const itemIds = Array.isArray(alt.itemIds) ? alt.itemIds : [];
-    const items = itemIds.map((rawId) => {
-      const id = String(rawId);
+  for (const alt of alts) {
+    if (!alt || typeof alt !== "object") continue;
+    const itemIds = Array.isArray(alt.itemIds)
+      ? alt.itemIds
+          .filter((rawId) => rawId !== null && rawId !== undefined && String(rawId).trim() !== "")
+          .map((rawId) => String(rawId).trim())
+      : [];
+    const items = itemIds.map((id) => {
       const info = bundleItems[id] ?? catItems[id] ?? null;
       return {
         id,
@@ -127,7 +153,8 @@ export function resolveBuildVariants(bundle, build) {
       };
     });
 
-    const spellId = alt.spellId !== undefined && alt.spellId !== null ? String(alt.spellId) : "";
+    const spellId =
+      alt.spellId !== undefined && alt.spellId !== null ? String(alt.spellId).trim() : "";
     const spellInfo = spellId ? catSpells[spellId] : null;
     const spell = {
       id: spellId,
@@ -143,16 +170,19 @@ export function resolveBuildVariants(bundle, build) {
       icon: emblemInfo?.icon ?? "",
     };
 
-    const runeIds = Array.isArray(alt.runeIds) ? alt.runeIds : [];
-    const runes = runeIds.map((rawId) => {
-      const id = String(rawId);
+    const runeIds = Array.isArray(alt.runeIds)
+      ? alt.runeIds
+          .filter((rawId) => rawId !== null && rawId !== undefined && String(rawId).trim() !== "")
+          .map((rawId) => String(rawId).trim())
+      : [];
+    const runes = runeIds.map((id) => {
       const info = catRunes[id];
       const name = typeof info === "string" ? info : info?.name ?? `Talent ${id}`;
       return { id, name };
     });
 
     variants.push({
-      label: `Build ${idx + 2}`,
+      label: `Build ${variants.length + 1}`,
       items,
       emblem,
       spell,
@@ -160,6 +190,6 @@ export function resolveBuildVariants(bundle, build) {
       pickRate: alt.pickRate,
       winRate: alt.winRate,
     });
-  });
+  }
   return variants;
 }

@@ -232,11 +232,14 @@ def parse_hero_profile(detail_body: Any) -> dict | None:
                 valid = False
                 break
             try:
-                num = int(round(float(val)))
+                fval = float(val)
             except (TypeError, ValueError):
                 valid = False
                 break
-            parsed_ratings.append(max(0, min(100, num)))
+            if not math.isfinite(fval):
+                valid = False
+                break
+            parsed_ratings.append(max(0, min(100, int(round(fval)))))
         if valid:
             ratings = parsed_ratings
 
