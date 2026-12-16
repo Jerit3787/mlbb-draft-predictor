@@ -5,6 +5,10 @@ Notable changes to Draft Room, newest first. Versions follow the project's desig
 ## [Unreleased]
 
 ### Added
+- **In-Game Matchup & Combo Sheet (Hero detail loading-screen cheat sheet):**
+  - Exported 4-axis combat ratings (`Durability`, `Offense`, `Control`, `Difficulty`) + `recommendlevel`-driven skill-max priority (`hero.profile`), official Laning/Jungler and Teamfight skill combos (`hero.combos`, 266 combos across 133/133 heroes), and all **3 published Rone builds** per hero-lane (`489` builds via compact `alts` + deduplicated `buildCatalog`, `+149.6 KiB` total bundle addition).
+  - Wired `/heroes/{id}/skill-combos` cache-first into `fetch_item_sources` (`npm run refresh`) while keeping `snapshotDate` invariant.
+  - Pure `web/js/cheatSheet.js` helper (`heroProfileSummary`, `heroCombos`, `resolveBuildVariants`) and compact Hero detail UI: 4-bar combat profile + `Skill max` line, tabbed `Laning` / `Teamfight` combo card with hotkey pills & skill legend, and instant `Build 1 / Build 2 / Build 3` switcher inside Reference build.
 - **Pro Model v4 & Pro Draft Intelligence:**
   - Expanded `Pro · MPL` training corpus from 4,336 to **11,296 deduplicated 2024–2026 S-tier and A-tier Liquipedia games** (`4,467` series, **133/133 heroes seen**, 0 unseen heroes), with `aTierWeight` tuning, recency half-life (`365d`), Tier-1-scoped CV/calibration/baselines, and leak-free Tier-1 chronological holdout (**0.6436** Elo+Draft / **0.6894** Draft-only / **54.7%** accuracy on the 877-game holdout vs v3's 0.6437 / 0.6904 / 54.0%).
   - Exported descriptive **Pro Draft Intel** (`pipeline/pro_intel.py`, `meta.proIntel`, `hero.proMatchups`, `hero.proLanes`): empirical-Bayes shrunk 2025–2026 S+A top-3 pro duos & toughest opponents (`7,850` games, `n ≥ 20`, 98 heroes — 97 with duos, 97 with counters) plus MPL Indonesia S18 lane splits (`215` games, 64 heroes, `n ≥ 5`, CC BY 4.0).

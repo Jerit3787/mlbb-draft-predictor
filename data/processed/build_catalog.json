@@ -1,0 +1,128 @@
+{
+  "emblems": {
+    "All": {
+      "attrs": "+12 HP Regen\n+12 Mana Regen\n+275 Extra Max HP\n+22 Adaptive Attack\n",
+      "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_4e0cd7364830b178279479bff1146e5e.png"
+    },
+    "Assassin": {
+      "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
+      "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png"
+    },
+    "Fighter": {
+      "attrs": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
+      "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png"
+    },
+    "Mage": {
+      "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
+      "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png"
+    },
+    "Marksman": {
+      "attrs": "+15% Extra Attack Speed\n+16 Adaptive Attack\n+5% Lifesteal\n",
+      "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_99f3b68d12e90a6cf8f465ff3a71c850.png"
+    },
+    "Support": {
+      "attrs": "+12% Healing Effect\n+10% Cooldown Reduction\n+6% Movement Speed\n",
+      "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3bd7417bce76995285722e25d8ff5ebd.png"
+    },
+    "Tank": {
+      "attrs": "+500 Extra Max HP\n+10 Extra Physical Defense\n+10 Extra Magic Defense\n+4 HP Regen\n",
+      "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_9854de7cfbb30c9fb0002521a274be4c.png"
+    }
+  },
+  "items": {
+    "10001": {
+      "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2e952dc82ae36183bd9be19ca59fd9bf.png",
+      "name": "Lantern of Hope"
+    },
+    "1105": {
+      "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_62b51831e9b6ea449980efed96b16e74.png",
+      "name": "Mystic Container"
+    },
+    "2001": {
+      "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2b948809f6012448a5d1a0bcbb8830b3.png",
+      "name": "Legion Sword"
+    },
+    "2002": {
+      "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_8037da38d004a630d777769b6da6fe42.png",
+      "name": "Ogre Tomahawk"
+    },
+    "2201": {
+      "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_a9143e82dd8f9a7509ecff36db789379.png",
+      "name": "Ares Belt"
+    }
+  },
+  "runes": {
+    "111": "Thrill",
+    "112": "Swift",
+    "121": "Wilderness Blessing",
+    "1211": "Fatal",
+    "122": "Seasoned Hunter",
+    "1221": "Weapons Master",
+    "1231": "Weakness Finder",
+    "131": "Impure Rage",
+    "132": "Quantum Charge",
+    "133": "War Cry",
+    "134": "Temporal Reign",
+    "311": "Vitality",
+    "321": "Tenacity",
+    "331": "Concussive Blast",
+    "511": "Rupture",
+    "521": "Master Assassin",
+    "531": "Killing Spree",
+    "611": "Inspire",
+    "621": "Bargain Hunter",
+    "631": "Lethal Ignition",
+    "711": "Firmness",
+    "721": "Festival of Blood",
+    "731": "Brave Smite",
+    "811": "Agility",
+    "821": "Pull Yourself Together",
+    "831": "Focusing Mark"
+  },
+  "spells": {
+    "20020": {
+      "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2cd084a2661c121c347facb060a80377.png",
+      "name": "Retribution"
+    },
+    "20030": {
+      "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_f9116e3da94ac115e66a5097ff9fd224.png",
+      "name": "Inspire"
+    },
+    "20040": {
+      "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_d8e877b4f4c6cac4467fdd2ae6ba61a0.png",
+      "name": "Sprint"
+    },
+    "20050": {
+      "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3377a32a4db8d4009b37cfdbe29ed586.png",
+      "name": "Revitalize"
+    },
+    "20060": {
+      "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_673b9e3969e25204fe65e424845b1fcc.png",
+      "name": "Aegis"
+    },
+    "20070": {
+      "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_33a462bb35fc71817ecd8017ea4fea1d.png",
+      "name": "Petrify"
+    },
+    "20080": {
+      "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_d4fefd7da2cc6c1e6ddf41d788176e98.png",
+      "name": "Purify"
+    },
+    "20100": {
+      "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ab75dcf8db18518977621399c260ea44.png",
+      "name": "Flicker"
+    },
+    "20140": {
+      "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_a2d0e62185a90ed78b530f15bc27549d.png",
+      "name": "Flameshot"
+    },
+    "20150": {
+      "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_f0ac7e581a9686198cdcff4918cd6dae.png",
+      "name": "Execute"
+    },
+    "20190": {
+      "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_b9bccc6a8b4634cf64ef2829d72dba85.png",
+      "name": "Vengeance"
+    }
+  }
+}

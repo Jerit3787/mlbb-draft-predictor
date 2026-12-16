@@ -325,6 +325,7 @@ class BuildAllTests(unittest.TestCase):
             "heroes.json",
             "meta.json",
             "builds.json",
+            "build_catalog.json",
             "pro_games.json",
             "pro_hero_stats.json",
             "dataset_summary.json",
@@ -808,6 +809,102 @@ class BuildAllSaSupplementTests(unittest.TestCase):
         miya = next(h for h in heroes if h["name"] == "Miya")
         self.assertEqual(miya["proLanes"]["games"], 5)
         self.assertEqual(miya["proLanes"]["lanes"][0]["lane"], "gold")
+
+    def test_build_all_attaches_profile_combos_and_preserves_snapshot_date(self):
+        from pipeline.build_dataset import build_all
+
+        detail = detail_body([skill("Moon Arrow", ["Buff"], "Physical Damage.")], ["Finisher"])
+        hero_inner = detail["data"]["records"][0]["data"]["hero"]["data"]
+        hero_inner["abilityshow"] = ["10", "70", "40", "10"]
+        hero_inner["recommendlevel"] = ["3", "1", "2"]
+        hero_inner["heroskilllist"] = [
+            {
+                "skilllist": [
+                    {"skillid": 140, "skillname": "Moon Blessing", "skilldesc": "", "skilltag": []},
+                    {"skillid": 110, "skillname": "Moon Arrow", "skilldesc": "", "skilltag": []},
+                    {"skillid": 120, "skillname": "Arrow of Eclipse", "skilldesc": "", "skilltag": []},
+                    {"skillid": 130, "skillname": "Hidden Moonlight", "skilldesc": "", "skilltag": []},
+                ]
+            }
+        ]
+        write_raw(self.raw_dir, "hero_001_detail", detail)
+        combos_payload = {
+            "code": 0,
+            "data": {
+                "records": [
+                    {
+                        "data": {
+                            "title": "LANING COMBOS",
+                            "skill_id": [{"data": {"skillid": 120}}, {"data": {"skillid": 110}}, {"data": {"skillid": 100}}],
+                            "desc": "Poke and clear.",
+                        }
+                    }
+                ]
+            },
+        }
+        # Older fetchedAt on extra_hero_001_skill_combos must NOT shift snapshotDate
+        from pipeline.fetch import write_raw as write_raw_envelope
+
+        write_raw_envelope(
+            self.raw_dir,
+            "extra_hero_001_skill_combos",
+            path="/heroes/1/skill-combos",
+            body=combos_payload,
+            fetched_at="2025-01-01T00:00:00Z",
+        )
+        summary = build_all(self.raw_dir, self.out_dir, external_csv=self.csv_path)
+        self.assertEqual(summary["snapshotDate"], "2026-12-15")
+        heroes = json.loads((self.out_dir / "heroes.json").read_text(encoding="utf-8"))
+        miya = next(h for h in heroes if h["name"] == "Miya")
+        self.assertEqual(miya["profile"], {"ratings": [10, 70, 40, 10], "skillOrder": ["Ult", "S1", "S2"]})
+        self.assertEqual(
+            miya["combos"],
+            [
+                {
+                    "title": "Laning",
+                    "steps": [["S2", "Arrow of Eclipse"], ["S1", "Moon Arrow"], ["BA"]],
+                    "desc": "Poke and clear.",
+                }
+            ],
+        )
+
+    def test_build_all_exports_multi_build_alts_and_deduplicates_build_catalog(self):
+        from pipeline.build_dataset import build_all
+
+        # Give Miya gold 2 distinct builds; include item 3005 in expanded items so catalog deduplicates it
+        alt_entry = build_entry()
+        alt_entry["build_pick_rate"] = 0.12
+        alt_entry["build_win_rate"] = 0.58
+        alt_entry["equipid"] = [3005, 3006]
+        write_raw(
+            self.raw_dir,
+            "equipment",
+            api_records(
+                [
+                    {"data": {"equipid": 3005, "equipname": "Swift Boots", "equipicon": "swift.png"}},
+                    {"data": {"equipid": 3006, "equipname": "Warrior Boots", "equipicon": "warrior.png"}},
+                ]
+            ),
+        )
+        write_raw(
+            self.raw_dir,
+            "hero_001_gold_builds",
+            api_records([{"data": {"build": [build_entry(), alt_entry]}}]),
+        )
+        expanded = json.loads((PHASE3 / "equipment_expanded.json").read_text(encoding="utf-8"))
+        # Inject 3005 into expanded equipment so items.json contains 3005, leaving only 3006 in buildCatalog.items
+        expanded["data"]["records"].append(
+            {"data": {"equipid": 3005, "equipname": "Swift Boots", "equipicon": "swift.png", "equips": ""}}
+        )
+        write_raw(self.raw_dir, "extra_global_academy_equipment_expanded", expanded)
+
+        build_all(self.raw_dir, self.out_dir, external_csv=self.csv_path)
+        builds = json.loads((self.out_dir / "builds.json").read_text(encoding="utf-8"))
+        catalog = json.loads((self.out_dir / "build_catalog.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(builds["1"]["gold"]["alts"]), 1)
+        self.assertNotIn("3005", catalog["items"])
+        self.assertIn("3006", catalog["items"])
+        self.assertEqual(catalog["runes"]["1211"], "Fatal")
 
 
 if __name__ == "__main__":

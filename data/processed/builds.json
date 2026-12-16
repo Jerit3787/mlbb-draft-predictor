@@ -1,6 +1,40 @@
 {
   "1": {
     "gold": {
+      "alts": [
+        {
+          "emblem": "Marksman",
+          "itemIds": [
+            "3005",
+            "3003",
+            "3002"
+          ],
+          "pickRate": 0.0307,
+          "runeIds": [
+            "1211",
+            "521",
+            "133"
+          ],
+          "spellId": "20030",
+          "winRate": 0.5353
+        },
+        {
+          "emblem": "Marksman",
+          "itemIds": [
+            "3005",
+            "3002",
+            "3003"
+          ],
+          "pickRate": 0.0304,
+          "runeIds": [
+            "1211",
+            "621",
+            "132"
+          ],
+          "spellId": "20030",
+          "winRate": 0.5664
+        }
+      ],
       "emblem": {
         "attrs": "+15% Extra Attack Speed\n+16 Adaptive Attack\n+5% Lifesteal\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_99f3b68d12e90a6cf8f465ff3a71c850.png",
@@ -48,6 +82,40 @@
   },
   "10": {
     "roam": {
+      "alts": [
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "2107",
+            "3109",
+            "3206"
+          ],
+          "pickRate": 0.0249,
+          "runeIds": [
+            "811",
+            "121",
+            "831"
+          ],
+          "spellId": "20100",
+          "winRate": 0.4762
+        },
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3206",
+            "3205",
+            "3203"
+          ],
+          "pickRate": 0.018,
+          "runeIds": [
+            "811",
+            "821",
+            "831"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5017
+        }
+      ],
       "emblem": {
         "attrs": "+500 Extra Max HP\n+10 Extra Physical Defense\n+10 Extra Magic Defense\n+4 HP Regen\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_9854de7cfbb30c9fb0002521a274be4c.png",
@@ -95,6 +163,40 @@
   },
   "100": {
     "gold": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3007",
+            "2014",
+            "3015"
+          ],
+          "pickRate": 0.1038,
+          "runeIds": [
+            "511",
+            "321",
+            "132"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5365
+        },
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "3007",
+            "2014",
+            "3015"
+          ],
+          "pickRate": 0.0216,
+          "runeIds": [
+            "511",
+            "521",
+            "132"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5367
+        }
+      ],
       "emblem": {
         "attrs": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
@@ -142,6 +244,40 @@
   },
   "101": {
     "mid": {
+      "alts": [
+        {
+          "emblem": "All",
+          "itemIds": [
+            "3105",
+            "2112",
+            "3101"
+          ],
+          "pickRate": 0.0394,
+          "runeIds": [
+            "611",
+            "121",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5494
+        },
+        {
+          "emblem": "All",
+          "itemIds": [
+            "3105",
+            "3111",
+            "3208"
+          ],
+          "pickRate": 0.0212,
+          "runeIds": [
+            "811",
+            "621",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5
+        }
+      ],
       "emblem": {
         "attrs": "+12 HP Regen\n+12 Mana Regen\n+275 Extra Max HP\n+22 Adaptive Attack\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_4e0cd7364830b178279479bff1146e5e.png",
@@ -189,6 +325,40 @@
   },
   "102": {
     "roam": {
+      "alts": [
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "3112",
+            "2106",
+            "3206"
+          ],
+          "pickRate": 0.0255,
+          "runeIds": [
+            "811",
+            "621",
+            "131"
+          ],
+          "spellId": "20050",
+          "winRate": 0.5442
+        },
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "3112",
+            "2106",
+            "3204"
+          ],
+          "pickRate": 0.0193,
+          "runeIds": [
+            "811",
+            "121",
+            "132"
+          ],
+          "spellId": "20050",
+          "winRate": 0.5115
+        }
+      ],
       "emblem": {
         "attrs": "+12% Healing Effect\n+10% Cooldown Reduction\n+6% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3bd7417bce76995285722e25d8ff5ebd.png",
@@ -236,6 +406,40 @@
   },
   "103": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3009",
+            "3013",
+            "3001"
+          ],
+          "pickRate": 0.077,
+          "runeIds": [
+            "511",
+            "521",
+            "631"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5314
+        },
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "3009",
+            "3013",
+            "3001"
+          ],
+          "pickRate": 0.0269,
+          "runeIds": [
+            "511",
+            "521",
+            "631"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5248
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -281,6 +485,40 @@
       "winRate": 0.5409423913925009
     },
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3009",
+            "2014",
+            "3001"
+          ],
+          "pickRate": 0.1081,
+          "runeIds": [
+            "511",
+            "122",
+            "131"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5698
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3009",
+            "2014",
+            "3001"
+          ],
+          "pickRate": 0.0481,
+          "runeIds": [
+            "511",
+            "521",
+            "631"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5321
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -328,6 +566,40 @@
   },
   "104": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "All",
+          "itemIds": [
+            "3201",
+            "3105",
+            "3204"
+          ],
+          "pickRate": 0.0519,
+          "runeIds": [
+            "811",
+            "121",
+            "731"
+          ],
+          "spellId": "20100",
+          "winRate": 0.6039
+        },
+        {
+          "emblem": "All",
+          "itemIds": [
+            "3201",
+            "3105",
+            "3202"
+          ],
+          "pickRate": 0.0296,
+          "runeIds": [
+            "811",
+            "121",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5996
+        }
+      ],
       "emblem": {
         "attrs": "+12 HP Regen\n+12 Mana Regen\n+275 Extra Max HP\n+22 Adaptive Attack\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_4e0cd7364830b178279479bff1146e5e.png",
@@ -373,6 +645,40 @@
       "winRate": 0.5841425332591864
     },
     "roam": {
+      "alts": [
+        {
+          "emblem": "All",
+          "itemIds": [
+            "3201",
+            "3105",
+            "3204"
+          ],
+          "pickRate": 0.0629,
+          "runeIds": [
+            "811",
+            "121",
+            "731"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5962
+        },
+        {
+          "emblem": "All",
+          "itemIds": [
+            "3201",
+            "3105",
+            "3204"
+          ],
+          "pickRate": 0.0273,
+          "runeIds": [
+            "811",
+            "121",
+            "131"
+          ],
+          "spellId": "20140",
+          "winRate": 0.6242
+        }
+      ],
       "emblem": {
         "attrs": "+12 HP Regen\n+12 Mana Regen\n+275 Extra Max HP\n+22 Adaptive Attack\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_4e0cd7364830b178279479bff1146e5e.png",
@@ -420,6 +726,40 @@
   },
   "105": {
     "gold": {
+      "alts": [
+        {
+          "emblem": "Marksman",
+          "itemIds": [
+            "3008",
+            "3015",
+            "3013"
+          ],
+          "pickRate": 0.0408,
+          "runeIds": [
+            "112",
+            "1221",
+            "132"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5378
+        },
+        {
+          "emblem": "Marksman",
+          "itemIds": [
+            "3008",
+            "3015",
+            "3013"
+          ],
+          "pickRate": 0.0406,
+          "runeIds": [
+            "112",
+            "1221",
+            "631"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5054
+        }
+      ],
       "emblem": {
         "attrs": "+15% Extra Attack Speed\n+16 Adaptive Attack\n+5% Lifesteal\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_99f3b68d12e90a6cf8f465ff3a71c850.png",
@@ -467,6 +807,40 @@
   },
   "106": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2212",
+            "3206",
+            "3203"
+          ],
+          "pickRate": 0.0333,
+          "runeIds": [
+            "311",
+            "721",
+            "331"
+          ],
+          "spellId": "20190",
+          "winRate": 0.5462
+        },
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2013",
+            "2208",
+            "3204"
+          ],
+          "pickRate": 0.0325,
+          "runeIds": [
+            "111",
+            "721",
+            "731"
+          ],
+          "spellId": "20190",
+          "winRate": 0.5666
+        }
+      ],
       "emblem": {
         "attrs": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
@@ -514,6 +888,40 @@
   },
   "107": {
     "gold": {
+      "alts": [
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2108",
+            "3103",
+            "3005"
+          ],
+          "pickRate": 0.0673,
+          "runeIds": [
+            "112",
+            "621",
+            "1231"
+          ],
+          "spellId": "20030",
+          "winRate": 0.5328
+        },
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2108",
+            "3005",
+            "3103"
+          ],
+          "pickRate": 0.0573,
+          "runeIds": [
+            "112",
+            "621",
+            "1231"
+          ],
+          "spellId": "20060",
+          "winRate": 0.5322
+        }
+      ],
       "emblem": {
         "attrs": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
@@ -561,6 +969,40 @@
   },
   "108": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2013",
+            "3208",
+            "3001"
+          ],
+          "pickRate": 0.0273,
+          "runeIds": [
+            "511",
+            "122",
+            "531"
+          ],
+          "spellId": "20100",
+          "winRate": 0.4979
+        },
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2013",
+            "3208",
+            "3012"
+          ],
+          "pickRate": 0.0217,
+          "runeIds": [
+            "111",
+            "721",
+            "531"
+          ],
+          "spellId": "20190",
+          "winRate": 0.5673
+        }
+      ],
       "emblem": {
         "attrs": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
@@ -606,6 +1048,40 @@
       "winRate": 0.521875
     },
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3009",
+            "2013",
+            "2208"
+          ],
+          "pickRate": 0.0914,
+          "runeIds": [
+            "111",
+            "122",
+            "531"
+          ],
+          "spellId": "20020",
+          "winRate": 0.6251
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "2013",
+            "3208",
+            "3001"
+          ],
+          "pickRate": 0.0285,
+          "runeIds": [
+            "111",
+            "122",
+            "531"
+          ],
+          "spellId": "20020",
+          "winRate": 0.6147
+        }
+      ],
       "emblem": {
         "attrs": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
@@ -653,6 +1129,40 @@
   },
   "109": {
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3111",
+            "3102",
+            "3101"
+          ],
+          "pickRate": 0.0445,
+          "runeIds": [
+            "111",
+            "122",
+            "531"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5372
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3111",
+            "2014",
+            "3102"
+          ],
+          "pickRate": 0.0267,
+          "runeIds": [
+            "111",
+            "122",
+            "531"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5652
+        }
+      ],
       "emblem": {
         "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
@@ -700,6 +1210,40 @@
   },
   "11": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3013",
+            "2013",
+            "3004"
+          ],
+          "pickRate": 0.0203,
+          "runeIds": [
+            "511",
+            "122",
+            "631"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5362
+        },
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "2013",
+            "3012",
+            "2208"
+          ],
+          "pickRate": 0.0109,
+          "runeIds": [
+            "111",
+            "122",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5757
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -745,6 +1289,40 @@
       "winRate": 0.5519678492239468
     },
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "2013",
+            "3012",
+            "2208"
+          ],
+          "pickRate": 0.045,
+          "runeIds": [
+            "111",
+            "122",
+            "131"
+          ],
+          "spellId": "20020",
+          "winRate": 0.6529
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "2013",
+            "3013",
+            "3004"
+          ],
+          "pickRate": 0.016,
+          "runeIds": [
+            "511",
+            "122",
+            "631"
+          ],
+          "spellId": "20020",
+          "winRate": 0.6126
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -792,6 +1370,40 @@
   },
   "110": {
     "mid": {
+      "alts": [
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3105",
+            "3110",
+            "3101"
+          ],
+          "pickRate": 0.0501,
+          "runeIds": [
+            "611",
+            "521",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.4662
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3105",
+            "3110",
+            "3101"
+          ],
+          "pickRate": 0.0443,
+          "runeIds": [
+            "611",
+            "121",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.4794
+        }
+      ],
       "emblem": {
         "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
@@ -839,6 +1451,40 @@
   },
   "111": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3206",
+            "2108",
+            "3210"
+          ],
+          "pickRate": 0.0413,
+          "runeIds": [
+            "112",
+            "721",
+            "531"
+          ],
+          "spellId": "20030",
+          "winRate": 0.6134
+        },
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3206",
+            "2108",
+            "3210"
+          ],
+          "pickRate": 0.0305,
+          "runeIds": [
+            "112",
+            "721",
+            "133"
+          ],
+          "spellId": "20030",
+          "winRate": 0.6086
+        }
+      ],
       "emblem": {
         "attrs": "+500 Extra Max HP\n+10 Extra Physical Defense\n+10 Extra Magic Defense\n+4 HP Regen\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_9854de7cfbb30c9fb0002521a274be4c.png",
@@ -886,6 +1532,40 @@
   },
   "112": {
     "roam": {
+      "alts": [
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "10001",
+            "3112",
+            "3109"
+          ],
+          "pickRate": 0.1221,
+          "runeIds": [
+            "611",
+            "121",
+            "831"
+          ],
+          "spellId": "20050",
+          "winRate": 0.5564
+        },
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "10001",
+            "3112",
+            "3109"
+          ],
+          "pickRate": 0.058,
+          "runeIds": [
+            "611",
+            "821",
+            "831"
+          ],
+          "spellId": "20050",
+          "winRate": 0.571
+        }
+      ],
       "emblem": {
         "attrs": "+12% Healing Effect\n+10% Cooldown Reduction\n+6% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3bd7417bce76995285722e25d8ff5ebd.png",
@@ -933,6 +1613,40 @@
   },
   "113": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3007",
+            "3001",
+            "3013"
+          ],
+          "pickRate": 0.0392,
+          "runeIds": [
+            "111",
+            "521",
+            "331"
+          ],
+          "spellId": "20070",
+          "winRate": 0.5411
+        },
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2013",
+            "3013",
+            "3004"
+          ],
+          "pickRate": 0.0285,
+          "runeIds": [
+            "111",
+            "1221",
+            "131"
+          ],
+          "spellId": "20070",
+          "winRate": 0.5609
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -978,6 +1692,40 @@
       "winRate": 0.5296417687309528
     },
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3009",
+            "3013",
+            "2002"
+          ],
+          "pickRate": 0.0122,
+          "runeIds": [
+            "111",
+            "1221",
+            "131"
+          ],
+          "spellId": "20020",
+          "winRate": 0.0973
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3007",
+            "3001",
+            "3013"
+          ],
+          "pickRate": 0.0121,
+          "runeIds": [
+            "111",
+            "521",
+            "631"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5368
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -1025,6 +1773,41 @@
   },
   "114": {
     "gold": {
+      "alts": [
+        {
+          "emblem": "Marksman",
+          "itemIds": [
+            "2008",
+            "3005",
+            "3002",
+            "3003"
+          ],
+          "pickRate": 0.0659,
+          "runeIds": [
+            "112",
+            "621",
+            "1231"
+          ],
+          "spellId": "20030",
+          "winRate": 0.59
+        },
+        {
+          "emblem": "Marksman",
+          "itemIds": [
+            "2008",
+            "2006",
+            "2009"
+          ],
+          "pickRate": 0.0389,
+          "runeIds": [
+            "112",
+            "621",
+            "1231"
+          ],
+          "spellId": "20060",
+          "winRate": 0.534
+        }
+      ],
       "emblem": {
         "attrs": "+15% Extra Attack Speed\n+16 Adaptive Attack\n+5% Lifesteal\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_99f3b68d12e90a6cf8f465ff3a71c850.png",
@@ -1072,6 +1855,40 @@
   },
   "115": {
     "mid": {
+      "alts": [
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "2106",
+            "2014",
+            "3110"
+          ],
+          "pickRate": 0.0333,
+          "runeIds": [
+            "611",
+            "621",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5388
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "2106",
+            "3105",
+            "3110"
+          ],
+          "pickRate": 0.026,
+          "runeIds": [
+            "611",
+            "621",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5839
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -1119,6 +1936,40 @@
   },
   "116": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "2108",
+            "3103",
+            "3005"
+          ],
+          "pickRate": 0.0187,
+          "runeIds": [
+            "111",
+            "521",
+            "631"
+          ],
+          "spellId": "20030",
+          "winRate": 0.5499
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "2108",
+            "3103",
+            "3005"
+          ],
+          "pickRate": 0.0165,
+          "runeIds": [
+            "112",
+            "521",
+            "631"
+          ],
+          "spellId": "20030",
+          "winRate": 0.5651
+        }
+      ],
       "emblem": {
         "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
@@ -1164,6 +2015,40 @@
       "winRate": 0.523180323775438
     },
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "2108",
+            "3005",
+            "3103"
+          ],
+          "pickRate": 0.0203,
+          "runeIds": [
+            "112",
+            "122",
+            "631"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5397
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "2108",
+            "3103",
+            "3005"
+          ],
+          "pickRate": 0.0202,
+          "runeIds": [
+            "111",
+            "122",
+            "631"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5351
+        }
+      ],
       "emblem": {
         "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
@@ -1211,6 +2096,40 @@
   },
   "117": {
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "3208",
+            "3204",
+            "3212"
+          ],
+          "pickRate": 0.0454,
+          "runeIds": [
+            "111",
+            "122",
+            "131"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5759
+        },
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "3208",
+            "3204",
+            "3212"
+          ],
+          "pickRate": 0.0399,
+          "runeIds": [
+            "311",
+            "122",
+            "131"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5735
+        }
+      ],
       "emblem": {
         "attrs": "+12% Healing Effect\n+10% Cooldown Reduction\n+6% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3bd7417bce76995285722e25d8ff5ebd.png",
@@ -1258,6 +2177,40 @@
   },
   "118": {
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3111",
+            "3103",
+            "3102"
+          ],
+          "pickRate": 0.087,
+          "runeIds": [
+            "111",
+            "122",
+            "134"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5537
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3111",
+            "3102",
+            "3103"
+          ],
+          "pickRate": 0.056,
+          "runeIds": [
+            "111",
+            "122",
+            "134"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5859
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -1305,6 +2258,40 @@
   },
   "119": {
     "mid": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "2014",
+            "3110",
+            "3102"
+          ],
+          "pickRate": 0.0343,
+          "runeIds": [
+            "511",
+            "121",
+            "131"
+          ],
+          "spellId": "20140",
+          "winRate": 0.5351
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "2014",
+            "3110",
+            "3102"
+          ],
+          "pickRate": 0.028,
+          "runeIds": [
+            "511",
+            "1221",
+            "131"
+          ],
+          "spellId": "20140",
+          "winRate": 0.543
+        }
+      ],
       "emblem": {
         "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
@@ -1352,6 +2339,40 @@
   },
   "12": {
     "gold": {
+      "alts": [
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "3002",
+            "3003",
+            "3015"
+          ],
+          "pickRate": 0.0384,
+          "runeIds": [
+            "1211",
+            "621",
+            "132"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5986
+        },
+        {
+          "emblem": "Marksman",
+          "itemIds": [
+            "3002",
+            "3003",
+            "3015"
+          ],
+          "pickRate": 0.0267,
+          "runeIds": [
+            "1211",
+            "521",
+            "132"
+          ],
+          "spellId": "20060",
+          "winRate": 0.592
+        }
+      ],
       "emblem": {
         "attrs": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
@@ -1399,6 +2420,40 @@
   },
   "120": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3013",
+            "2014",
+            "3001"
+          ],
+          "pickRate": 0.0345,
+          "runeIds": [
+            "511",
+            "521",
+            "631"
+          ],
+          "spellId": "20070",
+          "winRate": 0.5314
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "2014",
+            "3013",
+            "3001"
+          ],
+          "pickRate": 0.0247,
+          "runeIds": [
+            "511",
+            "521",
+            "631"
+          ],
+          "spellId": "20070",
+          "winRate": 0.5133
+        }
+      ],
       "emblem": {
         "attrs": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
@@ -1446,6 +2501,41 @@
   },
   "121": {
     "gold": {
+      "alts": [
+        {
+          "emblem": "Marksman",
+          "itemIds": [
+            "3013",
+            "2008",
+            "2014",
+            "3015"
+          ],
+          "pickRate": 0.0797,
+          "runeIds": [
+            "111",
+            "1221",
+            "133"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5535
+        },
+        {
+          "emblem": "Marksman",
+          "itemIds": [
+            "3013",
+            "2008",
+            "2014"
+          ],
+          "pickRate": 0.045,
+          "runeIds": [
+            "111",
+            "1221",
+            "133"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5342
+        }
+      ],
       "emblem": {
         "attrs": "+15% Extra Attack Speed\n+16 Adaptive Attack\n+5% Lifesteal\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_99f3b68d12e90a6cf8f465ff3a71c850.png",
@@ -1493,6 +2583,40 @@
   },
   "122": {
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3009",
+            "3007",
+            "3001"
+          ],
+          "pickRate": 0.0709,
+          "runeIds": [
+            "111",
+            "122",
+            "131"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5241
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3009",
+            "3007",
+            "3001"
+          ],
+          "pickRate": 0.059,
+          "runeIds": [
+            "111",
+            "1221",
+            "631"
+          ],
+          "spellId": "20020",
+          "winRate": 0.4849
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -1540,6 +2664,40 @@
   },
   "123": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2013",
+            "3208",
+            "3009"
+          ],
+          "pickRate": 0.03,
+          "runeIds": [
+            "811",
+            "721",
+            "731"
+          ],
+          "spellId": "20190",
+          "winRate": 0.5842
+        },
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2013",
+            "3208",
+            "3009"
+          ],
+          "pickRate": 0.0245,
+          "runeIds": [
+            "111",
+            "721",
+            "731"
+          ],
+          "spellId": "20040",
+          "winRate": 0.5668
+        }
+      ],
       "emblem": {
         "attrs": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
@@ -1587,6 +2745,40 @@
   },
   "124": {
     "roam": {
+      "alts": [
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "3109",
+            "3212",
+            "3203"
+          ],
+          "pickRate": 0.0407,
+          "runeIds": [
+            "611",
+            "121",
+            "331"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5134
+        },
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "3109",
+            "3206",
+            "3207"
+          ],
+          "pickRate": 0.0329,
+          "runeIds": [
+            "811",
+            "121",
+            "331"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5106
+        }
+      ],
       "emblem": {
         "attrs": "+12% Healing Effect\n+10% Cooldown Reduction\n+6% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3bd7417bce76995285722e25d8ff5ebd.png",
@@ -1634,6 +2826,40 @@
   },
   "125": {
     "mid": {
+      "alts": [
+        {
+          "emblem": "All",
+          "itemIds": [
+            "3113",
+            "2014",
+            "3105"
+          ],
+          "pickRate": 0.039,
+          "runeIds": [
+            "811",
+            "121",
+            "731"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5413
+        },
+        {
+          "emblem": "All",
+          "itemIds": [
+            "3113",
+            "3105",
+            "3104"
+          ],
+          "pickRate": 0.0343,
+          "runeIds": [
+            "811",
+            "121",
+            "731"
+          ],
+          "spellId": "20080",
+          "winRate": 0.5716
+        }
+      ],
       "emblem": {
         "attrs": "+12 HP Regen\n+12 Mana Regen\n+275 Extra Max HP\n+22 Adaptive Attack\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_4e0cd7364830b178279479bff1146e5e.png",
@@ -1681,6 +2907,40 @@
   },
   "126": {
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3009",
+            "2014",
+            "2013"
+          ],
+          "pickRate": 0.119,
+          "runeIds": [
+            "111",
+            "122",
+            "131"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5579
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3009",
+            "2014",
+            "2013"
+          ],
+          "pickRate": 0.0623,
+          "runeIds": [
+            "111",
+            "122",
+            "531"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5678
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -1728,6 +2988,40 @@
   },
   "127": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3009",
+            "2013",
+            "2208"
+          ],
+          "pickRate": 0.0376,
+          "runeIds": [
+            "111",
+            "122",
+            "134"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5278
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3009",
+            "2013",
+            "2208"
+          ],
+          "pickRate": 0.0152,
+          "runeIds": [
+            "111",
+            "721",
+            "134"
+          ],
+          "spellId": "20190",
+          "winRate": 0.6124
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -1773,6 +3067,40 @@
       "winRate": 0.5479859553301473
     },
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3009",
+            "2013",
+            "2201"
+          ],
+          "pickRate": 0.0355,
+          "runeIds": [
+            "111",
+            "122",
+            "134"
+          ],
+          "spellId": "20020",
+          "winRate": 0.0848
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "2013",
+            "3009",
+            "2208"
+          ],
+          "pickRate": 0.0329,
+          "runeIds": [
+            "111",
+            "122",
+            "134"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5935
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -1820,6 +3148,40 @@
   },
   "128": {
     "roam": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3109",
+            "3206",
+            "3204"
+          ],
+          "pickRate": 0.0614,
+          "runeIds": [
+            "711",
+            "821",
+            "331"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5114
+        },
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3204",
+            "3206",
+            "3109"
+          ],
+          "pickRate": 0.0432,
+          "runeIds": [
+            "711",
+            "821",
+            "331"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5219
+        }
+      ],
       "emblem": {
         "attrs": "+500 Extra Max HP\n+10 Extra Physical Defense\n+10 Extra Magic Defense\n+4 HP Regen\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_9854de7cfbb30c9fb0002521a274be4c.png",
@@ -1867,6 +3229,40 @@
   },
   "129": {
     "mid": {
+      "alts": [
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3105",
+            "3110",
+            "3109"
+          ],
+          "pickRate": 0.0594,
+          "runeIds": [
+            "611",
+            "621",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5682
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3105",
+            "3110",
+            "3101"
+          ],
+          "pickRate": 0.0546,
+          "runeIds": [
+            "611",
+            "621",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.575
+        }
+      ],
       "emblem": {
         "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
@@ -1914,6 +3310,40 @@
   },
   "13": {
     "gold": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3009",
+            "3004",
+            "3015"
+          ],
+          "pickRate": 0.0608,
+          "runeIds": [
+            "511",
+            "1221",
+            "132"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5125
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3004",
+            "2014",
+            "3001"
+          ],
+          "pickRate": 0.0168,
+          "runeIds": [
+            "111",
+            "621",
+            "531"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5072
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -1961,6 +3391,40 @@
   },
   "130": {
     "gold": {
+      "alts": [
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "3005",
+            "3002",
+            "2014"
+          ],
+          "pickRate": 0.0276,
+          "runeIds": [
+            "112",
+            "621",
+            "1231"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5585
+        },
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2008",
+            "2006",
+            "2009"
+          ],
+          "pickRate": 0.0262,
+          "runeIds": [
+            "112",
+            "621",
+            "1231"
+          ],
+          "spellId": "20060",
+          "winRate": 0.5886
+        }
+      ],
       "emblem": {
         "attrs": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
@@ -2008,6 +3472,40 @@
   },
   "131": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2013",
+            "2208",
+            "3208"
+          ],
+          "pickRate": 0.0517,
+          "runeIds": [
+            "311",
+            "721",
+            "331"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5235
+        },
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2208",
+            "2013",
+            "3208"
+          ],
+          "pickRate": 0.0382,
+          "runeIds": [
+            "311",
+            "721",
+            "331"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5292
+        }
+      ],
       "emblem": {
         "attrs": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
@@ -2055,6 +3553,40 @@
   },
   "132": {
     "roam": {
+      "alts": [
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "2212",
+            "3206",
+            "3112"
+          ],
+          "pickRate": 0.0906,
+          "runeIds": [
+            "811",
+            "121",
+            "331"
+          ],
+          "spellId": "20050",
+          "winRate": 0.6349
+        },
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "2212",
+            "3206",
+            "3112"
+          ],
+          "pickRate": 0.0803,
+          "runeIds": [
+            "811",
+            "121",
+            "132"
+          ],
+          "spellId": "20050",
+          "winRate": 0.6379
+        }
+      ],
       "emblem": {
         "attrs": "+12% Healing Effect\n+10% Cooldown Reduction\n+6% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3bd7417bce76995285722e25d8ff5ebd.png",
@@ -2102,6 +3634,40 @@
   },
   "133": {
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3009",
+            "2014",
+            "2013"
+          ],
+          "pickRate": 0.0839,
+          "runeIds": [
+            "111",
+            "122",
+            "531"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5635
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3009",
+            "2013",
+            "2208"
+          ],
+          "pickRate": 0.0817,
+          "runeIds": [
+            "111",
+            "122",
+            "531"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5213
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -2149,6 +3715,40 @@
   },
   "14": {
     "roam": {
+      "alts": [
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "3112",
+            "2106",
+            "3104"
+          ],
+          "pickRate": 0.0468,
+          "runeIds": [
+            "611",
+            "121",
+            "831"
+          ],
+          "spellId": "20050",
+          "winRate": 0.5907
+        },
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "3112",
+            "2106",
+            "2208"
+          ],
+          "pickRate": 0.0385,
+          "runeIds": [
+            "811",
+            "121",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5799
+        }
+      ],
       "emblem": {
         "attrs": "+12% Healing Effect\n+10% Cooldown Reduction\n+6% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3bd7417bce76995285722e25d8ff5ebd.png",
@@ -2196,6 +3796,40 @@
   },
   "15": {
     "mid": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "2014",
+            "3111",
+            "3108"
+          ],
+          "pickRate": 0.0512,
+          "runeIds": [
+            "511",
+            "121",
+            "631"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5445
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3111",
+            "2014",
+            "3110"
+          ],
+          "pickRate": 0.0486,
+          "runeIds": [
+            "511",
+            "121",
+            "631"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5531
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -2243,6 +3877,40 @@
   },
   "16": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2008",
+            "2014",
+            "3012"
+          ],
+          "pickRate": 0.0378,
+          "runeIds": [
+            "112",
+            "521",
+            "531"
+          ],
+          "spellId": "20030",
+          "winRate": 0.5302
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3005",
+            "3002",
+            "2001"
+          ],
+          "pickRate": 0.0099,
+          "runeIds": [
+            "1211",
+            "521",
+            "531"
+          ],
+          "spellId": "20030",
+          "winRate": 0.1352
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -2290,6 +3958,40 @@
   },
   "17": {
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3007",
+            "3001",
+            "2014"
+          ],
+          "pickRate": 0.0251,
+          "runeIds": [
+            "511",
+            "721",
+            "631"
+          ],
+          "spellId": "20020",
+          "winRate": 0.4436
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3007",
+            "2014",
+            "3001"
+          ],
+          "pickRate": 0.024,
+          "runeIds": [
+            "511",
+            "721",
+            "631"
+          ],
+          "spellId": "20020",
+          "winRate": 0.4955
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -2337,6 +4039,40 @@
   },
   "18": {
     "gold": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3005",
+            "3002",
+            "3003"
+          ],
+          "pickRate": 0.037,
+          "runeIds": [
+            "1211",
+            "621",
+            "132"
+          ],
+          "spellId": "20100",
+          "winRate": 0.564
+        },
+        {
+          "emblem": "Marksman",
+          "itemIds": [
+            "3005",
+            "3003",
+            "3002"
+          ],
+          "pickRate": 0.0271,
+          "runeIds": [
+            "1211",
+            "621",
+            "132"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5609
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -2384,6 +4120,40 @@
   },
   "19": {
     "roam": {
+      "alts": [
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "3112",
+            "3206",
+            "3212"
+          ],
+          "pickRate": 0.0504,
+          "runeIds": [
+            "311",
+            "821",
+            "331"
+          ],
+          "spellId": "20050",
+          "winRate": 0.6323
+        },
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "3112",
+            "3206",
+            "3205"
+          ],
+          "pickRate": 0.0263,
+          "runeIds": [
+            "311",
+            "121",
+            "331"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5852
+        }
+      ],
       "emblem": {
         "attrs": "+12% Healing Effect\n+10% Cooldown Reduction\n+6% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3bd7417bce76995285722e25d8ff5ebd.png",
@@ -2431,6 +4201,40 @@
   },
   "2": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "2014",
+            "2013",
+            "3204"
+          ],
+          "pickRate": 0.0217,
+          "runeIds": [
+            "811",
+            "721",
+            "531"
+          ],
+          "spellId": "20070",
+          "winRate": 0.5056
+        },
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3201",
+            "2013",
+            "2208"
+          ],
+          "pickRate": 0.0156,
+          "runeIds": [
+            "311",
+            "721",
+            "531"
+          ],
+          "spellId": "20190",
+          "winRate": 0.5368
+        }
+      ],
       "emblem": {
         "attrs": "+500 Extra Max HP\n+10 Extra Physical Defense\n+10 Extra Magic Defense\n+4 HP Regen\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_9854de7cfbb30c9fb0002521a274be4c.png",
@@ -2476,6 +4280,40 @@
       "winRate": 0.5301810865191147
     },
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "2014",
+            "2013",
+            "3204"
+          ],
+          "pickRate": 0.0285,
+          "runeIds": [
+            "811",
+            "721",
+            "531"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5161
+        },
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3201",
+            "2013",
+            "3204"
+          ],
+          "pickRate": 0.0246,
+          "runeIds": [
+            "311",
+            "721",
+            "331"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5609
+        }
+      ],
       "emblem": {
         "attrs": "+500 Extra Max HP\n+10 Extra Physical Defense\n+10 Extra Magic Defense\n+4 HP Regen\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_9854de7cfbb30c9fb0002521a274be4c.png",
@@ -2523,6 +4361,40 @@
   },
   "20": {
     "roam": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3112",
+            "3212",
+            "3202"
+          ],
+          "pickRate": 0.0291,
+          "runeIds": [
+            "311",
+            "821",
+            "831"
+          ],
+          "spellId": "20050",
+          "winRate": 0.5957
+        },
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "3112",
+            "3206",
+            "3210"
+          ],
+          "pickRate": 0.0224,
+          "runeIds": [
+            "711",
+            "321",
+            "331"
+          ],
+          "spellId": "20050",
+          "winRate": 0.5934
+        }
+      ],
       "emblem": {
         "attrs": "+12% Healing Effect\n+10% Cooldown Reduction\n+6% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3bd7417bce76995285722e25d8ff5ebd.png",
@@ -2570,6 +4442,40 @@
   },
   "21": {
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3009",
+            "2014",
+            "2013"
+          ],
+          "pickRate": 0.097,
+          "runeIds": [
+            "111",
+            "122",
+            "133"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5427
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3009",
+            "2014",
+            "2013"
+          ],
+          "pickRate": 0.0751,
+          "runeIds": [
+            "112",
+            "122",
+            "133"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5029
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -2617,6 +4523,40 @@
   },
   "22": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Marksman",
+          "itemIds": [
+            "2008",
+            "2013",
+            "2009"
+          ],
+          "pickRate": 0.0187,
+          "runeIds": [
+            "111",
+            "721",
+            "1231"
+          ],
+          "spellId": "20190",
+          "winRate": 0.5258
+        },
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2008",
+            "2009",
+            "2013"
+          ],
+          "pickRate": 0.0162,
+          "runeIds": [
+            "111",
+            "721",
+            "133"
+          ],
+          "spellId": "20190",
+          "winRate": 0.5621
+        }
+      ],
       "emblem": {
         "attrs": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
@@ -2662,6 +4602,40 @@
       "winRate": 0.5823329524713983
     },
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2009",
+            "2013",
+            "3004"
+          ],
+          "pickRate": 0.0481,
+          "runeIds": [
+            "111",
+            "721",
+            "133"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5558
+        },
+        {
+          "emblem": "Marksman",
+          "itemIds": [
+            "2008",
+            "2009",
+            "3008"
+          ],
+          "pickRate": 0.0429,
+          "runeIds": [
+            "111",
+            "122",
+            "133"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5756
+        }
+      ],
       "emblem": {
         "attrs": "+15% Extra Attack Speed\n+16 Adaptive Attack\n+5% Lifesteal\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_99f3b68d12e90a6cf8f465ff3a71c850.png",
@@ -2709,6 +4683,40 @@
   },
   "23": {
     "mid": {
+      "alts": [
+        {
+          "emblem": "All",
+          "itemIds": [
+            "3105",
+            "2014",
+            "3104"
+          ],
+          "pickRate": 0.038,
+          "runeIds": [
+            "811",
+            "121",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5732
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3105",
+            "2014",
+            "2112"
+          ],
+          "pickRate": 0.0357,
+          "runeIds": [
+            "611",
+            "121",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5548
+        }
+      ],
       "emblem": {
         "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
@@ -2756,6 +4764,40 @@
   },
   "24": {
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3007",
+            "3003",
+            "3001"
+          ],
+          "pickRate": 0.0682,
+          "runeIds": [
+            "1211",
+            "521",
+            "631"
+          ],
+          "spellId": "20020",
+          "winRate": 0.588
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3007",
+            "3003",
+            "3013"
+          ],
+          "pickRate": 0.0636,
+          "runeIds": [
+            "1211",
+            "521",
+            "631"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5611
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -2801,6 +4843,40 @@
       "winRate": 0.5524979962596847
     },
     "roam": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3007",
+            "3003",
+            "3014"
+          ],
+          "pickRate": 0.0574,
+          "runeIds": [
+            "1211",
+            "521",
+            "631"
+          ],
+          "spellId": "20150",
+          "winRate": 0.57
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3007",
+            "3003",
+            "3013"
+          ],
+          "pickRate": 0.0456,
+          "runeIds": [
+            "1211",
+            "521",
+            "631"
+          ],
+          "spellId": "20150",
+          "winRate": 0.5531
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -2848,6 +4924,40 @@
   },
   "25": {
     "mid": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3105",
+            "3101",
+            "2112"
+          ],
+          "pickRate": 0.0284,
+          "runeIds": [
+            "511",
+            "621",
+            "631"
+          ],
+          "spellId": "20140",
+          "winRate": 0.5106
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3111",
+            "3101",
+            "3110"
+          ],
+          "pickRate": 0.011,
+          "runeIds": [
+            "511",
+            "621",
+            "631"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5391
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -2895,6 +5005,40 @@
   },
   "26": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3007",
+            "3008",
+            "3001"
+          ],
+          "pickRate": 0.0364,
+          "runeIds": [
+            "111",
+            "521",
+            "331"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5087
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3007",
+            "3008",
+            "3004"
+          ],
+          "pickRate": 0.0341,
+          "runeIds": [
+            "111",
+            "521",
+            "631"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5335
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -2940,6 +5084,40 @@
       "winRate": 0.4796591747214782
     },
     "roam": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3203",
+            "3210",
+            "3212"
+          ],
+          "pickRate": 0.0248,
+          "runeIds": [
+            "111",
+            "121",
+            "331"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5033
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3007",
+            "3008",
+            "3001"
+          ],
+          "pickRate": 0.0234,
+          "runeIds": [
+            "111",
+            "521",
+            "331"
+          ],
+          "spellId": "20100",
+          "winRate": 0.4492
+        }
+      ],
       "emblem": {
         "attrs": "+500 Extra Max HP\n+10 Extra Physical Defense\n+10 Extra Magic Defense\n+4 HP Regen\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_9854de7cfbb30c9fb0002521a274be4c.png",
@@ -2987,6 +5165,40 @@
   },
   "27": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "2008",
+            "2009",
+            "2006"
+          ],
+          "pickRate": 0.0117,
+          "runeIds": [
+            "111",
+            "621",
+            "132"
+          ],
+          "spellId": "20070",
+          "winRate": 0.6008
+        },
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "2212",
+            "3206",
+            "3204"
+          ],
+          "pickRate": 0.0098,
+          "runeIds": [
+            "811",
+            "121",
+            "132"
+          ],
+          "spellId": "20050",
+          "winRate": 0.5833
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -3032,6 +5244,40 @@
       "winRate": 0.6307074408117249
     },
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "2008",
+            "3005",
+            "3003"
+          ],
+          "pickRate": 0.0345,
+          "runeIds": [
+            "111",
+            "122",
+            "132"
+          ],
+          "spellId": "20020",
+          "winRate": 0.6401
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "2008",
+            "3005",
+            "3013"
+          ],
+          "pickRate": 0.0128,
+          "runeIds": [
+            "811",
+            "121",
+            "132"
+          ],
+          "spellId": "20020",
+          "winRate": 0.6286
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -3079,6 +5325,40 @@
   },
   "28": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2013",
+            "2014",
+            "2208"
+          ],
+          "pickRate": 0.0199,
+          "runeIds": [
+            "111",
+            "721",
+            "531"
+          ],
+          "spellId": "20190",
+          "winRate": 0.5662
+        },
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2013",
+            "2208",
+            "3204"
+          ],
+          "pickRate": 0.0145,
+          "runeIds": [
+            "111",
+            "721",
+            "531"
+          ],
+          "spellId": "20190",
+          "winRate": 0.5707
+        }
+      ],
       "emblem": {
         "attrs": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
@@ -3124,6 +5404,40 @@
       "winRate": 0.5352572145545798
     },
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2013",
+            "2014",
+            "3008"
+          ],
+          "pickRate": 0.0333,
+          "runeIds": [
+            "112",
+            "122",
+            "531"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5789
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "2013",
+            "2014",
+            "2208"
+          ],
+          "pickRate": 0.0284,
+          "runeIds": [
+            "111",
+            "721",
+            "131"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5747
+        }
+      ],
       "emblem": {
         "attrs": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
@@ -3171,6 +5485,40 @@
   },
   "29": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2013",
+            "2208",
+            "3009"
+          ],
+          "pickRate": 0.0577,
+          "runeIds": [
+            "111",
+            "721",
+            "731"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5512
+        },
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2013",
+            "2208",
+            "3004"
+          ],
+          "pickRate": 0.0349,
+          "runeIds": [
+            "111",
+            "721",
+            "731"
+          ],
+          "spellId": "20100",
+          "winRate": 0.579
+        }
+      ],
       "emblem": {
         "attrs": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
@@ -3218,6 +5566,40 @@
   },
   "3": {
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "3009",
+            "2013",
+            "3208"
+          ],
+          "pickRate": 0.0514,
+          "runeIds": [
+            "111",
+            "122",
+            "134"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5662
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3007",
+            "3009",
+            "3008"
+          ],
+          "pickRate": 0.0237,
+          "runeIds": [
+            "511",
+            "1221",
+            "631"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5606
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -3263,6 +5645,40 @@
       "winRate": 0.5831783067035253
     },
     "roam": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3009",
+            "2013",
+            "3004"
+          ],
+          "pickRate": 0.0264,
+          "runeIds": [
+            "111",
+            "122",
+            "134"
+          ],
+          "spellId": "20100",
+          "winRate": 0.4652
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3007",
+            "3009",
+            "3008"
+          ],
+          "pickRate": 0.0172,
+          "runeIds": [
+            "511",
+            "1221",
+            "631"
+          ],
+          "spellId": "20150",
+          "winRate": 0.4815
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -3310,6 +5726,40 @@
   },
   "30": {
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3009",
+            "2013",
+            "3004"
+          ],
+          "pickRate": 0.0871,
+          "runeIds": [
+            "111",
+            "122",
+            "531"
+          ],
+          "spellId": "20020",
+          "winRate": 0.529
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3009",
+            "2013",
+            "3004"
+          ],
+          "pickRate": 0.0627,
+          "runeIds": [
+            "111",
+            "1221",
+            "531"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5235
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -3357,6 +5807,40 @@
   },
   "31": {
     "gold": {
+      "alts": [
+        {
+          "emblem": "Marksman",
+          "itemIds": [
+            "2008",
+            "2009",
+            "2006"
+          ],
+          "pickRate": 0.0472,
+          "runeIds": [
+            "112",
+            "621",
+            "132"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5443
+        },
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2008",
+            "2009",
+            "2006"
+          ],
+          "pickRate": 0.0376,
+          "runeIds": [
+            "112",
+            "621",
+            "132"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5546
+        }
+      ],
       "emblem": {
         "attrs": "+15% Extra Attack Speed\n+16 Adaptive Attack\n+5% Lifesteal\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_99f3b68d12e90a6cf8f465ff3a71c850.png",
@@ -3404,6 +5888,40 @@
   },
   "32": {
     "roam": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3109",
+            "3206",
+            "3205"
+          ],
+          "pickRate": 0.0155,
+          "runeIds": [
+            "711",
+            "321",
+            "331"
+          ],
+          "spellId": "20190",
+          "winRate": 0.5238
+        },
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3206",
+            "3203",
+            "2207"
+          ],
+          "pickRate": 0.0148,
+          "runeIds": [
+            "611",
+            "821",
+            "331"
+          ],
+          "spellId": "20040",
+          "winRate": 0.5761
+        }
+      ],
       "emblem": {
         "attrs": "+500 Extra Max HP\n+10 Extra Physical Defense\n+10 Extra Magic Defense\n+4 HP Regen\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_9854de7cfbb30c9fb0002521a274be4c.png",
@@ -3451,6 +5969,40 @@
   },
   "33": {
     "mid": {
+      "alts": [
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "2106",
+            "3113",
+            "3103"
+          ],
+          "pickRate": 0.0508,
+          "runeIds": [
+            "611",
+            "721",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5954
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "2106",
+            "3103",
+            "2208"
+          ],
+          "pickRate": 0.0453,
+          "runeIds": [
+            "611",
+            "122",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5776
+        }
+      ],
       "emblem": {
         "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
@@ -3498,6 +6050,40 @@
   },
   "34": {
     "roam": {
+      "alts": [
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "3112",
+            "2106",
+            "3109"
+          ],
+          "pickRate": 0.0467,
+          "runeIds": [
+            "811",
+            "121",
+            "831"
+          ],
+          "spellId": "20050",
+          "winRate": 0.55
+        },
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "3112",
+            "2106",
+            "3109"
+          ],
+          "pickRate": 0.0309,
+          "runeIds": [
+            "611",
+            "621",
+            "831"
+          ],
+          "spellId": "20050",
+          "winRate": 0.5988
+        }
+      ],
       "emblem": {
         "attrs": "+12% Healing Effect\n+10% Cooldown Reduction\n+6% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3bd7417bce76995285722e25d8ff5ebd.png",
@@ -3545,6 +6131,40 @@
   },
   "35": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2212",
+            "3206",
+            "3204"
+          ],
+          "pickRate": 0.0389,
+          "runeIds": [
+            "811",
+            "121",
+            "331"
+          ],
+          "spellId": "20050",
+          "winRate": 0.582
+        },
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2212",
+            "3206",
+            "3204"
+          ],
+          "pickRate": 0.0203,
+          "runeIds": [
+            "111",
+            "121",
+            "331"
+          ],
+          "spellId": "20050",
+          "winRate": 0.6085
+        }
+      ],
       "emblem": {
         "attrs": "+12% Healing Effect\n+10% Cooldown Reduction\n+6% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3bd7417bce76995285722e25d8ff5ebd.png",
@@ -3590,6 +6210,40 @@
       "winRate": 0.5903452186857588
     },
     "roam": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2212",
+            "3206",
+            "3204"
+          ],
+          "pickRate": 0.0702,
+          "runeIds": [
+            "811",
+            "121",
+            "331"
+          ],
+          "spellId": "20050",
+          "winRate": 0.5998
+        },
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2212",
+            "3206",
+            "3204"
+          ],
+          "pickRate": 0.0347,
+          "runeIds": [
+            "111",
+            "121",
+            "331"
+          ],
+          "spellId": "20050",
+          "winRate": 0.598
+        }
+      ],
       "emblem": {
         "attrs": "+12% Healing Effect\n+10% Cooldown Reduction\n+6% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3bd7417bce76995285722e25d8ff5ebd.png",
@@ -3637,6 +6291,40 @@
   },
   "36": {
     "mid": {
+      "alts": [
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3105",
+            "3108",
+            "3101"
+          ],
+          "pickRate": 0.043,
+          "runeIds": [
+            "511",
+            "121",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5559
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3105",
+            "3110",
+            "2112"
+          ],
+          "pickRate": 0.0228,
+          "runeIds": [
+            "511",
+            "821",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5328
+        }
+      ],
       "emblem": {
         "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
@@ -3684,6 +6372,40 @@
   },
   "37": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2013",
+            "2208",
+            "3212"
+          ],
+          "pickRate": 0.0504,
+          "runeIds": [
+            "111",
+            "721",
+            "731"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5328
+        },
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2013",
+            "2208",
+            "3204"
+          ],
+          "pickRate": 0.043,
+          "runeIds": [
+            "111",
+            "721",
+            "731"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5469
+        }
+      ],
       "emblem": {
         "attrs": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
@@ -3731,6 +6453,40 @@
   },
   "38": {
     "mid": {
+      "alts": [
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3105",
+            "3110",
+            "3101"
+          ],
+          "pickRate": 0.0522,
+          "runeIds": [
+            "511",
+            "121",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5509
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3108",
+            "2106",
+            "3111"
+          ],
+          "pickRate": 0.0179,
+          "runeIds": [
+            "611",
+            "621",
+            "131"
+          ],
+          "spellId": "20140",
+          "winRate": 0.494
+        }
+      ],
       "emblem": {
         "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
@@ -3778,6 +6534,40 @@
   },
   "39": {
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3005",
+            "3002",
+            "3003"
+          ],
+          "pickRate": 0.0685,
+          "runeIds": [
+            "112",
+            "122",
+            "531"
+          ],
+          "spellId": "20020",
+          "winRate": 0.575
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3005",
+            "2014",
+            "3002"
+          ],
+          "pickRate": 0.0403,
+          "runeIds": [
+            "111",
+            "122",
+            "531"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5817
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -3825,6 +6615,40 @@
   },
   "4": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3208",
+            "3204",
+            "3103"
+          ],
+          "pickRate": 0.0186,
+          "runeIds": [
+            "311",
+            "122",
+            "131"
+          ],
+          "spellId": "20050",
+          "winRate": 0.536
+        },
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3208",
+            "3204",
+            "3103"
+          ],
+          "pickRate": 0.0186,
+          "runeIds": [
+            "311",
+            "122",
+            "131"
+          ],
+          "spellId": "20190",
+          "winRate": 0.532
+        }
+      ],
       "emblem": {
         "attrs": "+500 Extra Max HP\n+10 Extra Physical Defense\n+10 Extra Magic Defense\n+4 HP Regen\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_9854de7cfbb30c9fb0002521a274be4c.png",
@@ -3870,6 +6694,40 @@
       "winRate": 0.5716012084592145
     },
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3201",
+            "3113",
+            "3204"
+          ],
+          "pickRate": 0.078,
+          "runeIds": [
+            "311",
+            "122",
+            "131"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5905
+        },
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3208",
+            "3204",
+            "1105"
+          ],
+          "pickRate": 0.0151,
+          "runeIds": [
+            "311",
+            "122",
+            "131"
+          ],
+          "spellId": "20020",
+          "winRate": 0.1081
+        }
+      ],
       "emblem": {
         "attrs": "+500 Extra Max HP\n+10 Extra Physical Defense\n+10 Extra Magic Defense\n+4 HP Regen\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_9854de7cfbb30c9fb0002521a274be4c.png",
@@ -3917,6 +6775,40 @@
   },
   "40": {
     "gold": {
+      "alts": [
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2008",
+            "2009",
+            "2006"
+          ],
+          "pickRate": 0.0524,
+          "runeIds": [
+            "111",
+            "721",
+            "133"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5297
+        },
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2008",
+            "2009",
+            "2006"
+          ],
+          "pickRate": 0.0377,
+          "runeIds": [
+            "111",
+            "721",
+            "132"
+          ],
+          "spellId": "20100",
+          "winRate": 0.552
+        }
+      ],
       "emblem": {
         "attrs": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
@@ -3964,6 +6856,40 @@
   },
   "41": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2212",
+            "3206",
+            "2208"
+          ],
+          "pickRate": 0.0175,
+          "runeIds": [
+            "311",
+            "321",
+            "331"
+          ],
+          "spellId": "20050",
+          "winRate": 0.574
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3103",
+            "2208",
+            "2014"
+          ],
+          "pickRate": 0.0149,
+          "runeIds": [
+            "111",
+            "621",
+            "131"
+          ],
+          "spellId": "20190",
+          "winRate": 0.5429
+        }
+      ],
       "emblem": {
         "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
@@ -4009,6 +6935,40 @@
       "winRate": 0.5491582702296764
     },
     "roam": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2212",
+            "3206",
+            "2208"
+          ],
+          "pickRate": 0.0222,
+          "runeIds": [
+            "311",
+            "321",
+            "331"
+          ],
+          "spellId": "20050",
+          "winRate": 0.5226
+        },
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2212",
+            "3206",
+            "3212"
+          ],
+          "pickRate": 0.0178,
+          "runeIds": [
+            "311",
+            "321",
+            "331"
+          ],
+          "spellId": "20190",
+          "winRate": 0.4967
+        }
+      ],
       "emblem": {
         "attrs": "+500 Extra Max HP\n+10 Extra Physical Defense\n+10 Extra Magic Defense\n+4 HP Regen\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_9854de7cfbb30c9fb0002521a274be4c.png",
@@ -4056,6 +7016,40 @@
   },
   "42": {
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "2014",
+            "3103",
+            "3208"
+          ],
+          "pickRate": 0.0486,
+          "runeIds": [
+            "511",
+            "122",
+            "131"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5302
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3103",
+            "3111",
+            "3110"
+          ],
+          "pickRate": 0.0339,
+          "runeIds": [
+            "511",
+            "122",
+            "131"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5721
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -4101,6 +7095,40 @@
       "winRate": 0.5438790008973975
     },
     "mid": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3103",
+            "3111",
+            "3105"
+          ],
+          "pickRate": 0.0159,
+          "runeIds": [
+            "511",
+            "122",
+            "131"
+          ],
+          "spellId": "20140",
+          "winRate": 0.5017
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3111",
+            "2014",
+            "3110"
+          ],
+          "pickRate": 0.0151,
+          "runeIds": [
+            "511",
+            "122",
+            "131"
+          ],
+          "spellId": "20140",
+          "winRate": 0.4909
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -4148,6 +7176,40 @@
   },
   "43": {
     "gold": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3005",
+            "3002",
+            "3003"
+          ],
+          "pickRate": 0.093,
+          "runeIds": [
+            "1211",
+            "621",
+            "132"
+          ],
+          "spellId": "20080",
+          "winRate": 0.5771
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3005",
+            "3002",
+            "3003"
+          ],
+          "pickRate": 0.0304,
+          "runeIds": [
+            "1211",
+            "621",
+            "132"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5487
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -4195,6 +7257,40 @@
   },
   "44": {
     "roam": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2212",
+            "3206",
+            "2207"
+          ],
+          "pickRate": 0.0495,
+          "runeIds": [
+            "811",
+            "121",
+            "331"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5423
+        },
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2212",
+            "3206",
+            "3203"
+          ],
+          "pickRate": 0.0476,
+          "runeIds": [
+            "811",
+            "121",
+            "331"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5399
+        }
+      ],
       "emblem": {
         "attrs": "+500 Extra Max HP\n+10 Extra Physical Defense\n+10 Extra Magic Defense\n+4 HP Regen\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_9854de7cfbb30c9fb0002521a274be4c.png",
@@ -4242,6 +7338,41 @@
   },
   "45": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Marksman",
+          "itemIds": [
+            "3005",
+            "2008",
+            "3013",
+            "2006"
+          ],
+          "pickRate": 0.0233,
+          "runeIds": [
+            "1211",
+            "621",
+            "133"
+          ],
+          "spellId": "20070",
+          "winRate": 0.6355
+        },
+        {
+          "emblem": "Marksman",
+          "itemIds": [
+            "3005",
+            "2008",
+            "3003"
+          ],
+          "pickRate": 0.0176,
+          "runeIds": [
+            "1211",
+            "621",
+            "133"
+          ],
+          "spellId": "20070",
+          "winRate": 0.6589
+        }
+      ],
       "emblem": {
         "attrs": "+15% Extra Attack Speed\n+16 Adaptive Attack\n+5% Lifesteal\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_99f3b68d12e90a6cf8f465ff3a71c850.png",
@@ -4294,6 +7425,40 @@
   },
   "46": {
     "mid": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3105",
+            "3101",
+            "2112"
+          ],
+          "pickRate": 0.028,
+          "runeIds": [
+            "511",
+            "1221",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5324
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3111",
+            "3105",
+            "3102"
+          ],
+          "pickRate": 0.0257,
+          "runeIds": [
+            "511",
+            "1221",
+            "631"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5622
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -4341,6 +7506,40 @@
   },
   "47": {
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "2013",
+            "3004",
+            "3208"
+          ],
+          "pickRate": 0.0805,
+          "runeIds": [
+            "111",
+            "122",
+            "531"
+          ],
+          "spellId": "20020",
+          "winRate": 0.4932
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3009",
+            "2013",
+            "3208"
+          ],
+          "pickRate": 0.0502,
+          "runeIds": [
+            "111",
+            "122",
+            "531"
+          ],
+          "spellId": "20020",
+          "winRate": 0.4533
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -4388,6 +7587,40 @@
   },
   "48": {
     "roam": {
+      "alts": [
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "3112",
+            "3109",
+            "3206"
+          ],
+          "pickRate": 0.1116,
+          "runeIds": [
+            "611",
+            "821",
+            "831"
+          ],
+          "spellId": "20050",
+          "winRate": 0.5954
+        },
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "3112",
+            "3109",
+            "3105"
+          ],
+          "pickRate": 0.0226,
+          "runeIds": [
+            "611",
+            "821",
+            "831"
+          ],
+          "spellId": "20050",
+          "winRate": 0.5685
+        }
+      ],
       "emblem": {
         "attrs": "+12% Healing Effect\n+10% Cooldown Reduction\n+6% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3bd7417bce76995285722e25d8ff5ebd.png",
@@ -4435,6 +7668,40 @@
   },
   "49": {
     "roam": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2212",
+            "3206",
+            "3205"
+          ],
+          "pickRate": 0.0177,
+          "runeIds": [
+            "811",
+            "321",
+            "331"
+          ],
+          "spellId": "20050",
+          "winRate": 0.5521
+        },
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2212",
+            "3113",
+            "3206"
+          ],
+          "pickRate": 0.0169,
+          "runeIds": [
+            "711",
+            "321",
+            "331"
+          ],
+          "spellId": "20190",
+          "winRate": 0.5357
+        }
+      ],
       "emblem": {
         "attrs": "+500 Extra Max HP\n+10 Extra Physical Defense\n+10 Extra Magic Defense\n+4 HP Regen\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_9854de7cfbb30c9fb0002521a274be4c.png",
@@ -4482,6 +7749,40 @@
   },
   "5": {
     "mid": {
+      "alts": [
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3108",
+            "3110",
+            "3111"
+          ],
+          "pickRate": 0.0352,
+          "runeIds": [
+            "511",
+            "621",
+            "131"
+          ],
+          "spellId": "20140",
+          "winRate": 0.5206
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "2014",
+            "3111",
+            "3110"
+          ],
+          "pickRate": 0.0222,
+          "runeIds": [
+            "511",
+            "1221",
+            "631"
+          ],
+          "spellId": "20140",
+          "winRate": 0.5092
+        }
+      ],
       "emblem": {
         "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
@@ -4529,6 +7830,40 @@
   },
   "50": {
     "mid": {
+      "alts": [
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "2014",
+            "3105",
+            "3102"
+          ],
+          "pickRate": 0.0541,
+          "runeIds": [
+            "511",
+            "621",
+            "131"
+          ],
+          "spellId": "20140",
+          "winRate": 0.5823
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3105",
+            "3111",
+            "3102"
+          ],
+          "pickRate": 0.0309,
+          "runeIds": [
+            "511",
+            "621",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5974
+        }
+      ],
       "emblem": {
         "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
@@ -4576,6 +7911,40 @@
   },
   "51": {
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3007",
+            "3009",
+            "2006"
+          ],
+          "pickRate": 0.0609,
+          "runeIds": [
+            "511",
+            "521",
+            "631"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5227
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3007",
+            "2006",
+            "2008"
+          ],
+          "pickRate": 0.0456,
+          "runeIds": [
+            "111",
+            "521",
+            "133"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5208
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -4621,6 +7990,40 @@
       "winRate": 0.5498336335052963
     },
     "roam": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3007",
+            "3009",
+            "2008"
+          ],
+          "pickRate": 0.0737,
+          "runeIds": [
+            "511",
+            "521",
+            "631"
+          ],
+          "spellId": "20070",
+          "winRate": 0.5071
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3007",
+            "2008",
+            "2006"
+          ],
+          "pickRate": 0.0325,
+          "runeIds": [
+            "511",
+            "521",
+            "631"
+          ],
+          "spellId": "20070",
+          "winRate": 0.5234
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -4668,6 +8071,40 @@
   },
   "52": {
     "mid": {
+      "alts": [
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3105",
+            "3110",
+            "3108"
+          ],
+          "pickRate": 0.0314,
+          "runeIds": [
+            "511",
+            "1221",
+            "631"
+          ],
+          "spellId": "20140",
+          "winRate": 0.5238
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3105",
+            "3110",
+            "3108"
+          ],
+          "pickRate": 0.0266,
+          "runeIds": [
+            "511",
+            "1221",
+            "631"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5269
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -4715,6 +8152,40 @@
   },
   "53": {
     "gold": {
+      "alts": [
+        {
+          "emblem": "Marksman",
+          "itemIds": [
+            "3003",
+            "3015",
+            "3008"
+          ],
+          "pickRate": 0.0475,
+          "runeIds": [
+            "1211",
+            "621",
+            "134"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5241
+        },
+        {
+          "emblem": "Marksman",
+          "itemIds": [
+            "3003",
+            "3015",
+            "3013"
+          ],
+          "pickRate": 0.042,
+          "runeIds": [
+            "1211",
+            "1221",
+            "132"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5275
+        }
+      ],
       "emblem": {
         "attrs": "+15% Extra Attack Speed\n+16 Adaptive Attack\n+5% Lifesteal\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_99f3b68d12e90a6cf8f465ff3a71c850.png",
@@ -4762,6 +8233,40 @@
   },
   "54": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3007",
+            "3009",
+            "3001"
+          ],
+          "pickRate": 0.0315,
+          "runeIds": [
+            "811",
+            "521",
+            "631"
+          ],
+          "spellId": "20070",
+          "winRate": 0.5544
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3007",
+            "3009",
+            "3001"
+          ],
+          "pickRate": 0.029,
+          "runeIds": [
+            "811",
+            "521",
+            "631"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5736
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -4807,6 +8312,40 @@
       "winRate": 0.5012365219111683
     },
     "roam": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3007",
+            "3009",
+            "3001"
+          ],
+          "pickRate": 0.0192,
+          "runeIds": [
+            "811",
+            "521",
+            "631"
+          ],
+          "spellId": "20100",
+          "winRate": 0.4998
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3007",
+            "3009",
+            "3001"
+          ],
+          "pickRate": 0.019,
+          "runeIds": [
+            "811",
+            "521",
+            "631"
+          ],
+          "spellId": "20070",
+          "winRate": 0.4983
+        }
+      ],
       "emblem": {
         "attrs": "+12% Healing Effect\n+10% Cooldown Reduction\n+6% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3bd7417bce76995285722e25d8ff5ebd.png",
@@ -4854,6 +8393,40 @@
   },
   "55": {
     "roam": {
+      "alts": [
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "3112",
+            "3105",
+            "3109"
+          ],
+          "pickRate": 0.0924,
+          "runeIds": [
+            "611",
+            "621",
+            "831"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5513
+        },
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "3112",
+            "3109",
+            "3105"
+          ],
+          "pickRate": 0.0623,
+          "runeIds": [
+            "611",
+            "621",
+            "831"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5494
+        }
+      ],
       "emblem": {
         "attrs": "+12% Healing Effect\n+10% Cooldown Reduction\n+6% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3bd7417bce76995285722e25d8ff5ebd.png",
@@ -4901,6 +8474,40 @@
   },
   "56": {
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3111",
+            "3102",
+            "3110"
+          ],
+          "pickRate": 0.0292,
+          "runeIds": [
+            "511",
+            "122",
+            "631"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5586
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3111",
+            "2014",
+            "3102"
+          ],
+          "pickRate": 0.0275,
+          "runeIds": [
+            "511",
+            "122",
+            "131"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5408
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -4946,6 +8553,40 @@
       "winRate": 0.5438970401280268
     },
     "mid": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3111",
+            "3105",
+            "3102"
+          ],
+          "pickRate": 0.0138,
+          "runeIds": [
+            "511",
+            "122",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.51
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3111",
+            "2014",
+            "3102"
+          ],
+          "pickRate": 0.0134,
+          "runeIds": [
+            "511",
+            "621",
+            "631"
+          ],
+          "spellId": "20070",
+          "winRate": 0.5296
+        }
+      ],
       "emblem": {
         "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
@@ -4993,6 +8634,40 @@
   },
   "57": {
     "mid": {
+      "alts": [
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3105",
+            "2106",
+            "3104"
+          ],
+          "pickRate": 0.0334,
+          "runeIds": [
+            "611",
+            "621",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5609
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3105",
+            "3104",
+            "2112"
+          ],
+          "pickRate": 0.0252,
+          "runeIds": [
+            "611",
+            "721",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5873
+        }
+      ],
       "emblem": {
         "attrs": "+12 HP Regen\n+12 Mana Regen\n+275 Extra Max HP\n+22 Adaptive Attack\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_4e0cd7364830b178279479bff1146e5e.png",
@@ -5040,6 +8715,40 @@
   },
   "58": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "3009",
+            "2013",
+            "2208"
+          ],
+          "pickRate": 0.0206,
+          "runeIds": [
+            "111",
+            "721",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5277
+        },
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2014",
+            "3013",
+            "2013"
+          ],
+          "pickRate": 0.0202,
+          "runeIds": [
+            "811",
+            "122",
+            "531"
+          ],
+          "spellId": "20100",
+          "winRate": 0.4847
+        }
+      ],
       "emblem": {
         "attrs": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
@@ -5085,6 +8794,40 @@
       "winRate": 0.5627017885512223
     },
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2014",
+            "2013",
+            "2208"
+          ],
+          "pickRate": 0.0582,
+          "runeIds": [
+            "111",
+            "721",
+            "531"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5493
+        },
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2014",
+            "3013",
+            "2013"
+          ],
+          "pickRate": 0.0536,
+          "runeIds": [
+            "811",
+            "721",
+            "531"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5054
+        }
+      ],
       "emblem": {
         "attrs": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
@@ -5132,6 +8875,40 @@
   },
   "59": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "All",
+          "itemIds": [
+            "3204",
+            "3206",
+            "3212"
+          ],
+          "pickRate": 0.0635,
+          "runeIds": [
+            "811",
+            "321",
+            "331"
+          ],
+          "spellId": "20050",
+          "winRate": 0.5789
+        },
+        {
+          "emblem": "All",
+          "itemIds": [
+            "2212",
+            "3206",
+            "3204"
+          ],
+          "pickRate": 0.0209,
+          "runeIds": [
+            "811",
+            "321",
+            "331"
+          ],
+          "spellId": "20050",
+          "winRate": 0.6015
+        }
+      ],
       "emblem": {
         "attrs": "+12 HP Regen\n+12 Mana Regen\n+275 Extra Max HP\n+22 Adaptive Attack\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_4e0cd7364830b178279479bff1146e5e.png",
@@ -5179,6 +8956,40 @@
   },
   "6": {
     "roam": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3206",
+            "3109",
+            "3205"
+          ],
+          "pickRate": 0.0461,
+          "runeIds": [
+            "811",
+            "821",
+            "331"
+          ],
+          "spellId": "20100",
+          "winRate": 0.4913
+        },
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3109",
+            "3206",
+            "3210"
+          ],
+          "pickRate": 0.0442,
+          "runeIds": [
+            "811",
+            "821",
+            "331"
+          ],
+          "spellId": "20100",
+          "winRate": 0.4903
+        }
+      ],
       "emblem": {
         "attrs": "+500 Extra Max HP\n+10 Extra Physical Defense\n+10 Extra Magic Defense\n+4 HP Regen\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_9854de7cfbb30c9fb0002521a274be4c.png",
@@ -5226,6 +9037,40 @@
   },
   "60": {
     "gold": {
+      "alts": [
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2008",
+            "2009",
+            "2006"
+          ],
+          "pickRate": 0.0873,
+          "runeIds": [
+            "112",
+            "621",
+            "1231"
+          ],
+          "spellId": "20060",
+          "winRate": 0.605
+        },
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2008",
+            "2006",
+            "2009"
+          ],
+          "pickRate": 0.0508,
+          "runeIds": [
+            "112",
+            "621",
+            "1231"
+          ],
+          "spellId": "20060",
+          "winRate": 0.604
+        }
+      ],
       "emblem": {
         "attrs": "+15% Extra Attack Speed\n+16 Adaptive Attack\n+5% Lifesteal\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_99f3b68d12e90a6cf8f465ff3a71c850.png",
@@ -5273,6 +9118,40 @@
   },
   "61": {
     "mid": {
+      "alts": [
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "2014",
+            "3105",
+            "3101"
+          ],
+          "pickRate": 0.0304,
+          "runeIds": [
+            "111",
+            "621",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5315
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3110",
+            "3105",
+            "3101"
+          ],
+          "pickRate": 0.0247,
+          "runeIds": [
+            "111",
+            "621",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5529
+        }
+      ],
       "emblem": {
         "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
@@ -5320,6 +9199,40 @@
   },
   "62": {
     "roam": {
+      "alts": [
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "2212",
+            "3109",
+            "3206"
+          ],
+          "pickRate": 0.093,
+          "runeIds": [
+            "811",
+            "121",
+            "132"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5448
+        },
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "2212",
+            "3109",
+            "3206"
+          ],
+          "pickRate": 0.0292,
+          "runeIds": [
+            "611",
+            "121",
+            "132"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5259
+        }
+      ],
       "emblem": {
         "attrs": "+12% Healing Effect\n+10% Cooldown Reduction\n+6% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3bd7417bce76995285722e25d8ff5ebd.png",
@@ -5367,6 +9280,40 @@
   },
   "63": {
     "mid": {
+      "alts": [
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3106",
+            "3110",
+            "3108"
+          ],
+          "pickRate": 0.0312,
+          "runeIds": [
+            "611",
+            "121",
+            "631"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5498
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3106",
+            "3105",
+            "2112"
+          ],
+          "pickRate": 0.0263,
+          "runeIds": [
+            "611",
+            "121",
+            "631"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5341
+        }
+      ],
       "emblem": {
         "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
@@ -5414,6 +9361,40 @@
   },
   "64": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3206",
+            "3004",
+            "3012"
+          ],
+          "pickRate": 0.0304,
+          "runeIds": [
+            "811",
+            "121",
+            "132"
+          ],
+          "spellId": "20100",
+          "winRate": 0.6225
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3004",
+            "3007",
+            "3001"
+          ],
+          "pickRate": 0.0168,
+          "runeIds": [
+            "811",
+            "121",
+            "132"
+          ],
+          "spellId": "20100",
+          "winRate": 0.6378
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -5461,6 +9442,40 @@
   },
   "65": {
     "gold": {
+      "alts": [
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2008",
+            "2006",
+            "2009"
+          ],
+          "pickRate": 0.0279,
+          "runeIds": [
+            "111",
+            "621",
+            "531"
+          ],
+          "spellId": "20080",
+          "winRate": 0.5065
+        },
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2008",
+            "2006",
+            "2009"
+          ],
+          "pickRate": 0.0254,
+          "runeIds": [
+            "111",
+            "321",
+            "531"
+          ],
+          "spellId": "20190",
+          "winRate": 0.4945
+        }
+      ],
       "emblem": {
         "attrs": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
@@ -5508,6 +9523,40 @@
   },
   "66": {
     "mid": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3111",
+            "3105",
+            "3101"
+          ],
+          "pickRate": 0.0247,
+          "runeIds": [
+            "811",
+            "121",
+            "631"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5547
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3111",
+            "3101",
+            "3108"
+          ],
+          "pickRate": 0.0205,
+          "runeIds": [
+            "811",
+            "121",
+            "631"
+          ],
+          "spellId": "20100",
+          "winRate": 0.536
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -5555,6 +9604,40 @@
   },
   "67": {
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "2013",
+            "3004",
+            "3208"
+          ],
+          "pickRate": 0.0387,
+          "runeIds": [
+            "111",
+            "122",
+            "531"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5565
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "2013",
+            "3208",
+            "3004"
+          ],
+          "pickRate": 0.0327,
+          "runeIds": [
+            "111",
+            "122",
+            "132"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5498
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -5602,6 +9685,40 @@
   },
   "68": {
     "mid": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "2014",
+            "3105",
+            "3101"
+          ],
+          "pickRate": 0.0582,
+          "runeIds": [
+            "511",
+            "621",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5433
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "2014",
+            "3101",
+            "3111"
+          ],
+          "pickRate": 0.0318,
+          "runeIds": [
+            "511",
+            "122",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.4886
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -5649,6 +9766,40 @@
   },
   "69": {
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "2014",
+            "2009",
+            "2008"
+          ],
+          "pickRate": 0.0433,
+          "runeIds": [
+            "112",
+            "121",
+            "133"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5449
+        },
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "3208",
+            "2009",
+            "2006"
+          ],
+          "pickRate": 0.0286,
+          "runeIds": [
+            "611",
+            "121",
+            "331"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5489
+        }
+      ],
       "emblem": {
         "attrs": "+12% Healing Effect\n+10% Cooldown Reduction\n+6% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3bd7417bce76995285722e25d8ff5ebd.png",
@@ -5696,6 +9847,40 @@
   },
   "7": {
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "2013",
+            "3004",
+            "3008"
+          ],
+          "pickRate": 0.058,
+          "runeIds": [
+            "111",
+            "122",
+            "134"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5962
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3009",
+            "2013",
+            "3004"
+          ],
+          "pickRate": 0.0477,
+          "runeIds": [
+            "111",
+            "1221",
+            "134"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5789
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -5743,6 +9928,40 @@
   },
   "70": {
     "roam": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2212",
+            "3206",
+            "3202"
+          ],
+          "pickRate": 0.036,
+          "runeIds": [
+            "311",
+            "121",
+            "731"
+          ],
+          "spellId": "20190",
+          "winRate": 0.6164
+        },
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3206",
+            "3212",
+            "3202"
+          ],
+          "pickRate": 0.0244,
+          "runeIds": [
+            "311",
+            "321",
+            "731"
+          ],
+          "spellId": "20050",
+          "winRate": 0.6215
+        }
+      ],
       "emblem": {
         "attrs": "+12% Healing Effect\n+10% Cooldown Reduction\n+6% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3bd7417bce76995285722e25d8ff5ebd.png",
@@ -5790,6 +10009,40 @@
   },
   "71": {
     "gold": {
+      "alts": [
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "2108",
+            "2014",
+            "3103"
+          ],
+          "pickRate": 0.0653,
+          "runeIds": [
+            "111",
+            "621",
+            "1231"
+          ],
+          "spellId": "20100",
+          "winRate": 0.4951
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "2108",
+            "2014",
+            "3103"
+          ],
+          "pickRate": 0.0619,
+          "runeIds": [
+            "111",
+            "621",
+            "1231"
+          ],
+          "spellId": "20080",
+          "winRate": 0.5355
+        }
+      ],
       "emblem": {
         "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
@@ -5835,6 +10088,40 @@
       "winRate": 0.4725288709318232
     },
     "mid": {
+      "alts": [
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "2108",
+            "2014",
+            "3103"
+          ],
+          "pickRate": 0.0594,
+          "runeIds": [
+            "111",
+            "621",
+            "1231"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5279
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "2108",
+            "2014",
+            "3101"
+          ],
+          "pickRate": 0.0501,
+          "runeIds": [
+            "111",
+            "621",
+            "1231"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5037
+        }
+      ],
       "emblem": {
         "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
@@ -5882,6 +10169,40 @@
   },
   "72": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2008",
+            "2013",
+            "3204"
+          ],
+          "pickRate": 0.0328,
+          "runeIds": [
+            "111",
+            "721",
+            "134"
+          ],
+          "spellId": "20190",
+          "winRate": 0.5339
+        },
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2008",
+            "2013",
+            "2208"
+          ],
+          "pickRate": 0.0191,
+          "runeIds": [
+            "111",
+            "721",
+            "134"
+          ],
+          "spellId": "20190",
+          "winRate": 0.5797
+        }
+      ],
       "emblem": {
         "attrs": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
@@ -5927,6 +10248,40 @@
       "winRate": 0.5514132425300874
     },
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2008",
+            "2013",
+            "2208"
+          ],
+          "pickRate": 0.0276,
+          "runeIds": [
+            "111",
+            "721",
+            "134"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5921
+        },
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2008",
+            "2013",
+            "3204"
+          ],
+          "pickRate": 0.0165,
+          "runeIds": [
+            "111",
+            "721",
+            "134"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5524
+        }
+      ],
       "emblem": {
         "attrs": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
@@ -5974,6 +10329,40 @@
   },
   "73": {
     "gold": {
+      "alts": [
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3106",
+            "2108",
+            "3102"
+          ],
+          "pickRate": 0.0814,
+          "runeIds": [
+            "611",
+            "621",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5025
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3106",
+            "2108",
+            "3102"
+          ],
+          "pickRate": 0.0286,
+          "runeIds": [
+            "611",
+            "621",
+            "131"
+          ],
+          "spellId": "20190",
+          "winRate": 0.5274
+        }
+      ],
       "emblem": {
         "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
@@ -6021,6 +10410,40 @@
   },
   "74": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2008",
+            "2006",
+            "2009"
+          ],
+          "pickRate": 0.0698,
+          "runeIds": [
+            "112",
+            "521",
+            "1231"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5862
+        },
+        {
+          "emblem": "Marksman",
+          "itemIds": [
+            "2008",
+            "2006",
+            "2009"
+          ],
+          "pickRate": 0.0508,
+          "runeIds": [
+            "112",
+            "521",
+            "1231"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5877
+        }
+      ],
       "emblem": {
         "attrs": "+15% Extra Attack Speed\n+16 Adaptive Attack\n+5% Lifesteal\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_99f3b68d12e90a6cf8f465ff3a71c850.png",
@@ -6068,6 +10491,40 @@
   },
   "75": {
     "mid": {
+      "alts": [
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3111",
+            "3105",
+            "3101"
+          ],
+          "pickRate": 0.042,
+          "runeIds": [
+            "511",
+            "1221",
+            "631"
+          ],
+          "spellId": "20070",
+          "winRate": 0.5179
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "2014",
+            "3111",
+            "3110"
+          ],
+          "pickRate": 0.0326,
+          "runeIds": [
+            "511",
+            "821",
+            "631"
+          ],
+          "spellId": "20070",
+          "winRate": 0.5358
+        }
+      ],
       "emblem": {
         "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
@@ -6115,6 +10572,40 @@
   },
   "76": {
     "mid": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3105",
+            "3102",
+            "3108"
+          ],
+          "pickRate": 0.0228,
+          "runeIds": [
+            "511",
+            "1221",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5735
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "2106",
+            "2014",
+            "3110"
+          ],
+          "pickRate": 0.0169,
+          "runeIds": [
+            "811",
+            "121",
+            "631"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5394
+        }
+      ],
       "emblem": {
         "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
@@ -6160,6 +10651,40 @@
       "winRate": 0.5202360876897133
     },
     "roam": {
+      "alts": [
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "2106",
+            "2014",
+            "3110"
+          ],
+          "pickRate": 0.0359,
+          "runeIds": [
+            "811",
+            "121",
+            "631"
+          ],
+          "spellId": "20080",
+          "winRate": 0.4761
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "2106",
+            "2014",
+            "3110"
+          ],
+          "pickRate": 0.0115,
+          "runeIds": [
+            "811",
+            "121",
+            "631"
+          ],
+          "spellId": "20100",
+          "winRate": 0.4773
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -6207,6 +10732,40 @@
   },
   "77": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2212",
+            "3204",
+            "3206"
+          ],
+          "pickRate": 0.0115,
+          "runeIds": [
+            "811",
+            "121",
+            "731"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5357
+        },
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "2212",
+            "3206",
+            "3203"
+          ],
+          "pickRate": 0.0098,
+          "runeIds": [
+            "811",
+            "121",
+            "331"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5793
+        }
+      ],
       "emblem": {
         "attrs": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
@@ -6252,6 +10811,40 @@
       "winRate": 0.5281972265023112
     },
     "roam": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2212",
+            "3204",
+            "3206"
+          ],
+          "pickRate": 0.0499,
+          "runeIds": [
+            "811",
+            "121",
+            "731"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5579
+        },
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "2212",
+            "3208",
+            "3206"
+          ],
+          "pickRate": 0.0336,
+          "runeIds": [
+            "311",
+            "121",
+            "731"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5626
+        }
+      ],
       "emblem": {
         "attrs": "+12% Healing Effect\n+10% Cooldown Reduction\n+6% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3bd7417bce76995285722e25d8ff5ebd.png",
@@ -6299,6 +10892,40 @@
   },
   "78": {
     "roam": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2212",
+            "3206",
+            "3212"
+          ],
+          "pickRate": 0.0647,
+          "runeIds": [
+            "811",
+            "121",
+            "331"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5934
+        },
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2212",
+            "3206",
+            "3205"
+          ],
+          "pickRate": 0.0302,
+          "runeIds": [
+            "811",
+            "121",
+            "331"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5784
+        }
+      ],
       "emblem": {
         "attrs": "+500 Extra Max HP\n+10 Extra Physical Defense\n+10 Extra Magic Defense\n+4 HP Regen\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_9854de7cfbb30c9fb0002521a274be4c.png",
@@ -6346,6 +10973,40 @@
   },
   "79": {
     "gold": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3009",
+            "2014",
+            "3001"
+          ],
+          "pickRate": 0.1943,
+          "runeIds": [
+            "111",
+            "721",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.4499
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "2014",
+            "3009",
+            "3001"
+          ],
+          "pickRate": 0.0262,
+          "runeIds": [
+            "111",
+            "721",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.4403
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -6393,6 +11054,40 @@
   },
   "8": {
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "3113",
+            "2208",
+            "3103"
+          ],
+          "pickRate": 0.0363,
+          "runeIds": [
+            "811",
+            "721",
+            "531"
+          ],
+          "spellId": "20020",
+          "winRate": 0.6261
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "2014",
+            "3110",
+            "3102"
+          ],
+          "pickRate": 0.0202,
+          "runeIds": [
+            "511",
+            "1221",
+            "531"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5404
+        }
+      ],
       "emblem": {
         "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
@@ -6440,6 +11135,40 @@
   },
   "80": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3103",
+            "3208",
+            "2208"
+          ],
+          "pickRate": 0.0288,
+          "runeIds": [
+            "111",
+            "122",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5287
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3103",
+            "3111",
+            "2107"
+          ],
+          "pickRate": 0.0229,
+          "runeIds": [
+            "511",
+            "521",
+            "134"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5186
+        }
+      ],
       "emblem": {
         "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
@@ -6487,6 +11216,40 @@
   },
   "81": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "2106",
+            "3204",
+            "3206"
+          ],
+          "pickRate": 0.0477,
+          "runeIds": [
+            "611",
+            "721",
+            "131"
+          ],
+          "spellId": "20040",
+          "winRate": 0.5848
+        },
+        {
+          "emblem": "Support",
+          "itemIds": [
+            "2106",
+            "3204",
+            "3206"
+          ],
+          "pickRate": 0.0273,
+          "runeIds": [
+            "811",
+            "721",
+            "731"
+          ],
+          "spellId": "20190",
+          "winRate": 0.5573
+        }
+      ],
       "emblem": {
         "attrs": "+12% Healing Effect\n+10% Cooldown Reduction\n+6% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_3bd7417bce76995285722e25d8ff5ebd.png",
@@ -6534,6 +11297,40 @@
   },
   "82": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2013",
+            "2208",
+            "2207"
+          ],
+          "pickRate": 0.0804,
+          "runeIds": [
+            "111",
+            "721",
+            "731"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5694
+        },
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2013",
+            "3206",
+            "2208"
+          ],
+          "pickRate": 0.0464,
+          "runeIds": [
+            "811",
+            "721",
+            "731"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5891
+        }
+      ],
       "emblem": {
         "attrs": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
@@ -6581,6 +11378,40 @@
   },
   "83": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2013",
+            "3206",
+            "3208"
+          ],
+          "pickRate": 0.0239,
+          "runeIds": [
+            "111",
+            "721",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5524
+        },
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2013",
+            "2014",
+            "3207"
+          ],
+          "pickRate": 0.0132,
+          "runeIds": [
+            "111",
+            "122",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5225
+        }
+      ],
       "emblem": {
         "attrs": "+500 Extra Max HP\n+10 Extra Physical Defense\n+10 Extra Magic Defense\n+4 HP Regen\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_9854de7cfbb30c9fb0002521a274be4c.png",
@@ -6628,6 +11459,40 @@
   },
   "84": {
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3003",
+            "3002",
+            "3004"
+          ],
+          "pickRate": 0.0431,
+          "runeIds": [
+            "1211",
+            "122",
+            "531"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5957
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3003",
+            "2014",
+            "3002"
+          ],
+          "pickRate": 0.0387,
+          "runeIds": [
+            "1211",
+            "122",
+            "133"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5714
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -6675,6 +11540,40 @@
   },
   "85": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3007",
+            "3009",
+            "3001"
+          ],
+          "pickRate": 0.0201,
+          "runeIds": [
+            "511",
+            "521",
+            "631"
+          ],
+          "spellId": "20070",
+          "winRate": 0.5515
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "2013",
+            "3009",
+            "3012"
+          ],
+          "pickRate": 0.0197,
+          "runeIds": [
+            "111",
+            "122",
+            "531"
+          ],
+          "spellId": "20070",
+          "winRate": 0.5416
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -6720,6 +11619,40 @@
       "winRate": 0.5321310464660053
     },
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3013",
+            "3012",
+            "3007"
+          ],
+          "pickRate": 0.0361,
+          "runeIds": [
+            "511",
+            "721",
+            "631"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5765
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3007",
+            "2014",
+            "3009"
+          ],
+          "pickRate": 0.0147,
+          "runeIds": [
+            "511",
+            "521",
+            "631"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5371
+        }
+      ],
       "emblem": {
         "attrs": "+14 Adaptive Penetration\n+10 Adaptive Attack\n+3% Movement Speed\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_ae89ce5b37dcd804686133c8d7044430.png",
@@ -6767,6 +11700,40 @@
   },
   "86": {
     "mid": {
+      "alts": [
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "2106",
+            "3104",
+            "3105"
+          ],
+          "pickRate": 0.0415,
+          "runeIds": [
+            "511",
+            "1221",
+            "131"
+          ],
+          "spellId": "20080",
+          "winRate": 0.5342
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "2106",
+            "3105",
+            "2112"
+          ],
+          "pickRate": 0.0354,
+          "runeIds": [
+            "611",
+            "621",
+            "631"
+          ],
+          "spellId": "20080",
+          "winRate": 0.5342
+        }
+      ],
       "emblem": {
         "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
@@ -6814,6 +11781,40 @@
   },
   "87": {
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3212",
+            "3203",
+            "3210"
+          ],
+          "pickRate": 0.0503,
+          "runeIds": [
+            "711",
+            "122",
+            "331"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5427
+        },
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3212",
+            "3201",
+            "3203"
+          ],
+          "pickRate": 0.039,
+          "runeIds": [
+            "711",
+            "122",
+            "331"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5474
+        }
+      ],
       "emblem": {
         "attrs": "+500 Extra Max HP\n+10 Extra Physical Defense\n+10 Extra Magic Defense\n+4 HP Regen\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_9854de7cfbb30c9fb0002521a274be4c.png",
@@ -6859,6 +11860,40 @@
       "winRate": 0.5271393643031785
     },
     "roam": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3201",
+            "3212",
+            "3210"
+          ],
+          "pickRate": 0.0224,
+          "runeIds": [
+            "311",
+            "122",
+            "331"
+          ],
+          "spellId": "20050",
+          "winRate": 0.5315
+        },
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3212",
+            "3203",
+            "3210"
+          ],
+          "pickRate": 0.0118,
+          "runeIds": [
+            "711",
+            "122",
+            "331"
+          ],
+          "spellId": "20190",
+          "winRate": 0.4601
+        }
+      ],
       "emblem": {
         "attrs": "+500 Extra Max HP\n+10 Extra Physical Defense\n+10 Extra Magic Defense\n+4 HP Regen\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_9854de7cfbb30c9fb0002521a274be4c.png",
@@ -6906,6 +11941,40 @@
   },
   "88": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2008",
+            "3005",
+            "3002"
+          ],
+          "pickRate": 0.0376,
+          "runeIds": [
+            "112",
+            "1221",
+            "133"
+          ],
+          "spellId": "20030",
+          "winRate": 0.6206
+        },
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2212",
+            "2008",
+            "3202"
+          ],
+          "pickRate": 0.0325,
+          "runeIds": [
+            "112",
+            "121",
+            "133"
+          ],
+          "spellId": "20070",
+          "winRate": 0.6443
+        }
+      ],
       "emblem": {
         "attrs": "+500 Extra Max HP\n+10 Extra Physical Defense\n+10 Extra Magic Defense\n+4 HP Regen\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_9854de7cfbb30c9fb0002521a274be4c.png",
@@ -6953,6 +12022,42 @@
   },
   "89": {
     "gold": {
+      "alts": [
+        {
+          "emblem": "Marksman",
+          "itemIds": [
+            "2008",
+            "3005",
+            "3012",
+            "3002"
+          ],
+          "pickRate": 0.0191,
+          "runeIds": [
+            "112",
+            "621",
+            "1231"
+          ],
+          "spellId": "20030",
+          "winRate": 0.6099
+        },
+        {
+          "emblem": "Marksman",
+          "itemIds": [
+            "2008",
+            "3005",
+            "3012",
+            "3002"
+          ],
+          "pickRate": 0.0189,
+          "runeIds": [
+            "112",
+            "521",
+            "1231"
+          ],
+          "spellId": "20030",
+          "winRate": 0.5963
+        }
+      ],
       "emblem": {
         "attrs": "+15% Extra Attack Speed\n+16 Adaptive Attack\n+5% Lifesteal\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_99f3b68d12e90a6cf8f465ff3a71c850.png",
@@ -7005,6 +12110,40 @@
   },
   "9": {
     "roam": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3201",
+            "3109",
+            "3206"
+          ],
+          "pickRate": 0.0395,
+          "runeIds": [
+            "811",
+            "121",
+            "331"
+          ],
+          "spellId": "20070",
+          "winRate": 0.5431
+        },
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3202",
+            "3206",
+            "3212"
+          ],
+          "pickRate": 0.0376,
+          "runeIds": [
+            "311",
+            "121",
+            "331"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5607
+        }
+      ],
       "emblem": {
         "attrs": "+500 Extra Max HP\n+10 Extra Physical Defense\n+10 Extra Magic Defense\n+4 HP Regen\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_9854de7cfbb30c9fb0002521a274be4c.png",
@@ -7052,6 +12191,40 @@
   },
   "90": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3111",
+            "2108",
+            "3103"
+          ],
+          "pickRate": 0.0211,
+          "runeIds": [
+            "511",
+            "521",
+            "631"
+          ],
+          "spellId": "20070",
+          "winRate": 0.5859
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3111",
+            "2108",
+            "3103"
+          ],
+          "pickRate": 0.017,
+          "runeIds": [
+            "112",
+            "521",
+            "631"
+          ],
+          "spellId": "20070",
+          "winRate": 0.5676
+        }
+      ],
       "emblem": {
         "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
@@ -7099,6 +12272,40 @@
   },
   "91": {
     "mid": {
+      "alts": [
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "3113",
+            "2106",
+            "2112"
+          ],
+          "pickRate": 0.0415,
+          "runeIds": [
+            "611",
+            "121",
+            "131"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5379
+        },
+        {
+          "emblem": "All",
+          "itemIds": [
+            "3113",
+            "2106",
+            "2112"
+          ],
+          "pickRate": 0.0197,
+          "runeIds": [
+            "611",
+            "621",
+            "134"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5278
+        }
+      ],
       "emblem": {
         "attrs": "+12 HP Regen\n+12 Mana Regen\n+275 Extra Max HP\n+22 Adaptive Attack\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_4e0cd7364830b178279479bff1146e5e.png",
@@ -7146,6 +12353,40 @@
   },
   "92": {
     "roam": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3201",
+            "3206",
+            "3203"
+          ],
+          "pickRate": 0.0412,
+          "runeIds": [
+            "811",
+            "121",
+            "331"
+          ],
+          "spellId": "20050",
+          "winRate": 0.5817
+        },
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3206",
+            "3205",
+            "3212"
+          ],
+          "pickRate": 0.0392,
+          "runeIds": [
+            "811",
+            "121",
+            "331"
+          ],
+          "spellId": "20050",
+          "winRate": 0.5864
+        }
+      ],
       "emblem": {
         "attrs": "+500 Extra Max HP\n+10 Extra Physical Defense\n+10 Extra Magic Defense\n+4 HP Regen\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_9854de7cfbb30c9fb0002521a274be4c.png",
@@ -7193,6 +12434,40 @@
   },
   "93": {
     "roam": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3206",
+            "3212",
+            "3203"
+          ],
+          "pickRate": 0.0377,
+          "runeIds": [
+            "811",
+            "321",
+            "331"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5671
+        },
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "3206",
+            "3109",
+            "3210"
+          ],
+          "pickRate": 0.0297,
+          "runeIds": [
+            "811",
+            "121",
+            "331"
+          ],
+          "spellId": "20100",
+          "winRate": 0.536
+        }
+      ],
       "emblem": {
         "attrs": "+500 Extra Max HP\n+10 Extra Physical Defense\n+10 Extra Magic Defense\n+4 HP Regen\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_9854de7cfbb30c9fb0002521a274be4c.png",
@@ -7240,6 +12515,40 @@
   },
   "94": {
     "gold": {
+      "alts": [
+        {
+          "emblem": "Marksman",
+          "itemIds": [
+            "3005",
+            "3008",
+            "3003"
+          ],
+          "pickRate": 0.0498,
+          "runeIds": [
+            "111",
+            "1221",
+            "132"
+          ],
+          "spellId": "20030",
+          "winRate": 0.563
+        },
+        {
+          "emblem": "Assassin",
+          "itemIds": [
+            "3013",
+            "3005",
+            "3008"
+          ],
+          "pickRate": 0.019,
+          "runeIds": [
+            "111",
+            "1221",
+            "132"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5325
+        }
+      ],
       "emblem": {
         "attrs": "+15% Extra Attack Speed\n+16 Adaptive Attack\n+5% Lifesteal\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_99f3b68d12e90a6cf8f465ff3a71c850.png",
@@ -7285,6 +12594,40 @@
       "winRate": 0.5472417995866674
     },
     "jungle": {
+      "alts": [
+        {
+          "emblem": "Marksman",
+          "itemIds": [
+            "3013",
+            "3005",
+            "3012"
+          ],
+          "pickRate": 0.0466,
+          "runeIds": [
+            "111",
+            "1221",
+            "133"
+          ],
+          "spellId": "20020",
+          "winRate": 0.5952
+        },
+        {
+          "emblem": "Marksman",
+          "itemIds": [
+            "2008",
+            "3005",
+            "3012"
+          ],
+          "pickRate": 0.0396,
+          "runeIds": [
+            "111",
+            "1221",
+            "132"
+          ],
+          "spellId": "20020",
+          "winRate": 0.6818
+        }
+      ],
       "emblem": {
         "attrs": "+15% Extra Attack Speed\n+16 Adaptive Attack\n+5% Lifesteal\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_99f3b68d12e90a6cf8f465ff3a71c850.png",
@@ -7332,6 +12675,40 @@
   },
   "95": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2013",
+            "2208",
+            "3204"
+          ],
+          "pickRate": 0.0598,
+          "runeIds": [
+            "111",
+            "721",
+            "531"
+          ],
+          "spellId": "20070",
+          "winRate": 0.5384
+        },
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "3009",
+            "2013",
+            "2208"
+          ],
+          "pickRate": 0.0317,
+          "runeIds": [
+            "111",
+            "721",
+            "133"
+          ],
+          "spellId": "20070",
+          "winRate": 0.5841
+        }
+      ],
       "emblem": {
         "attrs": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
@@ -7379,6 +12756,40 @@
   },
   "96": {
     "mid": {
+      "alts": [
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "2014",
+            "2106",
+            "3111"
+          ],
+          "pickRate": 0.0361,
+          "runeIds": [
+            "611",
+            "621",
+            "631"
+          ],
+          "spellId": "20100",
+          "winRate": 0.4851
+        },
+        {
+          "emblem": "Mage",
+          "itemIds": [
+            "2014",
+            "2106",
+            "3111"
+          ],
+          "pickRate": 0.0239,
+          "runeIds": [
+            "611",
+            "621",
+            "631"
+          ],
+          "spellId": "20140",
+          "winRate": 0.4846
+        }
+      ],
       "emblem": {
         "attrs": "+30 Magic Power\n+5% Cooldown Reduction\n+8 Magic Penetration\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_c7febdebe70929be98c7007af3cd0f3a.png",
@@ -7426,6 +12837,42 @@
   },
   "97": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "3007",
+            "3009",
+            "3001",
+            "3013"
+          ],
+          "pickRate": 0.0314,
+          "runeIds": [
+            "111",
+            "721",
+            "631"
+          ],
+          "spellId": "20070",
+          "winRate": 0.546
+        },
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "3007",
+            "3009",
+            "3001",
+            "3013"
+          ],
+          "pickRate": 0.0267,
+          "runeIds": [
+            "111",
+            "1221",
+            "631"
+          ],
+          "spellId": "20070",
+          "winRate": 0.5355
+        }
+      ],
       "emblem": {
         "attrs": "+10% Spell Vamp\n+22 Adaptive Attack\n+6 Extra Physical Defense\n+6 Extra Magic Defense\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_2153bf01770633e3251dea1f2ac6c956.png",
@@ -7473,6 +12920,40 @@
   },
   "98": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2212",
+            "3206",
+            "3212"
+          ],
+          "pickRate": 0.042,
+          "runeIds": [
+            "111",
+            "121",
+            "331"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5476
+        },
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2212",
+            "3206",
+            "3204"
+          ],
+          "pickRate": 0.0164,
+          "runeIds": [
+            "111",
+            "121",
+            "331"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5513
+        }
+      ],
       "emblem": {
         "attrs": "+500 Extra Max HP\n+10 Extra Physical Defense\n+10 Extra Magic Defense\n+4 HP Regen\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_9854de7cfbb30c9fb0002521a274be4c.png",
@@ -7518,6 +12999,40 @@
       "winRate": 0.5471458773784355
     },
     "roam": {
+      "alts": [
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2212",
+            "3206",
+            "3212"
+          ],
+          "pickRate": 0.0725,
+          "runeIds": [
+            "111",
+            "121",
+            "331"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5738
+        },
+        {
+          "emblem": "Tank",
+          "itemIds": [
+            "2212",
+            "3206",
+            "3203"
+          ],
+          "pickRate": 0.023,
+          "runeIds": [
+            "111",
+            "121",
+            "331"
+          ],
+          "spellId": "20050",
+          "winRate": 0.5769
+        }
+      ],
       "emblem": {
         "attrs": "+500 Extra Max HP\n+10 Extra Physical Defense\n+10 Extra Magic Defense\n+4 HP Regen\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_9854de7cfbb30c9fb0002521a274be4c.png",
@@ -7565,6 +13080,40 @@
   },
   "99": {
     "exp": {
+      "alts": [
+        {
+          "emblem": "Fighter",
+          "itemIds": [
+            "2013",
+            "2208",
+            "3208"
+          ],
+          "pickRate": 0.0543,
+          "runeIds": [
+            "111",
+            "721",
+            "331"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5783
+        },
+        {
+          "emblem": "All",
+          "itemIds": [
+            "2013",
+            "3208",
+            "2208"
+          ],
+          "pickRate": 0.0408,
+          "runeIds": [
+            "111",
+            "721",
+            "731"
+          ],
+          "spellId": "20100",
+          "winRate": 0.5881
+        }
+      ],
       "emblem": {
         "attrs": "+12 HP Regen\n+12 Mana Regen\n+275 Extra Max HP\n+22 Adaptive Attack\n",
         "icon": "https://wsrv.nl/?url=https%3A%2F%2Fakmweb.youngjoygame.com%2Fweb%2Fsvnres%2Fimg%2Fmlbb%2Fhomepage%2F100_4e0cd7364830b178279479bff1146e5e.png",

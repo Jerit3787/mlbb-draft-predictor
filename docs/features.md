@@ -46,9 +46,13 @@ For each of your heroes (and pick suggestions as if placed), the hero panel show
 - **Anti-heal is a team check:** if the enemy has a healer/shielder and nobody on your team carries anti-heal, it is suggested for the hero most likely to build it.
 - Suggestions only — nothing here changes the model or any win %.
 
-## Reference builds
+## Reference builds & loading-screen cheat sheet
 
-Top published Rone Arena build per hero-lane (by pick rate, then win rate), labelled `Reference build from Rone Arena — not produced by the draft model.` Ban targets show the build for the hero's best lane.
+Hero detail serves as a complete loading-screen cheat sheet (reference only — never alters model probabilities):
+
+- **Combat profile & skill max priority (`hero.profile`):** 4-axis Rone Arena ratings (`Durability`, `Offense`, `Control`, `Difficulty`) plus official skill-leveling order (`Ult → S1 → S2`, handling 4-skill, 4th-special-skill, and no-Ult heroes accurately across all 133 heroes).
+- **Official skill combos (`hero.combos`):** tabbed `Laning` / `Jungler` and `Teamfight` hotkey sequences (`Ult → S2 → S1 → BA`, skill names in legend and tooltips) with Moonton's concise execution notes across all 133 heroes.
+- **Multi-build switcher (`builds` + `buildCatalog`):** up to **3 published Rone Arena builds** per hero-lane (`Build 1 / Build 2 / Build 3`, sorted by pick rate then win rate; 489 total builds across 163 hero-lanes) with core items, emblem, talents, and battle spell. Counter-build swaps remain anchored to Build 1. Ban targets show builds for the hero's best lane.
 
 ## Pro draft intel
 
