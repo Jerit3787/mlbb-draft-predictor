@@ -740,6 +740,7 @@ class EndToEndTrainingTests(unittest.TestCase):
                     "nGames",
                     "nSeries",
                     "modelKind",
+                    "cvEvalScope",
                     "cv",
                     "cvEloPlusDraft",
                     "variants",
@@ -769,7 +770,7 @@ class EndToEndTrainingTests(unittest.TestCase):
                 self.assertEqual(set(block), {"logLoss", "brier", "accuracy", "n"})
                 self.assertEqual(block["n"], 60)
             chrono = on_disk_metrics["chronological"]
-            self.assertEqual(set(chrono), {"nTrain", "nTest", "eloPlusDraft", "draftOnly"})
+            self.assertEqual(set(chrono), {"nTrain", "nTest", "evalScope", "eloPlusDraft", "draftOnly"})
             self.assertGreater(chrono["nTrain"], 0)
             self.assertGreater(chrono["nTest"], 0)
             self.assertEqual(chrono["nTrain"] + chrono["nTest"], 60)
@@ -779,7 +780,7 @@ class EndToEndTrainingTests(unittest.TestCase):
             self.assertGreater(on_disk_metrics["eloDraftTemperature"], 0)
             self.assertEqual(
                 set(on_disk_metrics["selected"]),
-                {"kind", "gamma", "l2Hero", "l2Other", "halfLifeDays"},
+                {"kind", "gamma", "l2Hero", "l2Other", "halfLifeDays", "aTierWeight"},
             )
             self.assertEqual(on_disk_metrics["modelKind"], on_disk_metrics["selected"]["kind"])
             self.assertIn(on_disk_metrics["modelKind"], {"full", "hero_only"})
@@ -1004,6 +1005,138 @@ class EndToEndTrainingTests(unittest.TestCase):
         # Heroes without rankStats return None
         plain_heroes = [{"id": 1, "winRate": 0.5, "pickRate": 0.03}]
         self.assertIsNone(compute_rank_priors(plain_heroes, [1], [0.0]))
+
+    def test_build_training_data_aligns_tiers_and_is_tier1_across_skipped_rows(self):
+        from pipeline.train_model import build_training_data
+
+        helper = BuildTrainingDataTests()
+        heroes = helper.make_heroes()
+        meta = helper.make_meta()
+        blue = ["Miya", "Estes", "Tigreal", "Ling", "Lylia"]
+        red = ["Claude", "Mathilda", "Atlas", "Nolan", "Novaria"]
+        games = [
+            {
+                "game_id": "g1",
+                "series_id": "s1",
+                "date": "2026-01-01",
+                "tier": "S",
+                "isTier1": True,
+                "blue_heroes": blue,
+                "red_heroes": red,
+                "blue_win": 1,
+            },
+            {
+                "game_id": "bad",
+                "series_id": "s_bad",
+                "date": "2026-01-02",
+                "tier": "S",
+                "isTier1": True,
+                "blue_heroes": blue[:3],
+                "red_heroes": red,
+                "blue_win": 1,
+            },
+            {
+                "game_id": "g2",
+                "series_id": "s2",
+                "date": "2026-01-03",
+                "tier": "A",
+                "isTier1": False,
+                "blue_heroes": red,
+                "red_heroes": blue,
+                "blue_win": 0,
+            },
+        ]
+        data = build_training_data(heroes, meta, games)
+        self.assertEqual(data["gameIds"], ["g1", "g2"])
+        self.assertEqual(data["tiers"], ["S", "A"])
+        self.assertEqual(data["isTier1"].tolist(), [True, False])
+
+    def test_compute_sample_weights_scales_a_tier_only(self):
+        from pipeline.train_model import compute_sample_weights
+
+        w = compute_sample_weights(
+            ["2026-01-01", "2026-01-01", "2026-01-01"],
+            ["S", "A", "S"],
+            half_life_days=None,
+            a_tier_weight=0.5,
+        )
+        self.assertEqual([round(float(x), 6) for x in w], [1.0, 0.5, 1.0])
+
+    def test_train_and_validate_mixed_sa_tiers_uses_tier1_cv_and_leak_free_holdout(self):
+        from unittest import mock
+
+        from pipeline import train_model as tm
+
+        with tempfile.TemporaryDirectory() as tmp:
+            processed = Path(tmp) / "processed"
+            out = Path(tmp) / "out"
+            self._write_fixture(processed)
+            base_games = json.loads((processed / "pro_games.json").read_text(encoding="utf-8"))
+            # 20 Tier-1 S-tier series (40 games) across 2026-01-01..2026-01-20,
+            # plus 15 A-tier series (30 games): 10 earlier + 5 dated AFTER the Tier-1 holdout cutoff.
+            mixed_games = []
+            for idx, game in enumerate(base_games[:40]):
+                series_idx = idx // 2
+                day = f"2026-01-{series_idx + 1:02d}"
+                mixed_games.append(
+                    {
+                        **game,
+                        "game_id": f"t1-{idx}",
+                        "series_id": f"t1-s{series_idx:02d}",
+                        "date": day,
+                        "tier": "S",
+                        "isTier1": True,
+                    }
+                )
+            a_source = base_games[40:60] + base_games[:10]
+            for idx, game in enumerate(a_source):
+                series_idx = idx // 2
+                # First 10 A-tier series on 2026-01-05 (before cutoff 2026-01-17);
+                # Last 5 A-tier series (10 games) on 2026-01-25 (must be excluded from chrono nTrain!).
+                day = "2026-01-05" if series_idx < 10 else "2026-01-25"
+                mixed_games.append(
+                    {
+                        **game,
+                        "game_id": f"a-{idx}",
+                        "series_id": f"a-s{series_idx:02d}",
+                        "date": day,
+                        "tier": "A",
+                        "isTier1": False,
+                    }
+                )
+            (processed / "pro_games.json").write_text(json.dumps(mixed_games), encoding="utf-8")
+
+            with (
+                mock.patch.object(tm.config, "TIER1_OOF_MIN_GAMES", 20),
+                mock.patch.object(tm.config, "TIER1_CHRONO_MIN_SERIES", 10),
+                mock.patch.object(tm.config, "FULL_GAMMA_GRID", (0.0,)),
+                mock.patch.object(tm.config, "FULL_L2_HERO_GRID", (1.0,)),
+                mock.patch.object(tm.config, "FULL_L2_OTHER_GRID", (3.0,)),
+                mock.patch.object(tm.config, "HERO_ONLY_GAMMA_GRID", (0.0,)),
+                mock.patch.object(tm.config, "HERO_ONLY_L2_HERO_GRID", (1.0,)),
+                mock.patch.object(tm.config, "RECENCY_HALF_LIFE_GRID", (None,)),
+            ):
+                metrics = tm.train_and_validate(processed, out)
+
+            model = json.loads((out / "model.json").read_text(encoding="utf-8"))
+            self.assertIn(metrics["selected"]["aTierWeight"], (0.5, 1.0))
+            self.assertEqual(model["training"]["aTierWeight"], metrics["selected"]["aTierWeight"])
+            self.assertEqual(model["training"]["tierCounts"], {"A": 30, "S": 40})
+            self.assertEqual(metrics["cvEvalScope"], "tier1")
+            # Primary CV and baselines evaluate strictly on the 40 Tier-1 games.
+            self.assertEqual(metrics["cv"]["n"], 40)
+            self.assertEqual(metrics["cvEloPlusDraft"]["n"], 40)
+            self.assertEqual(metrics["baselines"]["eloOnly"]["n"], 40)
+            # Secondary diagnostic metrics cover all 70 games.
+            self.assertEqual(metrics["cvAll"]["n"], 70)
+            self.assertEqual(metrics["cvAllEloPlusDraft"]["n"], 70)
+            # Chrono holdout: latest 20% of 20 Tier-1 series = 4 series (8 games, cutoff 2026-01-17).
+            # Train must include 16 earlier Tier-1 series (32 games) + 10 earlier A-tier series (20 games) = 52,
+            # strictly excluding the 10 A-tier games dated 2026-01-25!
+            chrono = metrics["chronological"]
+            self.assertEqual(chrono["evalScope"], "tier1")
+            self.assertEqual(chrono["nTest"], 8)
+            self.assertEqual(chrono["nTrain"], 52)
 
 
 if __name__ == "__main__":
