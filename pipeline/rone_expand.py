@@ -207,6 +207,11 @@ def fetch_item_sources(raw_dir=config.DATA_RAW, client=None, force=False) -> dic
             {"size": 50},
             f"extra_hero_{hero_id:03d}_academy_recommended",
         )
+        get(
+            f"/heroes/{hero_id}/skill-combos",
+            None,
+            f"extra_hero_{hero_id:03d}_skill_combos",
+        )
     for league in ITEM_SOURCE_LEAGUES:
         match_ids: set[str] = set()
         for suffix in ("schedule", "playoffs"):

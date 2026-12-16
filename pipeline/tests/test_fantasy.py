@@ -472,6 +472,69 @@ class ParseBuildsTests(unittest.TestCase):
         result = parse_builds([{"id": 1}], builds, api_records([]), api_records([]), api_records([]))
         self.assertEqual(result, {})
 
+    def test_parse_builds_with_alts_sorts_dedups_and_builds_compact_catalog(self):
+        from pipeline.fantasy import parse_builds_with_alts
+
+        bodies = {
+            (1, "gold"): builds_body(
+                [
+                    # Lower pick rate -> alt 1
+                    build_entry(
+                        pick_rate=0.10,
+                        win_rate=0.56,
+                        equipids=[3006, 3005],
+                        runes=[1211, 521],
+                        spell_id=20030,
+                        emblem_name="Marksman",
+                    ),
+                    # Highest pick rate -> primary (Build 1)
+                    build_entry(
+                        pick_rate=0.25,
+                        win_rate=0.55,
+                        equipids=[3005],
+                        runes=[1211],
+                        spell_id=20030,
+                        emblem_name="Marksman",
+                    ),
+                    # Exact duplicate of alt 1 -> deduplicated
+                    build_entry(
+                        pick_rate=0.05,
+                        win_rate=0.51,
+                        equipids=[3006, 3005],
+                        runes=[1211, 521],
+                        spell_id=20030,
+                        emblem_name="Marksman",
+                    ),
+                ]
+            )
+        }
+        builds, catalog = parse_builds_with_alts(
+            [{"id": 1}],
+            bodies,
+            equipment_body(),
+            spells_body(),
+            emblems_body(),
+            known_item_ids={"3005"},
+        )
+        gold = builds["1"]["gold"]
+        # Primary keeps exact legacy structure
+        self.assertEqual([i["id"] for i in gold["items"]], ["3005"])
+        self.assertEqual(gold["pickRate"], 0.25)
+        # Exactly 1 distinct alt build
+        self.assertEqual(len(gold["alts"]), 1)
+        alt = gold["alts"][0]
+        self.assertEqual(alt["itemIds"], ["3006", "3005"])
+        self.assertEqual(alt["spellId"], "20030")
+        self.assertEqual(alt["emblem"], "Marksman")
+        self.assertEqual(alt["runeIds"], ["1211", "521"])
+        self.assertAlmostEqual(alt["pickRate"], 0.10, places=4)
+        self.assertAlmostEqual(alt["winRate"], 0.56, places=4)
+        # Catalog omits 3005 (already in known_item_ids), keeps 3006, spell, emblem, and string runes
+        self.assertEqual(set(catalog["items"].keys()), {"3006"})
+        self.assertEqual(catalog["spells"]["20030"]["name"], "Inspire")
+        self.assertIn("Marksman", catalog["emblems"])
+        self.assertEqual(catalog["runes"], {"1211": "Fatal", "521": "Bargain Hunter"})
+
 
 class ReliabilityTests(unittest.TestCase):
     def test_hero_reliability(self):

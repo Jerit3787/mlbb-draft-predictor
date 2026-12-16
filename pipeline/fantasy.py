@@ -381,6 +381,91 @@ def _collect_build_entries(body: Any) -> list[dict]:
     return entries
 
 
+def _resolve_build_entry(
+    entry: dict,
+    equipment: dict[str, dict],
+    spells: dict[str, dict],
+    emblems: dict[str, dict],
+) -> dict:
+    items = []
+    raw_equip = entry.get("equipid") if isinstance(entry.get("equipid"), list) else []
+    for raw_id in raw_equip:
+        if raw_id is None:
+            continue
+        info = equipment.get(_id_key(raw_id))
+        items.append(
+            {
+                "id": _id_key(raw_id),
+                "name": info["name"] if info else f"Item {raw_id}",
+                "icon": info["icon"] if info else "",
+            }
+        )
+
+    emblem_data = entry.get("emblem", {}) if isinstance(entry.get("emblem"), dict) else {}
+    emblem_data = emblem_data.get("data", {}) if isinstance(emblem_data.get("data"), dict) else {}
+    emblem_attrs = emblem_data.get("emblemattr", {}) if isinstance(emblem_data.get("emblemattr"), dict) else {}
+    emblem = {
+        "name": str(emblem_data.get("emblemname") or ""),
+        "attrs": str(emblem_attrs.get("emblemattr") or ""),
+        "icon": str(emblem_data.get("attriicon") or ""),
+    }
+
+    spell_data = entry.get("battleskill", {}) if isinstance(entry.get("battleskill"), dict) else {}
+    spell_data = spell_data.get("data", {}) if isinstance(spell_data.get("data"), dict) else {}
+    spell_id = spell_data.get("battleskillid")
+    nested = _nested_skill(spell_data)
+    if spell_id is not None and _id_key(spell_id) in spells:
+        spell_info = spells[_id_key(spell_id)]
+        spell = {
+            "id": _id_key(spell_id),
+            "name": spell_info["name"],
+            "icon": spell_info["icon"],
+        }
+    else:
+        fallback_name = _first_clean(nested.get("skillname"), spell_data.get("skillname"))
+        if fallback_name is None:
+            fallback_name = f"Spell {spell_id}" if spell_id is not None else ""
+        fallback_icon = _first_clean(nested.get("skillicon"), spell_data.get("skillicon")) or ""
+        spell = {
+            "id": _id_key(spell_id) if spell_id is not None else "",
+            "name": str(fallback_name),
+            "icon": str(fallback_icon),
+        }
+
+    runes = []
+    raw_runes = entry.get("new_rune_skill") if isinstance(entry.get("new_rune_skill"), list) else []
+    for rune_id in raw_runes:
+        if rune_id is None:
+            continue
+        info = emblems.get(_id_key(rune_id))
+        runes.append(
+            {
+                "id": _id_key(rune_id),
+                "name": info["name"] if info else f"Talent {rune_id}",
+            }
+        )
+
+    pick_rate = _safe_float(entry.get("build_pick_rate"), 0.0) or 0.0
+    win_rate = _safe_float(entry.get("build_win_rate"), 0.0) or 0.0
+    return {
+        "items": items,
+        "emblem": emblem,
+        "spell": spell,
+        "runes": runes,
+        "pickRate": pick_rate,
+        "winRate": win_rate,
+    }
+
+
+def _build_signature(resolved: dict) -> tuple:
+    return (
+        tuple(item["id"] for item in resolved["items"]),
+        resolved["spell"]["id"],
+        resolved["emblem"]["name"],
+        tuple(rune["id"] for rune in resolved["runes"]),
+    )
+
+
 def parse_builds(
     heroes: list[dict],
     builds_bodies: dict[tuple[int, str], Any],
@@ -389,10 +474,38 @@ def parse_builds(
     emblems_body: Any,
 ) -> dict[str, dict]:
     """Resolve the most-picked published build for each (hero, lane) body."""
+    builds, _ = parse_builds_with_alts(
+        heroes,
+        builds_bodies,
+        equipment_body,
+        spells_body,
+        emblems_body,
+        max_builds=1,
+    )
+    return builds
+
+
+def parse_builds_with_alts(
+    heroes: list[dict],
+    builds_bodies: dict[tuple[int, str], Any],
+    equipment_body: Any,
+    spells_body: Any,
+    emblems_body: Any,
+    *,
+    known_item_ids: set[str] | None = None,
+    max_builds: int = 3,
+) -> tuple[dict[str, dict], dict[str, dict]]:
+    """Resolve primary build (legacy schema) plus compact ``alts`` and deduplicated ``buildCatalog``."""
     known_ids = {int(h["id"]) for h in heroes}
+    known_items = {str(x) for x in (known_item_ids or ())}
     equipment, spells, emblems = _build_lookups(equipment_body, spells_body, emblems_body)
 
     result: dict[str, dict] = {}
+    cat_items: dict[str, dict] = {}
+    cat_spells: dict[str, dict] = {}
+    cat_emblems: dict[str, dict] = {}
+    cat_runes: dict[str, str] = {}
+
     for (hero_id, lane), body in sorted(builds_bodies.items(), key=lambda item: (int(item[0][0]), item[0][1])):
         hero_id = int(hero_id)
         lane = _normalize_lane(lane) or lane
@@ -402,85 +515,68 @@ def parse_builds(
         if not entries:
             continue
 
-        best = None
-        best_key = None
-        for entry in entries:
-            pick_rate = _safe_float(entry.get("build_pick_rate"), 0.0) or 0.0
-            win_rate = _safe_float(entry.get("build_win_rate"), 0.0) or 0.0
-            key = (pick_rate, win_rate)
-            if best_key is None or key > best_key:
-                best = entry
-                best_key = key
-        if best is None:
+        ranked = sorted(
+            entries,
+            key=lambda e: (
+                _safe_float(e.get("build_pick_rate"), 0.0) or 0.0,
+                _safe_float(e.get("build_win_rate"), 0.0) or 0.0,
+            ),
+            reverse=True,
+        )
+        deduped: list[dict] = []
+        seen_sigs: set[tuple] = set()
+        for entry in ranked:
+            resolved = _resolve_build_entry(entry, equipment, spells, emblems)
+            sig = _build_signature(resolved)
+            if sig in seen_sigs:
+                continue
+            seen_sigs.add(sig)
+            deduped.append(resolved)
+            if len(deduped) >= max(1, int(max_builds)):
+                break
+
+        if not deduped:
             continue
+        primary = deduped[0]
+        if len(deduped) > 1:
+            alts = []
+            for alt in deduped[1:]:
+                for item in alt["items"]:
+                    iid = item["id"]
+                    if iid and iid not in known_items and iid not in cat_items:
+                        cat_items[iid] = {"name": item["name"], "icon": item["icon"]}
+                sid = alt["spell"]["id"]
+                if sid and sid not in cat_spells:
+                    cat_spells[sid] = {"name": alt["spell"]["name"], "icon": alt["spell"]["icon"]}
+                ename = alt["emblem"]["name"]
+                if ename and ename not in cat_emblems:
+                    cat_emblems[ename] = {
+                        "attrs": alt["emblem"]["attrs"],
+                        "icon": alt["emblem"]["icon"],
+                    }
+                for rune in alt["runes"]:
+                    rid = rune["id"]
+                    if rid and rid not in cat_runes:
+                        cat_runes[rid] = rune["name"]
+                alts.append(
+                    {
+                        "itemIds": [item["id"] for item in alt["items"]],
+                        "spellId": sid,
+                        "emblem": ename,
+                        "runeIds": [rune["id"] for rune in alt["runes"]],
+                        "pickRate": round(float(alt["pickRate"]), 4),
+                        "winRate": round(float(alt["winRate"]), 4),
+                    }
+                )
+            primary["alts"] = alts
+        result.setdefault(str(hero_id), {})[lane] = primary
 
-        items = []
-        raw_equip = best.get("equipid") if isinstance(best.get("equipid"), list) else []
-        for raw_id in raw_equip:
-            if raw_id is None:
-                continue
-            info = equipment.get(_id_key(raw_id))
-            items.append(
-                {
-                    "id": _id_key(raw_id),
-                    "name": info["name"] if info else f"Item {raw_id}",
-                    "icon": info["icon"] if info else "",
-                }
-            )
-
-        emblem_data = best.get("emblem", {}) if isinstance(best.get("emblem"), dict) else {}
-        emblem_data = emblem_data.get("data", {}) if isinstance(emblem_data.get("data"), dict) else {}
-        emblem_attrs = emblem_data.get("emblemattr", {}) if isinstance(emblem_data.get("emblemattr"), dict) else {}
-        emblem = {
-            "name": str(emblem_data.get("emblemname") or ""),
-            "attrs": str(emblem_attrs.get("emblemattr") or ""),
-            "icon": str(emblem_data.get("attriicon") or ""),
+    catalog: dict[str, dict] = {}
+    if cat_items or cat_spells or cat_emblems or cat_runes:
+        catalog = {
+            "items": dict(sorted(cat_items.items())),
+            "spells": dict(sorted(cat_spells.items())),
+            "emblems": dict(sorted(cat_emblems.items())),
+            "runes": dict(sorted(cat_runes.items())),
         }
-
-        spell_data = best.get("battleskill", {}) if isinstance(best.get("battleskill"), dict) else {}
-        spell_data = spell_data.get("data", {}) if isinstance(spell_data.get("data"), dict) else {}
-        spell_id = spell_data.get("battleskillid")
-        nested = _nested_skill(spell_data)
-        if spell_id is not None and _id_key(spell_id) in spells:
-            spell_info = spells[_id_key(spell_id)]
-            spell = {
-                "id": _id_key(spell_id),
-                "name": spell_info["name"],
-                "icon": spell_info["icon"],
-            }
-        else:
-            fallback_name = _first_clean(nested.get("skillname"), spell_data.get("skillname"))
-            if fallback_name is None:
-                fallback_name = f"Spell {spell_id}" if spell_id is not None else ""
-            fallback_icon = _first_clean(nested.get("skillicon"), spell_data.get("skillicon")) or ""
-            spell = {
-                "id": _id_key(spell_id) if spell_id is not None else "",
-                "name": str(fallback_name),
-                "icon": str(fallback_icon),
-            }
-
-        runes = []
-        raw_runes = best.get("new_rune_skill") if isinstance(best.get("new_rune_skill"), list) else []
-        for rune_id in raw_runes:
-            if rune_id is None:
-                continue
-            info = emblems.get(_id_key(rune_id))
-            runes.append(
-                {
-                    "id": _id_key(rune_id),
-                    "name": info["name"] if info else f"Talent {rune_id}",
-                }
-            )
-
-        pick_rate = _safe_float(best.get("build_pick_rate"), 0.0) or 0.0
-        win_rate = _safe_float(best.get("build_win_rate"), 0.0) or 0.0
-        result.setdefault(str(hero_id), {})[lane] = {
-            "items": items,
-            "emblem": emblem,
-            "spell": spell,
-            "runes": runes,
-            "pickRate": pick_rate,
-            "winRate": win_rate,
-        }
-
-    return result
+    return result, catalog

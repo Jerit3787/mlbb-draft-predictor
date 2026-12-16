@@ -61,7 +61,7 @@ def build_bundle(processed_dir: str | Path = config.DATA_PROCESSED) -> dict:
         meta["proIntel"] = summary["proIntel"]
     bundle_model = dict(model)
     bundle_model["metrics"] = metrics
-    return {
+    bundle = {
         "meta": meta,
         "lanes": list(config.LANES),
         "laneLabels": dict(config.LANE_LABELS),
@@ -72,6 +72,10 @@ def build_bundle(processed_dir: str | Path = config.DATA_PROCESSED) -> dict:
         "items": _read_optional(processed / "items.json"),
         "counterEvidence": _read_optional(processed / "counter_evidence.json"),
     }
+    build_catalog = _read_optional(processed / "build_catalog.json")
+    if build_catalog:
+        bundle["buildCatalog"] = build_catalog
+    return bundle
 
 
 def _remove_path(path: Path) -> None:

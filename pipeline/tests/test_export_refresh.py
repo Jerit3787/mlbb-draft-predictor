@@ -232,6 +232,22 @@ class ExportBundleTests(unittest.TestCase):
         self.assertEqual(bundle_with["meta"]["proIntel"], pro_intel)
         self.assertEqual(bundle_with["meta"]["proData"]["supplement"], {"games": 10})
 
+    def test_build_bundle_passes_through_optional_build_catalog(self):
+        from pipeline.export_app import build_bundle
+
+        bundle_without = build_bundle(self.processed)
+        self.assertNotIn("buildCatalog", bundle_without)
+
+        catalog = {
+            "items": {"3006": {"name": "Warrior Boots", "icon": "warrior.png"}},
+            "spells": {"20030": {"name": "Inspire", "icon": "inspire.png"}},
+            "emblems": {"Marksman": {"attrs": "+15% AS", "icon": "mm.png"}},
+            "runes": {"1211": "Fatal"},
+        }
+        (self.processed / "build_catalog.json").write_text(json.dumps(catalog), encoding="utf-8")
+        bundle_with = build_bundle(self.processed)
+        self.assertEqual(bundle_with["buildCatalog"], catalog)
+
     def test_build_bundle_schema(self):
         from pipeline.export_app import build_bundle
 
@@ -654,6 +670,8 @@ class FetchItemSourcesTests(unittest.TestCase):
             "extra_global_academy_equipment_expanded": api_records([]),
             "extra_hero_001_academy_recommended": api_records([]),
             "extra_hero_002_academy_recommended": api_records([]),
+            "extra_hero_001_skill_combos": api_records([]),
+            "extra_hero_002_skill_combos": api_records([]),
         }
         for league in ("id", "ph", "my"):
             out[f"extra_esports_{league}_schedule"] = schedule
@@ -673,10 +691,11 @@ class FetchItemSourcesTests(unittest.TestCase):
         self.assertEqual(by_name["extra_global_academy_equipment_expanded"]["path"], "/academy/equipment/expanded")
         self.assertEqual(by_name["extra_hero_002_academy_recommended"]["path"], "/academy/heroes/2/recommended")
         self.assertEqual(by_name["extra_hero_002_academy_recommended"]["params"], {"size": 50})
+        self.assertEqual(by_name["extra_hero_002_skill_combos"]["path"], "/heroes/2/skill-combos")
         self.assertEqual(by_name["extra_esports_ph_match_m1"]["path"], "/esports/ph/matches/m1")
         self.assertFalse(any("_kh_" in c["cache_name"] for c in client.calls))
         self.assertEqual(summary["requests"], len(client.calls))
-        self.assertEqual(summary["requests"], 1 + 2 + 3 * 3)
+        self.assertEqual(summary["requests"], 1 + 2 * 2 + 3 * 3)
 
     def test_fetch_item_sources_skips_unplayed_matches(self):
         from pipeline.fetch import write_raw

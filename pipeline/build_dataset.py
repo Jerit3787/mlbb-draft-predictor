@@ -10,12 +10,17 @@ from typing import Any
 from . import config
 from .fantasy import (
     _lanes_from_lane_body,
-    parse_builds,
+    parse_builds_with_alts,
     parse_heroes,
     parse_pair_matrices,
 )
 from .fetch import load_raw_envelope, raw_exists
-from .hero_insights import parse_hero_traits, parse_lane_curves
+from .hero_insights import (
+    parse_hero_profile,
+    parse_hero_traits,
+    parse_lane_curves,
+    parse_skill_combos,
+)
 from .item_insights import (
     base_item_map,
     load_pro_item_rows,
@@ -196,7 +201,6 @@ def build_all(
     ally_matrix, counter_matrix = parse_pair_matrices(
         hero_ids, heroes, teammates_bodies, counters_bodies
     )
-    builds = parse_builds(heroes, builds_bodies, equipment_body, spells_body, emblems_body)
 
     pro_result = load_liquipedia_games(csv_path, heroes)
     csv_games = [
@@ -258,7 +262,15 @@ def build_all(
 
     for hero in heroes:
         hero_id = int(hero["id"])
-        hero["traits"] = parse_hero_traits(detail_bodies.get(hero_id, {}), hero.get("roles"))
+        detail_body = detail_bodies.get(hero_id, {})
+        hero["traits"] = parse_hero_traits(detail_body, hero.get("roles"))
+        profile = parse_hero_profile(detail_body)
+        if profile is not None:
+            hero["profile"] = profile
+        combos_body = _item_body(raw_dir, f"extra_hero_{hero_id:03d}_skill_combos")
+        combos = parse_skill_combos(combos_body, detail_body)
+        if combos:
+            hero["combos"] = combos
         curves: dict[str, list[dict]] = {}
         for lane in hero.get("lanes") or []:
             timeline_body = lane_timelines.get((hero_id, lane))
@@ -271,6 +283,14 @@ def build_all(
         hero["pro"] = pro_stats[str(hero_id)]
 
     item_data = _build_item_data(raw_dir, heroes)
+    builds, build_catalog = parse_builds_with_alts(
+        heroes,
+        builds_bodies,
+        equipment_body,
+        spells_body,
+        emblems_body,
+        known_item_ids=set(item_data["items"].keys()),
+    )
 
     rank_meta_bundle = load_rank_meta(weekly_meta_dir, heroes) if weekly_meta_dir is not None else None
     rank_meta = None
@@ -382,6 +402,7 @@ def build_all(
         },
     )
     _write_json(processed_dir / "builds.json", builds)
+    _write_json(processed_dir / "build_catalog.json", build_catalog)
     _write_json(processed_dir / "pro_games.json", pro_games)
     _write_json(processed_dir / "pro_hero_stats.json", pro_stats)
     _write_json(processed_dir / "items.json", item_data["items"])
