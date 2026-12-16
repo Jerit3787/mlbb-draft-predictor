@@ -15,7 +15,7 @@ Run from the repository root in PowerShell. `npm run refresh` and `npm run train
 | `npm run refresh -- --allow-stale` | On failure, keep the previous `web/data` bundle and exit 0 with the error printed. |
 | `npm run refresh -- --force` | Ignore cached Rone responses and refetch them (Liquipedia CSVs are committed inputs, not fetched by `refresh`). |
 | `npm run train` | Re-run training and validation only on existing `data/processed/` inputs. |
-| `npm test` | Runs Node's built-in test runner over `web/tests/*.test.mjs` (**194 JS tests**). |
+| `npm test` | Runs Node's built-in test runner over `web/tests/*.test.mjs` (**197 JS tests**). |
 | `npm run benchmark` | Times optimizer calls (including empty-board Strategy) on the real bundle against the 300 ms median budget. |
 | `npm run data:build` | Validates `data/external/source_files.json`, parses historical Liquipedia + MPL ID S18 + MPL MY + static attributes + Rone OpenAPI catalog, and updates `data/processed/external_data_summary.json` and overlap reports. |
 | `npm run data:rones` | Fetches unused public Rone Arena hero/academy/esports endpoints cache-first into `data/raw/` and writes `data/processed/rone_extras_summary.json`. Supports `--scope all\|global\|heroes\|esports`, `--league id\|ph\|my\|kh`, `--max-fetches N`. |
@@ -27,7 +27,7 @@ Run from the repository root in PowerShell. `npm run refresh` and `npm run train
 Python tests:
 
 ```powershell
-.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 132 Python tests
+.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 137 Python tests
 ```
 
 ### CI & scheduled workflows
@@ -41,10 +41,10 @@ Python tests:
 | --- | --- | --- |
 | Hero list, roles, lanes, portraits | Rone Arena `/heroes`, `/heroes/positions`, fallback `/academy/heroes/{id}/lane` | Hero metadata, lane eligibility |
 | Mythic ranked rates | Rone Arena `/heroes/rank?rank=mythic&days=7` | Win/pick/ban rates, shrunk hero prior, ban threat context |
-| Hero skills, tags, speciality | Rone Arena `/heroes/{id}` (`hero_{id}_detail`) | CC/hard-CC counts & types, damage type, heal/shield tags, speciality |
+| Hero skills, tags, speciality, combat ratings & combos | Rone Arena `/heroes/{id}` (`hero_{id}_detail`) + `/heroes/{id}/skill-combos` | CC/hard-CC counts & types, damage type, heal/shield tags, 4-axis combat profile, skill max priority, official Laning/Teamfight combos |
 | Teammate + counter pair deltas | Rone Arena `/academy/heroes/{id}/teammates`, `/counters` (Mythic) | Reliability-weighted ally synergy and enemy counter features |
 | Lane win rate + timeline | Rone Arena `/academy/heroes/{id}/win-rate/timeline?lane={lane}&rank=mythic` | Static lane fit, lane total win rate, game-length curves |
-| Recommended builds & guides | Rone Arena `/academy/heroes/{id}/builds?lane={lane}&rank=mythic&size=3` + guides | Reference builds and hero item affinity |
+| Recommended builds & guides | Rone Arena `/academy/heroes/{id}/builds?lane={lane}&rank=mythic&size=3` + guides | Up to 3 reference builds per hero-lane (489 builds via deduplicated `buildCatalog`) and hero item affinity |
 | Equipment, spells, emblems/talents | Rone Arena `/academy/equipment`, `/academy/spells`, `/academy/emblems` | Resolving build names/icons and item counter tags |
 | Pro match item rows | Rone esports match details (522 games, Aug–Nov 2026) | Empirical counter-build swap evidence |
 | Pro draft outcomes (training + pro matchups + pro hero stats) | Committed `data/external/liquipedia_mpl_drafts.csv` (1,607 games) + 2024–2026 S-tier & A-tier Liquipedia supplements (9,689 games), **CC BY-SA 3.0** | **11,296 valid pro games / 4,467 series** (2024-01-20 → 2026-12-13); 7,850 games (2025–2026) for Pro duos/counters |
