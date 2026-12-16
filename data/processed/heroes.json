@@ -131,6 +131,60 @@
       "winRate": 0.5070422535211268,
       "wins": 36
     },
+    "proLanes": {
+      "games": 27,
+      "lanes": [
+        {
+          "games": 27,
+          "lane": "gold",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 50,
+          "heroId": 15,
+          "liftPp": -15.8,
+          "winRate": 0.38
+        },
+        {
+          "games": 22,
+          "heroId": 14,
+          "liftPp": -17.5,
+          "winRate": 0.3636
+        },
+        {
+          "games": 36,
+          "heroId": 122,
+          "liftPp": -12.2,
+          "winRate": 0.4167
+        }
+      ],
+      "duos": [
+        {
+          "games": 55,
+          "heroId": 103,
+          "liftPp": 11.6,
+          "winRate": 0.6545
+        },
+        {
+          "games": 46,
+          "heroId": 63,
+          "liftPp": 11.4,
+          "winRate": 0.6522
+        },
+        {
+          "games": 40,
+          "heroId": 92,
+          "liftPp": 11.2,
+          "winRate": 0.65
+        }
+      ],
+      "games": 221,
+      "winRate": 0.5385
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.100132,
@@ -606,6 +660,16 @@
       "winRate": 0.5384615384615384,
       "wins": 7
     },
+    "proLanes": {
+      "games": 6,
+      "lanes": [
+        {
+          "games": 6,
+          "lane": "jungle",
+          "share": 1.0
+        }
+      ]
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.350891,
@@ -923,6 +987,65 @@
       "presence": 0.2968263845675171,
       "winRate": 0.4849624060150376,
       "wins": 129
+    },
+    "proLanes": {
+      "games": 49,
+      "lanes": [
+        {
+          "games": 35,
+          "lane": "exp",
+          "share": 0.714
+        },
+        {
+          "games": 14,
+          "lane": "jungle",
+          "share": 0.286
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 81,
+          "heroId": 132,
+          "liftPp": -14.6,
+          "winRate": 0.321
+        },
+        {
+          "games": 72,
+          "heroId": 42,
+          "liftPp": -13.4,
+          "winRate": 0.3333
+        },
+        {
+          "games": 22,
+          "heroId": 77,
+          "liftPp": -19.4,
+          "winRate": 0.2727
+        }
+      ],
+      "duos": [
+        {
+          "games": 30,
+          "heroId": 102,
+          "liftPp": 16.6,
+          "winRate": 0.6333
+        },
+        {
+          "games": 41,
+          "heroId": 80,
+          "liftPp": 14.3,
+          "winRate": 0.6098
+        },
+        {
+          "games": 116,
+          "heroId": 128,
+          "liftPp": 10.2,
+          "winRate": 0.569
+        }
+      ],
+      "games": 1154,
+      "winRate": 0.4671
     },
     "rankStats": {
       "epic": {
@@ -1361,6 +1484,50 @@
       "presence": 0.0031113876789047915,
       "winRate": 0.25,
       "wins": 1
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 35,
+          "heroId": 26,
+          "liftPp": -8.4,
+          "winRate": 0.4286
+        },
+        {
+          "games": 49,
+          "heroId": 128,
+          "liftPp": -6.4,
+          "winRate": 0.449
+        },
+        {
+          "games": 41,
+          "heroId": 79,
+          "liftPp": -5.0,
+          "winRate": 0.4634
+        }
+      ],
+      "duos": [
+        {
+          "games": 37,
+          "heroId": 73,
+          "liftPp": 16.3,
+          "winRate": 0.6757
+        },
+        {
+          "games": 36,
+          "heroId": 106,
+          "liftPp": 9.8,
+          "winRate": 0.6111
+        },
+        {
+          "games": 33,
+          "heroId": 52,
+          "liftPp": 9.3,
+          "winRate": 0.6061
+        }
+      ],
+      "games": 193,
+      "winRate": 0.513
     },
     "rankStats": {
       "epic": {
@@ -2000,6 +2167,50 @@
       "winRate": 0.45161290322580644,
       "wins": 14
     },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 37,
+          "heroId": 73,
+          "liftPp": -16.5,
+          "winRate": 0.3243
+        },
+        {
+          "games": 24,
+          "heroId": 101,
+          "liftPp": -19.8,
+          "winRate": 0.2917
+        },
+        {
+          "games": 26,
+          "heroId": 81,
+          "liftPp": -18.2,
+          "winRate": 0.3077
+        }
+      ],
+      "duos": [
+        {
+          "games": 21,
+          "heroId": 128,
+          "liftPp": 22.5,
+          "winRate": 0.7143
+        },
+        {
+          "games": 23,
+          "heroId": 37,
+          "liftPp": 16.3,
+          "winRate": 0.6522
+        },
+        {
+          "games": 23,
+          "heroId": 129,
+          "liftPp": 16.3,
+          "winRate": 0.6522
+        }
+      ],
+      "games": 280,
+      "winRate": 0.4893
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.009638,
@@ -2210,6 +2421,50 @@
       "presence": 0.05538270068450529,
       "winRate": 0.5769230769230769,
       "wins": 15
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 21,
+          "heroId": 52,
+          "liftPp": -16.4,
+          "winRate": 0.381
+        },
+        {
+          "games": 26,
+          "heroId": 73,
+          "liftPp": -12.2,
+          "winRate": 0.4231
+        },
+        {
+          "games": 20,
+          "heroId": 71,
+          "liftPp": -9.5,
+          "winRate": 0.45
+        }
+      ],
+      "duos": [
+        {
+          "games": 32,
+          "heroId": 79,
+          "liftPp": 20.5,
+          "winRate": 0.75
+        },
+        {
+          "games": 46,
+          "heroId": 71,
+          "liftPp": 15.1,
+          "winRate": 0.6957
+        },
+        {
+          "games": 42,
+          "heroId": 87,
+          "liftPp": 9.8,
+          "winRate": 0.6429
+        }
+      ],
+      "games": 145,
+      "winRate": 0.5448
     },
     "rankStats": {
       "epic": {
@@ -2527,6 +2782,50 @@
       "winRate": 0.6538461538461539,
       "wins": 17
     },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 22,
+          "heroId": 41,
+          "liftPp": -10.7,
+          "winRate": 0.5
+        },
+        {
+          "games": 25,
+          "heroId": 37,
+          "liftPp": -8.7,
+          "winRate": 0.52
+        },
+        {
+          "games": 23,
+          "heroId": 21,
+          "liftPp": -8.6,
+          "winRate": 0.5217
+        }
+      ],
+      "duos": [
+        {
+          "games": 26,
+          "heroId": 71,
+          "liftPp": 16.2,
+          "winRate": 0.7692
+        },
+        {
+          "games": 20,
+          "heroId": 37,
+          "liftPp": 9.3,
+          "winRate": 0.7
+        },
+        {
+          "games": 49,
+          "heroId": 30,
+          "liftPp": 4.6,
+          "winRate": 0.6531
+        }
+      ],
+      "games": 107,
+      "winRate": 0.6075
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.01732,
@@ -2717,6 +3016,60 @@
       "presence": 0.0715619166148102,
       "winRate": 0.4939759036144578,
       "wins": 41
+    },
+    "proLanes": {
+      "games": 7,
+      "lanes": [
+        {
+          "games": 7,
+          "lane": "gold",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 27,
+          "heroId": 42,
+          "liftPp": -21.8,
+          "winRate": 0.2593
+        },
+        {
+          "games": 20,
+          "heroId": 96,
+          "liftPp": -22.7,
+          "winRate": 0.25
+        },
+        {
+          "games": 26,
+          "heroId": 80,
+          "liftPp": -13.1,
+          "winRate": 0.3462
+        }
+      ],
+      "duos": [
+        {
+          "games": 26,
+          "heroId": 108,
+          "liftPp": 25.3,
+          "winRate": 0.7308
+        },
+        {
+          "games": 32,
+          "heroId": 30,
+          "liftPp": 21.0,
+          "winRate": 0.6875
+        },
+        {
+          "games": 26,
+          "heroId": 99,
+          "liftPp": 17.6,
+          "winRate": 0.6538
+        }
+      ],
+      "games": 777,
+      "winRate": 0.4775
     },
     "rankStats": {
       "epic": {
@@ -2932,6 +3285,60 @@
       "presence": 0.060360920970752956,
       "winRate": 0.5974025974025974,
       "wins": 46
+    },
+    "proLanes": {
+      "games": 11,
+      "lanes": [
+        {
+          "games": 11,
+          "lane": "gold",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 36,
+          "heroId": 93,
+          "liftPp": -14.3,
+          "winRate": 0.3889
+        },
+        {
+          "games": 57,
+          "heroId": 12,
+          "liftPp": -9.3,
+          "winRate": 0.4386
+        },
+        {
+          "games": 73,
+          "heroId": 65,
+          "liftPp": -8.0,
+          "winRate": 0.4521
+        }
+      ],
+      "duos": [
+        {
+          "games": 28,
+          "heroId": 101,
+          "liftPp": 21.8,
+          "winRate": 0.75
+        },
+        {
+          "games": 35,
+          "heroId": 14,
+          "liftPp": 15.4,
+          "winRate": 0.6857
+        },
+        {
+          "games": 44,
+          "heroId": 104,
+          "liftPp": 12.7,
+          "winRate": 0.6591
+        }
+      ],
+      "games": 457,
+      "winRate": 0.5317
     },
     "rankStats": {
       "epic": {
@@ -3153,6 +3560,65 @@
       "winRate": 0.6016949152542372,
       "wins": 71
     },
+    "proLanes": {
+      "games": 39,
+      "lanes": [
+        {
+          "games": 21,
+          "lane": "mid",
+          "share": 0.538
+        },
+        {
+          "games": 18,
+          "lane": "roam",
+          "share": 0.462
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 22,
+          "heroId": 71,
+          "liftPp": -25.2,
+          "winRate": 0.3182
+        },
+        {
+          "games": 28,
+          "heroId": 88,
+          "liftPp": -17.7,
+          "winRate": 0.3929
+        },
+        {
+          "games": 31,
+          "heroId": 108,
+          "liftPp": -15.1,
+          "winRate": 0.4194
+        }
+      ],
+      "duos": [
+        {
+          "games": 35,
+          "heroId": 13,
+          "liftPp": 11.5,
+          "winRate": 0.6857
+        },
+        {
+          "games": 51,
+          "heroId": 122,
+          "liftPp": 9.6,
+          "winRate": 0.6667
+        },
+        {
+          "games": 47,
+          "heroId": 108,
+          "liftPp": 8.9,
+          "winRate": 0.6596
+        }
+      ],
+      "games": 391,
+      "winRate": 0.5703
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.031215,
@@ -3351,6 +3817,60 @@
       "presence": 0.14934660858742999,
       "winRate": 0.5096774193548387,
       "wins": 79
+    },
+    "proLanes": {
+      "games": 51,
+      "lanes": [
+        {
+          "games": 51,
+          "lane": "mid",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 65,
+          "heroId": 22,
+          "liftPp": -17.7,
+          "winRate": 0.3538
+        },
+        {
+          "games": 47,
+          "heroId": 13,
+          "liftPp": -19.0,
+          "winRate": 0.3404
+        },
+        {
+          "games": 23,
+          "heroId": 52,
+          "liftPp": -18.3,
+          "winRate": 0.3478
+        }
+      ],
+      "duos": [
+        {
+          "games": 61,
+          "heroId": 132,
+          "liftPp": 20.7,
+          "winRate": 0.7377
+        },
+        {
+          "games": 59,
+          "heroId": 114,
+          "liftPp": 14.7,
+          "winRate": 0.678
+        },
+        {
+          "games": 66,
+          "heroId": 104,
+          "liftPp": 13.6,
+          "winRate": 0.6667
+        }
+      ],
+      "games": 620,
+      "winRate": 0.5306
     },
     "rankStats": {
       "epic": {
@@ -3783,6 +4303,60 @@
       "winRate": 0.49635036496350365,
       "wins": 68
     },
+    "proLanes": {
+      "games": 23,
+      "lanes": [
+        {
+          "games": 23,
+          "lane": "jungle",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 90,
+          "heroId": 77,
+          "liftPp": -11.5,
+          "winRate": 0.3222
+        },
+        {
+          "games": 37,
+          "heroId": 63,
+          "liftPp": -11.3,
+          "winRate": 0.3243
+        },
+        {
+          "games": 72,
+          "heroId": 128,
+          "liftPp": -9.0,
+          "winRate": 0.3472
+        }
+      ],
+      "duos": [
+        {
+          "games": 20,
+          "heroId": 96,
+          "liftPp": 21.3,
+          "winRate": 0.65
+        },
+        {
+          "games": 34,
+          "heroId": 44,
+          "liftPp": 15.1,
+          "winRate": 0.5882
+        },
+        {
+          "games": 46,
+          "heroId": 4,
+          "liftPp": 12.8,
+          "winRate": 0.5652
+        }
+      ],
+      "games": 631,
+      "winRate": 0.4374
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.048889,
@@ -4177,6 +4751,70 @@
       "presence": 0.12321095208462973,
       "winRate": 0.43795620437956206,
       "wins": 60
+    },
+    "proLanes": {
+      "games": 44,
+      "lanes": [
+        {
+          "games": 34,
+          "lane": "roam",
+          "share": 0.773
+        },
+        {
+          "games": 9,
+          "lane": "exp",
+          "share": 0.205
+        },
+        {
+          "games": 1,
+          "lane": "jungle",
+          "share": 0.023
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 74,
+          "heroId": 108,
+          "liftPp": -12.9,
+          "winRate": 0.3649
+        },
+        {
+          "games": 53,
+          "heroId": 65,
+          "liftPp": -11.7,
+          "winRate": 0.3774
+        },
+        {
+          "games": 31,
+          "heroId": 131,
+          "liftPp": -10.7,
+          "winRate": 0.3871
+        }
+      ],
+      "duos": [
+        {
+          "games": 28,
+          "heroId": 104,
+          "liftPp": 25.6,
+          "winRate": 0.75
+        },
+        {
+          "games": 44,
+          "heroId": 14,
+          "liftPp": 16.5,
+          "winRate": 0.6591
+        },
+        {
+          "games": 35,
+          "heroId": 92,
+          "liftPp": 13.5,
+          "winRate": 0.6286
+        }
+      ],
+      "games": 571,
+      "winRate": 0.4939
     },
     "rankStats": {
       "epic": {
@@ -4589,6 +5227,60 @@
       "winRate": 0.5515151515151515,
       "wins": 91
     },
+    "proLanes": {
+      "games": 6,
+      "lanes": [
+        {
+          "games": 6,
+          "lane": "jungle",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 92,
+          "heroId": 104,
+          "liftPp": -16.5,
+          "winRate": 0.3478
+        },
+        {
+          "games": 40,
+          "heroId": 42,
+          "liftPp": -18.7,
+          "winRate": 0.325
+        },
+        {
+          "games": 30,
+          "heroId": 6,
+          "liftPp": -17.9,
+          "winRate": 0.3333
+        }
+      ],
+      "duos": [
+        {
+          "games": 25,
+          "heroId": 92,
+          "liftPp": 16.8,
+          "winRate": 0.68
+        },
+        {
+          "games": 42,
+          "heroId": 54,
+          "liftPp": 13.1,
+          "winRate": 0.6429
+        },
+        {
+          "games": 81,
+          "heroId": 37,
+          "liftPp": 9.3,
+          "winRate": 0.6049
+        }
+      ],
+      "games": 1216,
+      "winRate": 0.5123
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.052513,
@@ -4854,6 +5546,65 @@
       "winRate": 0.5803108808290155,
       "wins": 112
     },
+    "proLanes": {
+      "games": 62,
+      "lanes": [
+        {
+          "games": 37,
+          "lane": "exp",
+          "share": 0.597
+        },
+        {
+          "games": 25,
+          "lane": "gold",
+          "share": 0.403
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 75,
+          "heroId": 42,
+          "liftPp": -13.9,
+          "winRate": 0.4267
+        },
+        {
+          "games": 32,
+          "heroId": 91,
+          "liftPp": -15.9,
+          "winRate": 0.4062
+        },
+        {
+          "games": 53,
+          "heroId": 129,
+          "liftPp": -11.2,
+          "winRate": 0.4528
+        }
+      ],
+      "duos": [
+        {
+          "games": 65,
+          "heroId": 132,
+          "liftPp": 11.2,
+          "winRate": 0.6769
+        },
+        {
+          "games": 49,
+          "heroId": 93,
+          "liftPp": 10.8,
+          "winRate": 0.6735
+        },
+        {
+          "games": 35,
+          "heroId": 79,
+          "liftPp": 12.1,
+          "winRate": 0.6857
+        }
+      ],
+      "games": 890,
+      "winRate": 0.5652
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.103889,
@@ -5042,6 +5793,50 @@
       "presence": 0.05787181082762912,
       "winRate": 0.5967741935483871,
       "wins": 37
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 32,
+          "heroId": 131,
+          "liftPp": -16.9,
+          "winRate": 0.4062
+        },
+        {
+          "games": 33,
+          "heroId": 87,
+          "liftPp": -12.1,
+          "winRate": 0.4545
+        },
+        {
+          "games": 26,
+          "heroId": 31,
+          "liftPp": -7.6,
+          "winRate": 0.5
+        }
+      ],
+      "duos": [
+        {
+          "games": 41,
+          "heroId": 132,
+          "liftPp": 20.5,
+          "winRate": 0.7805
+        },
+        {
+          "games": 81,
+          "heroId": 65,
+          "liftPp": 7.9,
+          "winRate": 0.6543
+        },
+        {
+          "games": 26,
+          "heroId": 117,
+          "liftPp": 11.7,
+          "winRate": 0.6923
+        }
+      ],
+      "games": 271,
+      "winRate": 0.5756
     },
     "rankStats": {
       "epic": {
@@ -5480,6 +6275,50 @@
       "winRate": 0.4,
       "wins": 24
     },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 24,
+          "heroId": 31,
+          "liftPp": -12.4,
+          "winRate": 0.3333
+        },
+        {
+          "games": 37,
+          "heroId": 52,
+          "liftPp": -7.9,
+          "winRate": 0.3784
+        },
+        {
+          "games": 22,
+          "heroId": 47,
+          "liftPp": -9.4,
+          "winRate": 0.3636
+        }
+      ],
+      "duos": [
+        {
+          "games": 27,
+          "heroId": 79,
+          "liftPp": 28.3,
+          "winRate": 0.7407
+        },
+        {
+          "games": 26,
+          "heroId": 128,
+          "liftPp": 15.8,
+          "winRate": 0.6154
+        },
+        {
+          "games": 21,
+          "heroId": 44,
+          "liftPp": 16.1,
+          "winRate": 0.619
+        }
+      ],
+      "games": 177,
+      "winRate": 0.4576
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.010489,
@@ -5761,6 +6600,65 @@
       "presence": 0.26384567517112634,
       "winRate": 0.5128205128205128,
       "wins": 120
+    },
+    "proLanes": {
+      "games": 22,
+      "lanes": [
+        {
+          "games": 14,
+          "lane": "gold",
+          "share": 0.636
+        },
+        {
+          "games": 8,
+          "lane": "roam",
+          "share": 0.364
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 40,
+          "heroId": 133,
+          "liftPp": -21.3,
+          "winRate": 0.275
+        },
+        {
+          "games": 73,
+          "heroId": 80,
+          "liftPp": -13.2,
+          "winRate": 0.3562
+        },
+        {
+          "games": 71,
+          "heroId": 54,
+          "liftPp": -12.2,
+          "winRate": 0.3662
+        }
+      ],
+      "duos": [
+        {
+          "games": 31,
+          "heroId": 105,
+          "liftPp": 22.2,
+          "winRate": 0.7097
+        },
+        {
+          "games": 49,
+          "heroId": 96,
+          "liftPp": 16.5,
+          "winRate": 0.6531
+        },
+        {
+          "games": 74,
+          "heroId": 87,
+          "liftPp": 13.4,
+          "winRate": 0.6216
+        }
+      ],
+      "games": 1336,
+      "winRate": 0.488
     },
     "rankStats": {
       "epic": {
@@ -6306,6 +7204,65 @@
       "winRate": 0.6470588235294118,
       "wins": 11
     },
+    "proLanes": {
+      "games": 16,
+      "lanes": [
+        {
+          "games": 13,
+          "lane": "jungle",
+          "share": 0.812
+        },
+        {
+          "games": 3,
+          "lane": "exp",
+          "share": 0.188
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 21,
+          "heroId": 35,
+          "liftPp": -20.1,
+          "winRate": 0.2857
+        },
+        {
+          "games": 35,
+          "heroId": 79,
+          "liftPp": -11.5,
+          "winRate": 0.3714
+        },
+        {
+          "games": 29,
+          "heroId": 73,
+          "liftPp": -7.3,
+          "winRate": 0.4138
+        }
+      ],
+      "duos": [
+        {
+          "games": 34,
+          "heroId": 79,
+          "liftPp": 21.9,
+          "winRate": 0.7059
+        },
+        {
+          "games": 27,
+          "heroId": 41,
+          "liftPp": 3.2,
+          "winRate": 0.5185
+        },
+        {
+          "games": 20,
+          "heroId": 49,
+          "liftPp": 1.4,
+          "winRate": 0.5
+        }
+      ],
+      "games": 148,
+      "winRate": 0.4865
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.035529,
@@ -6531,6 +7488,70 @@
       "winRate": 0.5267175572519084,
       "wins": 69
     },
+    "proLanes": {
+      "games": 14,
+      "lanes": [
+        {
+          "games": 8,
+          "lane": "exp",
+          "share": 0.571
+        },
+        {
+          "games": 4,
+          "lane": "roam",
+          "share": 0.286
+        },
+        {
+          "games": 2,
+          "lane": "gold",
+          "share": 0.143
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 35,
+          "heroId": 128,
+          "liftPp": -17.9,
+          "winRate": 0.3143
+        },
+        {
+          "games": 70,
+          "heroId": 79,
+          "liftPp": -10.8,
+          "winRate": 0.3857
+        },
+        {
+          "games": 21,
+          "heroId": 95,
+          "liftPp": -16.0,
+          "winRate": 0.3333
+        }
+      ],
+      "duos": [
+        {
+          "games": 23,
+          "heroId": 98,
+          "liftPp": 20.2,
+          "winRate": 0.6957
+        },
+        {
+          "games": 20,
+          "heroId": 42,
+          "liftPp": 15.6,
+          "winRate": 0.65
+        },
+        {
+          "games": 92,
+          "heroId": 71,
+          "liftPp": 8.2,
+          "winRate": 0.5761
+        }
+      ],
+      "games": 391,
+      "winRate": 0.4936
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.006929,
@@ -6743,6 +7764,60 @@
       "winRate": 0.4473684210526316,
       "wins": 187
     },
+    "proLanes": {
+      "games": 15,
+      "lanes": [
+        {
+          "games": 15,
+          "lane": "jungle",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 62,
+          "heroId": 63,
+          "liftPp": -18.0,
+          "winRate": 0.3226
+        },
+        {
+          "games": 29,
+          "heroId": 93,
+          "liftPp": -22.7,
+          "winRate": 0.2759
+        },
+        {
+          "games": 25,
+          "heroId": 99,
+          "liftPp": -18.2,
+          "winRate": 0.32
+        }
+      ],
+      "duos": [
+        {
+          "games": 159,
+          "heroId": 128,
+          "liftPp": 12.6,
+          "winRate": 0.6289
+        },
+        {
+          "games": 22,
+          "heroId": 96,
+          "liftPp": 22.5,
+          "winRate": 0.7273
+        },
+        {
+          "games": 32,
+          "heroId": 12,
+          "liftPp": 18.5,
+          "winRate": 0.6875
+        }
+      ],
+      "games": 1403,
+      "winRate": 0.5025
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.015782,
@@ -6932,6 +8007,60 @@
       "presence": 0.27691350342252646,
       "winRate": 0.4950166112956811,
       "wins": 149
+    },
+    "proLanes": {
+      "games": 35,
+      "lanes": [
+        {
+          "games": 35,
+          "lane": "gold",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 29,
+          "heroId": 108,
+          "liftPp": -22.0,
+          "winRate": 0.2414
+        },
+        {
+          "games": 49,
+          "heroId": 92,
+          "liftPp": -17.6,
+          "winRate": 0.2857
+        },
+        {
+          "games": 36,
+          "heroId": 13,
+          "liftPp": -18.4,
+          "winRate": 0.2778
+        }
+      ],
+      "duos": [
+        {
+          "games": 86,
+          "heroId": 42,
+          "liftPp": 20.1,
+          "winRate": 0.6628
+        },
+        {
+          "games": 34,
+          "heroId": 22,
+          "liftPp": 18.5,
+          "winRate": 0.6471
+        },
+        {
+          "games": 134,
+          "heroId": 101,
+          "liftPp": 11.3,
+          "winRate": 0.5746
+        }
+      ],
+      "games": 1590,
+      "winRate": 0.4616
     },
     "rankStats": {
       "epic": {
@@ -7822,6 +8951,65 @@
       "winRate": 0.49444444444444446,
       "wins": 89
     },
+    "proLanes": {
+      "games": 5,
+      "lanes": [
+        {
+          "games": 3,
+          "lane": "exp",
+          "share": 0.6
+        },
+        {
+          "games": 2,
+          "lane": "roam",
+          "share": 0.4
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 21,
+          "heroId": 23,
+          "liftPp": -25.4,
+          "winRate": 0.2381
+        },
+        {
+          "games": 44,
+          "heroId": 68,
+          "liftPp": -17.4,
+          "winRate": 0.3182
+        },
+        {
+          "games": 30,
+          "heroId": 124,
+          "liftPp": -15.9,
+          "winRate": 0.3333
+        }
+      ],
+      "duos": [
+        {
+          "games": 104,
+          "heroId": 42,
+          "liftPp": 12.3,
+          "winRate": 0.6154
+        },
+        {
+          "games": 40,
+          "heroId": 22,
+          "liftPp": 13.2,
+          "winRate": 0.625
+        },
+        {
+          "games": 74,
+          "heroId": 59,
+          "liftPp": 8.9,
+          "winRate": 0.5811
+        }
+      ],
+      "games": 1279,
+      "winRate": 0.4926
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.259319,
@@ -8018,6 +9206,32 @@
       "presence": 0.0074673304293715,
       "winRate": 0.3333333333333333,
       "wins": 2
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 23,
+          "heroId": 79,
+          "liftPp": -19.1,
+          "winRate": 0.1739
+        },
+        {
+          "games": 32,
+          "heroId": 125,
+          "liftPp": -2.2,
+          "winRate": 0.3438
+        }
+      ],
+      "duos": [
+        {
+          "games": 21,
+          "heroId": 79,
+          "liftPp": 1.6,
+          "winRate": 0.381
+        }
+      ],
+      "games": 104,
+      "winRate": 0.3654
     },
     "rankStats": {
       "epic": {
@@ -8248,6 +9462,50 @@
       "winRate": 0.5046439628482973,
       "wins": 163
     },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 20,
+          "heroId": 70,
+          "liftPp": -29.5,
+          "winRate": 0.2
+        },
+        {
+          "games": 106,
+          "heroId": 87,
+          "liftPp": -12.7,
+          "winRate": 0.3679
+        },
+        {
+          "games": 28,
+          "heroId": 122,
+          "liftPp": -13.8,
+          "winRate": 0.3571
+        }
+      ],
+      "duos": [
+        {
+          "games": 25,
+          "heroId": 102,
+          "liftPp": 18.5,
+          "winRate": 0.68
+        },
+        {
+          "games": 20,
+          "heroId": 11,
+          "liftPp": 20.5,
+          "winRate": 0.7
+        },
+        {
+          "games": 81,
+          "heroId": 21,
+          "liftPp": 11.0,
+          "winRate": 0.6049
+        }
+      ],
+      "games": 1138,
+      "winRate": 0.4947
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.005888,
@@ -8445,6 +9703,50 @@
       "presence": 0.026757934038581208,
       "winRate": 0.5,
       "wins": 14
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 39,
+          "heroId": 79,
+          "liftPp": -13.8,
+          "winRate": 0.2564
+        },
+        {
+          "games": 40,
+          "heroId": 106,
+          "liftPp": -9.4,
+          "winRate": 0.3
+        },
+        {
+          "games": 24,
+          "heroId": 54,
+          "liftPp": -10.2,
+          "winRate": 0.2917
+        }
+      ],
+      "duos": [
+        {
+          "games": 32,
+          "heroId": 118,
+          "liftPp": 13.7,
+          "winRate": 0.5312
+        },
+        {
+          "games": 23,
+          "heroId": 103,
+          "liftPp": 12.8,
+          "winRate": 0.5217
+        },
+        {
+          "games": 43,
+          "heroId": 106,
+          "liftPp": 9.4,
+          "winRate": 0.4884
+        }
+      ],
+      "games": 297,
+      "winRate": 0.3939
     },
     "rankStats": {
       "epic": {
@@ -8820,6 +10122,50 @@
       "winRate": 0.42567567567567566,
       "wins": 63
     },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 77,
+          "heroId": 131,
+          "liftPp": -13.5,
+          "winRate": 0.3247
+        },
+        {
+          "games": 27,
+          "heroId": 102,
+          "liftPp": -16.3,
+          "winRate": 0.2963
+        },
+        {
+          "games": 47,
+          "heroId": 12,
+          "liftPp": -11.9,
+          "winRate": 0.3404
+        }
+      ],
+      "duos": [
+        {
+          "games": 36,
+          "heroId": 82,
+          "liftPp": 15.1,
+          "winRate": 0.6111
+        },
+        {
+          "games": 41,
+          "heroId": 103,
+          "liftPp": 12.6,
+          "winRate": 0.5854
+        },
+        {
+          "games": 24,
+          "heroId": 124,
+          "liftPp": 12.4,
+          "winRate": 0.5833
+        }
+      ],
+      "games": 1029,
+      "winRate": 0.4597
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.015055,
@@ -9082,6 +10428,60 @@
       "winRate": 0.4824016563146998,
       "wins": 233
     },
+    "proLanes": {
+      "games": 33,
+      "lanes": [
+        {
+          "games": 33,
+          "lane": "roam",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 56,
+          "heroId": 132,
+          "liftPp": -20.4,
+          "winRate": 0.2679
+        },
+        {
+          "games": 78,
+          "heroId": 22,
+          "liftPp": -16.4,
+          "winRate": 0.3077
+        },
+        {
+          "games": 27,
+          "heroId": 14,
+          "liftPp": -21.2,
+          "winRate": 0.2593
+        }
+      ],
+      "duos": [
+        {
+          "games": 31,
+          "heroId": 114,
+          "liftPp": 20.6,
+          "winRate": 0.6774
+        },
+        {
+          "games": 79,
+          "heroId": 42,
+          "liftPp": 14.9,
+          "winRate": 0.6203
+        },
+        {
+          "games": 131,
+          "heroId": 120,
+          "liftPp": 11.6,
+          "winRate": 0.5878
+        }
+      ],
+      "games": 2273,
+      "winRate": 0.4716
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.013556,
@@ -9328,6 +10728,60 @@
       "winRate": 0.49765258215962443,
       "wins": 106
     },
+    "proLanes": {
+      "games": 20,
+      "lanes": [
+        {
+          "games": 20,
+          "lane": "jungle",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 48,
+          "heroId": 13,
+          "liftPp": -15.8,
+          "winRate": 0.4167
+        },
+        {
+          "games": 82,
+          "heroId": 133,
+          "liftPp": -11.1,
+          "winRate": 0.4634
+        },
+        {
+          "games": 55,
+          "heroId": 70,
+          "liftPp": -12.0,
+          "winRate": 0.4545
+        }
+      ],
+      "duos": [
+        {
+          "games": 86,
+          "heroId": 31,
+          "liftPp": 8.8,
+          "winRate": 0.6628
+        },
+        {
+          "games": 108,
+          "heroId": 131,
+          "liftPp": 8.3,
+          "winRate": 0.6574
+        },
+        {
+          "games": 60,
+          "heroId": 82,
+          "liftPp": 9.2,
+          "winRate": 0.6667
+        }
+      ],
+      "games": 915,
+      "winRate": 0.5749
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.069608,
@@ -9504,6 +10958,50 @@
       "presence": 0.018046048537647793,
       "winRate": 0.5,
       "wins": 11
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 41,
+          "heroId": 73,
+          "liftPp": -11.8,
+          "winRate": 0.3171
+        },
+        {
+          "games": 34,
+          "heroId": 101,
+          "liftPp": -11.1,
+          "winRate": 0.3235
+        },
+        {
+          "games": 45,
+          "heroId": 21,
+          "liftPp": -7.9,
+          "winRate": 0.3556
+        }
+      ],
+      "duos": [
+        {
+          "games": 22,
+          "heroId": 102,
+          "liftPp": 29.2,
+          "winRate": 0.7273
+        },
+        {
+          "games": 27,
+          "heroId": 101,
+          "liftPp": 15.8,
+          "winRate": 0.5926
+        },
+        {
+          "games": 49,
+          "heroId": 52,
+          "liftPp": 11.6,
+          "winRate": 0.551
+        }
+      ],
+      "games": 384,
+      "winRate": 0.4349
     },
     "rankStats": {
       "epic": {
@@ -9711,6 +11209,50 @@
       "presence": 0.21593030491599252,
       "winRate": 0.48148148148148145,
       "wins": 78
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 27,
+          "heroId": 82,
+          "liftPp": -24.6,
+          "winRate": 0.2593
+        },
+        {
+          "games": 21,
+          "heroId": 42,
+          "liftPp": -26.7,
+          "winRate": 0.2381
+        },
+        {
+          "games": 55,
+          "heroId": 68,
+          "liftPp": -12.3,
+          "winRate": 0.3818
+        }
+      ],
+      "duos": [
+        {
+          "games": 49,
+          "heroId": 87,
+          "liftPp": 12.8,
+          "winRate": 0.6327
+        },
+        {
+          "games": 23,
+          "heroId": 11,
+          "liftPp": 14.7,
+          "winRate": 0.6522
+        },
+        {
+          "games": 124,
+          "heroId": 79,
+          "liftPp": 8.4,
+          "winRate": 0.5887
+        }
+      ],
+      "games": 703,
+      "winRate": 0.505
     },
     "rankStats": {
       "epic": {
@@ -10294,6 +11836,50 @@
       "winRate": 0.5055350553505535,
       "wins": 137
     },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 30,
+          "heroId": 42,
+          "liftPp": -20.5,
+          "winRate": 0.3
+        },
+        {
+          "games": 78,
+          "heroId": 65,
+          "liftPp": -12.0,
+          "winRate": 0.3846
+        },
+        {
+          "games": 96,
+          "heroId": 59,
+          "liftPp": -9.8,
+          "winRate": 0.4062
+        }
+      ],
+      "duos": [
+        {
+          "games": 101,
+          "heroId": 106,
+          "liftPp": 9.9,
+          "winRate": 0.604
+        },
+        {
+          "games": 20,
+          "heroId": 11,
+          "liftPp": 14.5,
+          "winRate": 0.65
+        },
+        {
+          "games": 129,
+          "heroId": 125,
+          "liftPp": 7.7,
+          "winRate": 0.5814
+        }
+      ],
+      "games": 852,
+      "winRate": 0.5047
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.01759,
@@ -10712,6 +12298,65 @@
       "presence": 0.2551337896701929,
       "winRate": 0.45964912280701753,
       "wins": 131
+    },
+    "proLanes": {
+      "games": 21,
+      "lanes": [
+        {
+          "games": 19,
+          "lane": "roam",
+          "share": 0.905
+        },
+        {
+          "games": 2,
+          "lane": "exp",
+          "share": 0.095
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 46,
+          "heroId": 105,
+          "liftPp": -19.6,
+          "winRate": 0.2609
+        },
+        {
+          "games": 55,
+          "heroId": 103,
+          "liftPp": -16.6,
+          "winRate": 0.2909
+        },
+        {
+          "games": 22,
+          "heroId": 14,
+          "liftPp": -22.9,
+          "winRate": 0.2273
+        }
+      ],
+      "duos": [
+        {
+          "games": 96,
+          "heroId": 22,
+          "liftPp": 13.7,
+          "winRate": 0.5938
+        },
+        {
+          "games": 21,
+          "heroId": 14,
+          "liftPp": 21.0,
+          "winRate": 0.6667
+        },
+        {
+          "games": 69,
+          "heroId": 95,
+          "liftPp": 12.3,
+          "winRate": 0.5797
+        }
+      ],
+      "games": 1584,
+      "winRate": 0.4564
     },
     "rankStats": {
       "epic": {
@@ -11145,6 +12790,25 @@
       "winRate": 0.4090909090909091,
       "wins": 9
     },
+    "proMatchups": {
+      "counters": [],
+      "duos": [
+        {
+          "games": 25,
+          "heroId": 125,
+          "liftPp": 24.0,
+          "winRate": 0.68
+        },
+        {
+          "games": 24,
+          "heroId": 87,
+          "liftPp": 1.8,
+          "winRate": 0.4583
+        }
+      ],
+      "games": 75,
+      "winRate": 0.44
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.05295,
@@ -11326,6 +12990,60 @@
       "presence": 0.22588674548848786,
       "winRate": 0.5289256198347108,
       "wins": 128
+    },
+    "proLanes": {
+      "games": 6,
+      "lanes": [
+        {
+          "games": 6,
+          "lane": "mid",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 26,
+          "heroId": 105,
+          "liftPp": -19.1,
+          "winRate": 0.3077
+        },
+        {
+          "games": 52,
+          "heroId": 42,
+          "liftPp": -13.4,
+          "winRate": 0.3654
+        },
+        {
+          "games": 175,
+          "heroId": 128,
+          "liftPp": -9.9,
+          "winRate": 0.4
+        }
+      ],
+      "duos": [
+        {
+          "games": 63,
+          "heroId": 54,
+          "liftPp": 16.8,
+          "winRate": 0.6667
+        },
+        {
+          "games": 45,
+          "heroId": 132,
+          "liftPp": 12.3,
+          "winRate": 0.6222
+        },
+        {
+          "games": 25,
+          "heroId": 70,
+          "liftPp": 14.1,
+          "winRate": 0.64
+        }
+      ],
+      "games": 1481,
+      "winRate": 0.499
     },
     "rankStats": {
       "epic": {
@@ -11799,6 +13517,50 @@
       "winRate": 0.5714285714285714,
       "wins": 4
     },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 25,
+          "heroId": 102,
+          "liftPp": -16.8,
+          "winRate": 0.4
+        },
+        {
+          "games": 29,
+          "heroId": 104,
+          "liftPp": -12.0,
+          "winRate": 0.4483
+        },
+        {
+          "games": 98,
+          "heroId": 79,
+          "liftPp": -6.8,
+          "winRate": 0.5
+        }
+      ],
+      "duos": [
+        {
+          "games": 63,
+          "heroId": 52,
+          "liftPp": 9.9,
+          "winRate": 0.6667
+        },
+        {
+          "games": 45,
+          "heroId": 106,
+          "liftPp": 9.9,
+          "winRate": 0.6667
+        },
+        {
+          "games": 32,
+          "heroId": 104,
+          "liftPp": 8.8,
+          "winRate": 0.6562
+        }
+      ],
+      "games": 338,
+      "winRate": 0.568
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.006706,
@@ -11997,6 +13759,50 @@
       "presence": 0.12632233976353455,
       "winRate": 0.352112676056338,
       "wins": 25
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 44,
+          "heroId": 128,
+          "liftPp": -17.9,
+          "winRate": 0.2273
+        },
+        {
+          "games": 22,
+          "heroId": 122,
+          "liftPp": -17.9,
+          "winRate": 0.2273
+        },
+        {
+          "games": 20,
+          "heroId": 87,
+          "liftPp": -10.6,
+          "winRate": 0.3
+        }
+      ],
+      "duos": [
+        {
+          "games": 22,
+          "heroId": 30,
+          "liftPp": 18.5,
+          "winRate": 0.5909
+        },
+        {
+          "games": 29,
+          "heroId": 59,
+          "liftPp": 11.1,
+          "winRate": 0.5172
+        },
+        {
+          "games": 23,
+          "heroId": 70,
+          "liftPp": 11.6,
+          "winRate": 0.5217
+        }
+      ],
+      "games": 271,
+      "winRate": 0.4059
     },
     "rankStats": {
       "epic": {
@@ -12469,6 +14275,60 @@
       "winRate": 0.5416666666666666,
       "wins": 26
     },
+    "proLanes": {
+      "games": 13,
+      "lanes": [
+        {
+          "games": 13,
+          "lane": "mid",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 24,
+          "heroId": 101,
+          "liftPp": -18.8,
+          "winRate": 0.375
+        },
+        {
+          "games": 22,
+          "heroId": 12,
+          "liftPp": -15.4,
+          "winRate": 0.4091
+        },
+        {
+          "games": 48,
+          "heroId": 128,
+          "liftPp": -8.4,
+          "winRate": 0.4792
+        }
+      ],
+      "duos": [
+        {
+          "games": 29,
+          "heroId": 42,
+          "liftPp": 9.2,
+          "winRate": 0.6552
+        },
+        {
+          "games": 35,
+          "heroId": 106,
+          "liftPp": 6.5,
+          "winRate": 0.6286
+        },
+        {
+          "games": 32,
+          "heroId": 132,
+          "liftPp": 6.2,
+          "winRate": 0.625
+        }
+      ],
+      "games": 268,
+      "winRate": 0.5634
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.039052,
@@ -12934,6 +14794,60 @@
       "winRate": 0.4758269720101781,
       "wins": 187
     },
+    "proLanes": {
+      "games": 56,
+      "lanes": [
+        {
+          "games": 56,
+          "lane": "exp",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 30,
+          "heroId": 23,
+          "liftPp": -22.6,
+          "winRate": 0.2667
+        },
+        {
+          "games": 50,
+          "heroId": 108,
+          "liftPp": -15.2,
+          "winRate": 0.34
+        },
+        {
+          "games": 134,
+          "heroId": 120,
+          "liftPp": -11.9,
+          "winRate": 0.3731
+        }
+      ],
+      "duos": [
+        {
+          "games": 70,
+          "heroId": 14,
+          "liftPp": 10.8,
+          "winRate": 0.6
+        },
+        {
+          "games": 43,
+          "heroId": 1,
+          "liftPp": 11.2,
+          "winRate": 0.6047
+        },
+        {
+          "games": 168,
+          "heroId": 133,
+          "liftPp": 7.9,
+          "winRate": 0.5714
+        }
+      ],
+      "games": 1607,
+      "winRate": 0.4922
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.008487,
@@ -13140,6 +15054,25 @@
       "presence": 0.021157436216552583,
       "winRate": 0.55,
       "wins": 11
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 20,
+          "heroId": 70,
+          "liftPp": -4.4,
+          "winRate": 0.4
+        },
+        {
+          "games": 21,
+          "heroId": 31,
+          "liftPp": -1.6,
+          "winRate": 0.4286
+        }
+      ],
+      "duos": [],
+      "games": 108,
+      "winRate": 0.4444
     },
     "rankStats": {
       "epic": {
@@ -13582,6 +15515,50 @@
       "winRate": 0.5789473684210527,
       "wins": 22
     },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 20,
+          "heroId": 132,
+          "liftPp": -21.4,
+          "winRate": 0.3
+        },
+        {
+          "games": 25,
+          "heroId": 79,
+          "liftPp": -11.4,
+          "winRate": 0.4
+        },
+        {
+          "games": 24,
+          "heroId": 42,
+          "liftPp": -9.7,
+          "winRate": 0.4167
+        }
+      ],
+      "duos": [
+        {
+          "games": 30,
+          "heroId": 105,
+          "liftPp": 25.3,
+          "winRate": 0.7667
+        },
+        {
+          "games": 21,
+          "heroId": 42,
+          "liftPp": 10.6,
+          "winRate": 0.619
+        },
+        {
+          "games": 22,
+          "heroId": 106,
+          "liftPp": 7.7,
+          "winRate": 0.5909
+        }
+      ],
+      "games": 222,
+      "winRate": 0.5135
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.007503,
@@ -13808,6 +15785,60 @@
       "presence": 0.2675793403858121,
       "winRate": 0.48186528497409326,
       "wins": 93
+    },
+    "proLanes": {
+      "games": 52,
+      "lanes": [
+        {
+          "games": 52,
+          "lane": "mid",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 43,
+          "heroId": 132,
+          "liftPp": -22.0,
+          "winRate": 0.3023
+        },
+        {
+          "games": 50,
+          "heroId": 14,
+          "liftPp": -20.3,
+          "winRate": 0.32
+        },
+        {
+          "games": 25,
+          "heroId": 124,
+          "liftPp": -24.3,
+          "winRate": 0.28
+        }
+      ],
+      "duos": [
+        {
+          "games": 34,
+          "heroId": 108,
+          "liftPp": 15.4,
+          "winRate": 0.6765
+        },
+        {
+          "games": 46,
+          "heroId": 1,
+          "liftPp": 13.0,
+          "winRate": 0.6522
+        },
+        {
+          "games": 37,
+          "heroId": 120,
+          "liftPp": 12.6,
+          "winRate": 0.6486
+        }
+      ],
+      "games": 949,
+      "winRate": 0.5227
     },
     "rankStats": {
       "epic": {
@@ -14185,6 +16216,60 @@
       "presence": 0.42937149968886124,
       "winRate": 0.5377855887521968,
       "wins": 306
+    },
+    "proLanes": {
+      "games": 65,
+      "lanes": [
+        {
+          "games": 65,
+          "lane": "gold",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 51,
+          "heroId": 14,
+          "liftPp": -18.3,
+          "winRate": 0.3333
+        },
+        {
+          "games": 95,
+          "heroId": 122,
+          "liftPp": -10.6,
+          "winRate": 0.4105
+        },
+        {
+          "games": 30,
+          "heroId": 88,
+          "liftPp": -15.0,
+          "winRate": 0.3667
+        }
+      ],
+      "duos": [
+        {
+          "games": 81,
+          "heroId": 23,
+          "liftPp": 13.8,
+          "winRate": 0.6543
+        },
+        {
+          "games": 260,
+          "heroId": 42,
+          "liftPp": 9.1,
+          "winRate": 0.6077
+        },
+        {
+          "games": 163,
+          "heroId": 128,
+          "liftPp": 9.1,
+          "winRate": 0.6074
+        }
+      ],
+      "games": 1978,
+      "winRate": 0.5167
     },
     "rankStats": {
       "epic": {
@@ -14607,6 +16692,50 @@
       "winRate": 0.5020576131687243,
       "wins": 122
     },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 85,
+          "heroId": 22,
+          "liftPp": -16.9,
+          "winRate": 0.3059
+        },
+        {
+          "games": 53,
+          "heroId": 132,
+          "liftPp": -19.2,
+          "winRate": 0.283
+        },
+        {
+          "games": 60,
+          "heroId": 120,
+          "liftPp": -12.5,
+          "winRate": 0.35
+        }
+      ],
+      "duos": [
+        {
+          "games": 81,
+          "heroId": 22,
+          "liftPp": 16.7,
+          "winRate": 0.642
+        },
+        {
+          "games": 53,
+          "heroId": 86,
+          "liftPp": 11.0,
+          "winRate": 0.5849
+        },
+        {
+          "games": 33,
+          "heroId": 23,
+          "liftPp": 13.1,
+          "winRate": 0.6061
+        }
+      ],
+      "games": 873,
+      "winRate": 0.4754
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.01377,
@@ -14792,6 +16921,60 @@
       "presence": 0.13939016801493465,
       "winRate": 0.5365853658536586,
       "wins": 66
+    },
+    "proLanes": {
+      "games": 5,
+      "lanes": [
+        {
+          "games": 5,
+          "lane": "mid",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 29,
+          "heroId": 42,
+          "liftPp": -19.8,
+          "winRate": 0.3103
+        },
+        {
+          "games": 67,
+          "heroId": 123,
+          "liftPp": -13.6,
+          "winRate": 0.3731
+        },
+        {
+          "games": 35,
+          "heroId": 128,
+          "liftPp": -10.9,
+          "winRate": 0.4
+        }
+      ],
+      "duos": [
+        {
+          "games": 124,
+          "heroId": 128,
+          "liftPp": 11.2,
+          "winRate": 0.621
+        },
+        {
+          "games": 53,
+          "heroId": 123,
+          "liftPp": 13.3,
+          "winRate": 0.6415
+        },
+        {
+          "games": 20,
+          "heroId": 118,
+          "liftPp": 19.1,
+          "winRate": 0.7
+        }
+      ],
+      "games": 519,
+      "winRate": 0.5087
     },
     "rankStats": {
       "epic": {
@@ -15020,6 +17203,44 @@
       "winRate": 0.375,
       "wins": 3
     },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 20,
+          "heroId": 106,
+          "liftPp": -7.9,
+          "winRate": 0.3
+        },
+        {
+          "games": 28,
+          "heroId": 77,
+          "liftPp": -2.2,
+          "winRate": 0.3571
+        }
+      ],
+      "duos": [
+        {
+          "games": 26,
+          "heroId": 106,
+          "liftPp": 12.1,
+          "winRate": 0.5
+        },
+        {
+          "games": 31,
+          "heroId": 125,
+          "liftPp": 10.5,
+          "winRate": 0.4839
+        },
+        {
+          "games": 32,
+          "heroId": 73,
+          "liftPp": 8.9,
+          "winRate": 0.4688
+        }
+      ],
+      "games": 145,
+      "winRate": 0.3793
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.019217,
@@ -15217,6 +17438,65 @@
       "presence": 0.18543870566272558,
       "winRate": 0.5069767441860465,
       "wins": 109
+    },
+    "proLanes": {
+      "games": 75,
+      "lanes": [
+        {
+          "games": 54,
+          "lane": "roam",
+          "share": 0.72
+        },
+        {
+          "games": 21,
+          "lane": "exp",
+          "share": 0.28
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 76,
+          "heroId": 132,
+          "liftPp": -16.8,
+          "winRate": 0.3026
+        },
+        {
+          "games": 59,
+          "heroId": 108,
+          "liftPp": -14.8,
+          "winRate": 0.322
+        },
+        {
+          "games": 78,
+          "heroId": 14,
+          "liftPp": -12.4,
+          "winRate": 0.3462
+        }
+      ],
+      "duos": [
+        {
+          "games": 66,
+          "heroId": 22,
+          "liftPp": 12.0,
+          "winRate": 0.5909
+        },
+        {
+          "games": 25,
+          "heroId": 52,
+          "liftPp": 17.0,
+          "winRate": 0.64
+        },
+        {
+          "games": 27,
+          "heroId": 23,
+          "liftPp": 15.9,
+          "winRate": 0.6296
+        }
+      ],
+      "games": 965,
+      "winRate": 0.4705
     },
     "rankStats": {
       "epic": {
@@ -15489,6 +17769,65 @@
       "presence": 0.33354075917859366,
       "winRate": 0.5257452574525745,
       "wins": 194
+    },
+    "proLanes": {
+      "games": 53,
+      "lanes": [
+        {
+          "games": 44,
+          "lane": "mid",
+          "share": 0.83
+        },
+        {
+          "games": 9,
+          "lane": "gold",
+          "share": 0.17
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 52,
+          "heroId": 88,
+          "liftPp": -13.9,
+          "winRate": 0.3654
+        },
+        {
+          "games": 122,
+          "heroId": 120,
+          "liftPp": -10.3,
+          "winRate": 0.4016
+        },
+        {
+          "games": 64,
+          "heroId": 108,
+          "liftPp": -11.4,
+          "winRate": 0.3906
+        }
+      ],
+      "duos": [
+        {
+          "games": 26,
+          "heroId": 11,
+          "liftPp": 26.5,
+          "winRate": 0.7692
+        },
+        {
+          "games": 46,
+          "heroId": 10,
+          "liftPp": 19.1,
+          "winRate": 0.6957
+        },
+        {
+          "games": 218,
+          "heroId": 79,
+          "liftPp": 10.1,
+          "winRate": 0.6055
+        }
+      ],
+      "games": 1757,
+      "winRate": 0.5043
     },
     "rankStats": {
       "epic": {
@@ -15991,6 +18330,60 @@
       "winRate": 0.514218009478673,
       "wins": 217
     },
+    "proLanes": {
+      "games": 5,
+      "lanes": [
+        {
+          "games": 5,
+          "lane": "gold",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 70,
+          "heroId": 105,
+          "liftPp": -14.1,
+          "winRate": 0.3714
+        },
+        {
+          "games": 78,
+          "heroId": 132,
+          "liftPp": -11.5,
+          "winRate": 0.3974
+        },
+        {
+          "games": 26,
+          "heroId": 15,
+          "liftPp": -16.6,
+          "winRate": 0.3462
+        }
+      ],
+      "duos": [
+        {
+          "games": 37,
+          "heroId": 6,
+          "liftPp": 16.3,
+          "winRate": 0.6757
+        },
+        {
+          "games": 78,
+          "heroId": 132,
+          "liftPp": 11.6,
+          "winRate": 0.6282
+        },
+        {
+          "games": 88,
+          "heroId": 54,
+          "liftPp": 11.3,
+          "winRate": 0.625
+        }
+      ],
+      "games": 2266,
+      "winRate": 0.5124
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.000944,
@@ -16432,6 +18825,32 @@
       "winRate": 0.4,
       "wins": 4
     },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 21,
+          "heroId": 79,
+          "liftPp": -18.0,
+          "winRate": 0.2857
+        }
+      ],
+      "duos": [
+        {
+          "games": 24,
+          "heroId": 30,
+          "liftPp": 11.8,
+          "winRate": 0.5833
+        },
+        {
+          "games": 26,
+          "heroId": 79,
+          "liftPp": 7.3,
+          "winRate": 0.5385
+        }
+      ],
+      "games": 116,
+      "winRate": 0.4655
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.021471,
@@ -16707,6 +19126,50 @@
       "winRate": 0.6666666666666666,
       "wins": 8
     },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 39,
+          "heroId": 79,
+          "liftPp": -11.1,
+          "winRate": 0.3846
+        },
+        {
+          "games": 40,
+          "heroId": 73,
+          "liftPp": -7.0,
+          "winRate": 0.425
+        },
+        {
+          "games": 44,
+          "heroId": 128,
+          "liftPp": -6.3,
+          "winRate": 0.4318
+        }
+      ],
+      "duos": [
+        {
+          "games": 32,
+          "heroId": 127,
+          "liftPp": 6.7,
+          "winRate": 0.5625
+        },
+        {
+          "games": 48,
+          "heroId": 73,
+          "liftPp": 4.6,
+          "winRate": 0.5417
+        },
+        {
+          "games": 35,
+          "heroId": 106,
+          "liftPp": 4.8,
+          "winRate": 0.5429
+        }
+      ],
+      "games": 208,
+      "winRate": 0.4952
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.002029,
@@ -16957,6 +19420,65 @@
       "winRate": 0.4326923076923077,
       "wins": 45
     },
+    "proLanes": {
+      "games": 19,
+      "lanes": [
+        {
+          "games": 16,
+          "lane": "roam",
+          "share": 0.842
+        },
+        {
+          "games": 3,
+          "lane": "exp",
+          "share": 0.158
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 36,
+          "heroId": 30,
+          "liftPp": -20.9,
+          "winRate": 0.2778
+        },
+        {
+          "games": 53,
+          "heroId": 96,
+          "liftPp": -12.8,
+          "winRate": 0.3585
+        },
+        {
+          "games": 55,
+          "heroId": 117,
+          "liftPp": -12.3,
+          "winRate": 0.3636
+        }
+      ],
+      "duos": [
+        {
+          "games": 37,
+          "heroId": 54,
+          "liftPp": 16.2,
+          "winRate": 0.6486
+        },
+        {
+          "games": 39,
+          "heroId": 129,
+          "liftPp": 15.4,
+          "winRate": 0.641
+        },
+        {
+          "games": 187,
+          "heroId": 125,
+          "liftPp": 8.0,
+          "winRate": 0.5668
+        }
+      ],
+      "games": 1031,
+      "winRate": 0.4869
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.011849,
@@ -17161,6 +19683,44 @@
       "presence": 0.016801493466085875,
       "winRate": 0.5,
       "wins": 9
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 25,
+          "heroId": 41,
+          "liftPp": -13.0,
+          "winRate": 0.36
+        },
+        {
+          "games": 23,
+          "heroId": 126,
+          "liftPp": -5.6,
+          "winRate": 0.4348
+        }
+      ],
+      "duos": [
+        {
+          "games": 21,
+          "heroId": 106,
+          "liftPp": 17.6,
+          "winRate": 0.6667
+        },
+        {
+          "games": 20,
+          "heroId": 73,
+          "liftPp": 6.0,
+          "winRate": 0.55
+        },
+        {
+          "games": 21,
+          "heroId": 133,
+          "liftPp": 3.3,
+          "winRate": 0.5238
+        }
+      ],
+      "games": 157,
+      "winRate": 0.4904
     },
     "rankStats": {
       "epic": {
@@ -17397,6 +19957,50 @@
       "presence": 0.2700684505289359,
       "winRate": 0.5017064846416383,
       "wins": 147
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 82,
+          "heroId": 124,
+          "liftPp": -10.5,
+          "winRate": 0.4268
+        },
+        {
+          "games": 42,
+          "heroId": 22,
+          "liftPp": -10.3,
+          "winRate": 0.4286
+        },
+        {
+          "games": 153,
+          "heroId": 104,
+          "liftPp": -7.4,
+          "winRate": 0.4575
+        }
+      ],
+      "duos": [
+        {
+          "games": 32,
+          "heroId": 10,
+          "liftPp": 21.8,
+          "winRate": 0.75
+        },
+        {
+          "games": 27,
+          "heroId": 25,
+          "liftPp": 20.9,
+          "winRate": 0.7407
+        },
+        {
+          "games": 34,
+          "heroId": 28,
+          "liftPp": 17.4,
+          "winRate": 0.7059
+        }
+      ],
+      "games": 2097,
+      "winRate": 0.5317
     },
     "rankStats": {
       "epic": {
@@ -17636,6 +20240,50 @@
       "presence": 0.28189172370877413,
       "winRate": 0.583941605839416,
       "wins": 80
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 58,
+          "heroId": 22,
+          "liftPp": -22.2,
+          "winRate": 0.2931
+        },
+        {
+          "games": 123,
+          "heroId": 73,
+          "liftPp": -11.7,
+          "winRate": 0.3984
+        },
+        {
+          "games": 22,
+          "heroId": 23,
+          "liftPp": -15.2,
+          "winRate": 0.3636
+        }
+      ],
+      "duos": [
+        {
+          "games": 47,
+          "heroId": 22,
+          "liftPp": 14.4,
+          "winRate": 0.6596
+        },
+        {
+          "games": 89,
+          "heroId": 79,
+          "liftPp": 9.1,
+          "winRate": 0.6067
+        },
+        {
+          "games": 51,
+          "heroId": 123,
+          "liftPp": 9.2,
+          "winRate": 0.6078
+        }
+      ],
+      "games": 745,
+      "winRate": 0.5154
     },
     "rankStats": {
       "epic": {
@@ -17908,6 +20556,70 @@
       "winRate": 0.42213114754098363,
       "wins": 103
     },
+    "proLanes": {
+      "games": 37,
+      "lanes": [
+        {
+          "games": 29,
+          "lane": "exp",
+          "share": 0.784
+        },
+        {
+          "games": 7,
+          "lane": "gold",
+          "share": 0.189
+        },
+        {
+          "games": 1,
+          "lane": "jungle",
+          "share": 0.027
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 49,
+          "heroId": 14,
+          "liftPp": -20.4,
+          "winRate": 0.2449
+        },
+        {
+          "games": 71,
+          "heroId": 15,
+          "liftPp": -16.7,
+          "winRate": 0.2817
+        },
+        {
+          "games": 48,
+          "heroId": 42,
+          "liftPp": -15.7,
+          "winRate": 0.2917
+        }
+      ],
+      "duos": [
+        {
+          "games": 130,
+          "heroId": 79,
+          "liftPp": 14.4,
+          "winRate": 0.5923
+        },
+        {
+          "games": 104,
+          "heroId": 128,
+          "liftPp": 14.8,
+          "winRate": 0.5962
+        },
+        {
+          "games": 30,
+          "heroId": 84,
+          "liftPp": 15.2,
+          "winRate": 0.6
+        }
+      ],
+      "games": 1213,
+      "winRate": 0.4485
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.02021,
@@ -18093,6 +20805,60 @@
       "presence": 0.09396390790292469,
       "winRate": 0.5145631067961165,
       "wins": 53
+    },
+    "proLanes": {
+      "games": 6,
+      "lanes": [
+        {
+          "games": 6,
+          "lane": "exp",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 32,
+          "heroId": 104,
+          "liftPp": -29.7,
+          "winRate": 0.1875
+        },
+        {
+          "games": 34,
+          "heroId": 42,
+          "liftPp": -13.2,
+          "winRate": 0.3529
+        },
+        {
+          "games": 25,
+          "heroId": 47,
+          "liftPp": -12.5,
+          "winRate": 0.36
+        }
+      ],
+      "duos": [
+        {
+          "games": 60,
+          "heroId": 42,
+          "liftPp": 18.2,
+          "winRate": 0.6667
+        },
+        {
+          "games": 26,
+          "heroId": 23,
+          "liftPp": 16.9,
+          "winRate": 0.6538
+        },
+        {
+          "games": 36,
+          "heroId": 40,
+          "liftPp": 12.7,
+          "winRate": 0.6111
+        }
+      ],
+      "games": 421,
+      "winRate": 0.4846
     },
     "rankStats": {
       "epic": {
@@ -18328,6 +21094,50 @@
       "winRate": 0.5833333333333334,
       "wins": 14
     },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 28,
+          "heroId": 110,
+          "liftPp": -17.7,
+          "winRate": 0.2857
+        },
+        {
+          "games": 24,
+          "heroId": 101,
+          "liftPp": -13.0,
+          "winRate": 0.3333
+        },
+        {
+          "games": 29,
+          "heroId": 73,
+          "liftPp": -11.8,
+          "winRate": 0.3448
+        }
+      ],
+      "duos": [
+        {
+          "games": 23,
+          "heroId": 79,
+          "liftPp": 10.2,
+          "winRate": 0.5652
+        },
+        {
+          "games": 33,
+          "heroId": 128,
+          "liftPp": 8.3,
+          "winRate": 0.5455
+        },
+        {
+          "games": 26,
+          "heroId": 118,
+          "liftPp": 7.6,
+          "winRate": 0.5385
+        }
+      ],
+      "games": 229,
+      "winRate": 0.4629
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.015844,
@@ -18520,6 +21330,50 @@
       "presence": 0.01120099564405725,
       "winRate": 0.4444444444444444,
       "wins": 4
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 25,
+          "heroId": 26,
+          "liftPp": -16.3,
+          "winRate": 0.32
+        },
+        {
+          "games": 23,
+          "heroId": 133,
+          "liftPp": -13.5,
+          "winRate": 0.3478
+        },
+        {
+          "games": 61,
+          "heroId": 79,
+          "liftPp": -5.7,
+          "winRate": 0.4262
+        }
+      ],
+      "duos": [
+        {
+          "games": 30,
+          "heroId": 81,
+          "liftPp": 11.7,
+          "winRate": 0.6
+        },
+        {
+          "games": 31,
+          "heroId": 128,
+          "liftPp": 9.7,
+          "winRate": 0.5806
+        },
+        {
+          "games": 30,
+          "heroId": 106,
+          "liftPp": 8.4,
+          "winRate": 0.5667
+        }
+      ],
+      "games": 267,
+      "winRate": 0.4831
     },
     "rankStats": {
       "epic": {
@@ -18787,6 +21641,60 @@
       "winRate": 0.4444444444444444,
       "wins": 16
     },
+    "proLanes": {
+      "games": 10,
+      "lanes": [
+        {
+          "games": 10,
+          "lane": "exp",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 22,
+          "heroId": 103,
+          "liftPp": -4.8,
+          "winRate": 0.5
+        },
+        {
+          "games": 25,
+          "heroId": 122,
+          "liftPp": -2.8,
+          "winRate": 0.52
+        },
+        {
+          "games": 30,
+          "heroId": 79,
+          "liftPp": -1.5,
+          "winRate": 0.5333
+        }
+      ],
+      "duos": [
+        {
+          "games": 35,
+          "heroId": 103,
+          "liftPp": 16.6,
+          "winRate": 0.7143
+        },
+        {
+          "games": 23,
+          "heroId": 126,
+          "liftPp": 10.4,
+          "winRate": 0.6522
+        },
+        {
+          "games": 22,
+          "heroId": 41,
+          "liftPp": 4.3,
+          "winRate": 0.5909
+        }
+      ],
+      "games": 188,
+      "winRate": 0.5479
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.048742,
@@ -18953,6 +21861,60 @@
       "presence": 0.1655258245177349,
       "winRate": 0.45925925925925926,
       "wins": 62
+    },
+    "proLanes": {
+      "games": 38,
+      "lanes": [
+        {
+          "games": 38,
+          "lane": "mid",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 38,
+          "heroId": 63,
+          "liftPp": -12.6,
+          "winRate": 0.3684
+        },
+        {
+          "games": 38,
+          "heroId": 132,
+          "liftPp": -12.6,
+          "winRate": 0.3684
+        },
+        {
+          "games": 33,
+          "heroId": 92,
+          "liftPp": -13.0,
+          "winRate": 0.3636
+        }
+      ],
+      "duos": [
+        {
+          "games": 26,
+          "heroId": 88,
+          "liftPp": 23.7,
+          "winRate": 0.7308
+        },
+        {
+          "games": 64,
+          "heroId": 42,
+          "liftPp": 14.7,
+          "winRate": 0.6406
+        },
+        {
+          "games": 58,
+          "heroId": 93,
+          "liftPp": 9.2,
+          "winRate": 0.5862
+        }
+      ],
+      "games": 591,
+      "winRate": 0.4941
     },
     "rankStats": {
       "epic": {
@@ -19208,6 +22170,50 @@
       "winRate": 0.5302325581395348,
       "wins": 114
     },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 151,
+          "heroId": 101,
+          "liftPp": -12.5,
+          "winRate": 0.3907
+        },
+        {
+          "games": 30,
+          "heroId": 93,
+          "liftPp": -18.2,
+          "winRate": 0.3333
+        },
+        {
+          "games": 94,
+          "heroId": 82,
+          "liftPp": -12.2,
+          "winRate": 0.3936
+        }
+      ],
+      "duos": [
+        {
+          "games": 42,
+          "heroId": 10,
+          "liftPp": 12.7,
+          "winRate": 0.6429
+        },
+        {
+          "games": 74,
+          "heroId": 26,
+          "liftPp": 10.6,
+          "winRate": 0.6216
+        },
+        {
+          "games": 49,
+          "heroId": 44,
+          "liftPp": 11.7,
+          "winRate": 0.6327
+        }
+      ],
+      "games": 1084,
+      "winRate": 0.5157
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.001363,
@@ -19439,6 +22445,70 @@
       "winRate": 0.5692307692307692,
       "wins": 37
     },
+    "proLanes": {
+      "games": 27,
+      "lanes": [
+        {
+          "games": 18,
+          "lane": "roam",
+          "share": 0.667
+        },
+        {
+          "games": 5,
+          "lane": "exp",
+          "share": 0.185
+        },
+        {
+          "games": 4,
+          "lane": "gold",
+          "share": 0.148
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 33,
+          "heroId": 12,
+          "liftPp": -17.6,
+          "winRate": 0.3939
+        },
+        {
+          "games": 22,
+          "heroId": 19,
+          "liftPp": -16.1,
+          "winRate": 0.4091
+        },
+        {
+          "games": 26,
+          "heroId": 104,
+          "liftPp": -14.7,
+          "winRate": 0.4231
+        }
+      ],
+      "duos": [
+        {
+          "games": 28,
+          "heroId": 108,
+          "liftPp": 18.0,
+          "winRate": 0.75
+        },
+        {
+          "games": 26,
+          "heroId": 86,
+          "liftPp": 16.0,
+          "winRate": 0.7308
+        },
+        {
+          "games": 20,
+          "heroId": 73,
+          "liftPp": 13.0,
+          "winRate": 0.7
+        }
+      ],
+      "games": 256,
+      "winRate": 0.5703
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.011289,
@@ -19623,6 +22693,50 @@
       "presence": 0.2296204107031736,
       "winRate": 0.5208333333333334,
       "wins": 25
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 20,
+          "heroId": 44,
+          "liftPp": -22.7,
+          "winRate": 0.3
+        },
+        {
+          "games": 32,
+          "heroId": 43,
+          "liftPp": -8.9,
+          "winRate": 0.4375
+        },
+        {
+          "games": 21,
+          "heroId": 68,
+          "liftPp": -9.8,
+          "winRate": 0.4286
+        }
+      ],
+      "duos": [
+        {
+          "games": 35,
+          "heroId": 123,
+          "liftPp": 10.2,
+          "winRate": 0.6286
+        },
+        {
+          "games": 73,
+          "heroId": 128,
+          "liftPp": 6.2,
+          "winRate": 0.589
+        },
+        {
+          "games": 35,
+          "heroId": 104,
+          "liftPp": 7.3,
+          "winRate": 0.6
+        }
+      ],
+      "games": 374,
+      "winRate": 0.5267
     },
     "rankStats": {
       "epic": {
@@ -20049,6 +23163,60 @@
       "winRate": 0.4878048780487805,
       "wins": 20
     },
+    "proLanes": {
+      "games": 15,
+      "lanes": [
+        {
+          "games": 15,
+          "lane": "mid",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 90,
+          "heroId": 79,
+          "liftPp": -11.2,
+          "winRate": 0.3667
+        },
+        {
+          "games": 39,
+          "heroId": 128,
+          "liftPp": -9.4,
+          "winRate": 0.3846
+        },
+        {
+          "games": 40,
+          "heroId": 35,
+          "liftPp": -7.9,
+          "winRate": 0.4
+        }
+      ],
+      "duos": [
+        {
+          "games": 85,
+          "heroId": 79,
+          "liftPp": 13.3,
+          "winRate": 0.6118
+        },
+        {
+          "games": 48,
+          "heroId": 106,
+          "liftPp": 12.5,
+          "winRate": 0.6042
+        },
+        {
+          "games": 27,
+          "heroId": 130,
+          "liftPp": 15.1,
+          "winRate": 0.6296
+        }
+      ],
+      "games": 470,
+      "winRate": 0.4787
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.004527,
@@ -20251,6 +23419,65 @@
       "presence": 0.18855009334163036,
       "winRate": 0.5076923076923077,
       "wins": 66
+    },
+    "proLanes": {
+      "games": 48,
+      "lanes": [
+        {
+          "games": 36,
+          "lane": "roam",
+          "share": 0.75
+        },
+        {
+          "games": 12,
+          "lane": "exp",
+          "share": 0.25
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 27,
+          "heroId": 1,
+          "liftPp": -19.6,
+          "winRate": 0.3333
+        },
+        {
+          "games": 26,
+          "heroId": 79,
+          "liftPp": -14.5,
+          "winRate": 0.3846
+        },
+        {
+          "games": 83,
+          "heroId": 15,
+          "liftPp": -6.0,
+          "winRate": 0.4699
+        }
+      ],
+      "duos": [
+        {
+          "games": 25,
+          "heroId": 21,
+          "liftPp": 15.0,
+          "winRate": 0.68
+        },
+        {
+          "games": 40,
+          "heroId": 1,
+          "liftPp": 12.0,
+          "winRate": 0.65
+        },
+        {
+          "games": 21,
+          "heroId": 79,
+          "liftPp": 13.7,
+          "winRate": 0.6667
+        }
+      ],
+      "games": 640,
+      "winRate": 0.5297
     },
     "rankStats": {
       "epic": {
@@ -20466,6 +23693,65 @@
       "presence": 0.37398879900435594,
       "winRate": 0.5224719101123596,
       "wins": 93
+    },
+    "proLanes": {
+      "games": 66,
+      "lanes": [
+        {
+          "games": 46,
+          "lane": "roam",
+          "share": 0.697
+        },
+        {
+          "games": 20,
+          "lane": "exp",
+          "share": 0.303
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 27,
+          "heroId": 57,
+          "liftPp": -23.4,
+          "winRate": 0.2963
+        },
+        {
+          "games": 64,
+          "heroId": 132,
+          "liftPp": -14.0,
+          "winRate": 0.3906
+        },
+        {
+          "games": 100,
+          "heroId": 122,
+          "liftPp": -11.1,
+          "winRate": 0.42
+        }
+      ],
+      "duos": [
+        {
+          "games": 49,
+          "heroId": 22,
+          "liftPp": 14.3,
+          "winRate": 0.6735
+        },
+        {
+          "games": 52,
+          "heroId": 71,
+          "liftPp": 10.4,
+          "winRate": 0.6346
+        },
+        {
+          "games": 39,
+          "heroId": 63,
+          "liftPp": 11.0,
+          "winRate": 0.641
+        }
+      ],
+      "games": 622,
+      "winRate": 0.5305
     },
     "rankStats": {
       "epic": {
@@ -20963,6 +24249,60 @@
       "winRate": 0.5784313725490197,
       "wins": 59
     },
+    "proLanes": {
+      "games": 11,
+      "lanes": [
+        {
+          "games": 11,
+          "lane": "exp",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 60,
+          "heroId": 21,
+          "liftPp": -14.3,
+          "winRate": 0.3833
+        },
+        {
+          "games": 26,
+          "heroId": 122,
+          "liftPp": -18.1,
+          "winRate": 0.3462
+        },
+        {
+          "games": 23,
+          "heroId": 63,
+          "liftPp": -17.9,
+          "winRate": 0.3478
+        }
+      ],
+      "duos": [
+        {
+          "games": 37,
+          "heroId": 132,
+          "liftPp": 17.6,
+          "winRate": 0.7027
+        },
+        {
+          "games": 90,
+          "heroId": 101,
+          "liftPp": 10.7,
+          "winRate": 0.6333
+        },
+        {
+          "games": 55,
+          "heroId": 42,
+          "liftPp": 11.0,
+          "winRate": 0.6364
+        }
+      ],
+      "games": 655,
+      "winRate": 0.5267
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.017298,
@@ -21167,6 +24507,50 @@
       "presence": 0.04044803982576229,
       "winRate": 0.5263157894736842,
       "wins": 20
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 30,
+          "heroId": 54,
+          "liftPp": -27.1,
+          "winRate": 0.3
+        },
+        {
+          "games": 22,
+          "heroId": 65,
+          "liftPp": -25.3,
+          "winRate": 0.3182
+        },
+        {
+          "games": 49,
+          "heroId": 26,
+          "liftPp": -8.2,
+          "winRate": 0.4898
+        }
+      ],
+      "duos": [
+        {
+          "games": 59,
+          "heroId": 128,
+          "liftPp": 10.7,
+          "winRate": 0.678
+        },
+        {
+          "games": 22,
+          "heroId": 30,
+          "liftPp": 15.6,
+          "winRate": 0.7273
+        },
+        {
+          "games": 50,
+          "heroId": 123,
+          "liftPp": 8.9,
+          "winRate": 0.66
+        }
+      ],
+      "games": 385,
+      "winRate": 0.5714
     },
     "rankStats": {
       "epic": {
@@ -21376,6 +24760,50 @@
       "presence": 0.049782202862476664,
       "winRate": 0.40425531914893614,
       "wins": 19
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 35,
+          "heroId": 101,
+          "liftPp": -20.7,
+          "winRate": 0.2857
+        },
+        {
+          "games": 22,
+          "heroId": 77,
+          "liftPp": -12.9,
+          "winRate": 0.3636
+        },
+        {
+          "games": 38,
+          "heroId": 21,
+          "liftPp": -9.8,
+          "winRate": 0.3947
+        }
+      ],
+      "duos": [
+        {
+          "games": 63,
+          "heroId": 73,
+          "liftPp": 9.5,
+          "winRate": 0.5873
+        },
+        {
+          "games": 26,
+          "heroId": 129,
+          "liftPp": 12.3,
+          "winRate": 0.6154
+        },
+        {
+          "games": 32,
+          "heroId": 71,
+          "liftPp": 10.1,
+          "winRate": 0.5938
+        }
+      ],
+      "games": 274,
+      "winRate": 0.4927
     },
     "rankStats": {
       "epic": {
@@ -21609,6 +25037,60 @@
       "presence": 0.24517734909769756,
       "winRate": 0.4126984126984127,
       "wins": 104
+    },
+    "proLanes": {
+      "games": 5,
+      "lanes": [
+        {
+          "games": 5,
+          "lane": "roam",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 35,
+          "heroId": 97,
+          "liftPp": -17.7,
+          "winRate": 0.2857
+        },
+        {
+          "games": 63,
+          "heroId": 22,
+          "liftPp": -13.0,
+          "winRate": 0.3333
+        },
+        {
+          "games": 81,
+          "heroId": 21,
+          "liftPp": -11.7,
+          "winRate": 0.3457
+        }
+      ],
+      "duos": [
+        {
+          "games": 69,
+          "heroId": 120,
+          "liftPp": 18.9,
+          "winRate": 0.6522
+        },
+        {
+          "games": 23,
+          "heroId": 29,
+          "liftPp": 23.3,
+          "winRate": 0.6957
+        },
+        {
+          "games": 102,
+          "heroId": 42,
+          "liftPp": 12.5,
+          "winRate": 0.5882
+        }
+      ],
+      "games": 1067,
+      "winRate": 0.463
     },
     "rankStats": {
       "epic": {
@@ -21845,6 +25327,65 @@
       "winRate": 0.5100671140939598,
       "wins": 76
     },
+    "proLanes": {
+      "games": 42,
+      "lanes": [
+        {
+          "games": 41,
+          "lane": "exp",
+          "share": 0.976
+        },
+        {
+          "games": 1,
+          "lane": "jungle",
+          "share": 0.024
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 20,
+          "heroId": 52,
+          "liftPp": -24.3,
+          "winRate": 0.3
+        },
+        {
+          "games": 29,
+          "heroId": 22,
+          "liftPp": -12.9,
+          "winRate": 0.4138
+        },
+        {
+          "games": 45,
+          "heroId": 132,
+          "liftPp": -9.8,
+          "winRate": 0.4444
+        }
+      ],
+      "duos": [
+        {
+          "games": 41,
+          "heroId": 108,
+          "liftPp": 16.5,
+          "winRate": 0.7073
+        },
+        {
+          "games": 85,
+          "heroId": 122,
+          "liftPp": 11.6,
+          "winRate": 0.6588
+        },
+        {
+          "games": 121,
+          "heroId": 133,
+          "liftPp": 8.5,
+          "winRate": 0.6281
+        }
+      ],
+      "games": 575,
+      "winRate": 0.5426
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.003578,
@@ -22050,6 +25591,60 @@
       "winRate": 0.37894736842105264,
       "wins": 36
     },
+    "proLanes": {
+      "games": 30,
+      "lanes": [
+        {
+          "games": 30,
+          "lane": "gold",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 42,
+          "heroId": 114,
+          "liftPp": -14.8,
+          "winRate": 0.3571
+        },
+        {
+          "games": 39,
+          "heroId": 14,
+          "liftPp": -14.7,
+          "winRate": 0.359
+        },
+        {
+          "games": 26,
+          "heroId": 86,
+          "liftPp": -15.9,
+          "winRate": 0.3462
+        }
+      ],
+      "duos": [
+        {
+          "games": 25,
+          "heroId": 128,
+          "liftPp": 21.4,
+          "winRate": 0.72
+        },
+        {
+          "games": 31,
+          "heroId": 102,
+          "liftPp": 10.7,
+          "winRate": 0.6129
+        },
+        {
+          "games": 38,
+          "heroId": 63,
+          "liftPp": 7.3,
+          "winRate": 0.5789
+        }
+      ],
+      "games": 362,
+      "winRate": 0.5055
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.006077,
@@ -22246,6 +25841,60 @@
       "presence": 0.29620410703173616,
       "winRate": 0.5544554455445545,
       "wins": 168
+    },
+    "proLanes": {
+      "games": 13,
+      "lanes": [
+        {
+          "games": 13,
+          "lane": "mid",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 75,
+          "heroId": 22,
+          "liftPp": -21.2,
+          "winRate": 0.3333
+        },
+        {
+          "games": 31,
+          "heroId": 23,
+          "liftPp": -28.8,
+          "winRate": 0.2581
+        },
+        {
+          "games": 126,
+          "heroId": 128,
+          "liftPp": -11.7,
+          "winRate": 0.4286
+        }
+      ],
+      "duos": [
+        {
+          "games": 28,
+          "heroId": 13,
+          "liftPp": 20.4,
+          "winRate": 0.75
+        },
+        {
+          "games": 21,
+          "heroId": 105,
+          "liftPp": 21.6,
+          "winRate": 0.7619
+        },
+        {
+          "games": 47,
+          "heroId": 132,
+          "liftPp": 13.5,
+          "winRate": 0.6809
+        }
+      ],
+      "games": 1393,
+      "winRate": 0.5456
     },
     "rankStats": {
       "epic": {
@@ -22445,6 +26094,65 @@
       "presence": 0.14810205351586808,
       "winRate": 0.5060240963855421,
       "wins": 42
+    },
+    "proLanes": {
+      "games": 23,
+      "lanes": [
+        {
+          "games": 20,
+          "lane": "roam",
+          "share": 0.87
+        },
+        {
+          "games": 3,
+          "lane": "mid",
+          "share": 0.13
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 21,
+          "heroId": 15,
+          "liftPp": -22.7,
+          "winRate": 0.2381
+        },
+        {
+          "games": 22,
+          "heroId": 10,
+          "liftPp": -19.3,
+          "winRate": 0.2727
+        },
+        {
+          "games": 32,
+          "heroId": 101,
+          "liftPp": -15.3,
+          "winRate": 0.3125
+        }
+      ],
+      "duos": [
+        {
+          "games": 22,
+          "heroId": 43,
+          "liftPp": 26.2,
+          "winRate": 0.7273
+        },
+        {
+          "games": 37,
+          "heroId": 15,
+          "liftPp": 18.3,
+          "winRate": 0.6486
+        },
+        {
+          "games": 25,
+          "heroId": 37,
+          "liftPp": 21.5,
+          "winRate": 0.68
+        }
+      ],
+      "games": 533,
+      "winRate": 0.4653
     },
     "rankStats": {
       "epic": {
@@ -22683,6 +26391,70 @@
       "presence": 0.35469819539514624,
       "winRate": 0.5266457680250783,
       "wins": 168
+    },
+    "proLanes": {
+      "games": 102,
+      "lanes": [
+        {
+          "games": 60,
+          "lane": "jungle",
+          "share": 0.588
+        },
+        {
+          "games": 37,
+          "lane": "gold",
+          "share": 0.363
+        },
+        {
+          "games": 5,
+          "lane": "exp",
+          "share": 0.049
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 78,
+          "heroId": 42,
+          "liftPp": -14.8,
+          "winRate": 0.359
+        },
+        {
+          "games": 33,
+          "heroId": 129,
+          "liftPp": -17.4,
+          "winRate": 0.3333
+        },
+        {
+          "games": 111,
+          "heroId": 108,
+          "liftPp": -10.1,
+          "winRate": 0.4054
+        }
+      ],
+      "duos": [
+        {
+          "games": 35,
+          "heroId": 85,
+          "liftPp": 20.7,
+          "winRate": 0.7143
+        },
+        {
+          "games": 48,
+          "heroId": 114,
+          "liftPp": 16.0,
+          "winRate": 0.6667
+        },
+        {
+          "games": 55,
+          "heroId": 1,
+          "liftPp": 14.8,
+          "winRate": 0.6545
+        }
+      ],
+      "games": 1097,
+      "winRate": 0.5068
     },
     "rankStats": {
       "epic": {
@@ -22974,6 +26746,65 @@
       "winRate": 0.5294117647058824,
       "wins": 162
     },
+    "proLanes": {
+      "games": 50,
+      "lanes": [
+        {
+          "games": 49,
+          "lane": "roam",
+          "share": 0.98
+        },
+        {
+          "games": 1,
+          "lane": "exp",
+          "share": 0.02
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 36,
+          "heroId": 23,
+          "liftPp": -21.7,
+          "winRate": 0.3056
+        },
+        {
+          "games": 24,
+          "heroId": 29,
+          "liftPp": -19.0,
+          "winRate": 0.3333
+        },
+        {
+          "games": 23,
+          "heroId": 89,
+          "liftPp": -17.5,
+          "winRate": 0.3478
+        }
+      ],
+      "duos": [
+        {
+          "games": 28,
+          "heroId": 19,
+          "liftPp": 22.7,
+          "winRate": 0.75
+        },
+        {
+          "games": 66,
+          "heroId": 15,
+          "liftPp": 14.4,
+          "winRate": 0.6667
+        },
+        {
+          "games": 44,
+          "heroId": 13,
+          "liftPp": 13.6,
+          "winRate": 0.6591
+        }
+      ],
+      "games": 1327,
+      "winRate": 0.523
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.128239,
@@ -23190,6 +27021,50 @@
       "winRate": 0.42424242424242425,
       "wins": 14
     },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 22,
+          "heroId": 44,
+          "liftPp": -19.8,
+          "winRate": 0.3636
+        },
+        {
+          "games": 29,
+          "heroId": 21,
+          "liftPp": -14.8,
+          "winRate": 0.4138
+        },
+        {
+          "games": 31,
+          "heroId": 71,
+          "liftPp": -14.3,
+          "winRate": 0.4194
+        }
+      ],
+      "duos": [
+        {
+          "games": 30,
+          "heroId": 62,
+          "liftPp": 20.5,
+          "winRate": 0.7667
+        },
+        {
+          "games": 21,
+          "heroId": 101,
+          "liftPp": 20.0,
+          "winRate": 0.7619
+        },
+        {
+          "games": 37,
+          "heroId": 126,
+          "liftPp": 14.1,
+          "winRate": 0.7027
+        }
+      ],
+      "games": 299,
+      "winRate": 0.5619
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.00609,
@@ -23368,6 +27243,60 @@
       "presence": 0.5034225264467953,
       "winRate": 0.5365079365079365,
       "wins": 169
+    },
+    "proLanes": {
+      "games": 22,
+      "lanes": [
+        {
+          "games": 22,
+          "lane": "exp",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 112,
+          "heroId": 42,
+          "liftPp": -14.5,
+          "winRate": 0.3661
+        },
+        {
+          "games": 38,
+          "heroId": 23,
+          "liftPp": -19.5,
+          "winRate": 0.3158
+        },
+        {
+          "games": 70,
+          "heroId": 132,
+          "liftPp": -15.3,
+          "winRate": 0.3571
+        }
+      ],
+      "duos": [
+        {
+          "games": 45,
+          "heroId": 54,
+          "liftPp": 15.6,
+          "winRate": 0.6667
+        },
+        {
+          "games": 104,
+          "heroId": 42,
+          "liftPp": 10.5,
+          "winRate": 0.6154
+        },
+        {
+          "games": 101,
+          "heroId": 47,
+          "liftPp": 9.3,
+          "winRate": 0.604
+        }
+      ],
+      "games": 1696,
+      "winRate": 0.5106
     },
     "rankStats": {
       "epic": {
@@ -23861,6 +27790,70 @@
       "winRate": 0.5416666666666666,
       "wins": 78
     },
+    "proLanes": {
+      "games": 69,
+      "lanes": [
+        {
+          "games": 51,
+          "lane": "jungle",
+          "share": 0.739
+        },
+        {
+          "games": 11,
+          "lane": "exp",
+          "share": 0.159
+        },
+        {
+          "games": 7,
+          "lane": "gold",
+          "share": 0.101
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 52,
+          "heroId": 128,
+          "liftPp": -21.4,
+          "winRate": 0.3462
+        },
+        {
+          "games": 27,
+          "heroId": 100,
+          "liftPp": -18.9,
+          "winRate": 0.3704
+        },
+        {
+          "games": 45,
+          "heroId": 126,
+          "liftPp": -11.5,
+          "winRate": 0.4444
+        }
+      ],
+      "duos": [
+        {
+          "games": 28,
+          "heroId": 88,
+          "liftPp": 19.0,
+          "winRate": 0.75
+        },
+        {
+          "games": 41,
+          "heroId": 99,
+          "liftPp": 14.7,
+          "winRate": 0.7073
+        },
+        {
+          "games": 26,
+          "heroId": 12,
+          "liftPp": 17.1,
+          "winRate": 0.7308
+        }
+      ],
+      "games": 518,
+      "winRate": 0.5598
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.011749,
@@ -24272,6 +28265,70 @@
       "winRate": 0.4352078239608802,
       "wins": 178
     },
+    "proLanes": {
+      "games": 43,
+      "lanes": [
+        {
+          "games": 40,
+          "lane": "mid",
+          "share": 0.93
+        },
+        {
+          "games": 2,
+          "lane": "exp",
+          "share": 0.047
+        },
+        {
+          "games": 1,
+          "lane": "roam",
+          "share": 0.023
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 26,
+          "heroId": 88,
+          "liftPp": -15.8,
+          "winRate": 0.3077
+        },
+        {
+          "games": 123,
+          "heroId": 87,
+          "liftPp": -9.1,
+          "winRate": 0.374
+        },
+        {
+          "games": 84,
+          "heroId": 15,
+          "liftPp": -9.6,
+          "winRate": 0.369
+        }
+      ],
+      "duos": [
+        {
+          "games": 37,
+          "heroId": 105,
+          "liftPp": 21.0,
+          "winRate": 0.6757
+        },
+        {
+          "games": 112,
+          "heroId": 22,
+          "liftPp": 11.5,
+          "winRate": 0.5804
+        },
+        {
+          "games": 70,
+          "heroId": 108,
+          "liftPp": 12.1,
+          "winRate": 0.5857
+        }
+      ],
+      "games": 1868,
+      "winRate": 0.4652
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.000945,
@@ -24488,6 +28545,50 @@
       "presence": 0.006845052893590541,
       "winRate": 0.2,
       "wins": 2
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 29,
+          "heroId": 49,
+          "liftPp": -10.6,
+          "winRate": 0.3448
+        },
+        {
+          "games": 23,
+          "heroId": 21,
+          "liftPp": -10.3,
+          "winRate": 0.3478
+        },
+        {
+          "games": 20,
+          "heroId": 77,
+          "liftPp": -5.1,
+          "winRate": 0.4
+        }
+      ],
+      "duos": [
+        {
+          "games": 39,
+          "heroId": 79,
+          "liftPp": 13.9,
+          "winRate": 0.5897
+        },
+        {
+          "games": 26,
+          "heroId": 128,
+          "liftPp": 8.7,
+          "winRate": 0.5385
+        },
+        {
+          "games": 41,
+          "heroId": 73,
+          "liftPp": 1.2,
+          "winRate": 0.4634
+        }
+      ],
+      "games": 164,
+      "winRate": 0.4512
     },
     "rankStats": {
       "epic": {
@@ -25217,6 +29318,60 @@
       "winRate": 0.5280898876404494,
       "wins": 47
     },
+    "proLanes": {
+      "games": 34,
+      "lanes": [
+        {
+          "games": 34,
+          "lane": "gold",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 28,
+          "heroId": 92,
+          "liftPp": -22.0,
+          "winRate": 0.3214
+        },
+        {
+          "games": 30,
+          "heroId": 122,
+          "liftPp": -14.2,
+          "winRate": 0.4
+        },
+        {
+          "games": 27,
+          "heroId": 104,
+          "liftPp": -13.5,
+          "winRate": 0.4074
+        }
+      ],
+      "duos": [
+        {
+          "games": 59,
+          "heroId": 133,
+          "liftPp": 15.3,
+          "winRate": 0.6949
+        },
+        {
+          "games": 59,
+          "heroId": 15,
+          "liftPp": 13.6,
+          "winRate": 0.678
+        },
+        {
+          "games": 48,
+          "heroId": 103,
+          "liftPp": 12.5,
+          "winRate": 0.6667
+        }
+      ],
+      "games": 334,
+      "winRate": 0.5419
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.012908,
@@ -25907,6 +30062,50 @@
       "winRate": 0.4918032786885246,
       "wins": 90
     },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 25,
+          "heroId": 93,
+          "liftPp": -20.5,
+          "winRate": 0.28
+        },
+        {
+          "games": 125,
+          "heroId": 128,
+          "liftPp": -10.9,
+          "winRate": 0.376
+        },
+        {
+          "games": 100,
+          "heroId": 123,
+          "liftPp": -9.5,
+          "winRate": 0.39
+        }
+      ],
+      "duos": [
+        {
+          "games": 26,
+          "heroId": 23,
+          "liftPp": 20.7,
+          "winRate": 0.6923
+        },
+        {
+          "games": 42,
+          "heroId": 88,
+          "liftPp": 15.8,
+          "winRate": 0.6429
+        },
+        {
+          "games": 34,
+          "heroId": 96,
+          "liftPp": 16.2,
+          "winRate": 0.6471
+        }
+      ],
+      "games": 915,
+      "winRate": 0.4852
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.023119,
@@ -26134,6 +30333,50 @@
       "winRate": 0.3763440860215054,
       "wins": 35
     },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 35,
+          "heroId": 68,
+          "liftPp": -15.3,
+          "winRate": 0.3143
+        },
+        {
+          "games": 59,
+          "heroId": 44,
+          "liftPp": -11.2,
+          "winRate": 0.3559
+        },
+        {
+          "games": 69,
+          "heroId": 54,
+          "liftPp": -10.5,
+          "winRate": 0.3623
+        }
+      ],
+      "duos": [
+        {
+          "games": 20,
+          "heroId": 68,
+          "liftPp": 23.2,
+          "winRate": 0.7
+        },
+        {
+          "games": 55,
+          "heroId": 96,
+          "liftPp": 13.2,
+          "winRate": 0.6
+        },
+        {
+          "games": 176,
+          "heroId": 125,
+          "liftPp": 8.9,
+          "winRate": 0.5568
+        }
+      ],
+      "games": 1099,
+      "winRate": 0.4677
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.00275,
@@ -26323,6 +30566,60 @@
       "presence": 0.0970752955818295,
       "winRate": 0.49382716049382713,
       "wins": 40
+    },
+    "proLanes": {
+      "games": 23,
+      "lanes": [
+        {
+          "games": 23,
+          "lane": "mid",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 33,
+          "heroId": 21,
+          "liftPp": -16.1,
+          "winRate": 0.303
+        },
+        {
+          "games": 41,
+          "heroId": 123,
+          "liftPp": -14.7,
+          "winRate": 0.3171
+        },
+        {
+          "games": 50,
+          "heroId": 79,
+          "liftPp": -12.4,
+          "winRate": 0.34
+        }
+      ],
+      "duos": [
+        {
+          "games": 42,
+          "heroId": 104,
+          "liftPp": 15.5,
+          "winRate": 0.619
+        },
+        {
+          "games": 21,
+          "heroId": 114,
+          "liftPp": 20.3,
+          "winRate": 0.6667
+        },
+        {
+          "games": 34,
+          "heroId": 13,
+          "liftPp": 15.4,
+          "winRate": 0.6176
+        }
+      ],
+      "games": 459,
+      "winRate": 0.4641
     },
     "rankStats": {
       "epic": {
@@ -26526,6 +30823,60 @@
       "presence": 0.38705662725575607,
       "winRate": 0.5533596837944664,
       "wins": 140
+    },
+    "proLanes": {
+      "games": 11,
+      "lanes": [
+        {
+          "games": 11,
+          "lane": "exp",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 52,
+          "heroId": 95,
+          "liftPp": -21.0,
+          "winRate": 0.3077
+        },
+        {
+          "games": 63,
+          "heroId": 104,
+          "liftPp": -18.5,
+          "winRate": 0.3333
+        },
+        {
+          "games": 82,
+          "heroId": 87,
+          "liftPp": -10.3,
+          "winRate": 0.4146
+        }
+      ],
+      "duos": [
+        {
+          "games": 69,
+          "heroId": 98,
+          "liftPp": 13.4,
+          "winRate": 0.6522
+        },
+        {
+          "games": 37,
+          "heroId": 63,
+          "liftPp": 13.1,
+          "winRate": 0.6486
+        },
+        {
+          "games": 22,
+          "heroId": 133,
+          "liftPp": 16.4,
+          "winRate": 0.6818
+        }
+      ],
+      "games": 867,
+      "winRate": 0.5179
     },
     "rankStats": {
       "epic": {
@@ -26919,6 +31270,60 @@
       "winRate": 0.5584415584415584,
       "wins": 129
     },
+    "proLanes": {
+      "games": 74,
+      "lanes": [
+        {
+          "games": 74,
+          "lane": "jungle",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 37,
+          "heroId": 101,
+          "liftPp": -25.7,
+          "winRate": 0.2703
+        },
+        {
+          "games": 34,
+          "heroId": 127,
+          "liftPp": -26.3,
+          "winRate": 0.2647
+        },
+        {
+          "games": 25,
+          "heroId": 80,
+          "liftPp": -20.7,
+          "winRate": 0.32
+        }
+      ],
+      "duos": [
+        {
+          "games": 85,
+          "heroId": 99,
+          "liftPp": 13.1,
+          "winRate": 0.6588
+        },
+        {
+          "games": 89,
+          "heroId": 22,
+          "liftPp": 12.4,
+          "winRate": 0.6517
+        },
+        {
+          "games": 51,
+          "heroId": 14,
+          "liftPp": 13.9,
+          "winRate": 0.6667
+        }
+      ],
+      "games": 893,
+      "winRate": 0.5274
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.099712,
@@ -27114,6 +31519,65 @@
       "presence": 0.39390168014934657,
       "winRate": 0.4805194805194805,
       "wins": 148
+    },
+    "proLanes": {
+      "games": 57,
+      "lanes": [
+        {
+          "games": 39,
+          "lane": "gold",
+          "share": 0.684
+        },
+        {
+          "games": 18,
+          "lane": "exp",
+          "share": 0.316
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 22,
+          "heroId": 42,
+          "liftPp": -26.9,
+          "winRate": 0.2273
+        },
+        {
+          "games": 36,
+          "heroId": 99,
+          "liftPp": -19.1,
+          "winRate": 0.3056
+        },
+        {
+          "games": 64,
+          "heroId": 133,
+          "liftPp": -15.2,
+          "winRate": 0.3438
+        }
+      ],
+      "duos": [
+        {
+          "games": 50,
+          "heroId": 96,
+          "liftPp": 16.4,
+          "winRate": 0.66
+        },
+        {
+          "games": 53,
+          "heroId": 68,
+          "liftPp": 14.5,
+          "winRate": 0.6415
+        },
+        {
+          "games": 55,
+          "heroId": 104,
+          "liftPp": 12.2,
+          "winRate": 0.6182
+        }
+      ],
+      "games": 1425,
+      "winRate": 0.4961
     },
     "rankStats": {
       "epic": {
@@ -27361,6 +31825,60 @@
       "winRate": 0.5,
       "wins": 30
     },
+    "proLanes": {
+      "games": 7,
+      "lanes": [
+        {
+          "games": 7,
+          "lane": "roam",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 34,
+          "heroId": 37,
+          "liftPp": -16.2,
+          "winRate": 0.3529
+        },
+        {
+          "games": 33,
+          "heroId": 117,
+          "liftPp": -15.1,
+          "winRate": 0.3636
+        },
+        {
+          "games": 35,
+          "heroId": 30,
+          "liftPp": -14.3,
+          "winRate": 0.3714
+        }
+      ],
+      "duos": [
+        {
+          "games": 38,
+          "heroId": 88,
+          "liftPp": 11.7,
+          "winRate": 0.6316
+        },
+        {
+          "games": 38,
+          "heroId": 101,
+          "liftPp": 11.7,
+          "winRate": 0.6316
+        },
+        {
+          "games": 37,
+          "heroId": 127,
+          "liftPp": 10.7,
+          "winRate": 0.6216
+        }
+      ],
+      "games": 404,
+      "winRate": 0.5149
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.005221,
@@ -27559,6 +32077,60 @@
       "presence": 0.7766023646546361,
       "winRate": 0.4946070878274268,
       "wins": 321
+    },
+    "proLanes": {
+      "games": 69,
+      "lanes": [
+        {
+          "games": 69,
+          "lane": "mid",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 64,
+          "heroId": 14,
+          "liftPp": -18.5,
+          "winRate": 0.3125
+        },
+        {
+          "games": 63,
+          "heroId": 57,
+          "liftPp": -14.8,
+          "winRate": 0.3492
+        },
+        {
+          "games": 133,
+          "heroId": 133,
+          "liftPp": -11.4,
+          "winRate": 0.3835
+        }
+      ],
+      "duos": [
+        {
+          "games": 44,
+          "heroId": 105,
+          "liftPp": 16.2,
+          "winRate": 0.6591
+        },
+        {
+          "games": 25,
+          "heroId": 51,
+          "liftPp": 18.3,
+          "winRate": 0.68
+        },
+        {
+          "games": 111,
+          "heroId": 42,
+          "liftPp": 8.9,
+          "winRate": 0.5856
+        }
+      ],
+      "games": 2525,
+      "winRate": 0.497
     },
     "rankStats": {
       "epic": {
@@ -27789,6 +32361,60 @@
       "presence": 0.2731798382078407,
       "winRate": 0.47147147147147145,
       "wins": 157
+    },
+    "proLanes": {
+      "games": 25,
+      "lanes": [
+        {
+          "games": 25,
+          "lane": "jungle",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 41,
+          "heroId": 105,
+          "liftPp": -17.0,
+          "winRate": 0.3171
+        },
+        {
+          "games": 47,
+          "heroId": 28,
+          "liftPp": -14.6,
+          "winRate": 0.3404
+        },
+        {
+          "games": 70,
+          "heroId": 54,
+          "liftPp": -13.0,
+          "winRate": 0.3571
+        }
+      ],
+      "duos": [
+        {
+          "games": 37,
+          "heroId": 105,
+          "liftPp": 21.6,
+          "winRate": 0.7027
+        },
+        {
+          "games": 61,
+          "heroId": 120,
+          "liftPp": 12.0,
+          "winRate": 0.6066
+        },
+        {
+          "games": 53,
+          "heroId": 15,
+          "liftPp": 11.7,
+          "winRate": 0.6038
+        }
+      ],
+      "games": 2034,
+      "winRate": 0.4867
     },
     "rankStats": {
       "epic": {
@@ -28054,6 +32680,70 @@
       "winRate": 0.46511627906976744,
       "wins": 20
     },
+    "proLanes": {
+      "games": 19,
+      "lanes": [
+        {
+          "games": 14,
+          "lane": "exp",
+          "share": 0.737
+        },
+        {
+          "games": 3,
+          "lane": "jungle",
+          "share": 0.158
+        },
+        {
+          "games": 2,
+          "lane": "gold",
+          "share": 0.105
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 70,
+          "heroId": 106,
+          "liftPp": -10.5,
+          "winRate": 0.4
+        },
+        {
+          "games": 67,
+          "heroId": 104,
+          "liftPp": -10.2,
+          "winRate": 0.403
+        },
+        {
+          "games": 36,
+          "heroId": 96,
+          "liftPp": -11.6,
+          "winRate": 0.3889
+        }
+      ],
+      "duos": [
+        {
+          "games": 37,
+          "heroId": 108,
+          "liftPp": 14.4,
+          "winRate": 0.6486
+        },
+        {
+          "games": 34,
+          "heroId": 96,
+          "liftPp": 14.2,
+          "winRate": 0.6471
+        },
+        {
+          "games": 33,
+          "heroId": 101,
+          "liftPp": 13.1,
+          "winRate": 0.6364
+        }
+      ],
+      "games": 586,
+      "winRate": 0.5051
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.025761,
@@ -28272,6 +32962,65 @@
       "presence": 0.5706285003111388,
       "winRate": 0.5472222222222223,
       "wins": 197
+    },
+    "proLanes": {
+      "games": 22,
+      "lanes": [
+        {
+          "games": 17,
+          "lane": "roam",
+          "share": 0.773
+        },
+        {
+          "games": 5,
+          "lane": "exp",
+          "share": 0.227
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 94,
+          "heroId": 22,
+          "liftPp": -19.0,
+          "winRate": 0.3511
+        },
+        {
+          "games": 88,
+          "heroId": 42,
+          "liftPp": -16.6,
+          "winRate": 0.375
+        },
+        {
+          "games": 43,
+          "heroId": 99,
+          "liftPp": -19.2,
+          "winRate": 0.3488
+        }
+      ],
+      "duos": [
+        {
+          "games": 59,
+          "heroId": 96,
+          "liftPp": 13.7,
+          "winRate": 0.678
+        },
+        {
+          "games": 25,
+          "heroId": 100,
+          "liftPp": 17.9,
+          "winRate": 0.72
+        },
+        {
+          "games": 21,
+          "heroId": 9,
+          "liftPp": 17.4,
+          "winRate": 0.7143
+        }
+      ],
+      "games": 1735,
+      "winRate": 0.5406
     },
     "rankStats": {
       "epic": {
@@ -28509,6 +33258,60 @@
       "winRate": 0.45255474452554745,
       "wins": 62
     },
+    "proLanes": {
+      "games": 21,
+      "lanes": [
+        {
+          "games": 21,
+          "lane": "mid",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 43,
+          "heroId": 35,
+          "liftPp": -18.2,
+          "winRate": 0.3023
+        },
+        {
+          "games": 30,
+          "heroId": 47,
+          "liftPp": -15.1,
+          "winRate": 0.3333
+        },
+        {
+          "games": 63,
+          "heroId": 42,
+          "liftPp": -10.4,
+          "winRate": 0.381
+        }
+      ],
+      "duos": [
+        {
+          "games": 81,
+          "heroId": 22,
+          "liftPp": 15.8,
+          "winRate": 0.642
+        },
+        {
+          "games": 29,
+          "heroId": 108,
+          "liftPp": 20.5,
+          "winRate": 0.6897
+        },
+        {
+          "games": 39,
+          "heroId": 77,
+          "liftPp": 15.7,
+          "winRate": 0.641
+        }
+      ],
+      "games": 805,
+      "winRate": 0.4845
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.041185,
@@ -28716,6 +33519,60 @@
       "presence": 0.18668326073428748,
       "winRate": 0.48186528497409326,
       "wins": 93
+    },
+    "proLanes": {
+      "games": 51,
+      "lanes": [
+        {
+          "games": 51,
+          "lane": "gold",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 49,
+          "heroId": 14,
+          "liftPp": -16.8,
+          "winRate": 0.3061
+        },
+        {
+          "games": 36,
+          "heroId": 101,
+          "liftPp": -16.9,
+          "winRate": 0.3056
+        },
+        {
+          "games": 45,
+          "heroId": 42,
+          "liftPp": -14.1,
+          "winRate": 0.3333
+        }
+      ],
+      "duos": [
+        {
+          "games": 30,
+          "heroId": 14,
+          "liftPp": 15.9,
+          "winRate": 0.6333
+        },
+        {
+          "games": 27,
+          "heroId": 91,
+          "liftPp": 15.5,
+          "winRate": 0.6296
+        },
+        {
+          "games": 86,
+          "heroId": 108,
+          "liftPp": 9.5,
+          "winRate": 0.5698
+        }
+      ],
+      "games": 666,
+      "winRate": 0.4745
     },
     "rankStats": {
       "epic": {
@@ -28975,6 +33832,65 @@
       "winRate": 0.42021276595744683,
       "wins": 79
     },
+    "proLanes": {
+      "games": 25,
+      "lanes": [
+        {
+          "games": 24,
+          "lane": "exp",
+          "share": 0.96
+        },
+        {
+          "games": 1,
+          "lane": "gold",
+          "share": 0.04
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 92,
+          "heroId": 22,
+          "liftPp": -13.3,
+          "winRate": 0.3478
+        },
+        {
+          "games": 27,
+          "heroId": 63,
+          "liftPp": -18.5,
+          "winRate": 0.2963
+        },
+        {
+          "games": 107,
+          "heroId": 101,
+          "liftPp": -11.7,
+          "winRate": 0.3645
+        }
+      ],
+      "duos": [
+        {
+          "games": 108,
+          "heroId": 42,
+          "liftPp": 17.6,
+          "winRate": 0.6574
+        },
+        {
+          "games": 72,
+          "heroId": 128,
+          "liftPp": 13.0,
+          "winRate": 0.6111
+        },
+        {
+          "games": 116,
+          "heroId": 101,
+          "liftPp": 10.5,
+          "winRate": 0.5862
+        }
+      ],
+      "games": 829,
+      "winRate": 0.4813
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.043691,
@@ -29212,6 +34128,60 @@
       "winRate": 0.5614035087719298,
       "wins": 128
     },
+    "proLanes": {
+      "games": 35,
+      "lanes": [
+        {
+          "games": 35,
+          "lane": "roam",
+          "share": 1.0
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 86,
+          "heroId": 128,
+          "liftPp": -16.9,
+          "winRate": 0.3953
+        },
+        {
+          "games": 119,
+          "heroId": 42,
+          "liftPp": -13.6,
+          "winRate": 0.4286
+        },
+        {
+          "games": 41,
+          "heroId": 120,
+          "liftPp": -15.0,
+          "winRate": 0.4146
+        }
+      ],
+      "duos": [
+        {
+          "games": 41,
+          "heroId": 23,
+          "liftPp": 21.6,
+          "winRate": 0.7805
+        },
+        {
+          "games": 61,
+          "heroId": 15,
+          "liftPp": 17.3,
+          "winRate": 0.7377
+        },
+        {
+          "games": 37,
+          "heroId": 95,
+          "liftPp": 13.8,
+          "winRate": 0.7027
+        }
+      ],
+      "games": 808,
+      "winRate": 0.5644
+    },
     "rankStats": {
       "epic": {
         "banRate": 0.017925,
@@ -29410,6 +34380,65 @@
       "presence": 0.30491599253266954,
       "winRate": 0.4886731391585761,
       "wins": 151
+    },
+    "proLanes": {
+      "games": 103,
+      "lanes": [
+        {
+          "games": 101,
+          "lane": "jungle",
+          "share": 0.981
+        },
+        {
+          "games": 2,
+          "lane": "exp",
+          "share": 0.019
+        }
+      ]
+    },
+    "proMatchups": {
+      "counters": [
+        {
+          "games": 120,
+          "heroId": 14,
+          "liftPp": -15.0,
+          "winRate": 0.3583
+        },
+        {
+          "games": 37,
+          "heroId": 29,
+          "liftPp": -18.4,
+          "winRate": 0.3243
+        },
+        {
+          "games": 55,
+          "heroId": 1,
+          "liftPp": -12.6,
+          "winRate": 0.3818
+        }
+      ],
+      "duos": [
+        {
+          "games": 59,
+          "heroId": 114,
+          "liftPp": 18.7,
+          "winRate": 0.6949
+        },
+        {
+          "games": 121,
+          "heroId": 99,
+          "liftPp": 12.0,
+          "winRate": 0.6281
+        },
+        {
+          "games": 21,
+          "heroId": 101,
+          "liftPp": 20.6,
+          "winRate": 0.7143
+        }
+      ],
+      "games": 1027,
+      "winRate": 0.5083
     },
     "rankStats": {
       "epic": {

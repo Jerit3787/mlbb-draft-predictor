@@ -15,7 +15,7 @@ Run from the repository root in PowerShell. `npm run refresh` and `npm run train
 | `npm run refresh -- --allow-stale` | On failure, keep the previous `web/data` bundle and exit 0 with the error printed. |
 | `npm run refresh -- --force` | Ignore cached Rone responses and refetch them (Liquipedia CSVs are committed inputs, not fetched by `refresh`). |
 | `npm run train` | Re-run training and validation only on existing `data/processed/` inputs. |
-| `npm test` | Runs Node's built-in test runner over `web/tests/*.test.mjs` (**187 JS tests**). |
+| `npm test` | Runs Node's built-in test runner over `web/tests/*.test.mjs` (**194 JS tests**). |
 | `npm run benchmark` | Times optimizer calls (including empty-board Strategy) on the real bundle against the 300 ms median budget. |
 | `npm run data:build` | Validates `data/external/source_files.json`, parses historical Liquipedia + MPL ID S18 + MPL MY + static attributes + Rone OpenAPI catalog, and updates `data/processed/external_data_summary.json` and overlap reports. |
 | `npm run data:rones` | Fetches unused public Rone Arena hero/academy/esports endpoints cache-first into `data/raw/` and writes `data/processed/rone_extras_summary.json`. Supports `--scope all\|global\|heroes\|esports`, `--league id\|ph\|my\|kh`, `--max-fetches N`. |
@@ -27,7 +27,7 @@ Run from the repository root in PowerShell. `npm run refresh` and `npm run train
 Python tests:
 
 ```powershell
-.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 122 Python tests
+.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 132 Python tests
 ```
 
 ### CI & scheduled workflows
@@ -47,7 +47,8 @@ Python tests:
 | Recommended builds & guides | Rone Arena `/academy/heroes/{id}/builds?lane={lane}&rank=mythic&size=3` + guides | Reference builds and hero item affinity |
 | Equipment, spells, emblems/talents | Rone Arena `/academy/equipment`, `/academy/spells`, `/academy/emblems` | Resolving build names/icons and item counter tags |
 | Pro match item rows | Rone esports match details (522 games, Aug–Nov 2026) | Empirical counter-build swap evidence |
-| Pro draft outcomes (training + pro hero stats) | Committed `data/external/liquipedia_mpl_drafts.csv` (1,607 games) + Tier-1 S-tier Liquipedia supplement (2,729 games), **CC BY-SA 3.0** | **4,336 valid pro games / 1,681 series** (2024-03-08 → 2026-11-15) |
+| Pro draft outcomes (training + pro matchups + pro hero stats) | Committed `data/external/liquipedia_mpl_drafts.csv` (1,607 games) + 2024–2026 S-tier & A-tier Liquipedia supplements (9,689 games), **CC BY-SA 3.0** | **11,296 valid pro games / 4,467 series** (2024-01-20 → 2026-12-13); 7,850 games (2025–2026) for Pro duos/counters |
+| MPL Indonesia S18 lane splits | Committed `data/external/mpl_id_s18/mpl-drafts.csv` (id-mpl.com via MPLAnalisis), **CC BY 4.0** | **215 games / 64 heroes** (`pick_slot` 1–5 → `Exp/Jungle/Mid/Roam/Gold`) |
 
 ## Parsing notes
 
@@ -66,6 +67,7 @@ Keep these exact strings with any use:
 - `Data from Rone Arena API (https://arena.rone.dev). Game data © Moonton.`
 - `Pro draft data from Liquipedia Mobile Legends (https://liquipedia.net/mobilelegends), CC BY-SA 3.0.`
 - `CSV mirror: RynLarps/mlbb-draft-predictor (GitHub).`
+- `MPL Indonesia S18 lane splits from id-mpl.com via MPLAnalisis (CC BY 4.0).`
 - `Not affiliated with Moonton.`
 
 Rone Arena is free for personal, non-commercial use. Liquipedia-derived data is **CC BY-SA 3.0** (attribution + share-alike; keep `data/external/SOURCES.md` with the CSVs). Additional vendored sources carry their own licenses (`CC BY 4.0`, `AGPL-3.0`, `MIT`) — see [`data/external/SOURCES.md`](../data/external/SOURCES.md). Sound cues are original synthesized Web Audio tones, not Moonton audio.

@@ -218,6 +218,26 @@ def compute_recency_weights(dates: list[str], half_life_days: float | None) -> n
     return weights
 
 
+def compute_sample_weights(
+    dates: list[str],
+    tiers: list[str] | None,
+    half_life_days: float | None,
+    a_tier_weight: float = 1.0,
+) -> np.ndarray:
+    """Combine exponential recency decay with optional A-tier sample weighting."""
+    weight_a = float(a_tier_weight)
+    if weight_a <= 0:
+        raise ValueError("a_tier_weight must be positive")
+    weights = compute_recency_weights(dates, half_life_days)
+    if tiers is None or abs(weight_a - 1.0) <= 1e-12:
+        return weights
+    tier_mult = np.asarray(
+        [weight_a if str(t).strip().upper().startswith("A") else 1.0 for t in tiers],
+        dtype=float,
+    )
+    return weights * tier_mult
+
+
 def matchup_features(
     team_a_idx: list[int] | tuple[int, ...],
     team_b_idx: list[int] | tuple[int, ...],
@@ -321,6 +341,8 @@ def build_training_data(heroes: list[dict], meta: dict, games: list[dict]) -> di
     series_ids: list[str] = []
     dates: list[str] = []
     game_ids: list[str] = []
+    tiers: list[str] = []
+    is_tier1: list[bool] = []
     valid_games: list[dict] = []
     pick_counts = np.zeros(hero_count, dtype=int)
     unresolved: set[str] = set()
@@ -369,6 +391,9 @@ def build_training_data(heroes: list[dict], meta: dict, games: list[dict]) -> di
         game_ids.append(game_id)
         series_ids.append(str(game.get("series_id") or game_id))
         dates.append(str(game.get("date") or ""))
+        raw_tier = str(game.get("tier") or "S").strip().upper()
+        tiers.append("A" if raw_tier.startswith("A") else "S")
+        is_tier1.append(bool(game.get("isTier1", False)))
         valid_games.append(game)
 
     X = np.asarray(rows, dtype=float) if rows else np.zeros((0, hero_count + OTHER_COUNT))
@@ -384,6 +409,8 @@ def build_training_data(heroes: list[dict], meta: dict, games: list[dict]) -> di
         "seriesIds": series_ids,
         "dates": dates,
         "gameIds": game_ids,
+        "tiers": tiers,
+        "isTier1": np.asarray(is_tier1, dtype=bool),
         "skipped": skipped,
         "unresolved": sorted(unresolved),
         "blueWinRate": float(np.mean(y)) if len(y) else None,
@@ -692,14 +719,24 @@ def _tune_variant(
     elo_diff: np.ndarray,
     dates: list[str],
     hero_only: bool,
-    grid: list[tuple[float, float, float, float | None]],
+    grid: list[tuple[Any, ...]],
+    tiers: list[str] | None = None,
+    eval_mask: np.ndarray | None = None,
 ) -> dict:
-    weight_cache: dict[float | None, np.ndarray] = {}
+    weight_cache: dict[tuple[float | None, float], np.ndarray] = {}
     best = None
-    for gamma, l2_hero, l2_other, half_life in grid:
-        if half_life not in weight_cache:
-            weight_cache[half_life] = compute_recency_weights(dates, half_life)
-        sw = weight_cache[half_life]
+    for entry in grid:
+        if len(entry) == 5:
+            gamma, l2_hero, l2_other, half_life, a_tier_weight = entry
+        else:
+            gamma, l2_hero, l2_other, half_life = entry
+            a_tier_weight = 1.0
+        cache_key = (half_life, float(a_tier_weight))
+        if cache_key not in weight_cache:
+            weight_cache[cache_key] = compute_sample_weights(
+                dates, tiers, half_life, a_tier_weight
+            )
+        sw = weight_cache[cache_key]
         oof_elo, oof_draft = _oof_logits(
             X,
             y,
@@ -713,13 +750,30 @@ def _tune_variant(
             sample_weight=sw,
             hero_only=hero_only,
         )
-        elo_draft_temp = fit_residual_temperature(oof_elo, oof_draft, y)
-        p_elo_draft = expit(oof_elo + oof_draft / elo_draft_temp)
-        elo_draft_metrics = metrics_from_probs(y, p_elo_draft)
+        if eval_mask is not None:
+            y_eval = y[eval_mask]
+            elo_eval = oof_elo[eval_mask]
+            draft_eval = oof_draft[eval_mask]
+        else:
+            y_eval = y
+            elo_eval = oof_elo
+            draft_eval = oof_draft
 
-        draft_temp = fit_temperature(oof_draft, y)
-        p_draft = expit(oof_draft / draft_temp)
-        draft_metrics = metrics_from_probs(y, p_draft)
+        elo_draft_temp = fit_residual_temperature(elo_eval, draft_eval, y_eval)
+        p_elo_draft_all = expit(oof_elo + oof_draft / elo_draft_temp)
+        p_elo_draft_eval = p_elo_draft_all[eval_mask] if eval_mask is not None else p_elo_draft_all
+        elo_draft_metrics = metrics_from_probs(y_eval, p_elo_draft_eval)
+        all_elo_draft_metrics = (
+            metrics_from_probs(y, p_elo_draft_all) if eval_mask is not None else elo_draft_metrics
+        )
+
+        draft_temp = fit_temperature(draft_eval, y_eval)
+        p_draft_all = expit(oof_draft / draft_temp)
+        p_draft_eval = p_draft_all[eval_mask] if eval_mask is not None else p_draft_all
+        draft_metrics = metrics_from_probs(y_eval, p_draft_eval)
+        all_draft_metrics = (
+            metrics_from_probs(y, p_draft_all) if eval_mask is not None else draft_metrics
+        )
 
         primary_loss = elo_draft_metrics["logLoss"]
         secondary_loss = draft_metrics["logLoss"]
@@ -743,12 +797,15 @@ def _tune_variant(
                 "l2Hero": float(l2_hero),
                 "l2Other": 0.0 if hero_only else float(l2_other),
                 "halfLifeDays": float(half_life) if half_life is not None else None,
+                "aTierWeight": float(a_tier_weight),
                 "temperature": draft_temp,
                 "eloDraftTemperature": elo_draft_temp,
-                "pDraft": p_draft,
-                "pEloPlusDraft": p_elo_draft,
+                "pDraft": p_draft_eval,
+                "pEloPlusDraft": p_elo_draft_eval,
                 "eloPlusDraftMetrics": elo_draft_metrics,
                 "draftOnlyMetrics": draft_metrics,
+                "allEloPlusDraftMetrics": all_elo_draft_metrics,
+                "allDraftOnlyMetrics": all_draft_metrics,
             }
     assert best is not None
     return best
@@ -830,23 +887,40 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
         raise ValueError("No valid pro games available for training")
     series_ids = data["seriesIds"]
     dates = data["dates"]
+    tiers = data["tiers"]
+    is_tier1 = data["isTier1"]
     unique_series = sorted(set(series_ids))
     if len(unique_series) < 2:
         raise ValueError("At least two pro series are required for grouped validation")
+
+    tier_counts: dict[str, int] = {}
+    for tier in tiers:
+        tier_counts[tier] = tier_counts.get(tier, 0) + 1
+    tier_counts = dict(sorted(tier_counts.items()))
+    has_a_tier = "A" in tier_counts
+    a_weight_grid = tuple(config.A_TIER_WEIGHT_GRID) if has_a_tier else (1.0,)
+    use_tier1_cv = (
+        int(is_tier1.sum()) >= int(config.TIER1_OOF_MIN_GAMES)
+        and int((~is_tier1).sum()) > 0
+    )
+    eval_mask = is_tier1 if use_tier1_cv else None
+    cv_eval_scope = "tier1" if use_tier1_cv else "all"
 
     prior = compute_hero_prior(heroes, hero_ids)
     folds = make_group_folds(series_ids, n_folds=config.CV_FOLDS, seed=config.TRAIN_SEED)
     actual_folds = int(folds.max()) + 1
 
     full_grid = [
-        (gamma, l2_hero, l2_other, half_life)
+        (gamma, l2_hero, l2_other, half_life, a_weight)
+        for a_weight in a_weight_grid
         for half_life in config.RECENCY_HALF_LIFE_GRID
         for gamma in config.FULL_GAMMA_GRID
         for l2_hero in config.FULL_L2_HERO_GRID
         for l2_other in config.FULL_L2_OTHER_GRID
     ]
     hero_grid = [
-        (gamma, l2_hero, 0.0, half_life)
+        (gamma, l2_hero, 0.0, half_life, a_weight)
+        for a_weight in a_weight_grid
         for half_life in config.RECENCY_HALF_LIFE_GRID
         for gamma in config.HERO_ONLY_GAMMA_GRID
         for l2_hero in config.HERO_ONLY_L2_HERO_GRID
@@ -861,6 +935,8 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
         dates=dates,
         hero_only=False,
         grid=full_grid,
+        tiers=tiers,
+        eval_mask=eval_mask,
     )
     hero_only = _tune_variant(
         X,
@@ -872,6 +948,8 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
         dates=dates,
         hero_only=True,
         grid=hero_grid,
+        tiers=tiers,
+        eval_mask=eval_mask,
     )
     kind = select_variant(
         full["eloPlusDraftMetrics"]["logLoss"],
@@ -882,15 +960,17 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
     l2_hero = selected["l2Hero"]
     l2_other = selected["l2Other"]
     half_life = selected["halfLifeDays"]
+    a_tier_weight = selected["aTierWeight"]
     temperature = selected["temperature"]
     elo_draft_temp = selected["eloDraftTemperature"]
     cv_draft_metrics = selected["draftOnlyMetrics"]
     cv_elo_draft_metrics = selected["eloPlusDraftMetrics"]
-    calibration = calibration_bins(y, selected["pDraft"], bins=10)
+    y_cv_eval = y[eval_mask] if eval_mask is not None else y
+    calibration = calibration_bins(y_cv_eval, selected["pDraft"], bins=10)
 
-    # Baselines on identical folds.
-    p_constant = np.full(len(y), 0.5, dtype=float)
-    constant_metrics = metrics_from_probs(y, p_constant)
+    # Baselines on identical folds (and identical eval_mask when Tier-1 scoped).
+    p_constant = np.full(len(y_cv_eval), 0.5, dtype=float)
+    constant_metrics = metrics_from_probs(y_cv_eval, p_constant)
 
     prior_signal = X[:, hero_count] + X[:, hero_count + 1] + X[:, hero_count + 2]
     meta_oof_z = np.zeros(len(y), dtype=float)
@@ -904,9 +984,11 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
         meta_oof_z[test_mask] = weight * prior_signal[test_mask]
         w_elo = _fit_single_scalar(elo_diff[train_mask], y[train_mask])
         elo_only_oof_z[test_mask] = w_elo * elo_diff[test_mask]
-    meta_temperature = fit_temperature(meta_oof_z, y)
-    meta_metrics = metrics_from_probs(y, expit(meta_oof_z / meta_temperature))
-    elo_only_metrics = metrics_from_probs(y, expit(elo_only_oof_z))
+    meta_eval_z = meta_oof_z[eval_mask] if eval_mask is not None else meta_oof_z
+    elo_eval_z = elo_only_oof_z[eval_mask] if eval_mask is not None else elo_only_oof_z
+    meta_temperature = fit_temperature(meta_eval_z, y_cv_eval)
+    meta_metrics = metrics_from_probs(y_cv_eval, expit(meta_eval_z / meta_temperature))
+    elo_only_metrics = metrics_from_probs(y_cv_eval, expit(elo_eval_z))
 
     _, fixed_hero_oof_z = _oof_logits(
         X,
@@ -921,70 +1003,105 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
         sample_weight=None,
         hero_only=True,
     )
-    fixed_hero_temperature = fit_temperature(fixed_hero_oof_z, y)
+    fixed_eval_z = fixed_hero_oof_z[eval_mask] if eval_mask is not None else fixed_hero_oof_z
+    fixed_hero_temperature = fit_temperature(fixed_eval_z, y_cv_eval)
     fixed_hero_metrics = metrics_from_probs(
-        y, expit(fixed_hero_oof_z / fixed_hero_temperature)
+        y_cv_eval, expit(fixed_eval_z / fixed_hero_temperature)
     )
 
-    # Chronological holdout: last 20% of series by date.
+    # Chronological holdout: latest 20% of Tier-1 series when mixed tiers exist
+    # (training strictly on games dated < cutoff_date to prevent leakage), else all series.
     first_date = _series_first_dates(series_ids, dates)
-    ordered_series = sorted(unique_series, key=lambda s: (first_date.get(s, ""), s))
+    tier1_series = sorted({sid for sid, flag in zip(series_ids, is_tier1) if flag})
+    use_tier1_chrono = (
+        len(tier1_series) >= int(config.TIER1_CHRONO_MIN_SERIES)
+        and int((~is_tier1).sum()) > 0
+    )
+    chrono_scope = "tier1" if use_tier1_chrono else "all"
+    scope_series = tier1_series if use_tier1_chrono else unique_series
+    ordered_series = sorted(scope_series, key=lambda s: (first_date.get(s, ""), s))
     holdout_count = max(1, int(round(0.2 * len(ordered_series))))
     chronological: dict[str, Any] = {
         "nTrain": int(len(y)),
         "nTest": 0,
+        "evalScope": chrono_scope,
         "eloPlusDraft": None,
         "draftOnly": None,
     }
     test_mask_chrono = np.zeros(len(y), dtype=bool)
     if len(ordered_series) - holdout_count >= 1:
         test_series = set(ordered_series[-holdout_count:])
-        test_mask_chrono = np.asarray([sid in test_series for sid in series_ids], dtype=bool)
-        train_mask = ~test_mask_chrono
-        w_elo_c = _fit_single_scalar(elo_diff[train_mask], y[train_mask])
-        sw_train_c = compute_recency_weights(
-            [d for d, keep in zip(dates, train_mask) if keep], half_life
-        )
-        if kind == "hero_only":
-            fitted_chrono = fit_model(
-                X[train_mask, :hero_count],
-                y[train_mask],
-                prior,
-                hero_count=hero_count,
-                gamma=gamma,
-                l2_hero=l2_hero,
-                l2_other=0.0,
-                offset=w_elo_c * elo_diff[train_mask],
-                sample_weight=sw_train_c,
+        if use_tier1_chrono:
+            cutoff_candidates = [first_date[s] for s in test_series if first_date.get(s)]
+            cutoff_date = min(cutoff_candidates) if cutoff_candidates else ""
+            test_mask_chrono = np.asarray(
+                [(sid in test_series) and bool(flag) for sid, flag in zip(series_ids, is_tier1)],
+                dtype=bool,
             )
-            z_test = predict_logit(fitted_chrono, X[test_mask_chrono, :hero_count], hero_count)
+            train_mask = np.asarray(
+                [
+                    (sid not in test_series)
+                    and ((bool(d) and d < cutoff_date) if cutoff_date else True)
+                    for sid, d in zip(series_ids, dates)
+                ],
+                dtype=bool,
+            )
         else:
-            fitted_chrono = fit_model(
-                X[train_mask],
-                y[train_mask],
-                prior,
-                hero_count=hero_count,
-                gamma=gamma,
-                l2_hero=l2_hero,
-                l2_other=l2_other,
-                offset=w_elo_c * elo_diff[train_mask],
-                sample_weight=sw_train_c,
+            cutoff_date = ""
+            test_mask_chrono = np.asarray([sid in test_series for sid in series_ids], dtype=bool)
+            train_mask = ~test_mask_chrono
+        if train_mask.any() and test_mask_chrono.any():
+            w_elo_c = _fit_single_scalar(elo_diff[train_mask], y[train_mask])
+            sw_train_c = compute_sample_weights(
+                [d for d, keep in zip(dates, train_mask) if keep],
+                [t for t, keep in zip(tiers, train_mask) if keep],
+                half_life,
+                a_tier_weight,
             )
-            z_test = predict_logit(fitted_chrono, X[test_mask_chrono], hero_count)
-        chrono_elo_draft = metrics_from_probs(
-            y[test_mask_chrono], expit(w_elo_c * elo_diff[test_mask_chrono] + z_test / elo_draft_temp)
-        )
-        chrono_draft = metrics_from_probs(y[test_mask_chrono], expit(z_test / temperature))
-        chronological = {
-            "nTrain": int(train_mask.sum()),
-            "nTest": int(test_mask_chrono.sum()),
-            "eloPlusDraft": _round_metrics(chrono_elo_draft),
-            "draftOnly": _round_metrics(chrono_draft),
-        }
+            if kind == "hero_only":
+                fitted_chrono = fit_model(
+                    X[train_mask, :hero_count],
+                    y[train_mask],
+                    prior,
+                    hero_count=hero_count,
+                    gamma=gamma,
+                    l2_hero=l2_hero,
+                    l2_other=0.0,
+                    offset=w_elo_c * elo_diff[train_mask],
+                    sample_weight=sw_train_c,
+                )
+                z_test = predict_logit(fitted_chrono, X[test_mask_chrono, :hero_count], hero_count)
+            else:
+                fitted_chrono = fit_model(
+                    X[train_mask],
+                    y[train_mask],
+                    prior,
+                    hero_count=hero_count,
+                    gamma=gamma,
+                    l2_hero=l2_hero,
+                    l2_other=l2_other,
+                    offset=w_elo_c * elo_diff[train_mask],
+                    sample_weight=sw_train_c,
+                )
+                z_test = predict_logit(fitted_chrono, X[test_mask_chrono], hero_count)
+            chrono_elo_draft = metrics_from_probs(
+                y[test_mask_chrono],
+                expit(w_elo_c * elo_diff[test_mask_chrono] + z_test / elo_draft_temp),
+            )
+            chrono_draft = metrics_from_probs(y[test_mask_chrono], expit(z_test / temperature))
+            chronological = {
+                "nTrain": int(train_mask.sum()),
+                "nTest": int(test_mask_chrono.sum()),
+                "evalScope": chrono_scope,
+                "eloPlusDraft": _round_metrics(chrono_elo_draft),
+                "draftOnly": _round_metrics(chrono_draft),
+            }
+            if cutoff_date:
+                chronological["cutoffDate"] = cutoff_date
 
-    # Final Pro MPL refit on all games with Elo offset + selected recency weights.
+    # Final Pro MPL refit on all games with Elo offset + selected recency & tier weights.
     w_elo_all = _fit_single_scalar(elo_diff, y)
-    sw_all = compute_recency_weights(dates, half_life)
+    sw_all = compute_sample_weights(dates, tiers, half_life, a_tier_weight)
     if kind == "hero_only":
         fitted_final = fit_model(
             X[:, :hero_count],
@@ -1049,14 +1166,13 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
     }
 
     pro_description = (
-        "Elo-deconfounded, recency-weighted pro hero-strength model (MPL S16-S18 plus MPL S13-S15, "
-        "MSC and M-series 2024-2026) with Mythic fallback "
-        "for unseen heroes."
+        "Elo-deconfounded, recency-weighted pro hero-strength model (2024-2026 Liquipedia S+A "
+        "tier pro games) with Mythic fallback for unseen heroes."
         if kind == "hero_only"
         else (
-            "Elo-deconfounded, recency-weighted pro draft model (MPL S16-S18 plus MPL S13-S15, MSC "
-            "and M-series 2024-2026; heroes, synergies, "
-            "counters and composition) with Mythic fallback for unseen heroes."
+            "Elo-deconfounded, recency-weighted pro draft model (2024-2026 Liquipedia S+A tier "
+            "pro games; heroes, synergies, counters and composition) with Mythic fallback for "
+            "unseen heroes."
         )
     )
     pro_lens = {
@@ -1109,6 +1225,9 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
             "l2Hero": l2_hero,
             "l2Other": l2_other,
             "halfLifeDays": half_life,
+            "aTierWeight": a_tier_weight,
+            "tierCounts": tier_counts,
+            "tier1Games": int(is_tier1.sum()),
             "eloK": float(config.ELO_K),
             "unseenHeroFallbackScale": float(round(fallback_scale, 8)),
             "unseenHeroCount": unseen_count,
@@ -1122,6 +1241,7 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
         "nGames": n_games,
         "nSeries": len(unique_series),
         "modelKind": kind,
+        "cvEvalScope": cv_eval_scope,
         "cv": _round_metrics(cv_draft_metrics),
         "cvEloPlusDraft": _round_metrics(cv_elo_draft_metrics),
         "variants": {
@@ -1148,6 +1268,7 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
             "l2Hero": l2_hero,
             "l2Other": l2_other,
             "halfLifeDays": half_life,
+            "aTierWeight": a_tier_weight,
         },
         "temperature": pro_temp_rounded,
         "eloDraftTemperature": float(round(elo_draft_temp, 8)),
@@ -1172,6 +1293,9 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
         "heroCoverage": {"heroesWithAnyPick": used_heroes, "totalHeroes": hero_count},
         "blueWinRate": float(round(data["blueWinRate"], 8)),
     }
+    if use_tier1_cv:
+        metrics["cvAll"] = _round_metrics(selected["allDraftOnlyMetrics"])
+        metrics["cvAllEloPlusDraft"] = _round_metrics(selected["allEloPlusDraftMetrics"])
 
     _write_json(output_dir / "model.json", model)
     _write_json(output_dir / "model_metrics.json", metrics)

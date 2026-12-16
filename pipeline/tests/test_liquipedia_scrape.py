@@ -212,6 +212,77 @@ class ProSupplementTests(unittest.TestCase):
         self.assertEqual(result["summary"]["candidateGames"], 5)
         self.assertEqual(result["summary"]["series"], 1)
 
+    def test_select_pro_sa_supplement_tags_tiers_dedups_and_buckets_leagues(self):
+        from pipeline.liquipedia_scrape import select_pro_sa_supplement
+
+        blue, red = self.BLUE, self.RED
+        alt_blue = ["Phoveus", "Yu Zhong", "Hayabusa", "Pharsa", "Brody"]
+        alt_red = ["Kaja", "Chou", "Valentina", "Beatrix", "Fredrinn"]
+
+        s_batch = [
+            # Tier-1 S-tier MPL game
+            _scraped_game("MPL/Indonesia/Season 15", "MPL/Indonesia/Season 15/Playoffs", "s1", 1, blue, red, date="2025-04-10"),
+            # Copy-paste repeat inside same series -> dropped
+            _scraped_game("MPL/Indonesia/Season 15", "MPL/Indonesia/Season 15/Playoffs", "s1", 2, red, blue, date="2025-04-10"),
+            # Non-Tier-1 S-tier event (MWI) -> kept as tier="S", isTier1=False, league="Other S-Tier"
+            _scraped_game("MLBB Women's Invitational/2025", "MLBB Women's Invitational/2025/Playoffs", "s2", 1, alt_blue, red, date="2025-07-20"),
+            # China side event on S-tier page -> kept as tier="S", isTier1=False, league="Other S-Tier"
+            _scraped_game("MSC/2025", "MSC/2025/China/Group Stage", "s3", 1, alt_blue, alt_red, date="2025-06-05"),
+            # Pre-2024 S-tier game -> dropped by min_date
+            _scraped_game("M5 World Championship", "M5 World Championship/Knockout", "s4", 1, blue, alt_red, date="2023-12-15"),
+            # Already in existing_games (side-swapped) -> dropped
+            _scraped_game("MSC/2025", "MSC/2025/Group Stage", "s5", 1, red, alt_red, date="2025-05-01"),
+        ]
+        a_batch = [
+            # Duplicate of s1:1 from S batch -> S-before-A precedence drops this A-tier duplicate
+            _scraped_game("MPL/Indonesia/Season 15", "MPL/Indonesia/Season 15/Playoffs", "a_dup", 1, red, blue, date="2025-04-10"),
+            # Distinct A-tier MPL game -> tier="A", isTier1=False, parsed league preserved
+            _scraped_game("MPL/MENA/Season 7", "MPL/MENA/Season 7/Regular Season", "a1", 1, blue, alt_red, date="2025-08-01"),
+            # Distinct non-MPL A-tier event -> tier="A", isTier1=False, coarse league="A-Tier", string year season
+            _scraped_game("ESL Snapdragon Pro Series/Season 6", "ESL/Season 6/Challenge", "a2", 1, alt_blue, blue, date="2025-09-02"),
+            # Missing date -> dropped
+            _scraped_game("ESL Snapdragon Pro Series/Season 6", "ESL/Season 6/Challenge", "a3", 1, alt_blue, alt_red, date=""),
+        ]
+        existing = [{"date": "2025-05-01", "blue_heroes": alt_red, "red_heroes": red}]
+
+        result = select_pro_sa_supplement(
+            [("A-Tier", "a.csv", a_batch), ("S-Tier", "s.csv", s_batch)],
+            existing,
+            min_date="2024-01-01",
+        )
+        by_id = {g["game_id"]: g for g in result["games"]}
+        self.assertEqual(set(by_id.keys()), {"s1:1", "s2:1", "s3:1", "a1:1", "a2:1"})
+
+        self.assertEqual(by_id["s1:1"]["tier"], "S")
+        self.assertTrue(by_id["s1:1"]["isTier1"])
+        self.assertEqual((by_id["s1:1"]["league"], by_id["s1:1"]["season"]), ("Indonesia", 15))
+
+        self.assertEqual(by_id["s2:1"]["tier"], "S")
+        self.assertFalse(by_id["s2:1"]["isTier1"])
+        self.assertEqual((by_id["s2:1"]["league"], by_id["s2:1"]["season"]), ("Other S-Tier", "2025"))
+
+        self.assertEqual(by_id["s3:1"]["tier"], "S")
+        self.assertFalse(by_id["s3:1"]["isTier1"])
+        self.assertEqual((by_id["s3:1"]["league"], by_id["s3:1"]["season"]), ("Other S-Tier", "2025"))
+
+        self.assertEqual(by_id["a1:1"]["tier"], "A")
+        self.assertFalse(by_id["a1:1"]["isTier1"])
+        self.assertEqual((by_id["a1:1"]["league"], by_id["a1:1"]["season"]), ("MENA", 7))
+
+        self.assertEqual(by_id["a2:1"]["tier"], "A")
+        self.assertFalse(by_id["a2:1"]["isTier1"])
+        self.assertEqual((by_id["a2:1"]["league"], by_id["a2:1"]["season"]), ("A-Tier", "2025"))
+
+        summary = result["summary"]
+        self.assertEqual(summary["games"], 5)
+        self.assertEqual(summary["tierCounts"], {"A": 2, "S": 3})
+        self.assertEqual(summary["tier1Games"], 1)
+        self.assertEqual(summary["droppedReasons"]["before_min_date"], 1)
+        self.assertEqual(summary["droppedReasons"]["missing_date"], 1)
+        self.assertEqual(summary["droppedReasons"]["already_in_csv"], 1)
+        self.assertEqual(summary["droppedReasons"]["duplicate_draft"], 1)
+        self.assertEqual(summary["droppedReasons"]["repeated_draft_in_series"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

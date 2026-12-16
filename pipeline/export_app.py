@@ -37,6 +37,11 @@ def build_bundle(processed_dir: str | Path = config.DATA_PROCESSED) -> dict:
     )
     fetched_oldest = str(summary.get("dataFetchedOldest") or built_at)
     fetched_latest = str(summary.get("dataFetchedLatest") or built_at)
+    pro_data = dict(summary.get("proData", {}))
+    if isinstance(pro_data.get("supplement"), dict) and "files" in pro_data["supplement"]:
+        pro_data["supplement"] = {
+            k: v for k, v in pro_data["supplement"].items() if k != "files"
+        }
     meta = {
         "generatedAt": built_at,
         "snapshotDate": snapshot_date,
@@ -47,11 +52,13 @@ def build_bundle(processed_dir: str | Path = config.DATA_PROCESSED) -> dict:
         "heroCount": int(summary.get("heroCount", len(heroes))),
         "proGameCount": int(summary.get("proGameCount", 0)),
         "proSeriesCount": int(summary.get("proSeriesCount", 0)),
-        "proData": summary.get("proData", {}),
+        "proData": pro_data,
         "itemData": summary.get("itemData", {}),
     }
     if summary.get("rankMeta"):
         meta["rankMeta"] = summary["rankMeta"]
+    if summary.get("proIntel"):
+        meta["proIntel"] = summary["proIntel"]
     bundle_model = dict(model)
     bundle_model["metrics"] = metrics
     return {

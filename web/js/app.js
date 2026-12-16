@@ -91,12 +91,15 @@ import {
   buildCardFor,
   blindSafetyInfo,
 } from "./explain.js";
+import { heroProIntel, detailPerspective } from "./proIntel.js";
 
 const STORAGE_KEY = "mlbb-draft-assistant:v1";
 const MAX_HISTORY = 50;
 const PRO_ATTRIBUTION =
   "Pro draft data from Liquipedia Mobile Legends (https://liquipedia.net/mobilelegends), CC BY-SA 3.0.";
 const PRO_MIRROR_CREDIT = "CSV mirror: RynLarps/mlbb-draft-predictor (GitHub).";
+const MPL_ID_S18_ATTRIBUTION =
+  "MPL Indonesia S18 lane splits from id-mpl.com via MPLAnalisis (CC BY 4.0).";
 
 const app = {
   bundle: null,
@@ -2139,6 +2142,8 @@ function renderDetail() {
   nodes.push(poolControl(hero));
   nodes.push(traitsBlock(hero));
   nodes.push(timingBlock(hero, buildLane));
+  const proIntelEl = proIntelBlock(hero, selected);
+  if (proIntelEl) nodes.push(proIntelEl);
 
   if (row) {
     nodes.push(h("p", { class: "detail-section-title", text: "Why (worst-case reply board)" }));
@@ -2189,6 +2194,118 @@ function renderDetail() {
     if (counter) nodes.push(counterBuildSection(hero, counter));
   }
   body.replaceChildren(...nodes);
+}
+
+function proIntelBlock(hero, selected) {
+  const perspective = detailPerspective(selected, app.draft);
+  const intel = heroProIntel(app.bundle, hero, app.draft, { perspective });
+  if (!intel) return null;
+
+  const formatSignedPp = (pp) => {
+    const val = Number(pp) || 0;
+    const sign = val > 0 ? "+" : val < 0 ? "\u2212" : "";
+    return `${sign}${Math.abs(val).toFixed(1)} pp`;
+  };
+
+  const card = h("section", { class: "pro-intel-card", "aria-label": "Pro draft intel" });
+  const head = h(
+    "div",
+    { class: "pro-intel-head" },
+    h("span", { class: "pro-intel-eyebrow", text: "Pro draft intel" }),
+    intel.lanes?.isFlex ? h("span", { class: "pro-flex-badge", text: "Pro flex" }) : null
+  );
+  card.appendChild(head);
+
+  if (intel.boardAlerts.length > 0) {
+    card.appendChild(
+      h(
+        "div",
+        { class: "pro-intel-alerts" },
+        ...intel.boardAlerts.map((alert) =>
+          h("span", {
+            class: `pro-intel-alert ${alert.tone}`,
+            text: `${alert.label}: ${alert.name} (${formatPercent(alert.winRate)}, ${alert.games}g)`,
+          })
+        )
+      )
+    );
+  }
+
+  const duoMatchTone = intel.perspective === "enemy" ? "bad" : "good";
+  const counterMatchTone = intel.perspective === "enemy" ? "good" : "bad";
+
+  if (intel.duos.length > 0) {
+    card.appendChild(
+      h(
+        "div",
+        { class: "pro-intel-row" },
+        h("span", { class: "pro-intel-label", text: "Best pro duos" }),
+        h(
+          "div",
+          { class: "pro-intel-chips" },
+          ...intel.duos.map((entry) =>
+            h("span", {
+              class: `pro-intel-chip duo${entry.matchedOnBoard ? ` matched ${duoMatchTone}` : ""}`,
+              text: `${entry.name} ${formatPercent(entry.winRate)} (${formatSignedPp(entry.liftPp)}, ${entry.games}g)`,
+            })
+          )
+        )
+      )
+    );
+  }
+
+  if (intel.counters.length > 0) {
+    card.appendChild(
+      h(
+        "div",
+        { class: "pro-intel-row" },
+        h("span", { class: "pro-intel-label", text: "Toughest pro opps" }),
+        h(
+          "div",
+          { class: "pro-intel-chips" },
+          ...intel.counters.map((entry) =>
+            h("span", {
+              class: `pro-intel-chip counter${entry.matchedOnBoard ? ` matched ${counterMatchTone}` : ""}`,
+              text: `vs ${entry.name} ${formatPercent(entry.winRate)} (${formatSignedPp(entry.liftPp)}, ${entry.games}g)`,
+            })
+          )
+        )
+      )
+    );
+  }
+
+  if (intel.lanes) {
+    const splits = intel.lanes.lanes
+      .map((entry) => `${laneLabel(entry.lane)} ${Math.round(entry.share * 100)}%`)
+      .join(" \u00b7 ");
+    card.appendChild(
+      h("p", {
+        class: "pro-intel-lanes",
+        text: `MPL ID S18 lanes (${intel.lanes.games}g): ${splits}`,
+      })
+    );
+  }
+
+  const proIntelMeta = app.bundle?.meta?.proIntel ?? {};
+  const parts = [];
+  if (intel.duos.length > 0 || intel.counters.length > 0) {
+    const m = proIntelMeta.matchups ?? {};
+    const sampleGames = Number.isFinite(Number(m.games)) ? `${Number(m.games).toLocaleString()}g, ` : "";
+    const minG = Number.isFinite(Number(m.minGames)) ? Number(m.minGames) : 20;
+    parts.push(`2025\u20132026 S+A pro sample (${sampleGames}n \u2265 ${minG})`);
+  }
+  if (intel.lanes) {
+    const ls = proIntelMeta.laneSplits ?? {};
+    const lsGames = Number.isFinite(Number(ls.games)) ? `${Number(ls.games)}g, ` : "";
+    parts.push(`MPL ID S18 lane splits (${lsGames}CC BY 4.0)`);
+  }
+  card.appendChild(
+    h("p", {
+      class: "pro-intel-note",
+      text: `${parts.join("; ")}. Descriptive only \u2014 does not alter model estimates.`,
+    })
+  );
+  return card;
 }
 
 const THREAT_LABELS = {
@@ -2380,10 +2497,15 @@ function renderHowBody() {
   const csvShaCopy = csvSha ? `${csvSha.slice(0, 12)}\u2026` : "\u2014";
   const proGames = proData.games ?? meta.proGameCount ?? metrics.nGames ?? "\u2014";
   const proSeries = proData.series ?? meta.proSeriesCount ?? metrics.nSeries ?? "\u2014";
+  const hasTierBreakdown =
+    Number.isFinite(Number(proData.sTierGames)) && Number.isFinite(Number(proData.aTierGames));
+  const tierCopy = hasTierBreakdown
+    ? ` (${proData.sTierGames} S-tier incl. ${proData.tier1Games ?? proData.sTierGames} Tier-1 MPL/MSC/M-Series, ${proData.aTierGames} A-tier)`
+    : "";
 
   nodes.push(
     h("p", {
-      text: `Draft Room combines Rone Arena live data with Liquipedia pro draft outcomes. Rone Arena supplies the current Mythic aggregate rates, hero skills/tags, lane win-rate timelines, pair effects and reference builds (generated ${meta.generatedAt ?? "\u2014"}, mythic snapshot ${meta.snapshotDate ?? "\u2014"}${fetchedCopy}). Pro training data comes from Liquipedia MPL ${seasonRange} plus MSC and M-series international events: ${proGames} valid games in ${proSeries} series (${proData.skippedRows ?? "\u2014"} invalid rows skipped${skippedReasons ? `: ${skippedReasons}` : ""}${unresolvedBanCopy}). Dates ${dateRange.oldest ?? "\u2014"} \u2192 ${dateRange.latest ?? "\u2014"}; leagues ${leagueCopy || "\u2014"}; seasons ${seasonCopy || "\u2014"}; Blue side won ${blueWinRate} of games (context only \u2014 side is not a model input). The snapshot date is the fetch date of the oldest cached Rone response used; a cached rebuild does not advance it.`,
+      text: `Draft Room combines Rone Arena live data with Liquipedia pro draft outcomes. Rone Arena supplies the current Mythic aggregate rates, hero skills/tags, lane win-rate timelines, pair effects and reference builds (generated ${meta.generatedAt ?? "\u2014"}, mythic snapshot ${meta.snapshotDate ?? "\u2014"}${fetchedCopy}). Pro training data comes from Liquipedia 2024\u20132026 S-tier and A-tier tournaments (MPL ${seasonRange}, MSC, M-series and regional leagues): ${proGames} valid games in ${proSeries} series${tierCopy} (${proData.skippedRows ?? "\u2014"} invalid base CSV rows skipped${skippedReasons ? `: ${skippedReasons}` : ""}${unresolvedBanCopy}). Dates ${dateRange.oldest ?? "\u2014"} \u2192 ${dateRange.latest ?? "\u2014"}; leagues ${leagueCopy || "\u2014"}; MPL seasons ${seasonCopy || "\u2014"}; Blue side won ${blueWinRate} of games (context only \u2014 side is not a model input). The snapshot date is the fetch date of the oldest cached Rone response used; a cached rebuild does not advance it.`,
     })
   );
 
@@ -2492,7 +2614,9 @@ function renderHowBody() {
     }
   }
 
-  nodes.push(h("h3", { text: "Pro (MPL) lens — validation (grouped by series)" }));
+  const cvScopeLabel =
+    metrics.cvEvalScope === "tier1" ? " — Tier-1 MPL/MSC/M-Series evaluation" : "";
+  nodes.push(h("h3", { text: `Pro (MPL) lens — validation (grouped by series${cvScopeLabel})` }));
   const baselines = metrics.baselines ?? {};
   const variants = metrics.variants ?? {};
   const cv = metrics.cv ?? {};
@@ -2698,7 +2822,9 @@ function renderHowBody() {
         3
       )}. Selected variant ${modelKind}; half-life ${
         selected.halfLifeDays ?? training.halfLifeDays ?? "uniform"
-      } days, gamma ${selected.gamma ?? training.gamma ?? "\u2014"}, L2 hero ${
+      } days, A-tier weight ${
+        selected.aTierWeight ?? training.aTierWeight ?? 1
+      }, gamma ${selected.gamma ?? training.gamma ?? "\u2014"}, L2 hero ${
         selected.l2Hero ?? training.l2Hero ?? "\u2014"
       }, L2 other ${selected.l2Other ?? training.l2Other ?? "\u2014"}; ${
         training.folds ?? "\u2014"
@@ -2712,8 +2838,9 @@ function renderHowBody() {
 
   nodes.push(h("h3", { text: "What this model can and cannot know" }));
   const limits = [
-    "Training outcomes are Liquipedia pro games, not your ranked games: MPL Seasons 16\u201318 (Indonesia, Malaysia, Philippines) plus MPL S13\u2013S15 regional seasons (also Singapore S10\u2013S12 and Cambodia S9\u2013S11), MSC 2024\u20132026 and M6/M7. 13 invalid CSV rows are skipped (pick-and-ban conflicts, duplicate picks or bans within a side), and one unresolved ban name (val) is omitted from ban counts. Hero pro pick and ban rates still describe MPL S16\u2013S18 only.",
-    "Pro records contain final five-hero lineups and per-side bans, not chronological pick order; bans are not model inputs. The model learns hero and composition value and treats both teams symmetrically (no Blue/Red side intercept; the 52.5% Blue win rate in this sample is context only).",
+    "Training outcomes are 2024\u20132026 Liquipedia S-tier and A-tier pro games, not your ranked games (evaluated on Tier-1 MPL/MSC/M-Series series; 13 invalid base CSV rows are skipped and one unresolved ban name val is omitted from ban counts). Hero pro pick and ban rates in Meta & pool still describe MPL S16\u2013S18 only.",
+    "Pro draft intel in Hero detail shows empirical-Bayes shrunk 2025\u20132026 S+A pro duos and toughest opponents (n \u2265 20) plus MPL Indonesia S18 lane splits (n \u2265 5, derived from slot-role order 1=Exp to 5=Gold, not chronological pick order). It is descriptive evidence only and never modifies model probabilities.",
+    `Pro records contain final five-hero lineups and per-side bans, not chronological pick order; bans are not model inputs. The model learns hero and composition value and treats both teams symmetrically (no Blue/Red side intercept; the ${blueWinRate} Blue win rate in this sample is context only).`,
     "Unknown future picks are filled by a deterministic neutral-completion heuristic, not a forecast of what either team will actually take.",
     "Pick and ban values use one adversarial reply from a lens- and counter-aware shortlist and then neutral completion; bans score weighted denial across the enemy's top threat pool, and unplaced Enemy Flex picks are resolved jointly into open lanes. This is not a full draft simulator.",
     "The WIN/LOSE draft prediction is a threshold call on the calibrated model estimate for your side: partial boards are filled by neutral completion and averaged over both starting orders; 50% is even, above is WIN and below is LOSE. It is an estimate, not a guarantee.",
@@ -2737,6 +2864,7 @@ function renderHowBody() {
       h("p", { text: roneAttribution }),
       h("p", { text: proAttribution }),
       h("p", { text: PRO_MIRROR_CREDIT }),
+      meta.proIntel?.laneSplits ? h("p", { text: MPL_ID_S18_ATTRIBUTION }) : null,
       h("p", { text: "Not affiliated with Moonton." }),
       h("p", {
         class: "muted",
