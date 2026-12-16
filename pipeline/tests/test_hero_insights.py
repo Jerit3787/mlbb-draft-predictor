@@ -218,5 +218,187 @@ class DamageProfileTest(unittest.TestCase):
         )
 
 
+def _detail_with(abilityshow=None, recommendlevel=None, skill_groups=None):
+    hero = {}
+    if abilityshow is not None:
+        hero["abilityshow"] = abilityshow
+    if recommendlevel is not None:
+        hero["recommendlevel"] = recommendlevel
+    if skill_groups is not None:
+        hero["heroskilllist"] = [
+            {"skilllist": [{"skillid": sid, "skillname": name} for sid, name in group]}
+            for group in skill_groups
+        ]
+    return {"data": {"records": [{"data": {"hero": {"data": hero}}}]}}
+
+
+class HeroProfileAndCombosTest(unittest.TestCase):
+    def test_parse_hero_profile_standard_four_skill_special_and_no_ult(self):
+        from pipeline.hero_insights import parse_hero_profile
+
+        # Standard 3-active hero with -0-1/2 level-1 suffix (Miya)
+        miya = parse_hero_profile(
+            _detail_with(["10", "70", "40", "10"], ["3", "1", "2", "0", "1/2"])
+        )
+        self.assertEqual(miya, {"ratings": [10, 70, 40, 10], "skillOrder": ["Ult", "S1", "S2"]})
+
+        # 4-skill hero (Zhask)
+        zhask = parse_hero_profile(
+            _detail_with(["30", "80", "50", "40"], ["4", "1", "2", "3"])
+        )
+        self.assertEqual(zhask["skillOrder"], ["Ult", "S1", "S2", "S3"])
+
+        # 3-leveled + 4th-special-skill hero (Pharsa: 5 skills in group 0, recommendlevel 3-2-1)
+        pharsa = parse_hero_profile(
+            _detail_with(
+                ["20", "90", "60", "30"],
+                ["3", "2", "1"],
+                skill_groups=[
+                    [
+                        (5240, "Spiritual Unity"),
+                        (5210, "Curse of Crow"),
+                        (5220, "Energy Impact"),
+                        (5230, "Feathered Air Strike"),
+                        (5250, "Wings by Wings"),
+                    ]
+                ],
+            )
+        )
+        self.assertEqual(pharsa["skillOrder"], ["Ult", "S2", "S1"])
+
+        # No-Ult heroes (Julian 1-3-2, Suyou 2-3-1, Hirara 2-1)
+        self.assertEqual(
+            parse_hero_profile(_detail_with(recommendlevel=["1", "3", "2"]))["skillOrder"],
+            ["S1", "S3", "S2"],
+        )
+        self.assertEqual(
+            parse_hero_profile(_detail_with(recommendlevel=["2", "3", "1", "0", "2/1"]))["skillOrder"],
+            ["S2", "S3", "S1"],
+        )
+        self.assertEqual(
+            parse_hero_profile(_detail_with(recommendlevel=["2", "1", "0", "0", "2/1"]))["skillOrder"],
+            ["S2", "S1"],
+        )
+        self.assertIsNone(parse_hero_profile({}))
+        self.assertIsNone(parse_hero_profile(None))
+
+    def test_parse_skill_combos_resolves_hanzo_guinevere_pharsa_and_orders_phases(self):
+        from pipeline.hero_insights import parse_skill_combos
+
+        # Hanzo: demon-form skill IDs 69100 and 69200 are multiples of 100!
+        # Exact heroskilllist match MUST run before sid % 100 == 0 -> BA.
+        hanzo_detail = _detail_with(
+            recommendlevel=["3", "1", "2"],
+            skill_groups=[
+                [(69040, "Ame no Habakiri"), (69010, "Ninjutsu: Demon Feast"), (69020, "Ninjutsu: Soul Reap"), (69030, "Kinjutsu: Pinnacle Ninja")],
+                [(69040, "Ame no Habakiri"), (69100, "Ninjutsu: Demon Thorn"), (69200, "Ninjutsu: Devastator"), (69300, "Kinjutsu: Return")],
+            ],
+        )
+        hanzo_combos = {
+            "data": {
+                "records": [
+                    {
+                        "data": {
+                            "title": "TEAMFIGHT COMBOS",
+                            "skill_id": [{"data": {"skillid": 69030}}, {"data": {"skillid": 69100}}, {"data": {"skillid": 69200}}, {"data": {"skillid": 69000}}],
+                            "desc": "Use <b>Ult</b> then demon skills.",
+                        }
+                    },
+                    {
+                        "data": {
+                            "title": "LANING COMBOS",
+                            "skill_id": [{"data": {"skillid": 69010}}, {"data": {"skillid": 69000}}],
+                            "desc": "Farm quickly.",
+                        }
+                    },
+                ]
+            }
+        }
+        parsed_hanzo = parse_skill_combos(hanzo_combos, hanzo_detail)
+        # Laning ordered before Teamfight
+        self.assertEqual([c["title"] for c in parsed_hanzo], ["Laning", "Teamfight"])
+        self.assertEqual(parsed_hanzo[0]["steps"], [["S1", "Ninjutsu: Demon Feast"], ["BA"]])
+        self.assertEqual(
+            parsed_hanzo[1]["steps"],
+            [
+                ["Ult", "Kinjutsu: Pinnacle Ninja"],
+                ["S1", "Ninjutsu: Demon Thorn"],
+                ["S2", "Ninjutsu: Devastator"],
+                ["BA"],
+            ],
+        )
+        self.assertEqual(parsed_hanzo[1]["desc"], "Use Ult then demon skills.")
+
+        # Guinevere: bare int 8025 resolves via (sid // 10) * 10 -> 8020 (S2 · Spatial Migration)
+        guin_detail = _detail_with(
+            recommendlevel=["3", "1", "2"],
+            skill_groups=[
+                [(8040, "Super Magic"), (8010, "Energy Wave"), (8020, "Spatial Migration"), (8030, "Violet Requiem")]
+            ],
+        )
+        guin_combos = {
+            "data": {
+                "records": [
+                    {
+                        "data": {
+                            "title": "TEAMFIGHT COMBOS",
+                            "skill_id": [{"data": {"skillid": 8020}}, {"data": {"skillid": 8030}}, 8025, {"data": {"skillid": 8010}}],
+                            "desc": "Jump, Ult, dash out.",
+                        }
+                    }
+                ]
+            }
+        }
+        parsed_guin = parse_skill_combos(guin_combos, guin_detail)
+        self.assertEqual(
+            parsed_guin[0]["steps"],
+            [
+                ["S2", "Spatial Migration"],
+                ["Ult", "Violet Requiem"],
+                ["S2", "Spatial Migration"],
+                ["S1", "Energy Wave"],
+            ],
+        )
+
+        # Pharsa: slot 3 = Ult, slot 4 = S4 (Wings by Wings)
+        pharsa_detail = _detail_with(
+            recommendlevel=["3", "2", "1"],
+            skill_groups=[
+                [
+                    (5240, "Spiritual Unity"),
+                    (5210, "Curse of Crow"),
+                    (5220, "Energy Impact"),
+                    (5230, "Feathered Air Strike"),
+                    (5250, "Wings by Wings"),
+                ]
+            ],
+        )
+        pharsa_combos = {
+            "data": {
+                "records": [
+                    {
+                        "data": {
+                            "title": "TEAMFIGHT COMBOS",
+                            "skill_id": [{"data": {"skillid": 5250}}, {"data": {"skillid": 5210}}, {"data": {"skillid": 5230}}],
+                            "desc": "Reposition then Ult.",
+                        }
+                    }
+                ]
+            }
+        }
+        parsed_pharsa = parse_skill_combos(pharsa_combos, pharsa_detail)
+        self.assertEqual(
+            parsed_pharsa[0]["steps"],
+            [
+                ["S4", "Wings by Wings"],
+                ["S1", "Curse of Crow"],
+                ["Ult", "Feathered Air Strike"],
+            ],
+        )
+
+        self.assertEqual(parse_skill_combos({}, {}), [])
+        self.assertEqual(parse_skill_combos(None, None), [])
+
+
 if __name__ == "__main__":
     unittest.main()
