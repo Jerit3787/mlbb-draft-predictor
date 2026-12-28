@@ -11,11 +11,11 @@ Run from the repository root in PowerShell. `npm run refresh` and `npm run train
 | `npm run dev` | Serves `web/` on `127.0.0.1:5173` (set `PORT` to override). |
 | `npm run refresh` | Runs `pipeline.refresh`: fetch missing Rone live/hero responses (cache-first) → build datasets from Rone + committed Liquipedia CSVs → train/validate → export bundle atomically. |
 | `npm run refresh -- --no-fetch` | Rebuild, train, and export from cached Rone raw data and committed Liquipedia CSVs. |
-| `npm run refresh -- --no-train` | Reuse the existing processed model artifact while re-exporting the bundle. |
+| `npm run refresh -- --no-train` | Rebuild and export everything ranked, and keep the Pro lens as last trained. This is what the Monday job runs. Heroes the Pro lens has never seen get a neutral weight until the next training run. |
 | `npm run refresh -- --allow-stale` | On failure, keep the previous `web/data` bundle and exit 0 with the error printed. |
 | `npm run refresh -- --force` | Ignore cached Rone responses and refetch them (Liquipedia CSVs are committed inputs, not fetched by `refresh`). |
 | `npm run train` | Re-run training and validation only on existing `data/processed/` inputs. |
-| `npm test` | Runs Node's built-in test runner over `web/tests/*.test.mjs` (**200 JS tests**). |
+| `npm test` | Runs Node's built-in test runner over `web/tests/*.test.mjs` (**205 JS tests**). |
 | `npm run benchmark` | Times optimizer calls (including empty-board Strategy) on the real bundle against the 300 ms median budget. |
 | `npm run data:build` | Validates `data/external/source_files.json`, parses historical Liquipedia + MPL ID S18 + MPL MY + static attributes + Rone OpenAPI catalog, and updates `data/processed/external_data_summary.json` and overlap reports. |
 | `npm run data:rones` | Fetches unused public Rone Arena hero/academy/esports endpoints cache-first into `data/raw/` and writes `data/processed/rone_extras_summary.json`. Supports `--scope all\|global\|heroes\|esports`, `--league id\|ph\|my\|kh`, `--max-fetches N`. |
@@ -27,13 +27,19 @@ Run from the repository root in PowerShell. `npm run refresh` and `npm run train
 Python tests:
 
 ```powershell
-.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 139 Python tests
+.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 162 Python tests
 ```
 
 ### CI & scheduled workflows
 
 - **CI** (`.github/workflows/ci.yml`): runs on every push/PR — Python `unittest` suite, external source-manifest rebuild, and Node test suite.
-- **Weekly meta snapshot** (`.github/workflows/meta-weekly.yml`): runs `npm run data:meta` every Monday at 09:00 Asia/Kuala_Lumpur (01:00 UTC) and commits updated snapshots.
+- **Weekly data refresh** (`.github/workflows/meta-weekly.yml`): every Monday at 09:00 Asia/Kuala_Lumpur (01:00 UTC), in about 35 minutes:
+  1. Collects the dated meta snapshot and commits it on its own (`data: weekly meta snapshot`).
+  2. Rebuilds the app data with `pipeline.refresh --no-train`.
+  3. Runs the publish gate (`python -m pipeline.check_bundle --baseline <previous bundle>`) and both test suites.
+  4. Commits the new app data (`data: weekly app refresh`). `git pull` brings it to your machine.
+
+  If step 2 or 3 fails, the run turns red and the app data stays as it was. The gate lists every reason, such as a missing hero, lost builds or combos, or fewer pro item games. Large win-rate moves are allowed. To retry, use **Run workflow** on the Actions page.
 
 ## Live app data sources
 
@@ -46,13 +52,14 @@ Python tests:
 | Lane win rate + timeline | Rone Arena `/academy/heroes/{id}/win-rate/timeline?lane={lane}&rank=mythic` | Static lane fit, lane total win rate, game-length curves |
 | Recommended builds & guides | Rone Arena `/academy/heroes/{id}/builds?lane={lane}&rank=mythic&size=3` + guides | Up to 3 reference builds per hero-lane (489 builds via deduplicated `buildCatalog`) and hero item affinity |
 | Equipment, spells, emblems/talents | Rone Arena `/academy/equipment`, `/academy/spells`, `/academy/emblems` | Resolving build names/icons and item counter tags |
-| Pro match item rows | Rone esports match details (522 games, Aug–Nov 2026) | Empirical counter-build swap evidence |
+| Pro match item rows | Rone esports match details, kept in the committed archive `data/external/rone_pro_items.json` (522 games, Aug–Nov 2026) | Empirical counter-build swap evidence |
 | Pro draft outcomes (training + pro matchups + pro hero stats) | Committed `data/external/liquipedia_mpl_drafts.csv` (1,607 games) + 2024–2026 S-tier & A-tier Liquipedia supplements (9,689 games), **CC BY-SA 3.0** | **11,296 valid pro games / 4,467 series** (2024-01-20 → 2026-12-13); 7,850 games (2025–2026) for Pro duos/counters |
 | MPL Indonesia S18 lane splits | Committed `data/external/mpl_id_s18/mpl-drafts.csv` (id-mpl.com via MPLAnalisis), **CC BY 4.0** | **215 games / 64 heroes** (`pick_slot` 1–5 → `Exp/Jungle/Mid/Roam/Gold`) |
 
 ## Parsing notes
 
 - **Snapshot date vs. generation time.** `snapshotDate` is the calendar date of the **oldest raw Rone response used** (including hero detail files); `generatedAt` is when the bundle was exported. Rebuilding with `--no-fetch` updates `generatedAt` without advancing `snapshotDate`; pass `--force` to refetch upstream Rone data.
+- **Pro item archive.** Rone lists only the current season, so finished matches are merged into `data/external/rone_pro_items.json` and never removed. Matches are fetched again until 14 days after they were played, then never requested again, even with `--force`.
 - **Hero names.** `pipeline/names.py` lowercases, strips punctuation, and applies `HERO_NAME_ALIASES` (e.g. `wu zetian` → `zetian`, plus scrape abbreviations).
 - **Spell payloads.** Rone's spell/build payloads store real names/icons under nested `__data` while outer fields hold `@__data...` placeholders; the parser resolves the nested values automatically.
 - **Rone fetch.** Sequential, ≥0.25 s throttle, retries 429/5xx with backoff, falls back between API hosts, and caches every raw response under `data/raw/` (git-ignored).

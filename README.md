@@ -11,7 +11,7 @@ Runs entirely in your browser on an exported local bundle — zero npm runtime d
 - **Flex & real-match board** — one-click lane swaps, off-lane pick toggle, `Enemy Flex (lane TBD)` joint solver, blind duplicate-ban tracking (`WASTED`), and a live **WIN / LOSE / EVEN** prediction bar.
 - **Strategy & counter-build swaps** — whole-board comparison (roles, frontline, CC/hard CC, damage mix, early/late timing) plus up to two pro-evidenced item swaps per hero and a team anti-heal check.
 - **Live-draft speed & personal tracking** — keyboard quick-entry bar (`/`) with fuzzy nickname search (`yss`, `yz`, `esme`), `Ctrl+Z` undo, **My pool** comfort tiers, **My results** calibration log with CSV export, and shareable board links.
-- **Expanded data archive** — **29,160 deduplicated pro games** (2017–2026 across all Liquipedia S-tier and A-tier pages + B/C batches), MPL ID/MY box scores, 25 Rone rank-window snapshots, and a scheduled weekly meta tracker.
+- **Expanded data archive** — **29,160 deduplicated pro games** (2017–2026 across all Liquipedia S-tier and A-tier pages + B/C batches), MPL ID/MY box scores, 25 Rone rank-window snapshots, and app data rebuilt every Monday (`git pull` to get it).
 
 ## Quick start
 

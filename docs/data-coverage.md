@@ -8,13 +8,13 @@ Last updated: 2026-12-15.
 
 | Family | Source | Coverage | Artifact |
 | --- | --- | --- | --- |
-| Live hero metadata, roles, lanes, portraits | Rone Arena | 133 heroes; positions/rank/hero detail + skills | app bundle; `data/raw/` |
-| Mythic live rates | Rone Arena | 133 heroes, 7-day Mythic snapshot | app bundle |
+| Live hero metadata, roles, lanes, portraits | Rone Arena | 134 heroes; positions/rank/hero detail + skills | app bundle; `data/raw/` |
+| Mythic live rates | Rone Arena | 134 heroes, 7-day Mythic snapshot | app bundle |
 | Hero CC / hard-CC traits | Rone Arena hero detail | 101 heroes with CC-tagged skills; 96 with hard CC | app bundle `heroes[].traits` / `rone_extras_summary.json` |
-| Lane curves and game-length timing | Rone Arena timeline | 163 hero-lane curves, 10–12 … 20+ buckets | app bundle `heroes[].laneCurves` |
-| Pair synergy/counters | Rone Arena | ally/counter matrices for 133 heroes | app bundle `meta.json` |
-| Builds, items, spells, emblems, talents | Rone Arena + MLBB-API | 133 hero build entries / 163 hero-lane builds; 89 static items, 7 emblems, 26 talents | app bundle + `data/external/mlbb_api/` |
-| Hero stats/trends/relations/skill combos/compatibility/recommended | Rone Arena expanded endpoints | 133 heroes; 35 global endpoints including **25 rank snapshots** (epic/legend/mythic/honor/glory ? 1/3/7/15/30 days); 4 esports leagues with 200 match details, 35 team details, 96 Cambodia player details | `data/processed/rone_extras_summary.json` / `data/raw/extra_*` |
+| Lane curves and game-length timing | Rone Arena timeline | 164 hero-lane curves, 10–12 … 20+ buckets | app bundle `heroes[].laneCurves` |
+| Pair synergy/counters | Rone Arena | ally/counter matrices for 134 heroes | app bundle `meta.json` |
+| Builds, items, spells, emblems, talents | Rone Arena + MLBB-API | 134 hero build entries / 164 hero-lane builds; 89 static items, 7 emblems, 26 talents | app bundle + `data/external/mlbb_api/` |
+| Hero stats/trends/relations/skill combos/compatibility/recommended | Rone Arena expanded endpoints | 134 heroes; 35 global endpoints including **25 rank snapshots** (epic/legend/mythic/honor/glory ? 1/3/7/15/30 days); 4 esports leagues with 200 match details, 35 team details, 96 Cambodia player details | `data/processed/rone_extras_summary.json` / `data/raw/extra_*` |
 | Weekly meta snapshots | Rone Arena `/heroes/rank` + `/academy/meta/version` | Dated snapshots (`data/external/rone_weekly_meta/<date>.json`): 25 rank windows / 3,325 hero rows + patch versions; `history.csv` and week-over-week movers; collected weekly via `npm run data:meta` | `data/processed/rone_weekly_meta_summary.json` |
 | Pro draft outcomes, current MPL S16–S18 | Liquipedia mirror CSV | 1,607 valid games / 614 series; 52.46% blue win rate | app bundle + `pro_games.json` |
 | Historical pro tournament drafts | Liquipedia-derived consolidation | 13,611 valid games / 178 tournaments, 2017-09-01 → 2024-04-21 | `data/processed/historical_games.json` / `historical_hero_stats.json` |

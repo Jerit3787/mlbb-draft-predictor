@@ -29,9 +29,10 @@ There is no intercept, so `p(A beats B) + p(B beats A) = 1` exactly, and Python/
 - **Tuning.** L2-regularised logistic loss (`L-BFGS-B`); grid over recency half-life (`365 / 180` days), A-tier sample weight (`0.5 / 1.0`), `gamma`, `L2 hero`, `L2 other`; `full` vs `hero_only` variants on 5 folds grouped by series. When mixed S+A tiers exist, CV selection, temperature calibration, baselines, and the 20% chronological holdout (with strict `date < cutoff` training split) evaluate on Tier-1 MPL/MSC/M-Series games so A-tier volume cannot bias Tier-1 calibration. Parsimony keeps `hero_only` when within `0.0005` log loss of `full`.
 - **Calibration.** Grid choice uses residual-calibrated Elo + Draft out-of-fold log loss; the exported temperature is fit on Draft-only out-of-fold logits.
 - **Unseen heroes.** Heroes with no pro picks get `scale × heroPrior` instead of `0`.
-- **Selected (current snapshot):** `hero_only`, `half-life 365` days, `aTierWeight 1.0`, `gamma 0.0`, `L2 hero 0.3`, `T_draft 0.165`, `T_elo_draft 0.160`; **133 of 133 heroes** picked at least once (0 unseen heroes).
+- **Selected (current snapshot):** `hero_only`, `half-life 365` days, `aTierWeight 1.0`, `gamma 0.0`, `L2 hero 0.3`, `T_draft 0.165`, `T_elo_draft 0.160`; 133 of 134 heroes picked at least once. Dori is newer than the training data and has a neutral weight.
+- **Kept between training runs.** The Monday refresh rebuilds the Ranked lens but carries the Pro weights over by hero ID, so the Pro lens changes only when you run training.
 
-## Metrics (snapshot 2026-12-15, 11,296 train games · Tier-1 MPL/MSC/M-Series evaluation)
+## Metrics (Pro lens trained 2026-12-15, 11,296 train games · Tier-1 MPL/MSC/M-Series evaluation)
 
 | Check | Log loss | Brier | Accuracy | Games |
 | --- | ---: | ---: | ---: | ---: |
@@ -46,7 +47,7 @@ There is no intercept, so `p(A beats B) + p(B beats A) = 1` exactly, and Python/
 | Mythic prior only | 0.6931 | 0.2500 | 49.9% | 4,336 |
 | Constant 50% | 0.6931 | 0.2500 | 52.2% | 4,336 |
 
-**Ranked lens, cross-checked on pro outcomes:** latest 877-game Tier-1 holdout log loss **0.6860**, Brier 0.2464, accuracy **55.0%**; all 11,296 games 0.6957 / 0.2512 / 50.6% (older patches hurt a current-patch model). Spread across real boards: 41.7%–58.3% (5th–95th percentile).
+**Ranked lens, cross-checked on pro outcomes (snapshot 2026-12-28; recomputed weekly in `model_metrics.json`):** latest 877-game Tier-1 holdout log loss **0.6874**, Brier 0.2471, accuracy **54.8%**; all 11,296 games 0.6905 / 0.2487 / 52.5%. Spread across real boards: 40.7%–59.2% (5th–95th percentile).
 
 > [!NOTE]
 > Draft alone explains only a small slice of pro results (≈54–55% accuracy versus 52% for always picking Blue). Team strength dominates. Treat every probability as a draft-strength estimate, not a match forecast.
