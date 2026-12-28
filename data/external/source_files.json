@@ -497,7 +497,7 @@
       "path": "rone_weekly_meta/2026-12-28.json",
       "url": "https://arena.rone.dev/api/academy/meta/version + /heroes/rank",
       "bytes": 295916,
-      "sha256": "06389a13b0bc8218ec6f38c9845b4f9bc5e126a2801987a28a7fef5ad5a93544"
+      "sha256": "407ac9a39d8f7761c5b755ddf36ab15574a339e4ff70b8a20c20320b513058f3"
     },
     {
       "path": "rone_weekly_meta/history.csv",

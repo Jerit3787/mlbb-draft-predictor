@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-28T07:44:06Z",
+  "builtAt": "2026-12-28T08:52:19Z",
   "changesVsPrevious": {
     "comparedHeroes": 134,
     "currentDate": "2026-12-28",
@@ -157,7 +157,7 @@
   },
   "historyCsv": "/home/runner/work/mlbb-draft-predictor/mlbb-draft-predictor/data/external/rone_weekly_meta/history.csv",
   "latest": {
-    "capturedAt": "2026-12-28T07:44:06Z",
+    "capturedAt": "2026-12-28T08:52:19Z",
     "counts": {
       "errors": 0,
       "heroRows": 3350,
