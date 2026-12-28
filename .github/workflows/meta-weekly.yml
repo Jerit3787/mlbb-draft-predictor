@@ -1,4 +1,4 @@
-name: Weekly meta snapshot
+name: Weekly data refresh
 
 on:
   schedule:
@@ -9,9 +9,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: weekly-data-refresh
+  cancel-in-progress: false
+
 jobs:
-  snapshot:
+  refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,10 +24,18 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: pipeline/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Install Python dependencies
         run: python -m pip install -r pipeline/requirements.txt
+      - name: Set commit author
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Collect dated weekly meta snapshot
         run: python -m pipeline.meta_weekly --force
+      # Pushed on its own first: these rates cannot be collected again later.
       - name: Commit snapshot if the meta changed
         run: |
           git add data/external/rone_weekly_meta data/external/source_files.json data/processed/rone_weekly_meta_summary.json
@@ -30,7 +43,28 @@ jobs:
             echo "No meta snapshot changes to commit."
             exit 0
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "data: weekly meta snapshot"
+          git pull --rebase
+          git push
+      # From here on, any failure leaves the published app data as it was.
+      - name: Rebuild app data, keeping the Pro lens
+        run: |
+          cp web/data/draft-data.json "$RUNNER_TEMP/previous-bundle.json"
+          python -m pipeline.refresh --no-train
+      - name: Check the new bundle
+        run: python -m pipeline.check_bundle --baseline "$RUNNER_TEMP/previous-bundle.json"
+      # Pushes made with the workflow token do not start ci.yml, so test here.
+      - name: Run Python tests
+        run: python -m unittest discover -s pipeline/tests
+      - name: Run web/model tests
+        run: npm test
+      - name: Publish app data
+        run: |
+          git add web/data data/processed data/external
+          if git diff --cached --quiet; then
+            echo "No app data changes to commit."
+            exit 0
+          fi
+          git commit -m "data: weekly app refresh"
+          git pull --rebase
           git push
