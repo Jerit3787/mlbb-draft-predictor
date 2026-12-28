@@ -24,6 +24,9 @@ Notable changes to Draft Room, newest first. Versions follow the project's desig
   - Draft state **v5** (`rankTier`, auto-migrating v1–v4), backward-compatible share links (9th section for non-Mythic tiers, undo-restorable), and `rank_tier` column 18 in results CSV export.
   - UI: `Rank tier` control (disabled in `Pro · MPL`), patch version in header chip, tier-aware Ban threat & momentum tags, Primary Pick WR trend chips, Hero detail rank summary, and `Meta & pool` rank picker + **Movers** strip + sortable `Δ WR` / `Δ Ban` columns.
 
+### Fixed
+- Crowd-control and skill-tag data, which was empty for every hero in the first 2026-12-28 refresh because Rone stopped sending skill tags. Heroes now keep their last known tags, and the publish gate refuses a bundle in which any hero field collapses.
+
 ### Changed
 - `npm run refresh -- --no-train` now rebuilds all ranked data and keeps only the Pro lens; before, it exported the old ranked priors as well.
 - Pro match downloads are retried, and any that still fail are listed.

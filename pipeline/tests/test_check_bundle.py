@@ -85,6 +85,25 @@ class CheckBundleTests(unittest.TestCase):
         self.assertProblem("combos", lambda new: new["heroes"][0].pop("combos"))
         self.assertProblem("item data", lambda new: new["heroes"][0].update(itemAffinity={"builds": 0}))
 
+    def test_field_that_collapses_across_heroes(self):
+        from pipeline.check_bundle import check_bundle
+
+        def big(hard_cc_heroes):
+            body = bundle()
+            body["heroes"] = [
+                {**hero(i, f"H{i}"), "traits": {"hardCcSkills": 2 if i <= hard_cc_heroes else 0}}
+                for i in range(1, 101)
+            ]
+            ids = [h["id"] for h in body["heroes"]]
+            body["model"]["heroIds"] = ids
+            body["model"]["lenses"]["pro"]["heroWeights"] = [0.0] * len(ids)
+            body["builds"] = {str(i): {"gold": {"items": []}} for i in ids}
+            return body
+
+        self.assertEqual(check_bundle(big(60), big(70), snapshot()), [])
+        problems = check_bundle(big(0), big(70), snapshot())
+        self.assertEqual(problems, ["traits.hardCcSkills is filled for 0 heroes, down from 70"])
+
     def test_shrinking_item_evidence(self):
         self.assertProblem("510 to 509", lambda new: new["meta"]["itemData"].update(proGames=509))
 

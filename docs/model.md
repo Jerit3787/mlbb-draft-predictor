@@ -47,7 +47,7 @@ There is no intercept, so `p(A beats B) + p(B beats A) = 1` exactly, and Python/
 | Mythic prior only | 0.6931 | 0.2500 | 49.9% | 4,336 |
 | Constant 50% | 0.6931 | 0.2500 | 52.2% | 4,336 |
 
-**Ranked lens, cross-checked on pro outcomes (snapshot 2026-12-28; recomputed weekly in `model_metrics.json`):** latest 877-game Tier-1 holdout log loss **0.6874**, Brier 0.2471, accuracy **54.8%**; all 11,296 games 0.6905 / 0.2487 / 52.5%. Spread across real boards: 40.7%–59.2% (5th–95th percentile).
+**Ranked lens, cross-checked on pro outcomes (snapshot 2026-12-28; recomputed weekly in `model_metrics.json`):** latest 877-game Tier-1 holdout log loss **0.6874**, Brier 0.2471, accuracy **54.3%**; all 11,296 games 0.6906 / 0.2487 / 52.7%. Spread across real boards: 40.5%–59.3% (5th–95th percentile).
 
 > [!NOTE]
 > Draft alone explains only a small slice of pro results (≈54–55% accuracy versus 52% for always picking Blue). Team strength dominates. Treat every probability as a draft-strength estimate, not a match forecast.

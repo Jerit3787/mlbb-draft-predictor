@@ -422,5 +422,48 @@ class HeroProfileAndCombosTest(unittest.TestCase):
         self.assertEqual(parsed_jungler[0]["steps"], [["S2"]])
 
 
+
+class MissingSkillTagsTests(unittest.TestCase):
+    """Rone stopped sending skill tags in December 2026; tags are the only CC label."""
+
+    UNTAGGED = detail_body(
+        [
+            skill("Timid Courage", [], "Dori knocks back nearby enemies, dealing 250 Magic Damage."),
+            skill("Banner Twirl", [], "Slows enemies by 15% for 1.5s."),
+        ],
+        ["Burst"],
+    )
+
+    def test_known_hero_keeps_its_last_tags(self):
+        from pipeline.hero_insights import parse_hero_traits
+
+        previous = parse_hero_traits(AKAI_BODY)
+        traits = parse_hero_traits(self.UNTAGGED, ["mage"], previous)
+        for key in ("ccSkills", "hardCcSkills", "softCcSkills", "hardCcTypes", "ccSkillDetails", "skillTags"):
+            self.assertEqual(traits[key], previous[key], key)
+        self.assertEqual(traits["ccSkills"], 2)
+        self.assertEqual(traits["speciality"], ["Burst"])  # everything else stays current
+        self.assertEqual(traits["damageType"], "magic")
+
+    def test_known_hero_without_cc_is_not_guessed_from_text(self):
+        from pipeline.hero_insights import parse_hero_traits
+
+        previous = parse_hero_traits(detail_body([skill("Buff", ["Buff"], "Helps.")]))
+        self.assertEqual(parse_hero_traits(self.UNTAGGED, None, previous)["ccSkills"], 0)
+
+    def test_new_hero_gets_hard_cc_from_skill_text(self):
+        from pipeline.hero_insights import parse_hero_traits
+
+        traits = parse_hero_traits(self.UNTAGGED)
+        self.assertEqual((traits["ccSkills"], traits["hardCcSkills"], traits["softCcSkills"]), (1, 1, 0))
+        self.assertEqual(traits["hardCcTypes"], ["knockback"])
+
+    def test_fresh_tags_win_over_previous(self):
+        from pipeline.hero_insights import parse_hero_traits
+
+        previous = parse_hero_traits(AKAI_BODY)
+        self.assertEqual(parse_hero_traits(MIYA_BODY, None, previous), parse_hero_traits(MIYA_BODY))
+
+
 if __name__ == "__main__":
     unittest.main()

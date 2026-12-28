@@ -612,6 +612,26 @@ class BuildAllTests(unittest.TestCase):
         self.assertEqual(summary["dataFetchedLatest"], "2026-12-15T00:00:00Z")
         self.assertNotEqual(summary["snapshotDate"], summary["builtAt"][:10])
 
+    def test_build_all_keeps_known_skill_tags_when_the_source_drops_them(self):
+        from pipeline.build_dataset import build_all
+
+        def miya():
+            heroes = json.loads((self.out_dir / "heroes.json").read_text(encoding="utf-8"))
+            return heroes[0]["traits"]
+
+        build_all(self.raw_dir, self.out_dir, external_csv=self.csv_path)
+        before = miya()
+        self.assertEqual(before["ccSkills"], 2)
+        path = self.raw_dir / "hero_001_detail.json"
+        envelope = json.loads(path.read_text(encoding="utf-8"))
+        for group in envelope["body"]["data"]["records"][0]["data"]["hero"]["data"]["heroskilllist"]:
+            for entry in group["skilllist"]:
+                entry["skilltag"] = []
+        path.write_text(json.dumps(envelope), encoding="utf-8")
+        for _ in range(2):  # and again the week after
+            build_all(self.raw_dir, self.out_dir, external_csv=self.csv_path)
+            self.assertEqual(miya(), before)
+
     def test_build_all_missing_optional_hero_files_is_fine(self):
         from pipeline.build_dataset import build_all
 

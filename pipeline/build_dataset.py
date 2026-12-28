@@ -260,10 +260,16 @@ def build_all(
         }
     pro_games = csv_games + supplement_games
 
+    heroes_path = processed_dir / "heroes.json"
+    known_traits = {}
+    if heroes_path.is_file():
+        known = json.loads(heroes_path.read_text(encoding="utf-8"))
+        known_traits = {int(hero["id"]): hero.get("traits") for hero in known}
+
     for hero in heroes:
         hero_id = int(hero["id"])
         detail_body = detail_bodies.get(hero_id, {})
-        hero["traits"] = parse_hero_traits(detail_body, hero.get("roles"))
+        hero["traits"] = parse_hero_traits(detail_body, hero.get("roles"), known_traits.get(hero_id))
         profile = parse_hero_profile(detail_body)
         if profile is not None:
             hero["profile"] = profile
@@ -394,7 +400,7 @@ def build_all(
     if pro_intel_summary:
         summary["proIntel"] = pro_intel_summary
 
-    _write_json(processed_dir / "heroes.json", heroes)
+    _write_json(heroes_path, heroes)
     _write_json(
         processed_dir / "meta.json",
         {

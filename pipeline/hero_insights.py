@@ -72,13 +72,35 @@ def _damage_type(physical: int, magic: int, roles: list[str] | None) -> str:
     return "mixed"
 
 
-def parse_hero_traits(detail_body: Any, roles: list[str] | None = None) -> dict:
+# Trait fields that come from Rone's skill tags.
+TAG_TRAITS = ("ccSkills", "hardCcSkills", "softCcSkills", "hardCcTypes", "ccSkillDetails", "skillTags")
+
+
+def _has_skill_tags(hero: dict) -> bool:
+    groups = hero.get("heroskilllist")
+    return any(
+        _skill_tags(skill)
+        for group in (groups if isinstance(groups, list) else [])
+        if isinstance(group, dict) and isinstance(group.get("skilllist"), list)
+        for skill in group["skilllist"]
+        if isinstance(skill, dict)
+    )
+
+
+def parse_hero_traits(
+    detail_body: Any, roles: list[str] | None = None, previous: dict | None = None
+) -> dict:
     """Summarize CC skills, damage type and official skill tags from a hero detail body.
 
     ``roles`` only feeds the damage-type fallback for heroes whose skill text has
     no ``Physical Damage`` / ``Magic Damage`` labels.
+
+    Rone can answer without any skill tags. A hero with ``previous`` traits then keeps the
+    tag-based ones. A hero never seen with tags counts skills whose text matches a hard-CC
+    pattern; that overcounts for some heroes, so it is only the last resort.
     """
     hero = _hero_data(detail_body)
+    has_tags = _has_skill_tags(hero)
     physical_labels = 0
     magic_labels = 0
     skill_tags = {key: False for key in SKILL_TAG_KEYS}
@@ -111,13 +133,13 @@ def parse_hero_traits(detail_body: Any, roles: list[str] | None = None) -> dict:
                 for key in SKILL_TAG_KEYS:
                     if key in lower_tags:
                         skill_tags[key] = True
-                if "cc" not in lower_tags:
-                    continue
-                cc_skills += 1
                 description = _clean_description(skill.get("skilldesc"))
                 matched = [
                     name for name, pattern in _HARD_CC if pattern.search(description)
                 ]
+                if "cc" not in lower_tags and (has_tags or not matched):
+                    continue
+                cc_skills += 1
                 if matched:
                     hard_cc_skills += 1
                     hard_types.update(matched)
@@ -129,7 +151,7 @@ def parse_hero_traits(detail_body: Any, roles: list[str] | None = None) -> dict:
                     }
                 )
 
-    return {
+    traits = {
         "ccSkills": cc_skills,
         "hardCcSkills": hard_cc_skills,
         "softCcSkills": cc_skills - hard_cc_skills,
@@ -139,6 +161,9 @@ def parse_hero_traits(detail_body: Any, roles: list[str] | None = None) -> dict:
         "damageType": _damage_type(physical_labels, magic_labels, roles),
         "skillTags": skill_tags,
     }
+    if previous and not has_tags:
+        traits.update({key: previous[key] for key in TAG_TRAITS if key in previous})
+    return traits
 
 
 def _valid_rate(value: Any) -> float | None:

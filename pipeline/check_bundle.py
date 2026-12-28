@@ -10,14 +10,34 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections import Counter
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 from . import config
 from .export_app import BUNDLE_FILENAME
 from .meta_weekly import _snapshot_files
 
 MAX_SNAPSHOT_LAG_DAYS = 1
+# A field that this many heroes had must not vanish from more than a fifth of them.
+MIN_FIELD_HEROES = 20
+MIN_FIELD_SHARE = 0.8
+
+
+def _filled_fields(value: Any, path: str = "") -> set[str]:
+    """Dotted paths of every field holding something other than zero, empty or null."""
+    if isinstance(value, dict):
+        children = [(f"{path}.{key}" if path else key, item) for key, item in value.items()]
+    elif isinstance(value, list):
+        children = [(path, item) for item in value]
+    else:
+        return {path} if value else set()
+    return set().union(*(_filled_fields(item, child) for child, item in children))
+
+
+def _field_coverage(bundle: dict) -> Counter:
+    return Counter(field for hero in bundle["heroes"] for field in _filled_fields(hero))
 
 
 def _pro_weights(bundle: dict) -> dict[int, float]:
@@ -58,6 +78,11 @@ def check_bundle(new: dict, old: dict, snapshot: dict) -> list[str]:
             now = _details(new, hero)
             before = _details(old, old_heroes[hero_id])
             problems.extend(f"{hero['name']} lost its {key}" for key in now if before[key] and not now[key])
+
+    coverage = _field_coverage(new)
+    for field, count in sorted(_field_coverage(old).items()):
+        if count >= MIN_FIELD_HEROES and coverage[field] < MIN_FIELD_SHARE * count:
+            problems.append(f"{field} is filled for {coverage[field]} heroes, down from {count}")
 
     games_before = old["meta"]["itemData"]["proGames"]
     games_now = new["meta"]["itemData"]["proGames"]

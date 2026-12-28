@@ -27,7 +27,7 @@ Run from the repository root in PowerShell. `npm run refresh` and `npm run train
 Python tests:
 
 ```powershell
-.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 162 Python tests
+.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 168 Python tests
 ```
 
 ### CI & scheduled workflows
@@ -39,7 +39,7 @@ Python tests:
   3. Runs the publish gate (`python -m pipeline.check_bundle --baseline <previous bundle>`) and both test suites.
   4. Commits the new app data (`data: weekly app refresh`). `git pull` brings it to your machine.
 
-  If step 2 or 3 fails, the run turns red and the app data stays as it was. The gate lists every reason, such as a missing hero, lost builds or combos, or fewer pro item games. Large win-rate moves are allowed. To retry, use **Run workflow** on the Actions page.
+  If step 2 or 3 fails, the run turns red and the app data stays as it was. The gate lists every reason, such as a missing hero, lost builds or combos, fewer pro item games, or any hero field that vanishes from more than a fifth of the heroes that had it. Large win-rate moves are allowed. To retry, use **Run workflow** on the Actions page.
 
 ## Live app data sources
 
@@ -65,6 +65,7 @@ Python tests:
 - **Rone fetch.** Sequential, ≥0.25 s throttle, retries 429/5xx with backoff, falls back between API hosts, and caches every raw response under `data/raw/` (git-ignored).
 - **Liquipedia validation.** Keeps rows with 5 distinct picks per side, disjoint between sides, no hero both picked and banned, and 5 distinct bans per side. Duplicate bans *across* teams (blind ranked bans) are valid. Handles ISO dates, full/abbreviated months, and dot dates.
 - **CC / hard CC.** A skill counts toward `ccSkills` when tagged `CC` (`Remove CC` alone does not count) and toward `hardCcSkills` when its stripped description matches curated patterns in `pipeline/config.py` (`stun`, `airborne`, `knockback`, `pull`/`drag`, `taunt`, `fear`, `charm`, `petrify`, `freeze`, `immobilize`/`root`, `suppress`, `sleep`) with negation guards.
+- **Missing skill tags.** Rone stopped sending skill tags in late December 2026. While they are missing, each hero keeps its last known CC and skill tags from the committed `heroes.json`. A hero never seen with tags (Dori) counts skills whose text matches a hard-CC pattern. Text alone overcounts for about a quarter of heroes, so it is only a fallback.
 - **Timing curves.** Buckets `10–12`, `12–14`, `14–16`, `16–18`, `18–20`, `20+`. Early = mean of buckets ending `≤ 14` min; late = mean of buckets starting `≥ 18` min. Shape is the delta vs the lane's total win rate in pp.
 
 ## Attribution & licensing
