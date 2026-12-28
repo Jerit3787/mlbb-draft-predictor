@@ -104,6 +104,7 @@ import {
   signedPoints,
 } from "./wording.js";
 import { howItWorks } from "./howItWorks.js";
+import { changeNote, coverageLabel, openChange, patchLines, recentPatches, shortDay } from "./patches.js";
 import { heroMatchups, pickEdges } from "./matchups.js";
 import { heroProIntel, detailPerspective } from "./proIntel.js";
 import {
@@ -701,12 +702,11 @@ function downloadFile(text, type, name, extension) {
 
 function renderHeader() {
   const meta = app.bundle.meta ?? {};
-  const patch = meta.rankMeta?.latestVersion ? ` · Patch ${meta.rankMeta.latestVersion}` : "";
   const chipScope = activeLensKey() === "pro" ? "Pro · MPL" : rankTierLabel(activeRankTier());
   const age = dataAge(meta.snapshotDate);
   const chip = $("meta-chip");
-  chip.textContent = `${chipScope}${patch} · ${age.label}${
-    age.stale ? (app.updates.status ? " · see Updates" : " · run git pull") : ""
+  chip.textContent = `${chipScope} · ${coverageLabel(app.bundle, activeLensKey())}${
+    age.stale ? ` · ${age.label} · ${app.updates.status ? "see Updates" : "run git pull"}` : ""
   }`;
   chip.title = `Snapshot ${meta.snapshotDate ?? "—"}`;
   chip.classList.toggle("chip-stale", age.stale);
@@ -1261,6 +1261,7 @@ function recommendationButton(mode, row, bestValue) {
   };
   const selected = isRowSelected(mode, row);
   const reason = suggestionReason(mode, row, hero);
+  const change = openChange(app.bundle, row.heroId, activeLensKey());
 
   const fill = h("span", { class: "rec-bar" });
   fill.style.width = `${isPick ? pickBar(row.probability, bestValue) : banBar(row.banValuePp, bestValue)}%`;
@@ -1298,6 +1299,7 @@ function recommendationButton(mode, row, bestValue) {
           class: "rec-lane",
           text: isPick ? laneLabel(row.lane) : (hero.lanes ?? []).map(laneLabel).join(", "),
         }),
+        change ? h("span", { class: `change-tag ${change.type}`, text: change.text }) : null,
         isPick && row.poolTier
           ? h("span", {
               class: `pool-badge ${row.poolTier}`,
@@ -1814,6 +1816,8 @@ function renderDetail() {
     ),
     ...detailSummary(mode, row, hero),
   ];
+  const changed = changeNote(app.bundle, hero.id, activeLensKey());
+  if (changed) nodes.push(noteEl(changed));
   if (offLane) {
     nodes.push(
       noteEl(
@@ -2542,7 +2546,6 @@ function metaMoversFold(tier) {
   ].filter(([, text]) => text);
   if (lines.length === 0) return null;
   const lead = [names(risingWr.slice(0, 1), "wrDeltaPp"), names(fallingWr.slice(0, 1), "wrDeltaPp")];
-  const patch = app.bundle.meta?.rankMeta?.latestVersion;
   return foldEl(
     "meta-movers",
     "Biggest changes",
@@ -2550,8 +2553,30 @@ function metaMoversFold(tier) {
     factList(lines),
     h("p", {
       class: "muted",
-      text: `Change in points ${momentumBasisLabel()}. ${rankTierLabel(tier)}${patch ? `, patch ${patch}` : ""}.`,
+      text: `${rankTierLabel(tier)}, ${coverageLabel(app.bundle, "ranked")}. Change in points ${momentumBasisLabel()}.`,
     })
+  );
+}
+
+/** Who the last patches changed, with a link to the notes of each. */
+function metaPatchesFold() {
+  const patches = recentPatches(app.bundle);
+  if (patches.length === 0) return null;
+  return foldEl(
+    "meta-patches",
+    "Buffs and nerfs",
+    `${patches[0].version}, ${shortDay(patches[0].date)}`,
+    ...patches.flatMap((patch) => [
+      h(
+        "p",
+        { class: "patch-head" },
+        h("strong", { text: `${patch.version}, ${shortDay(patch.date)}` }),
+        " ",
+        h("a", { href: patch.url, target: "_blank", rel: "noopener noreferrer", text: `Notes for ${patch.version}` })
+      ),
+      factList(patchLines(patch, heroName)),
+    ]),
+    h("p", { class: "muted", text: "Each link opens the source. Wiki notes come through MLBBDex and are CC BY-SA. A small update can take a week to appear here." })
   );
 }
 
@@ -2598,7 +2623,7 @@ function metaNotesFold(tierName) {
   return foldEl(
     "meta-notes",
     "About these numbers",
-    snapshot,
+    coverageLabel(app.bundle, "ranked"),
     h(
       "ul",
       { class: "plain-list" },
@@ -2703,6 +2728,7 @@ function renderMetaResults() {
   container.replaceChildren(
     ...[
       metaMoversFold(viewTier),
+      metaPatchesFold(),
       heroes.length > 0 ? table : h("p", { class: "placeholder", text: "No hero matches these filters." }),
       metaNotesFold(tierName),
       h("p", { class: "credits", text: `${bundle.meta?.proData?.attribution ?? PRO_ATTRIBUTION} ${PRO_MIRROR_CREDIT}` }),

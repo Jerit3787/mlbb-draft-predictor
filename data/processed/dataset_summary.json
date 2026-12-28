@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-28T09:58:24Z",
+  "builtAt": "2026-12-28T13:07:12Z",
   "dataFetchedLatest": "2026-12-28T08:13:39Z",
   "dataFetchedOldest": "2026-12-28T08:05:18Z",
   "heroCount": 134,
@@ -168,7 +168,6 @@
   "proSeriesCount": 4467,
   "rankMeta": {
     "defaultTier": "mythic",
-    "latestVersion": "2.1.18",
     "momentumBasis": {
       "currentDate": "2026-12-28",
       "label": "7d vs prev week (2026-12-21)",

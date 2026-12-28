@@ -908,6 +908,34 @@ select:disabled {
   color: var(--warn);
 }
 
+.change-tag {
+  display: block;
+  color: var(--muted);
+  font-size: var(--t-small);
+  font-weight: 600;
+}
+
+.change-tag.buff {
+  color: var(--good);
+}
+
+.change-tag.nerf {
+  color: var(--bad);
+}
+
+.fold-body .patch-head {
+  margin: 0 0 4px;
+}
+
+.fold-body .build-lines + .patch-head,
+.fold-body .build-lines + .muted {
+  margin-top: 16px;
+}
+
+.patch-head a {
+  color: var(--accent);
+}
+
 /* Game plan */
 
 .plan {

@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from . import config
+from .patches import patches_for_app, read_notes
 
 BUNDLE_FILENAME = "draft-data.json"
 
@@ -23,7 +24,9 @@ def _read_optional(path: Path) -> Any:
     return _read_json(path) if path.is_file() else {}
 
 
-def build_bundle(processed_dir: str | Path = config.DATA_PROCESSED) -> dict:
+def build_bundle(
+    processed_dir: str | Path = config.DATA_PROCESSED, patch_notes: str | Path | None = None
+) -> dict:
     processed = Path(processed_dir)
     summary = _read_json(processed / "dataset_summary.json")
     heroes = _read_json(processed / "heroes.json")
@@ -59,6 +62,12 @@ def build_bundle(processed_dir: str | Path = config.DATA_PROCESSED) -> dict:
         meta["rankMeta"] = summary["rankMeta"]
     if summary.get("proIntel"):
         meta["proIntel"] = summary["proIntel"]
+    if patch_notes:
+        patches, unknown = patches_for_app(read_notes(patch_notes), heroes, snapshot_date)
+        if patches:
+            meta["patches"] = patches
+        if unknown:
+            print(f"Patch notes name heroes the app does not know: {', '.join(unknown)}")
     bundle_model = dict(model)
     bundle_model["metrics"] = metrics
     bundle = {

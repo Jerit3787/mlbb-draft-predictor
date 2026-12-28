@@ -23,6 +23,7 @@ pipeline/                  Python data + model pipeline
   meta_weekly.py           dated weekly meta snapshots + history + week-over-week movers
   hero_insights.py         CC/hard-CC traits, damage type, skill tags + lane timing curves
   item_insights.py         item catalogue + counter tags, hero item affinity, pro counter evidence
+  patches.py               who the latest official patches changed, from MLBBDex
   pro_item_archive.py      committed archive of finished pro matches (heroes, items, winners)
   check_bundle.py          publish gate: refuses a refreshed bundle that lost data
   build_dataset.py         assembles data/processed/* from Rone cache + Liquipedia CSVs
@@ -49,6 +50,7 @@ web/
     meta.js                Meta & pool table columns, filtering and sorting
     aliases.js             hero nickname & abbreviation table
     heroSearch.js          fuzzy hero matcher (nicknames, initials, substrings, typos)
+    patches.js             recent buffs and nerfs, and whether the rates include them
     dataAge.js             age of the exported data for the header chip
     command.js             quick-entry command parser
     results.js             personal match-result log + calibration summary + CSV export

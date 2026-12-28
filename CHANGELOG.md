@@ -5,6 +5,7 @@ Notable changes to Draft Room, newest first. Versions follow the project's desig
 ## [Unreleased]
 
 ### Added
+- **Buffs and nerfs:** heroes changed by a patch that their numbers do not fully include yet are marked in the suggestions. The hero detail names every change of the last four weeks, and Meta & pool lists them by patch. The weekly refresh reads new patches from MLBBDex.
 - **Weekly app refresh:** the Monday workflow now rebuilds, checks and commits the app data, not just the rate snapshot. A failed check leaves the published data as it was.
 - **Data age in the header:** `data 3 days old`, turning amber with `run git pull` from 10 days.
 - **Docker image** on GHCR for Intel/AMD and ARM servers, published after every passing change to `main` and after the weekly refresh. See `docs/deploy.md`.
@@ -33,6 +34,7 @@ Notable changes to Draft Room, newest first. Versions follow the project's desig
   - UI: `Rank tier` control (disabled in `Pro · MPL`), patch version in header chip, tier-aware Ban threat & momentum tags, Primary Pick WR trend chips, Hero detail rank summary, and `Meta & pool` rank picker + **Movers** strip + sortable `Δ WR` / `Δ Ban` columns.
 
 ### Fixed
+- The app called its data "Patch 2.1.18", a patch from September 2025, because the data source stopped listing new ones. Meta & pool now shows the days the numbers cover.
 - Meta & pool said its pro numbers came from all 11,296 pro games. They come from the 1,607 MPL games of seasons 16 to 18.
 - Tab stays inside an open dialog, and closing one opened from Menu returns the keyboard to Menu.
 - Crowd-control and skill-tag data, which was empty for every hero in the first 2026-12-28 refresh because Rone stopped sending skill tags. Heroes now keep their last known tags, and the publish gate refuses a bundle in which any hero field collapses.

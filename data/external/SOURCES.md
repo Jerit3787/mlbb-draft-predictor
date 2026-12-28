@@ -88,6 +88,15 @@
 - **Contents:** one line per finished match, keyed by raw cache name: date and, per game, each team's result, hero names and final item IDs. No image URLs.
 - **Limitations:** matches are only added or completed, never removed, because Rone lists only the current season. Some leagues do not report winners.
 
+## `patch_notes.json` (recent balance changes)
+
+- **Source:** MLBBDex public API `https://mlbbdex.com/api/v1/patches` (https://mlbbdex.com/en/api-doc), built from the Mobile Legends Wiki and Liquipedia.
+- **License / attribution:** CC BY-SA, credit required. The app links each patch to its source.
+- **Cadence:** updated by every `pipeline.refresh` that fetches. If it cannot be read, the stored file stays and the refresh goes on.
+- **Contents:** version, date, link, and which heroes were buffed, nerfed, adjusted or added, for official patches of the last 60 days. No descriptions or numbers.
+- **By hand:** small updates can appear late. Add an entry with `"source": "by hand"`; MLBBDex replaces it once it lists that version. 2.2.38a was added this way on 2026-12-28 from MLBB Hub, with five of its seven heroes confirmed on mlcounters.app. Do not automate reading MLBB Hub: its terms forbid it.
+- **Limitations:** the wiki dates a patch by its page, which can be days late, so the earlier known date is kept.
+
 ## `liquipedia_a_tier_2025_2026_games.csv` / summary (A-Tier 2025-2026 scrape)
 
 - **Source:** Liquipedia Mobile Legends `https://liquipedia.net/mobilelegends`, MediaWiki API wikitext only (serialized requests, >=3 second gap).

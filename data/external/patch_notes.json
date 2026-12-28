@@ -1,0 +1,116 @@
+{
+  "credit": {
+    "name": "Mobile Legends Wiki and Liquipedia, through MLBBDex",
+    "url": "https://mlbbdex.com/en/patch-notes",
+    "license": "CC BY-SA"
+  },
+  "patches": [
+    {
+      "version": "2.2.38a",
+      "date": "2026-12-24",
+      "url": "https://mlbbhub.com/patch-notes/original/2.2.38a",
+      "source": "by hand, checked against https://www.mlcounters.app/patch",
+      "changes": {
+        "Kaja": "buff",
+        "Karrie": "buff",
+        "Baxia": "buff",
+        "Xavier": "nerf",
+        "Kalea": "nerf",
+        "Marcel": "nerf",
+        "Freya": "adjust"
+      },
+      "newHeroes": []
+    },
+    {
+      "version": "2.2.38",
+      "date": "2026-12-16",
+      "url": "https://mobilelegends.fandom.com/wiki/Patch_Notes_2.2.38",
+      "source": "mlbbdex",
+      "changes": {
+        "Masha": "nerf",
+        "Ruby": "buff",
+        "Argus": "buff",
+        "Uranus": "buff",
+        "Freya": "adjust",
+        "Barats": "nerf",
+        "Lukas": "buff",
+        "Aldous": "buff",
+        "X.Borg": "buff",
+        "Dyrroth": "adjust",
+        "Silvanna": "buff",
+        "Yu Zhong": "buff",
+        "Paquito": "nerf",
+        "Phoveus": "buff",
+        "Edith": "buff",
+        "Arlott": "buff",
+        "Cici": "nerf",
+        "Sora": "buff",
+        "Alice": "buff",
+        "Zilong": "buff",
+        "Sun": "adjust",
+        "Chou": "buff",
+        "Lapu-Lapu": "buff",
+        "Jawhead": "buff",
+        "Thamuz": "buff",
+        "Minsitthar": "buff",
+        "Guinevere": "buff",
+        "Esmeralda": "buff",
+        "Terizla": "buff",
+        "Benedetta": "buff",
+        "Lancelot": "buff",
+        "Nolan": "nerf",
+        "Obsidia": "nerf",
+        "Melissa": "buff",
+        "Wanwan": "buff",
+        "Natan": "buff",
+        "Kalea": "nerf",
+        "Fredrinn": "adjust",
+        "Angela": "adjust",
+        "Khufra": "adjust"
+      },
+      "newHeroes": [
+        [
+          "Shepherd of Smiles",
+          "Dori"
+        ]
+      ]
+    },
+    {
+      "version": "2.2.23a",
+      "date": "2026-12-02",
+      "url": "https://liquipedia.net/mobilelegends/Patch_2.2.23a",
+      "source": "mlbbdex",
+      "changes": {
+        "Franco": "buff",
+        "Freya": "buff",
+        "Joy": "buff",
+        "Karrie": "adjust",
+        "Mathilda": "buff",
+        "Popol and Kupa": "adjust"
+      },
+      "newHeroes": []
+    },
+    {
+      "version": "2.2.23",
+      "date": "2026-11-26",
+      "url": "https://mobilelegends.fandom.com/wiki/Patch_Notes_2.2.23",
+      "source": "mlbbdex",
+      "changes": {
+        "Xavier": "buff",
+        "Lunox": "buff",
+        "Freya": "buff",
+        "Gloo": "nerf",
+        "Masha": "nerf",
+        "Lukas": "adjust",
+        "Aldous": "buff",
+        "Atlas": "nerf",
+        "Karrie": "adjust",
+        "Kaja": "buff",
+        "Kagura": "adjust",
+        "Uranus": "adjust",
+        "Melissa": "buff"
+      },
+      "newHeroes": []
+    }
+  ]
+}

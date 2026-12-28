@@ -785,7 +785,7 @@ class FetchItemSourcesTests(unittest.TestCase):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             refresh._print_fetch_summary(fetched)
-        self.assertIn("1 item-source download failed", out.getvalue())
+        self.assertIn("1 extra download failed", out.getvalue())
         self.assertIn("/esports/ph/matches/m1", out.getvalue())
 
 

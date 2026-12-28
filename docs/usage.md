@@ -8,7 +8,7 @@ The screen follows the draft in three stages: **Bans**, **Picks** and **Game pla
 
 - **Settings.** On a laptop, click the line in the header that reads like `Ranked, Mythic · You are blue · All lanes`. On a phone or tablet, open **Menu**. **Lane focus** and **Your side** (`Blue` / `Red`) only filter and label; the model treats both teams the same.
 - **Stages.** With `Prioritise ban` on (the default), a fresh board opens on **Bans**. It moves to **Picks** at the first pick or once all ten bans are in, and to **Game plan** when both teams are full. Clicking a stage yourself stops this until **Reset** (or until you turn `Prioritise ban` back on).
-- **Model lens & Rank tier.** Choose `Ranked` (default) or `Pro · MPL`, plus your **Rank tier** (`Epic`, `Legend`, `Mythic`, `Honor`, `Glory`; default `Mythic`). In `Ranked` mode, Rank tier switches hero priors, ban threat rates, and momentum badges to match your lobby; in `Pro · MPL`, Rank tier is disabled (Pro ignores rank brackets). When the data is 10 or more days old, a line in the header says so: run `git pull` to get the latest Monday refresh. See [model.md](model.md).
+- **Model lens & Rank tier.** Choose `Ranked` (default) or `Pro · MPL`, plus your **Rank tier** (`Epic`, `Legend`, `Mythic`, `Honor`, `Glory`; default `Mythic`). In `Ranked` mode, Rank tier switches hero priors, ban threat rates, and momentum badges to match your lobby; in `Pro · MPL`, Rank tier is disabled (Pro ignores rank brackets). **Meta & pool** shows which days the numbers cover. When the data is 10 or more days old, a line in the header says so: run `git pull` to get the latest Monday refresh. See [model.md](model.md).
 - **Picks.** Tap a lane slot and search for the hero. The picker shows the heroes usually played in that lane, on one screen where possible; turn on **Off-lane heroes** to log an off-meta pick (for example a tank in Mid). Off-lane picks are marked `off-lane`, count fully in the win estimate, and show timing/build data from the hero's usual lane.
 - **Lane swaps.** Filled slots show compact `⇄ Lane` buttons to move a hero to one of its usual lanes (empty, or swapping with a hero who usually plays the slot being left).
 - **Enemy Flex.** When the enemy locks a hero whose lane isn't known yet, add it with `+ Flex` beside **Them**. It waits in a **Lane not known yet** row. The engine places it in the enemy's best open lane; lock its lane with one click once you know it.
@@ -59,7 +59,9 @@ In **Menu**. Search by name or nickname, filter by rank (`Epic` through `Glory`;
 
 The table has three groups of columns: **Ranked** (win, picked and banned, with the weekly change underneath), **Pro games** and **Style** (crowd control, early and late game). A laptop shows them all; on a phone or tablet, choose one with the buttons above the table. Click a column heading to sort, and again to turn the order around. **Sort by** also has the weekly changes and picked-or-banned totals. Heroes without a value always come last.
 
-**Biggest changes** opens the heroes whose win or ban rate moved most, and **About these numbers** says where each column comes from.
+**Biggest changes** opens the heroes whose win or ban rate moved most. **Buffs and nerfs** lists who the patches of the last four weeks changed. In the suggestions, a mark such as `Nerfed 24 Dec` means the numbers do not fully include that change yet: with Ranked for about a week, with Pro until new pro games are added. The mark does not change the win chance.
+
+ **About these numbers** says where each column comes from.
 
 ## Undo, Reset and saved state
 

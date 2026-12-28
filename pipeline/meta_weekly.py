@@ -484,7 +484,6 @@ def load_rank_meta(snapshot_dir: str | Path, heroes: list[dict]) -> dict | None:
         "tierLabels": dict(config.RANK_TIER_LABELS),
         "defaultTier": config.DEFAULT_RANK_TIER,
         "snapshotDate": latest_date,
-        "latestVersion": latest.get("latestVersion"),
         "momentumBasis": momentum_basis,
     }
     return {

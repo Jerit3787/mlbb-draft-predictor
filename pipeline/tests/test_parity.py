@@ -29,7 +29,7 @@ class ExportedBundleParityTests(unittest.TestCase):
         rank_priors = model.get("rankPriors") or {}
         self.assertEqual(set(rank_priors.keys()), {"epic", "legend", "mythic", "honor", "glory"})
         self.assertEqual(rank_priors["mythic"], model["heroPrior"])
-        self.assertTrue(bundle.get("meta", {}).get("rankMeta", {}).get("latestVersion"))
+        self.assertTrue(bundle.get("meta", {}).get("rankMeta", {}).get("snapshotDate"))
 
         hero_ids = [int(x) for x in model["heroIds"]]
         hero_count = len(hero_ids)

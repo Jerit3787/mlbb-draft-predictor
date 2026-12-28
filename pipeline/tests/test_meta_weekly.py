@@ -142,7 +142,6 @@ class MetaWeeklyTests(unittest.TestCase):
             ]
             out = load_rank_meta(snap_dir, heroes)
             self.assertIsNotNone(out)
-            self.assertEqual(out["rankMeta"]["latestVersion"], "2.1.18")
             self.assertEqual(out["rankMeta"]["momentumBasis"]["mode"], "window")
             self.assertEqual(out["rankMeta"]["momentumBasis"]["label"], "7d vs 30d")
             # Mythic is pinned to hero's rank_mythic values even though snapshot mythic_7 differs slightly.

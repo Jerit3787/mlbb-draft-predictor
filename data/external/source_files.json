@@ -470,6 +470,12 @@
       "sha256": "b8463fd56ba9f56929260e6ab039290dd6447f4d794b86682dbb3437b41af175"
     },
     {
+      "path": "patch_notes.json",
+      "url": "https://mlbbdex.com/en/api-doc",
+      "bytes": 2911,
+      "sha256": "f1aa415d4f3662124577eed730e027be849d12fd03bcea9f64c478aea1023bb8"
+    },
+    {
       "path": "rone_openapi.json",
       "url": "https://arena.rone.dev/api/openapi.json",
       "bytes": 345874,

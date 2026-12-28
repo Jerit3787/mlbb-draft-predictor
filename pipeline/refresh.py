@@ -13,6 +13,7 @@ from .export_app import build_bundle, export_bundle
 from .fantasy import _normalize_lane
 from .fetch import RoneClient, raw_exists
 from .meta_weekly import META_SOURCE_URL, _upsert_manifest_entry
+from .patches import API_PAGE, fetch_patches
 from .pro_item_archive import update_archive
 from .rone_expand import fetch_item_sources
 from .train_model import refresh_ranked, train_and_validate
@@ -137,8 +138,10 @@ def _fetch_everything(force: bool) -> dict:
     items = fetch_item_sources(force=force, archive_path=archive) or {}
     update_archive(config.DATA_RAW, archive)
     _upsert_manifest_entry(config.EXTERNAL_DIR, archive.name, url=f"{META_SOURCE_URL}/esports/{{id,ph,my}}/matches")
+    patches = fetch_patches(force=force)
+    _upsert_manifest_entry(config.EXTERNAL_DIR, config.PATCH_NOTES.name, url=API_PAGE)
     totals = {key: int(core.get(key, 0)) + int(items.get(key, 0)) for key in ("fetched", "cached", "requests")}
-    return {**totals, "errors": items.get("errors", [])}
+    return {**totals, "errors": [*items.get("errors", []), *patches["errors"]]}
 
 
 def _print_fetch_summary(summary: dict) -> None:
@@ -152,7 +155,7 @@ def _print_fetch_summary(summary: dict) -> None:
     )
     errors = summary.get("errors") or []
     if errors:
-        print(f"{len(errors)} item-source download{'s' if len(errors) != 1 else ''} failed:")
+        print(f"{len(errors)} extra download{'s' if len(errors) != 1 else ''} failed:")
         for error in errors:
             print(f"  {error.get('path')} ({str(error.get('error', ''))[:120]})")
 
@@ -190,7 +193,7 @@ def run_refresh(
 
         train_result = (refresh_model() if skip_train else train()) or {}
 
-        bundle = build_bundle(config.DATA_PROCESSED)
+        bundle = build_bundle(config.DATA_PROCESSED, patch_notes=config.PATCH_NOTES)
         export(bundle)
 
         metrics = (bundle.get("model") or {}).get("metrics") or train_result or {}
