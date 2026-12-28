@@ -38,7 +38,7 @@ Selecting a row or a board hero shows: model estimate or ban details, `Counter d
 ## Prediction, results and sharing
 
 - **Prediction bar.** Live **WIN / LOSE / EVEN** call with win chance, margin and a strength label (`Near coin flip`, `Slight`, `Clear`, `Strong edge` / `Steep deficit`). Partial boards are filled neutrally. It is an estimate, not a guarantee.
-- **My results.** When both teams have 5 picks (no pending flex), the bar shows `Result: Won · Lost`. Tapping logs the game with the app's estimate at that moment. `My results` in the header shows your record, how often the WIN/LOSE call was right, a table by estimate band, the last 20 games, `Export CSV` and `Clear all`. Under 20 games it says the sample is too small.
+- **My results.** When both teams have 5 picks (no pending flex), the bar shows `Result: Won · Lost`. Tapping logs the game with the app's estimate at that moment. `My results` in the header shows your record, how often the WIN/LOSE call was right, a table by estimate band, the last 20 games, `Export CSV` and `Clear all`. `Save backup` and `Load backup` move your games and hero pool to another browser or address. Under 20 games it says the sample is too small.
 - **Copy link.** Copies a link holding the board (side, lens, non-Mythic rank tier, picks, flex, bans; not preferences or pool). Opening it loads that board and keeps your previous board one Undo away. Unknown heroes are skipped with a count; a damaged link changes nothing.
 
 ## Meta & pool

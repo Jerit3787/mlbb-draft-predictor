@@ -29,6 +29,8 @@ import {
   serializeDraft,
 } from "./state.js";
 import { dataAge } from "./dataAge.js";
+import { changesSince, describeUpdate, releaseName, reloadAction } from "./updates.js";
+import { createBackup, loadBackup } from "./backup.js";
 import { soundForAction, createSoundPlayer } from "./sounds.js";
 import {
   POOL_STORAGE_KEY,
@@ -147,6 +149,8 @@ const app = {
   },
   howOpen: false,
   resultsOpen: false,
+  // Set only when the server can update itself (the Docker image).
+  updates: { open: false, status: null, loaded: null, password: "", working: "", message: "" },
   results: createEmptyResults(),
   command: { open: false, text: "", highlight: 0, rows: [], status: "", statusError: false },
   toastTimer: null,
@@ -586,6 +590,7 @@ function renderResultsBody() {
         text: "No games logged yet. When both teams have 5 picks, tap Won or Lost under the board.",
       })
     );
+    body.appendChild(backupNode());
     return;
   }
   const children = [];
@@ -712,7 +717,51 @@ function renderResultsBody() {
       })
     )
   );
+  children.push(backupNode());
   body.replaceChildren(...children);
+}
+
+function backupNode() {
+  return h(
+    "section",
+    {},
+    h("h3", { text: "Move to another browser" }),
+    h("p", {
+      class: "muted",
+      text: "Your hero pool and games are stored only in this browser. Save them to a file, then load it in the other browser. Loading adds to what is there.",
+    }),
+    h(
+      "div",
+      { class: "results-actions" },
+      h("button", { class: "btn btn-ghost", type: "button", "data-action": "save-backup", text: "Save backup" }),
+      h("button", { class: "btn btn-ghost", type: "button", "data-action": "load-backup", text: "Load backup" }),
+      h("input", { id: "backup-file", class: "hidden", type: "file", accept: ".json,application/json" })
+    )
+  );
+}
+
+async function loadBackupFile(input) {
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file) return;
+  try {
+    const loaded = loadBackup(await file.text(), {
+      pool: app.pool,
+      results: app.results,
+      bundle: app.bundle,
+    });
+    changeResults(() => loaded.results);
+    app.pool = loaded.pool;
+    persistPool();
+    render();
+    renderResultsBody();
+    const heroes = poolTierCount(app.pool);
+    showToast(
+      `Backup loaded: ${loaded.addedGames} game${loaded.addedGames === 1 ? "" : "s"} added, ${heroes} hero${heroes === 1 ? "" : "es"} in your pool.`
+    );
+  } catch (error) {
+    showToast(error.message);
+  }
 }
 
 function openResults() {
@@ -743,13 +792,12 @@ function localDateStamp(date) {
 }
 
 function exportResultsCsv() {
-  const csv = resultsToCsv(app.results, app.bundle);
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = h("a", {
-    href: url,
-    download: `mlbb-results-${localDateStamp(new Date())}.csv`,
-  });
+  downloadFile(resultsToCsv(app.results, app.bundle), "text/csv;charset=utf-8", "mlbb-results", "csv");
+}
+
+function downloadFile(text, type, name, extension) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = h("a", { href: url, download: `${name}-${localDateStamp(new Date())}.${extension}` });
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -762,7 +810,9 @@ function renderHeader() {
   const chipScope = activeLensKey() === "pro" ? "Pro · MPL" : rankTierLabel(activeRankTier());
   const age = dataAge(meta.snapshotDate);
   const chip = $("meta-chip");
-  chip.textContent = `${chipScope}${patch} · ${age.label}${age.stale ? " · run git pull" : ""}`;
+  chip.textContent = `${chipScope}${patch} · ${age.label}${
+    age.stale ? (app.updates.status ? " · see Updates" : " · run git pull") : ""
+  }`;
   chip.title = `Snapshot ${meta.snapshotDate ?? "—"}`;
   chip.classList.toggle("chip-stale", age.stale);
   $("attribution").textContent =
@@ -3051,7 +3101,7 @@ function renderHowBody() {
 function syncModalClass() {
   document.body.classList.toggle(
     "modal-open",
-    app.picker.open || app.howOpen || app.metaOpen || app.resultsOpen
+    app.picker.open || app.howOpen || app.metaOpen || app.resultsOpen || app.updates.open
   );
 }
 
@@ -3644,6 +3694,170 @@ function closeHow() {
   }
 }
 
+/* Updates */
+
+const UPDATE_POLL_MS = 5 * 60 * 1000;
+
+function openUpdates() {
+  app.lastFocus = document.activeElement;
+  app.updates.open = true;
+  app.updates.message = "";
+  renderUpdatesBody();
+  $("updates-modal").classList.remove("hidden");
+  syncModalClass();
+  $("updates-modal").querySelector(".icon-btn").focus();
+}
+
+function closeUpdates() {
+  if (!app.updates.open) return;
+  app.updates.open = false;
+  $("updates-modal").classList.add("hidden");
+  syncModalClass();
+  const target = app.lastFocus;
+  app.lastFocus = null;
+  if (target && typeof target.focus === "function" && document.contains(target)) target.focus();
+}
+
+function pendingReload() {
+  return reloadAction({
+    loaded: app.updates.loaded,
+    current: app.updates.status?.current?.commit,
+    boardEmpty: !boardHasContent(),
+    dialogOpen: anyModalOpen() || app.command.open,
+  });
+}
+
+function boardHasContent() {
+  const { ourPicks, enemyPicks, ourBans, enemyBans, enemyFlex } = app.draft;
+  const picked = [...Object.values(ourPicks), ...Object.values(enemyPicks)].some((id) => id !== null && id !== undefined);
+  return picked || ourBans.length + enemyBans.length + (enemyFlex ?? []).length > 0;
+}
+
+function renderUpdatesButton() {
+  const button = $("updates-btn");
+  const { status } = app.updates;
+  button.classList.toggle("hidden", !status);
+  if (!status) return;
+  const reload = pendingReload() !== null;
+  const news = reload || status.available;
+  // A dot instead of a longer label keeps the header on one line.
+  const label = reload ? "Reload to finish updating" : status.available ? "Updates: a new version is ready" : "Updates";
+  button.title = label;
+  button.setAttribute("aria-label", label);
+  button.classList.toggle("has-news", news);
+  $("menu-btn").classList.toggle("has-news", news);
+}
+
+function renderUpdatesBody() {
+  const { status, password, working, message } = app.updates;
+  const locked = Boolean(working) || !status.passwordSet || !status.tokenSet;
+  const button = (action, text, { primary = false, disabled = locked } = {}) =>
+    h("button", {
+      class: `btn ${primary ? "btn-primary" : "btn-ghost"}`,
+      type: "button",
+      "data-action": action,
+      disabled,
+      text,
+    });
+  const news = status.available ? changesSince(status.latest?.changes, status.current?.commit) : [];
+  const checked = status.checkedAt ? ` · checked ${formatResultDate(status.checkedAt)}` : "";
+  const nodes = [
+    h("p", { class: "updates-state", role: "status", text: working || message || describeUpdate(status) }),
+    h("p", { class: "muted", text: `Running: ${releaseName(status.current)}${checked}` }),
+  ];
+  if (news.length > 0) {
+    nodes.push(h("h3", { text: "What's new" }), h("ul", {}, ...news.map((text) => h("li", { text }))));
+  }
+  if (!status.passwordSet) {
+    nodes.push(h("p", { class: "results-warning", text: "Set UPDATE_PASSWORD on the server to use these controls." }));
+  } else {
+    const input = h("input", {
+      id: "update-password",
+      type: "password",
+      autocomplete: "current-password",
+    });
+    input.value = password;
+    nodes.push(h("label", { class: "updates-password" }, h("span", { text: "Update password" }), input));
+  }
+  const auto = h("input", { id: "update-auto", type: "checkbox", disabled: locked });
+  auto.checked = status.auto;
+  const actions = h("div", { class: "results-actions" });
+  if (pendingReload() !== null) actions.appendChild(button("reload-page", "Reload now", { primary: true, disabled: false }));
+  if (status.available && !status.needsPull) {
+    actions.appendChild(button("install-update", "Update now", { primary: true }));
+  }
+  actions.appendChild(button("check-update", "Check now"));
+  if (status.previous) {
+    actions.appendChild(button("rollback-update", `Go back to ${releaseName(status.previous)}`));
+  }
+  nodes.push(
+    actions,
+    h("label", { class: "toggle-field" }, auto, h("span", { text: "Install new versions automatically" })),
+    h("p", {
+      class: "muted",
+      text: "Your draft, pool and results stay in this browser. An open draft is never reloaded without asking.",
+    })
+  );
+  $("updates-body").replaceChildren(...nodes);
+}
+
+async function pollUpdates() {
+  let status = null;
+  try {
+    const response = await fetch("./api/update/status", { cache: "no-store" });
+    if (response.ok) status = await response.json();
+  } catch {
+    // Not running from the Docker image, or the server is briefly away.
+  }
+  if (!status) return Boolean(app.updates.status);
+  app.updates.loaded ??= status.current?.commit ?? "unknown";
+  app.updates.status = status;
+  if (pendingReload() === "reload") {
+    window.location.reload();
+    return true;
+  }
+  renderUpdatesButton();
+  return true;
+}
+
+async function startUpdates() {
+  if (!(await pollUpdates())) return;
+  renderHeader();
+  window.setInterval(pollUpdates, UPDATE_POLL_MS);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) pollUpdates();
+  });
+}
+
+async function changeUpdates(action, working, body = {}) {
+  app.updates.working = working;
+  renderUpdatesBody();
+  try {
+    const response = await fetch(`./api/update/${action}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Update-Password": encodeURIComponent(app.updates.password),
+      },
+      body: JSON.stringify(body),
+    });
+    const reply = await response.json();
+    if (!response.ok) throw new Error(reply.error);
+    app.updates.status = reply;
+    app.updates.message = "";
+    // The user asked for this switch, and the draft is saved, so reload at once.
+    if (action === "install" || action === "rollback") {
+      window.location.reload();
+      return;
+    }
+  } catch (error) {
+    app.updates.message = error.message;
+  }
+  app.updates.working = "";
+  renderUpdatesBody();
+  renderUpdatesButton();
+}
+
 /* Quick entry */
 
 function performUndo() {
@@ -3907,6 +4121,28 @@ function handleClick(event) {
         else if (target.dataset.modal === "how") closeHow();
         else if (target.dataset.modal === "meta") closeMeta();
         else if (target.dataset.modal === "results") closeResults();
+        else if (target.dataset.modal === "updates") closeUpdates();
+        break;
+      case "open-updates":
+        openUpdates();
+        break;
+      case "check-update":
+        changeUpdates("check", "Checking…");
+        break;
+      case "install-update":
+        changeUpdates("install", "Downloading the new version…");
+        break;
+      case "rollback-update":
+        changeUpdates("rollback", "Going back…");
+        break;
+      case "reload-page":
+        window.location.reload();
+        break;
+      case "save-backup":
+        downloadFile(createBackup(app.pool, app.results), "application/json", "draft-room-backup", "json");
+        break;
+      case "load-backup":
+        $("backup-file").click();
         break;
       case "open-results":
         openResults();
@@ -4165,6 +4401,14 @@ function handleClick(event) {
 function handleChange(event) {
   if (!app.draft) return;
   const target = event.target;
+  if (target && target.id === "backup-file") {
+    loadBackupFile(target);
+    return;
+  }
+  if (target && target.id === "update-auto") {
+    changeUpdates("auto", "Saving…", { enabled: target.checked });
+    return;
+  }
   if (target && target.id === "lane-focus") {
     try {
       commit(setLaneFocus(app.draft, target.value), {
@@ -4241,6 +4485,10 @@ function handleChange(event) {
 }
 
 function handleInput(event) {
+  if (event.target && event.target.id === "update-password") {
+    app.updates.password = event.target.value;
+    return;
+  }
   if (event.target && event.target.id === "meta-search" && app.metaOpen) {
     app.meta = { ...app.meta, search: event.target.value };
     renderMetaResults();
@@ -4260,7 +4508,9 @@ function handleInput(event) {
 }
 
 function anyModalOpen() {
-  return app.picker.open || app.metaOpen || app.howOpen || Boolean(app.resultsOpen);
+  return (
+    app.picker.open || app.metaOpen || app.howOpen || Boolean(app.resultsOpen) || app.updates.open
+  );
 }
 
 function handleKeydown(event) {
@@ -4274,6 +4524,7 @@ function handleKeydown(event) {
     else if (app.metaOpen) closeMeta();
     else if (app.howOpen) closeHow();
     else if (app.resultsOpen) closeResults();
+    else if (app.updates.open) closeUpdates();
     else if (app.command.open) closeCommand();
     return;
   }
@@ -4343,6 +4594,7 @@ async function init() {
     return;
   }
   loadSharedFromHash();
+  startUpdates();
 }
 
 init();

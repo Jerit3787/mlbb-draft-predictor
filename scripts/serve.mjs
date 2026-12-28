@@ -23,10 +23,10 @@ function send(res, status, body = "", headers = {}) {
   res.end(body);
 }
 
-export async function startServer({ root = DEFAULT_ROOT, port = 5173, host = "127.0.0.1" } = {}) {
-  const rootDir = path.resolve(root);
-
-  const server = http.createServer(async (req, res) => {
+/** Serves files from the folder that getRoot() names, asked again on every request. */
+export function createStaticHandler(getRoot) {
+  return async (req, res) => {
+    const rootDir = path.resolve(getRoot());
     if (req.method !== "GET" && req.method !== "HEAD") {
       send(res, 405, "Method Not Allowed", { Allow: "GET, HEAD" });
       return;
@@ -78,7 +78,11 @@ export async function startServer({ root = DEFAULT_ROOT, port = 5173, host = "12
     } catch {
       send(res, 500, "Internal Server Error");
     }
-  });
+  };
+}
+
+export async function startServer({ root = DEFAULT_ROOT, port = 5173, host = "127.0.0.1" } = {}) {
+  const server = http.createServer(createStaticHandler(() => root));
 
   await new Promise((resolve, reject) => {
     server.once("error", reject);

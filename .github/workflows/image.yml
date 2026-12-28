@@ -1,0 +1,46 @@
+name: Docker image
+
+# Called by ci.yml and meta-weekly.yml once their checks pass.
+on:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch or commit to publish
+        default: main
+
+concurrency:
+  group: docker-image
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 100
+      - name: Sign in to GHCR
+        run: echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Build and push for amd64 and arm64
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          release="$(node scripts/release_info.mjs)"
+          docker buildx create --use
+          docker buildx build . \
+            --platform linux/amd64,linux/arm64 \
+            --provenance=false \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$(git rev-parse HEAD)" \
+            --label "draftroom.release=$release" \
+            --tag "$image:latest" --tag "$image:$(git rev-parse --short=7 HEAD)" \
+            --push

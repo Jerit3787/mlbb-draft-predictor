@@ -56,6 +56,14 @@
             >
               Sounds: On
             </button>
+            <button
+              id="updates-btn"
+              class="btn btn-ghost hidden"
+              type="button"
+              data-action="open-updates"
+            >
+              Updates
+            </button>
             <button id="how-btn" class="btn btn-ghost" type="button" data-action="open-how">
               How it works
             </button>
@@ -409,6 +417,34 @@
           </button>
         </header>
         <div id="results-body" class="how-body results-body"></div>
+      </div>
+    </div>
+
+    <div
+      id="updates-modal"
+      class="modal hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="updates-title"
+    >
+      <div class="modal-backdrop" data-action="close-modal" data-modal="updates"></div>
+      <div class="modal-card how-card">
+        <header class="modal-head">
+          <div>
+            <p class="eyebrow">This server</p>
+            <h2 id="updates-title">Updates</h2>
+          </div>
+          <button
+            type="button"
+            class="icon-btn"
+            data-action="close-modal"
+            data-modal="updates"
+            aria-label="Close Updates"
+          >
+            ×
+          </button>
+        </header>
+        <div id="updates-body" class="how-body updates-body"></div>
       </div>
     </div>
 

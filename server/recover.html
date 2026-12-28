@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Draft Room recovery</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; background: #060c17; color: #e8eef8; max-width: 32rem; margin: 3rem auto; padding: 0 1rem; }
+      input, button { font: inherit; padding: 0.6rem 0.8rem; border-radius: 8px; border: 1px solid #47566e; background: #0e1a2d; color: inherit; }
+      button { cursor: pointer; }
+      form { display: grid; gap: 0.8rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Recovery</h1>
+    <p>Use this page if the app does not open after an update.</p>
+    <p id="versions">Loading…</p>
+    <form>
+      <label for="password">Update password</label>
+      <input id="password" type="password" autocomplete="current-password" required />
+      <button>Go back to the previous version</button>
+    </form>
+    <p id="message" role="status"></p>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const name = (release) => (release ? `${release.committedAt.slice(0, 10)} (${release.commit.slice(0, 7)})` : "none");
+      const show = (status) => {
+        $("versions").textContent = `Running: ${name(status.current)}. Previous: ${name(status.previous)}.`;
+      };
+      fetch("/api/update/status").then((response) => response.json()).then(show);
+      document.querySelector("form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const response = await fetch("/api/update/rollback", {
+          method: "POST",
+          headers: { "X-Update-Password": encodeURIComponent($("password").value) },
+        });
+        const body = await response.json();
+        if (response.ok) show(body);
+        $("message").textContent = response.ok ? "Done. Open the app again." : body.error;
+      });
+    </script>
+  </body>
+</html>

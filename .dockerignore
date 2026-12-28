@@ -1,0 +1,7 @@
+*
+!docker/empty
+!scripts/serve.mjs
+!server
+server/tests
+!web
+web/tests

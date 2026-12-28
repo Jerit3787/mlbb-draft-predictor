@@ -1,0 +1,19 @@
+services:
+  draft-room:
+    image: ghcr.io/jerit3787/mlbb-draft-predictor:latest
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${DRAFT_ROOM_PORT:-8080}:8080"
+    environment:
+      GHCR_TOKEN: ${GHCR_TOKEN:-}
+      UPDATE_PASSWORD: ${UPDATE_PASSWORD:-}
+      UPDATE_CHECK_HOURS: ${UPDATE_CHECK_HOURS:-6}
+    volumes:
+      - draft-room-data:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  draft-room-data:

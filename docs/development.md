@@ -55,9 +55,12 @@ web/
     sounds.js              original Web Audio synth cues + action mapping
     app.js                 DOM rendering, modals, events, keyboard shortcuts
   data/draft-data.json     exported bundle consumed by the browser
-  tests/                   206 node:test unit tests + synthetic bundle helper
+  tests/                   node:test unit tests + synthetic bundle helper
 scripts/
   serve.mjs                dependency-free static server
+  release_info.mjs         version info for the Docker image
+  test_image.sh            builds the image and tests a real self-update (needs Docker)
+server/                    the Docker image's server: static files + self-update from GHCR
   benchmark.mjs            real-bundle optimizer latency check (300 ms median budget)
 docs/                      user guide, model, features, data coverage, design specs & plans
 ```
@@ -73,7 +76,7 @@ The real bundle changes every week, so tests must not assert facts about the cur
 ## Verification
 
 ```powershell
-npm test                                                       # 206 JS tests
+npm test                                                       # 241 web and server tests
 .venv\Scripts\python -m unittest discover -s pipeline\tests -v # 168 Python tests
 npm run benchmark                                              # all 5 medians < 300 ms
 ```

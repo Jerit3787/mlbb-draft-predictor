@@ -5,3 +5,5 @@ data/raw/
 .pytest_cache/
 web/data.tmp-*
 web/data.bak
+.env
+web/version.json

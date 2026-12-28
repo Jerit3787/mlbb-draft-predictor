@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Builds two versions, runs the first as docker-compose.yml does, and updates it to the second.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+NAME=draft-room-test
+REGISTRY=localhost:5055
+IMAGE=$REGISTRY/owner/app:latest
+URL=http://localhost:8099
+A=$(printf 'a%.0s' {1..40})
+B=$(printf 'b%.0s' {1..40})
+
+cleanup() {
+  docker rm -f "$NAME" "$NAME-registry" >/dev/null 2>&1 || true
+  docker volume rm "$NAME" >/dev/null 2>&1 || true
+  rm -f web/version.json
+}
+trap cleanup EXIT
+cleanup
+
+build() {
+  local info="{\"commit\":\"$1\",\"committedAt\":\"$2\",\"server\":1,\"changes\":[]}"
+  echo "$info" > web/version.json
+  docker build -q --label "draftroom.release=$info" -t "$IMAGE" . >/dev/null
+}
+start() {
+  docker run -d --name "$NAME" --network host --init --read-only --cap-drop ALL \
+    --security-opt no-new-privileges:true -v "$NAME:/data" \
+    -e PORT=8099 -e UPDATE_IMAGE="$IMAGE" -e GHCR_TOKEN=x -e UPDATE_PASSWORD=pw "$IMAGE" >/dev/null
+  for _ in $(seq 1 50); do curl -fs "$URL/api/health" >/dev/null && return; sleep 0.2; done
+  docker logs "$NAME"; exit 1
+}
+expect() {
+  local actual
+  actual=$(curl -fs "$URL/version.json" | cut -c12-51)
+  [ "$actual" = "$2" ] || { echo "FAILED: $1 (running $actual)"; docker logs "$NAME"; exit 1; }
+  echo "ok: $1"
+}
+post() { curl -fsS -X POST -H "X-Update-Password: pw" "$URL/api/update/$1" >/dev/null; }
+
+docker run -d --name "$NAME-registry" -p 5055:5000 registry:2 >/dev/null
+build "$A" 2026-01-01T00:00:00Z
+start
+expect "starts with the built-in version" "$A"
+curl -fs "$URL/js/app.js" >/dev/null && echo "ok: serves the app"
+
+build "$B" 2026-01-08T00:00:00Z
+docker push -q "$IMAGE" >/dev/null
+post install
+expect "updates itself from the registry" "$B"
+docker restart "$NAME" >/dev/null
+for _ in $(seq 1 50); do curl -fs "$URL/api/health" >/dev/null && break; sleep 0.2; done
+expect "keeps the update after a restart" "$B"
+post rollback
+expect "goes back to the previous version" "$A"
+docker rm -f "$NAME" >/dev/null
+start
+expect "a newer pulled image wins over an older download" "$B"

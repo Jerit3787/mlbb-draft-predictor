@@ -7,6 +7,9 @@ Notable changes to Draft Room, newest first. Versions follow the project's desig
 ### Added
 - **Weekly app refresh:** the Monday workflow now rebuilds, checks and commits the app data, not just the rate snapshot. A failed check leaves the published data as it was.
 - **Data age in the header:** `data 3 days old`, turning amber with `run git pull` from 10 days.
+- **Docker image** on GHCR for Intel/AMD and ARM servers, published after every passing change to `main` and after the weekly refresh. See `docs/deploy.md`.
+- **Updates dialog** on a server: see what is new, update, go back, or update automatically.
+- **Save backup / Load backup** in My results, to move the hero pool and games to another browser.
 - **Compact layout:** a shorter board puts the recommendations on the first screen on laptops and phones. On phones and tablets, controls and most header buttons sit behind **Menu**.
 - `pipeline.check_bundle`, a publish gate that refuses a bundle with missing heroes, lost details, less item evidence or a changed Pro lens.
 - `data/external/rone_pro_items.json`, a committed archive of pro match items that keeps evidence across seasons.

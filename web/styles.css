@@ -4045,3 +4045,56 @@ body.modal-open {
     padding-block: 6px;
   }
 }
+
+/* Updates dialog */
+
+.updates-state {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.has-news::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--amber);
+  vertical-align: middle;
+}
+
+.results-body .muted,
+.updates-body .muted {
+  white-space: normal;
+}
+
+.updates-body ul {
+  margin: 0 0 14px;
+  padding-left: 20px;
+}
+
+.updates-password {
+  display: grid;
+  gap: 5px;
+  max-width: 320px;
+  font-weight: 600;
+}
+
+.updates-password input {
+  padding: 9px 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: rgba(5, 13, 26, 0.6);
+  color: var(--text);
+  font: inherit;
+}
+
+.updates-body .results-actions {
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.updates-body .toggle-field {
+  margin-bottom: 10px;
+}
