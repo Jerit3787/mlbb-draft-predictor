@@ -497,7 +497,7 @@ function predictionNode(prediction, variant = "bar") {
   );
   const context = prediction.complete
     ? `Completed draft \u00b7 ${prediction.ourPicks}/5 vs ${prediction.enemyPicks}/5 picks`
-    : `Partial draft \u00b7 ${prediction.ourPicks}/5 vs ${prediction.enemyPicks}/5 picks \u00b7 remaining picks filled neutrally`;
+    : `Partial draft \u00b7 ${prediction.ourPicks}/5 vs ${prediction.enemyPicks}/5 picks, rest neutral`;
   wrap.appendChild(
     h("span", {
       class: "prediction-context",
@@ -3870,6 +3870,12 @@ function handleClick(event) {
 
   try {
     switch (action) {
+      case "toggle-menu": {
+        // Narrow screens only: shows the other header buttons and the draft controls.
+        const open = document.querySelector(".app-shell").classList.toggle("menu-open");
+        target.setAttribute("aria-expanded", open ? "true" : "false");
+        break;
+      }
       case "open-how":
         openHow();
         break;

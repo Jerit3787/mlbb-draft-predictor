@@ -114,12 +114,6 @@ body.modal-open {
   line-height: 1.15;
 }
 
-.subtitle {
-  margin: 3px 0 0;
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-
 .topbar-right {
   display: flex;
   align-items: center;
@@ -285,14 +279,6 @@ body.modal-open {
   color: #ccfbf1;
   background: rgba(45, 212, 191, 0.16);
   box-shadow: inset 0 0 0 1px rgba(45, 212, 191, 0.36);
-}
-
-.controls-note {
-  margin: 0 0 2px auto;
-  max-width: 440px;
-  color: var(--muted);
-  font-size: 0.77rem;
-  line-height: 1.45;
 }
 
 /* Board */
@@ -1598,17 +1584,6 @@ body.modal-open {
     max-height: none;
     overflow: visible;
     min-height: 0;
-  }
-}
-
-@media (max-width: 960px) {
-  .board-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .controls-note {
-    margin-left: 0;
-    max-width: none;
   }
 }
 
@@ -3441,4 +3416,415 @@ body.modal-open {
   color: #cbd5e1;
   font-size: 0.74rem;
   line-height: 1.42;
+}
+
+/* Compact layout: a short board keeps the recommendations on the first screen */
+
+/* The amber chip and the "Wasted bans" note already say this on the board. */
+.bans .ban-dup-badge {
+  display: none;
+}
+
+#menu-btn {
+  display: none;
+}
+
+.app-shell {
+  gap: 10px;
+  padding-top: 12px;
+}
+
+.layout {
+  gap: 10px;
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+
+.brand h1 {
+  font-size: 1.1rem;
+}
+
+.team-panel {
+  padding: 10px 12px;
+}
+
+.pick-row {
+  position: relative;
+}
+
+.pick-meta {
+  display: none;
+}
+
+.pick-name {
+  max-width: 100%;
+  font-size: 0.86rem;
+}
+
+.pick-row .portrait {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+
+.slot-swap-group {
+  position: absolute;
+  flex-wrap: nowrap;
+}
+
+.slot-swap-btn {
+  padding: 3px 6px;
+}
+
+.prediction-bar {
+  padding: 7px 14px;
+}
+
+.rec-row.primary,
+.rec-row.compact {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
+.recommendations,
+.detail-panel {
+  padding-top: 12px;
+}
+
+.rec-head {
+  margin-bottom: 9px;
+}
+
+@media (min-width: 961px) {
+  .controls {
+    align-items: center;
+    gap: 8px 16px;
+    padding: 7px 14px;
+  }
+
+  .control-field {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .control-field select {
+    min-width: 0;
+    padding: 6px 8px;
+  }
+
+  .controls-toggles {
+    margin-bottom: 0;
+  }
+
+  /* Title row holds the team name, enemy flex and side; then picks; then bans. */
+  .team-panel {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: minmax(28px, auto) auto auto;
+    align-items: center;
+    align-content: start;
+    gap: 6px 16px;
+  }
+
+  .team-head {
+    display: contents;
+  }
+
+  .team-side {
+    grid-area: 1 / 3;
+  }
+
+  .flex-row {
+    grid-area: 1 / 2;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .flex-chip {
+    padding: 2px 6px 2px 4px;
+  }
+
+  .flex-chip .portrait {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+  }
+
+  .picks,
+  .bans-row {
+    grid-column: 1 / -1;
+  }
+
+  .picks {
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .pick-slot {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 3px;
+    height: 104px;
+    padding: 6px 4px;
+    text-align: center;
+  }
+
+  .pick-slot.empty {
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .pick-info {
+    max-width: 100%;
+    align-items: center;
+  }
+
+  .lane-badge {
+    min-width: 0;
+    padding: 2px 7px;
+    font-size: 0.6rem;
+  }
+
+  .slot-remove {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+  }
+
+  .slot-swap-group {
+    bottom: 5px;
+    left: 0;
+    right: 0;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .slot-swap-btn {
+    pointer-events: auto;
+  }
+
+  .bans-row {
+    margin-top: 0;
+    padding-top: 6px;
+    min-height: 0;
+  }
+
+  .bans {
+    flex: 1;
+    flex-wrap: nowrap;
+  }
+
+  .ban-chip,
+  .btn-add-ban {
+    white-space: nowrap;
+  }
+
+  .ban-remove {
+    padding: 4px 6px;
+  }
+
+  .ban-remove,
+  .btn-add-ban,
+  .ban-chip .portrait {
+    flex-shrink: 0;
+  }
+
+  .ban-chip {
+    min-width: 0;
+  }
+
+  .ban-chip .ban-name {
+    min-width: 0;
+  }
+}
+
+@media (min-width: 1200px) {
+  .prediction-inner.bar {
+    flex-wrap: nowrap;
+  }
+
+  .prediction-inner.bar .prediction-detail {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 960px) {
+  #menu-btn {
+    display: inline-flex;
+  }
+
+  .topbar {
+    gap: 8px;
+  }
+
+  .topbar-right {
+    width: auto;
+    margin-left: auto;
+  }
+
+  .menu-open .topbar-right {
+    width: 100%;
+  }
+
+  .app-shell:not(.menu-open) :is(.controls, .chip:not(.chip-stale), .topbar-actions > .btn:not(#undo-btn, #menu-btn)) {
+    display: none;
+  }
+
+  .board-grid {
+    gap: 8px;
+  }
+
+  .team-panel {
+    padding: 8px;
+  }
+
+  .team-head {
+    margin-bottom: 6px;
+  }
+
+  .team-head h2 {
+    font-size: 0.86rem;
+  }
+
+  .picks {
+    gap: 5px;
+  }
+
+  .pick-row {
+    gap: 4px;
+  }
+
+  /* Portrait, then the lane line above the name. */
+  .pick-slot {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    align-items: center;
+    gap: 1px 7px;
+    height: 46px;
+    min-height: 0;
+    padding: 3px 6px;
+    border-radius: 11px;
+  }
+
+  .pick-slot.empty {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pick-row .portrait {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+
+  .lane-badge {
+    justify-self: start;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 0.6rem;
+  }
+
+  .pick-name,
+  .pick-placeholder {
+    font-size: 0.8rem;
+  }
+
+  .slot-remove {
+    width: 26px;
+    border-radius: 9px;
+    font-size: 0.95rem;
+  }
+
+  .slot-swap-group {
+    top: 3px;
+    right: 33px;
+  }
+
+  .slot-swap-btn {
+    padding: 2px 5px;
+    font-size: 0.6rem;
+  }
+
+  .bans-row,
+  .flex-row {
+    margin-top: 7px;
+    padding-top: 7px;
+  }
+}
+
+@media (max-width: 640px) {
+  .rec-row.primary .portrait {
+    width: 38px;
+    height: 38px;
+  }
+
+  /* Enemy flex and bans share a line while they fit. */
+  .team-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 6px;
+  }
+
+  .team-head,
+  .picks {
+    flex: 0 0 100%;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .team-head {
+    gap: 6px;
+  }
+
+  .team-head h2,
+  .team-side {
+    white-space: nowrap;
+  }
+
+  .team-side {
+    padding: 3px 7px;
+    font-size: 0.64rem;
+  }
+
+  .bans-row,
+  .flex-row {
+    flex: 0 1 auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .bans-label,
+  .ban-slot.empty,
+  .ban-chip .ban-name {
+    display: none;
+  }
+
+  .bans {
+    gap: 4px;
+  }
+
+  .ban-chip {
+    padding: 3px;
+  }
+
+  .ban-remove {
+    padding: 4px 5px;
+  }
 }

@@ -1,6 +1,6 @@
 # Using Draft Room during a draft
 
-Open the app on a laptop or second screen while MLBB is open on your phone, then log bans and picks as they lock in.
+Open the app on a laptop or second screen while MLBB is open on your phone, then log bans and picks as they lock in. On a phone or tablet, the draft controls and most header buttons are behind **Menu**.
 
 ## The board
 
@@ -9,7 +9,7 @@ Open the app on a laptop or second screen while MLBB is open on your phone, then
 - **Picks.** Tap a lane slot and search for the hero. The picker lists heroes usually played in that lane; turn on **Off-lane heroes** to log an off-meta pick (for example a tank in Mid). Off-lane picks are marked `Off-lane`, count fully in the win estimate, and show timing/build data from the hero's usual lane.
 - **Lane swaps.** Filled slots show compact `⇄ Lane` buttons to move a hero to one of its usual lanes (empty, or swapping with a hero who usually plays the slot being left).
 - **Enemy Flex.** When the enemy locks a hero whose lane isn't known yet, add it with `+ Flex` in the **Flex (lane TBD)** strip. The engine places it in the enemy's best open lane; lock its lane with one click once you know it.
-- **Bans.** Log bans with `+ Ban`. Ranked bans are blind, so you can log a hero the *other* team already banned: both chips are marked **WASTED**, each side uses a ban slot, and the hero is removed once.
+- **Bans.** Log bans with `+ Ban`. Ranked bans are blind, so you can log a hero the *other* team already banned: both chips turn amber and a **Wasted bans** note names the hero, each side uses a ban slot, and the hero is removed once.
 
 ## Quick entry
 
