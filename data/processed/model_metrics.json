@@ -109,28 +109,28 @@
   "nSeries": 4467,
   "rankedLens": {
     "boardSpread": {
-      "p01": 0.370147,
-      "p05": 0.406941,
-      "p25": 0.462281,
-      "p50": 0.501242,
-      "p75": 0.53986,
-      "p95": 0.592019,
-      "p99": 0.626144,
-      "stdLogit": 0.228172
+      "p01": 0.367607,
+      "p05": 0.405277,
+      "p25": 0.461254,
+      "p50": 0.501309,
+      "p75": 0.540515,
+      "p95": 0.593154,
+      "p99": 0.628865,
+      "stdLogit": 0.23259
     },
     "kind": "empirical-bayes-mythic",
     "metaPickShrink": 0.002,
     "proCheck": {
       "allGames": {
-        "accuracy": 0.52540722,
-        "brier": 0.24867877,
-        "logLoss": 0.69049188,
+        "accuracy": 0.52673513,
+        "brier": 0.24872493,
+        "logLoss": 0.69058557,
         "n": 11296
       },
       "chronologicalHoldout": {
-        "accuracy": 0.54846066,
-        "brier": 0.24712084,
-        "logLoss": 0.68735093,
+        "accuracy": 0.54275941,
+        "brier": 0.24712146,
+        "logLoss": 0.68735435,
         "n": 877
       }
     },

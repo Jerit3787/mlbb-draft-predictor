@@ -269,11 +269,24 @@
       "marksman"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "immobilize"
+          ],
+          "name": "Arrow of Eclipse",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "immobilize"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
@@ -569,9 +582,9 @@
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
-        "burst": false,
-        "heal": false,
-        "mobility": false,
+        "burst": true,
+        "heal": true,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -846,15 +859,28 @@
       "assassin"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "airborne"
+          ],
+          "name": "Triple Sweep",
+          "tags": [
+            "Burst",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "airborne"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -1270,15 +1296,28 @@
       "mage"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "immobilize"
+          ],
+          "name": "Throne of Ruin",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "immobilize"
+      ],
       "skillTags": {
         "burst": false,
-        "heal": false,
-        "mobility": false,
+        "heal": true,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -1507,18 +1546,39 @@
       "mage"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [],
+          "name": "Molina Smooch",
+          "tags": [
+            "CC",
+            "Debuff"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Molina Blitz",
+          "tags": [
+            "Burst",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "stun"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
         "mobility": false,
         "shield": false
       },
-      "softCcSkills": 0,
+      "softCcSkills": 1,
       "speciality": [
         "Poke",
         "Burst"
@@ -1819,11 +1879,37 @@
       "tank"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "airborne"
+          ],
+          "name": "Sacred Hammer",
+          "tags": [
+            "Charge",
+            "CC"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "stun",
+            "pull"
+          ],
+          "name": "Implosion",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "airborne",
+        "pull",
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
@@ -2098,9 +2184,9 @@
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -2363,9 +2449,9 @@
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -2651,15 +2737,39 @@
       "tank"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "airborne"
+          ],
+          "name": "Headbutt",
+          "tags": [
+            "Mobility",
+            "CC"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "knockback"
+          ],
+          "name": "Heavy Spin",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "airborne",
+        "knockback"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -2936,13 +3046,37 @@
       "tank"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "pull"
+          ],
+          "name": "Iron Hook",
+          "tags": [
+            "CC",
+            "Damage"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "suppress"
+          ],
+          "name": "Bloody Hunt",
+          "tags": [
+            "Burst",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "pull",
+        "suppress"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
         "mobility": false,
         "shield": false
@@ -3346,14 +3480,27 @@
       "mage"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "airborne"
+          ],
+          "name": "Deadly Catch",
+          "tags": [
+            "Burst",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "mixed",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "airborne"
+      ],
       "skillTags": {
-        "burst": false,
-        "heal": false,
+        "burst": true,
+        "heal": true,
         "mobility": false,
         "shield": false
       },
@@ -3639,15 +3786,30 @@
       "marksman"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun",
+            "knockback"
+          ],
+          "name": "Worldie",
+          "tags": [
+            "Burst",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "knockback",
+        "stun"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -3955,15 +4117,28 @@
       "marksman"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "immobilize"
+          ],
+          "name": "Trapping Recoil",
+          "tags": [
+            "Mobility",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "immobilize"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -4268,14 +4443,27 @@
       "support"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Holy Baptism",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
-        "heal": false,
+        "heal": true,
         "mobility": false,
         "shield": false
       },
@@ -4563,13 +4751,26 @@
       "mage"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Ball Lightning",
+          "tags": [
+            "CC",
+            "Damage"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "stun"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
         "mobility": false,
         "shield": false
@@ -4835,18 +5036,27 @@
       "assassin"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [],
+          "name": "Spear Flip",
+          "tags": [
+            "CC",
+            "Damage"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
         "burst": false,
-        "heal": false,
-        "mobility": false,
+        "heal": true,
+        "mobility": true,
         "shield": false
       },
-      "softCcSkills": 0,
+      "softCcSkills": 1,
       "speciality": [
         "Chase",
         "Damage"
@@ -5136,9 +5346,9 @@
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -5390,13 +5600,26 @@
       "marksman"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Void Projectile",
+          "tags": [
+            "AOE",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "stun"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
         "mobility": false,
         "shield": false
@@ -5687,14 +5910,36 @@
       "support"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "airborne"
+          ],
+          "name": "Despair Stomp",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "airborne"
+          ],
+          "name": "Minoan Fury",
+          "tags": [
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "airborne"
+      ],
       "skillTags": {
         "burst": false,
-        "heal": false,
+        "heal": true,
         "mobility": false,
         "shield": false
       },
@@ -5935,16 +6180,39 @@
       "tank"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Power Charge",
+          "tags": [
+            "Mobility",
+            "CC"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Noumenon Blast",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
-        "shield": false
+        "mobility": true,
+        "shield": true
       },
       "softCcSkills": 0,
       "speciality": [
@@ -6240,9 +6508,9 @@
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -6625,16 +6893,29 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "airborne"
+          ],
+          "name": "Leap of Faith",
+          "tags": [
+            "CC",
+            "Shield"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "airborne"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
-        "shield": false
+        "mobility": true,
+        "shield": true
       },
       "softCcSkills": 0,
       "speciality": [
@@ -6896,13 +7177,25 @@
       "mage"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Mystic Projectile",
+          "tags": [
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "stun"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
         "mobility": false,
         "shield": false
@@ -7223,7 +7516,7 @@
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -7496,16 +7789,61 @@
       "mage"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Yin Yang Gathering",
+          "tags": [
+            "Shield",
+            "CC"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "knockback"
+          ],
+          "name": "Yin Yang Overturn",
+          "tags": [
+            "CC",
+            "Burst"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Yin Yang Gathering",
+          "tags": [
+            "Shield",
+            "CC"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "pull"
+          ],
+          "name": "Yin Yang Overturn",
+          "tags": [
+            "Burst",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 4,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 4,
+      "hardCcTypes": [
+        "knockback",
+        "pull",
+        "stun"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
-        "shield": false
+        "mobility": true,
+        "shield": true
       },
       "softCcSkills": 0,
       "speciality": [
@@ -7847,15 +8185,28 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "knockback"
+          ],
+          "name": "The Way of Dragon",
+          "tags": [
+            "CC",
+            "Burst"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "knockback"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -8198,9 +8549,9 @@
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
-        "burst": false,
-        "heal": false,
-        "mobility": false,
+        "burst": true,
+        "heal": true,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -8548,15 +8899,30 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun",
+            "airborne"
+          ],
+          "name": "Spear of Alpha",
+          "tags": [
+            "Mobility",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "airborne",
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
-        "heal": false,
-        "mobility": false,
+        "heal": true,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -8876,11 +9242,37 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun",
+            "pull"
+          ],
+          "name": "Don't Run, Wolf King!",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "stun",
+            "pull"
+          ],
+          "name": "I'm Offended!",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "pull",
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
@@ -9186,15 +9578,28 @@
       "marksman"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Mountain Shocker",
+          "tags": [
+            "Burst",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "stun"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -9469,15 +9874,30 @@
       "marksman"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun",
+            "knockback"
+          ],
+          "name": "Spear of Misery",
+          "tags": [
+            "CC",
+            "Damage"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "knockback",
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -9723,16 +10143,39 @@
       "support"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Impact Wrench",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Full Throttle",
+          "tags": [
+            "Morph",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
         "mobility": false,
-        "shield": false
+        "shield": true
       },
       "softCcSkills": 0,
       "speciality": [
@@ -9984,13 +10427,26 @@
       "mage"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "immobilize"
+          ],
+          "name": "Star Power Lockdown",
+          "tags": [
+            "CC",
+            "Damage"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "immobilize"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
         "mobility": false,
         "shield": false
@@ -10221,7 +10677,7 @@
       "hardCcTypes": [],
       "skillTags": {
         "burst": false,
-        "heal": false,
+        "heal": true,
         "mobility": false,
         "shield": false
       },
@@ -10568,13 +11024,37 @@
       "tank"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "knockback"
+          ],
+          "name": "Art of Hunting",
+          "tags": [
+            "Damage",
+            "CC"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Power of Wildness",
+          "tags": [
+            "Burst",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "knockback",
+        "stun"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
         "mobility": false,
         "shield": false
@@ -10813,11 +11293,34 @@
       "mage"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "freeze"
+          ],
+          "name": "Frosty Breeze",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "freeze"
+          ],
+          "name": "Frigid Glacier",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "freeze"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
@@ -11125,16 +11628,29 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Land Shaker",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "stun"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
-        "shield": false
+        "mobility": true,
+        "shield": true
       },
       "softCcSkills": 0,
       "speciality": [
@@ -11401,11 +11917,24 @@
       "mage"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "knockback"
+          ],
+          "name": "Deathly Grasp",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "knockback"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
@@ -11660,9 +12189,9 @@
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -11941,9 +12470,9 @@
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -12305,15 +12834,41 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "taunt"
+          ],
+          "name": "Unbreakable",
+          "tags": [
+            "CC",
+            "Mobility"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "airborne",
+            "pull"
+          ],
+          "name": "Avatar of the Guardian",
+          "tags": [
+            "CC",
+            "Mobility"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "airborne",
+        "pull",
+        "taunt"
+      ],
       "skillTags": {
         "burst": false,
-        "heal": false,
-        "mobility": false,
+        "heal": true,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -12643,9 +13198,9 @@
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -12928,7 +13483,7 @@
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -13235,18 +13790,41 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "airborne",
+            "knockback"
+          ],
+          "name": "Mighty Swing",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        },
+        {
+          "hardCcTypes": [],
+          "name": "Earthen Rampart",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "airborne",
+        "knockback"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
-      "softCcSkills": 0,
+      "softCcSkills": 1,
       "speciality": [
         "Crowd Control",
         "Initiator"
@@ -13473,15 +14051,28 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Meteoric Sword",
+          "tags": [
+            "CC",
+            "Damage"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -13714,13 +14305,26 @@
       "mage"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "immobilize"
+          ],
+          "name": "Blue Nova",
+          "tags": [
+            "CC",
+            "Damage"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "immobilize"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
         "mobility": false,
         "shield": false
@@ -13987,9 +14591,9 @@
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -14234,11 +14838,24 @@
       "support"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "pull"
+          ],
+          "name": "Reverse Time",
+          "tags": [
+            "CC",
+            "Damage"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "pull"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
@@ -14546,14 +15163,29 @@
       "tank"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun",
+            "knockback"
+          ],
+          "name": "Law and Order",
+          "tags": [
+            "CC",
+            "Damage"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "knockback",
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
-        "heal": false,
+        "heal": true,
         "mobility": false,
         "shield": false
       },
@@ -14783,11 +15415,24 @@
       "mage"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Mind Eater",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
@@ -15085,18 +15730,27 @@
       "assassin"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [],
+          "name": "Hidden Terror",
+          "tags": [
+            "Mobility",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
-      "softCcSkills": 0,
+      "softCcSkills": 1,
       "speciality": [
         "Push",
         "Burst"
@@ -15371,13 +16025,26 @@
       "mage"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Curse of Crow",
+          "tags": [
+            "CC",
+            "Damage"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "stun"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
         "mobility": false,
         "shield": false
@@ -15613,15 +16280,28 @@
       "assassin"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "knockback"
+          ],
+          "name": "Tactical Grenade",
+          "tags": [
+            "CC",
+            "Mobility"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "knockback"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -15978,16 +16658,41 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Ejector",
+          "tags": [
+            "Shield",
+            "CC"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "stun",
+            "knockback"
+          ],
+          "name": "Unstoppable Force",
+          "tags": [
+            "Mobility",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "knockback",
+        "stun"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
-        "shield": false
+        "mobility": true,
+        "shield": true
       },
       "softCcSkills": 0,
       "speciality": [
@@ -16251,16 +16956,29 @@
       "support"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "immobilize"
+          ],
+          "name": "Puppet-on-a-String",
+          "tags": [
+            "Slow",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "immobilize"
+      ],
       "skillTags": {
         "burst": false,
-        "heal": false,
+        "heal": true,
         "mobility": false,
-        "shield": false
+        "shield": true
       },
       "softCcSkills": 0,
       "speciality": [
@@ -16567,8 +17285,8 @@
       "hardCcTypes": [],
       "skillTags": {
         "burst": false,
-        "heal": false,
-        "mobility": false,
+        "heal": true,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -16895,11 +17613,35 @@
       "mage"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Ashing",
+          "tags": [
+            "CC",
+            "Damage"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "knockback"
+          ],
+          "name": "Searing Torrent",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "knockback",
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
@@ -17210,18 +17952,27 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [],
+          "name": "Asura Aura",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
-      "softCcSkills": 0,
+      "softCcSkills": 1,
       "speciality": [
         "Finisher",
         "Charge"
@@ -17507,9 +18258,9 @@
       "hardCcTypes": [],
       "skillTags": {
         "burst": false,
-        "heal": false,
-        "mobility": false,
-        "shield": false
+        "heal": true,
+        "mobility": true,
+        "shield": true
       },
       "softCcSkills": 0,
       "speciality": [
@@ -17785,16 +18536,29 @@
       "marksman"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "immobilize"
+          ],
+          "name": "Forbidden Jutsu: Higanbana",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "immobilize"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
         "mobility": false,
-        "shield": false
+        "shield": true
       },
       "softCcSkills": 0,
       "speciality": [
@@ -18031,10 +18795,10 @@
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
         "mobility": false,
-        "shield": false
+        "shield": true
       },
       "softCcSkills": 0,
       "speciality": [
@@ -18361,15 +19125,40 @@
       "support"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun",
+            "knockback"
+          ],
+          "name": "Soaring Wings",
+          "tags": [
+            "Mobility",
+            "CC"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "pull"
+          ],
+          "name": "Divine Binding",
+          "tags": [
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "knockback",
+        "pull",
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -18677,16 +19466,29 @@
       "mage"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Abyssal Arrow",
+          "tags": [
+            "CC",
+            "Speed Up"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "stun"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
-        "shield": false
+        "mobility": true,
+        "shield": true
       },
       "softCcSkills": 0,
       "speciality": [
@@ -18919,16 +19721,29 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Contract: Explosion",
+          "tags": [
+            "Buff",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
-        "shield": false
+        "mobility": true,
+        "shield": true
       },
       "softCcSkills": 0,
       "speciality": [
@@ -19205,10 +20020,10 @@
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
-        "shield": false
+        "mobility": true,
+        "shield": true
       },
       "softCcSkills": 0,
       "speciality": [
@@ -19445,11 +20260,35 @@
       "mage"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "airborne"
+          ],
+          "name": "Windblow",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "pull"
+          ],
+          "name": "Windstorm",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "airborne",
+        "pull"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
@@ -19748,15 +20587,28 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "knockback"
+          ],
+          "name": "Phantom Charge",
+          "tags": [
+            "CC",
+            "Mobility"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "knockback"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -20045,9 +20897,9 @@
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
-        "burst": false,
-        "heal": false,
-        "mobility": false,
+        "burst": true,
+        "heal": true,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -20357,15 +21209,28 @@
       "assassin"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "airborne"
+          ],
+          "name": "Forbidden Ninjutsu: Black Mist",
+          "tags": [
+            "AOE",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "airborne"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -20651,14 +21516,37 @@
       "tank"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "taunt"
+          ],
+          "name": "Ancient Seed",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "taunt"
+          ],
+          "name": "Wrath of Dryad",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "taunt"
+      ],
       "skillTags": {
         "burst": false,
-        "heal": false,
+        "heal": true,
         "mobility": false,
         "shield": false
       },
@@ -21013,11 +21901,35 @@
       "mage"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "immobilize"
+          ],
+          "name": "Starlium Beam",
+          "tags": [
+            "CC",
+            "Damage"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "pull"
+          ],
+          "name": "Traction Pulse",
+          "tags": [
+            "AOE",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "immobilize",
+        "pull"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
@@ -21341,7 +22253,7 @@
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -21675,7 +22587,7 @@
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -21938,18 +22850,51 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Mark of the King",
+          "tags": [
+            "CC",
+            "Damage"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "stun",
+            "pull"
+          ],
+          "name": "Spear of Glory",
+          "tags": [
+            "CC",
+            "Damage"
+          ]
+        },
+        {
+          "hardCcTypes": [],
+          "name": "King's Calling",
+          "tags": [
+            "Summon",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 3,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "pull",
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
         "mobility": false,
         "shield": false
       },
-      "softCcSkills": 0,
+      "softCcSkills": 1,
       "speciality": [
         "Initiator",
         "Crowd Control"
@@ -22206,15 +23151,28 @@
       "assassin"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "airborne"
+          ],
+          "name": "Breath of the Ocean",
+          "tags": [
+            "AOE",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "airborne"
+      ],
       "skillTags": {
-        "burst": false,
-        "heal": false,
-        "mobility": false,
+        "burst": true,
+        "heal": true,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -22567,13 +23525,26 @@
       "mage"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "pull"
+          ],
+          "name": "Shadow Stampede",
+          "tags": [
+            "Buff",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "pull"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
         "mobility": false,
         "shield": false
@@ -22919,15 +23890,40 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun",
+            "knockback"
+          ],
+          "name": "Chivalry Fist",
+          "tags": [
+            "CC",
+            "Damage"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "knockback"
+          ],
+          "name": "Fist Break",
+          "tags": [
+            "Mobility",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "knockback",
+        "stun"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -23187,15 +24183,41 @@
       "tank"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "airborne",
+            "pull"
+          ],
+          "name": "Tyrant's Revenge",
+          "tags": [
+            "Mobility",
+            "CC"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Tyrant's Rage",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "mixed",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "airborne",
+        "pull",
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
-        "heal": false,
-        "mobility": false,
+        "heal": true,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -23506,9 +24528,9 @@
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -23841,15 +24863,38 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "airborne"
+          ],
+          "name": "Spatial Migration",
+          "tags": [
+            "Mobility",
+            "CC"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "airborne"
+          ],
+          "name": "Violet Requiem",
+          "tags": [
+            "Burst",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "airborne"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -24224,10 +25269,10 @@
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
-        "shield": false
+        "mobility": true,
+        "shield": true
       },
       "softCcSkills": 0,
       "speciality": [
@@ -24505,13 +25550,28 @@
       "tank"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "airborne",
+            "pull"
+          ],
+          "name": "Penalty Zone",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "airborne",
+        "pull"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
         "mobility": false,
         "shield": false
@@ -24814,15 +25874,27 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "pull"
+          ],
+          "name": "Fire Stake",
+          "tags": [
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "pull"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -25100,15 +26172,28 @@
       "assassin"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "airborne"
+          ],
+          "name": "Tempest of Blades",
+          "tags": [
+            "Burst",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "airborne"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -25474,9 +26559,9 @@
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
-        "burst": false,
-        "heal": false,
-        "mobility": false,
+        "burst": true,
+        "heal": true,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -25751,7 +26836,7 @@
       "hardCcTypes": [],
       "skillTags": {
         "burst": false,
-        "heal": false,
+        "heal": true,
         "mobility": false,
         "shield": false
       },
@@ -26095,11 +27180,26 @@
       "tank"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun",
+            "knockback"
+          ],
+          "name": "Baxia-Shield Unity",
+          "tags": [
+            "Speed Up",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "knockback",
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
@@ -26440,15 +27540,29 @@
       "tank"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun",
+            "knockback"
+          ],
+          "name": "Savage Maul",
+          "tags": [
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "knockback",
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -26706,15 +27820,28 @@
       "marksman"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "immobilize"
+          ],
+          "name": "Swallow’s Path",
+          "tags": [
+            "AOE",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "immobilize"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -26984,18 +28111,39 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Cometic Lance",
+          "tags": [
+            "Mobility",
+            "CC"
+          ]
+        },
+        {
+          "hardCcTypes": [],
+          "name": "Imperial Justice",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
-        "shield": false
+        "mobility": true,
+        "shield": true
       },
-      "softCcSkills": 0,
+      "softCcSkills": 1,
       "speciality": [
         "Initiator",
         "Magic Damage"
@@ -27263,16 +28411,31 @@
       "mage"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "pull",
+            "immobilize"
+          ],
+          "name": "Sanguine Claws",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "immobilize",
+        "pull"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
         "mobility": false,
-        "shield": false
+        "shield": true
       },
       "softCcSkills": 0,
       "speciality": [
@@ -27558,14 +28721,37 @@
       "tank"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Bloodbath",
+          "tags": [
+            "Speed Up",
+            "CC"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "immobilize"
+          ],
+          "name": "Curse of Blood",
+          "tags": [
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "immobilize",
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
-        "heal": false,
+        "heal": true,
         "mobility": false,
         "shield": false
       },
@@ -27855,15 +29041,42 @@
       "tank"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun",
+            "suppress"
+          ],
+          "name": "Perfect Match",
+          "tags": [
+            "Mobility",
+            "CC"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "stun",
+            "pull"
+          ],
+          "name": "Fatal Links",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "pull",
+        "stun",
+        "suppress"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -28162,16 +29375,60 @@
       "marksman"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "airborne"
+          ],
+          "name": "Bite 'em, Kupa!",
+          "tags": [
+            "Damage",
+            "CC"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "immobilize"
+          ],
+          "name": "Popol's Surprise",
+          "tags": [
+            "Summon",
+            "CC"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "airborne"
+          ],
+          "name": "Bite 'em, Kupa!",
+          "tags": [
+            "Damage",
+            "CC"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "immobilize"
+          ],
+          "name": "Popol's Surprise",
+          "tags": [
+            "Summon",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 4,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 4,
+      "hardCcTypes": [
+        "airborne",
+        "immobilize"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
-        "shield": false
+        "mobility": true,
+        "shield": true
       },
       "softCcSkills": 0,
       "speciality": [
@@ -28462,15 +29719,28 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "airborne"
+          ],
+          "name": "Furious Dive",
+          "tags": [
+            "Mobility",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "airborne"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -28745,13 +30015,28 @@
       "mage"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun",
+            "pull"
+          ],
+          "name": "Duality",
+          "tags": [
+            "Burst",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "pull",
+        "stun"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
         "mobility": false,
         "shield": false
@@ -29046,9 +30331,9 @@
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -29381,15 +30666,28 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Raging Sandstorm",
+          "tags": [
+            "CC",
+            "Mobility"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
-        "heal": false,
-        "mobility": false,
+        "heal": true,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -29716,18 +31014,41 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [],
+          "name": "Missile \"Expert\"",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "stun",
+            "suppress"
+          ],
+          "name": "Detona's Welcome",
+          "tags": [
+            "Mobility",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "stun",
+        "suppress"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
-      "softCcSkills": 0,
+      "softCcSkills": 1,
       "speciality": [
         "Damage",
         "Crowd Control"
@@ -30014,15 +31335,28 @@
       "marksman"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Corrosive Strike",
+          "tags": [
+            "Mobility",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "stun"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -30299,16 +31633,31 @@
       "mage"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "immobilize",
+            "suppress"
+          ],
+          "name": "Real World Manipulation",
+          "tags": [
+            "Burst",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "immobilize",
+        "suppress"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
         "mobility": false,
-        "shield": false
+        "shield": true
       },
       "softCcSkills": 0,
       "speciality": [
@@ -30603,10 +31952,10 @@
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
-        "shield": false
+        "mobility": true,
+        "shield": true
       },
       "softCcSkills": 0,
       "speciality": [
@@ -30958,16 +32307,31 @@
       "assassin"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "airborne",
+            "knockback"
+          ],
+          "name": "Knockout Strike",
+          "tags": [
+            "CC",
+            "Burst"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "airborne",
+        "knockback"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
-        "shield": false
+        "mobility": true,
+        "shield": true
       },
       "softCcSkills": 0,
       "speciality": [
@@ -31358,14 +32722,39 @@
       "tank"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "immobilize"
+          ],
+          "name": "Slam, Slam",
+          "tags": [
+            "AOE",
+            "CC"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "pull",
+            "immobilize"
+          ],
+          "name": "Spread, Spread",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "immobilize",
+        "pull"
+      ],
       "skillTags": {
         "burst": false,
-        "heal": false,
+        "heal": true,
         "mobility": false,
         "shield": false
       },
@@ -31665,9 +33054,9 @@
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -31949,15 +33338,30 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "airborne",
+            "pull"
+          ],
+          "name": "Dark Wave",
+          "tags": [
+            "AOE",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "mixed",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "airborne",
+        "pull"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -32217,15 +33621,27 @@
       "marksman"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "knockback"
+          ],
+          "name": "Interference!",
+          "tags": [
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "knockback"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -32612,15 +34028,28 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "The Power of Axe",
+          "tags": [
+            "CC",
+            "Mobility"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "stun"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -32877,7 +34306,7 @@
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
         "mobility": false,
         "shield": false
@@ -33200,18 +34629,27 @@
       "mage"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [],
+          "name": "Shadow Strike",
+          "tags": [
+            "Damage",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "mixed",
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
         "burst": false,
-        "heal": false,
-        "mobility": false,
+        "heal": true,
+        "mobility": true,
         "shield": false
       },
-      "softCcSkills": 0,
+      "softCcSkills": 1,
       "speciality": [
         "Burst",
         "Finisher"
@@ -33514,18 +34952,49 @@
       "marksman"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "airborne"
+          ],
+          "name": "Earth Shatter",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        },
+        {
+          "hardCcTypes": [],
+          "name": "Onward",
+          "tags": [
+            "Charge",
+            "CC"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "immobilize"
+          ],
+          "name": "Lightning Bolt",
+          "tags": [
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 3,
       "damageType": "mixed",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "airborne",
+        "immobilize"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
         "mobility": false,
         "shield": false
       },
-      "softCcSkills": 0,
+      "softCcSkills": 1,
       "speciality": [
         "Control",
         "Burst"
@@ -33745,14 +35214,27 @@
       "support"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Sprout",
+          "tags": [
+            "CC",
+            "Damage"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
-        "heal": false,
+        "heal": true,
         "mobility": false,
         "shield": false
       },
@@ -34073,15 +35555,61 @@
       "assassin"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Instant Blast",
+          "tags": [
+            "Mobility",
+            "CC"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "pull"
+          ],
+          "name": "My Turn",
+          "tags": [
+            "CC",
+            "Buff"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "stun",
+            "knockback"
+          ],
+          "name": "Instant Blast",
+          "tags": [
+            "Mobility",
+            "CC"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "pull"
+          ],
+          "name": "My Turn",
+          "tags": [
+            "CC",
+            "Buff"
+          ]
+        }
+      ],
+      "ccSkills": 4,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 4,
+      "hardCcTypes": [
+        "knockback",
+        "pull",
+        "stun"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -34377,7 +35905,7 @@
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -34598,18 +36126,27 @@
       "mage"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [],
+          "name": "Transcendence",
+          "tags": [
+            "CC",
+            "Damage"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "magic",
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
         "mobility": false,
         "shield": false
       },
-      "softCcSkills": 0,
+      "softCcSkills": 1,
       "speciality": [
         "Damage",
         "Burst"
@@ -34932,15 +36469,39 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "immobilize"
+          ],
+          "name": "Chain",
+          "tags": [
+            "CC",
+            "Damage"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "airborne"
+          ],
+          "name": "Enhanced Chain",
+          "tags": [
+            "CC",
+            "Damage"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "airborne",
+        "immobilize"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -35252,15 +36813,39 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "airborne"
+          ],
+          "name": "Brave Assault",
+          "tags": [
+            "Mobility",
+            "CC"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "taunt"
+          ],
+          "name": "Energy Eruption",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "airborne",
+        "taunt"
+      ],
       "skillTags": {
-        "burst": false,
-        "heal": false,
-        "mobility": false,
+        "burst": true,
+        "heal": true,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -35553,7 +37138,7 @@
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -35850,7 +37435,7 @@
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
         "mobility": false,
         "shield": false
@@ -36161,15 +37746,39 @@
       "assassin"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Dauntless Strike",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "knockback"
+          ],
+          "name": "Final Slash",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "knockback",
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -36394,14 +38003,28 @@
       "marksman"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "knockback",
+            "pull"
+          ],
+          "name": "Star Helix",
+          "tags": [
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "knockback",
+        "pull"
+      ],
       "skillTags": {
-        "burst": false,
-        "heal": false,
+        "burst": true,
+        "heal": true,
         "mobility": false,
         "shield": false
       },
@@ -36692,9 +38315,9 @@
       "hardCcSkills": 0,
       "hardCcTypes": [],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -36991,15 +38614,28 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "pull"
+          ],
+          "name": "Curtain Call",
+          "tags": [
+            "CC",
+            "Slow"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "pull"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -37338,14 +38974,27 @@
       "tank"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Crash Course",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
-        "heal": false,
+        "heal": true,
         "mobility": false,
         "shield": false
       },
@@ -37632,16 +39281,31 @@
       "mage"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "airborne",
+            "pull"
+          ],
+          "name": "Lantern Flare",
+          "tags": [
+            "Damage",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "airborne",
+        "pull"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
-        "shield": false
+        "mobility": true,
+        "shield": true
       },
       "softCcSkills": 0,
       "speciality": [
@@ -37968,15 +39632,28 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Blade Surge",
+          "tags": [
+            "Mobility",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "stun"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -38348,15 +40025,42 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun",
+            "pull"
+          ],
+          "name": "Flash Combo",
+          "tags": [
+            "Damage",
+            "CC"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "stun",
+            "knockback"
+          ],
+          "name": "Flash Combo",
+          "tags": [
+            "Damage",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "knockback",
+        "pull",
+        "stun"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -38657,15 +40361,38 @@
       "fighter"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "airborne"
+          ],
+          "name": "Tidal Strike",
+          "tags": [
+            "Mobility",
+            "CC"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "pull"
+          ],
+          "name": "Tsunami Slam",
+          "tags": [
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "airborne",
+        "pull"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -38978,16 +40705,41 @@
       "mage"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun",
+            "knockback"
+          ],
+          "name": "Celestial Armament",
+          "tags": [
+            "Shield",
+            "CC"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Fury of the Phoenix",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "knockback",
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
         "mobility": false,
-        "shield": false
+        "shield": true
       },
       "softCcSkills": 0,
       "speciality": [
@@ -39275,15 +41027,30 @@
       "marksman"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun",
+            "pull"
+          ],
+          "name": "Hunt of Bone",
+          "tags": [
+            "CC",
+            "Mobility"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "pull",
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -39658,15 +41425,41 @@
       "assassin"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Sundering Strike - Overwhelm",
+          "tags": [
+            "Damage",
+            "CC"
+          ]
+        },
+        {
+          "hardCcTypes": [
+            "airborne",
+            "knockback"
+          ],
+          "name": "Windstride - Skyfall",
+          "tags": [
+            "Mobility",
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "airborne",
+        "knockback",
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -39985,18 +41778,37 @@
       "support"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "freeze"
+          ],
+          "name": "Platinum Snap",
+          "tags": [
+            "CC"
+          ]
+        },
+        {
+          "hardCcTypes": [],
+          "name": "Golden Hour",
+          "tags": [
+            "CC"
+          ]
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "freeze"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
         "mobility": false,
         "shield": false
       },
-      "softCcSkills": 0,
+      "softCcSkills": 1,
       "speciality": [
         "Crowd Control",
         "Support"
@@ -40278,15 +42090,28 @@
       "assassin"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "immobilize"
+          ],
+          "name": "Infernal Torrent",
+          "tags": [
+            "CC",
+            "AOE"
+          ]
+        }
+      ],
+      "ccSkills": 1,
       "damageType": "physical",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 1,
+      "hardCcTypes": [
+        "immobilize"
+      ],
       "skillTags": {
-        "burst": false,
+        "burst": true,
         "heal": false,
-        "mobility": false,
+        "mobility": true,
         "shield": false
       },
       "softCcSkills": 0,
@@ -40486,11 +42311,29 @@
       "mage"
     ],
     "traits": {
-      "ccSkillDetails": [],
-      "ccSkills": 0,
+      "ccSkillDetails": [
+        {
+          "hardCcTypes": [
+            "knockback"
+          ],
+          "name": "Timid Courage",
+          "tags": []
+        },
+        {
+          "hardCcTypes": [
+            "stun"
+          ],
+          "name": "Starlit Parade",
+          "tags": []
+        }
+      ],
+      "ccSkills": 2,
       "damageType": "magic",
-      "hardCcSkills": 0,
-      "hardCcTypes": [],
+      "hardCcSkills": 2,
+      "hardCcTypes": [
+        "knockback",
+        "stun"
+      ],
       "skillTags": {
         "burst": false,
         "heal": false,
