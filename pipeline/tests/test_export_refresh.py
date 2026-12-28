@@ -736,6 +736,57 @@ class FetchItemSourcesTests(unittest.TestCase):
         self.assertEqual(summary["fetched"], 0)
         self.assertEqual(summary["cached"], summary["requests"])
 
+    def test_fetch_item_sources_skips_settled_matches_even_when_forced(self):
+        from pipeline.fetch import write_raw
+        from pipeline.pro_item_archive import save_archive
+        from pipeline.rone_expand import fetch_item_sources
+
+        bodies = self.bodies()
+        write_raw(self.raw_dir, "heroes", path="/heroes", body=bodies["heroes"], fetched_at="2026-12-15T00:00:00Z")
+        game = {"n": 1, "teams": [{"win": None, "players": []}, {"win": None, "players": []}]}
+        archive = self.raw_dir / "archive.json"
+        save_archive(
+            archive,
+            {
+                "extra_esports_id_match_m1": {"date": "2020-01-01", "games": [game]},
+                "extra_esports_ph_match_m1": {"date": "2999-01-01", "games": [game]},
+            },
+        )
+        client = FakeClient(bodies)
+        fetch_item_sources(self.raw_dir, client=client, force=True, archive_path=archive)
+        names = {c["cache_name"] for c in client.calls}
+        self.assertNotIn("extra_esports_id_match_m1", names)
+        self.assertIn("extra_esports_ph_match_m1", names)
+        self.assertIn("extra_esports_my_match_m1", names)
+
+    def test_fetch_item_sources_reports_failed_downloads(self):
+        from pipeline.fetch import write_raw
+        from pipeline.rone_expand import fetch_item_sources
+
+        bodies = self.bodies()
+        write_raw(self.raw_dir, "heroes", path="/heroes", body=bodies["heroes"], fetched_at="2026-12-15T00:00:00Z")
+
+        class FlakyClient(FakeClient):
+            def get_json(self, path, params=None, **kwargs):
+                if path == "/esports/ph/matches/m1":
+                    raise RuntimeError("HTTP 503")
+                return super().get_json(path, params=params, **kwargs)
+
+        summary = fetch_item_sources(self.raw_dir, client=FlakyClient(bodies))
+        self.assertEqual(summary["failed"], 1)
+        self.assertEqual([e["path"] for e in summary["errors"]], ["/esports/ph/matches/m1"])
+        self.assertIn("HTTP 503", summary["errors"][0]["error"])
+
+    def test_refresh_prints_failed_downloads(self):
+        from pipeline import refresh
+
+        fetched = {"fetched": 1, "cached": 0, "requests": 1, "errors": [{"path": "/esports/ph/matches/m1", "error": "HTTP 503"}]}
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            refresh._print_fetch_summary(fetched)
+        self.assertIn("1 item-source download failed", out.getvalue())
+        self.assertIn("/esports/ph/matches/m1", out.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

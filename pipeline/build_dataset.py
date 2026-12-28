@@ -58,7 +58,7 @@ def _item_body(raw_dir: Path, cache_name: str) -> Any:
     return load_raw_envelope(raw_dir, cache_name).get("body", {})
 
 
-def _build_item_data(raw_dir: Path, heroes: list[dict]) -> dict:
+def _build_item_data(raw_dir: Path, heroes: list[dict], archive_path: Path | None = None) -> dict:
     """Item catalogue, per-hero item affinity (set on ``heroes``) and pro evidence.
 
     Needs each hero's ``traits`` already set: the evidence reads ``damageType``.
@@ -66,7 +66,7 @@ def _build_item_data(raw_dir: Path, heroes: list[dict]) -> dict:
     expanded = _item_body(raw_dir, "extra_global_academy_equipment_expanded")
     items = parse_items(expanded)
     base_map = base_item_map(expanded)
-    pro = load_pro_item_rows(raw_dir, heroes, items, base_map)
+    pro = load_pro_item_rows(raw_dir, heroes, items, base_map, archive_path)
     rows_by_hero: dict[int, list[dict]] = {}
     for row in pro["rows"]:
         rows_by_hero.setdefault(row["heroId"], []).append(row)
@@ -282,7 +282,9 @@ def build_all(
         hero["laneCurves"] = curves
         hero["pro"] = pro_stats[str(hero_id)]
 
-    item_data = _build_item_data(raw_dir, heroes)
+    # Custom-CSV callers (tests) stay isolated from the committed archive.
+    archive_path = config.PRO_ITEMS_ARCHIVE if external_csv is None else None
+    item_data = _build_item_data(raw_dir, heroes, archive_path)
     builds, build_catalog = parse_builds_with_alts(
         heroes,
         builds_bodies,

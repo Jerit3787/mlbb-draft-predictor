@@ -194,6 +194,7 @@ MPL_ID_S18_ATTRIBUTION = (
 )
 MLBB_API_DIR = EXTERNAL_DIR / "mlbb_api"
 WEEKLY_META_DIR = EXTERNAL_DIR / "rone_weekly_meta"
+PRO_ITEMS_ARCHIVE = EXTERNAL_DIR / "rone_pro_items.json"
 
 CV_FOLDS = 5
 TRAIN_SEED = 17

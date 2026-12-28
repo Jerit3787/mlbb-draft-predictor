@@ -12,6 +12,8 @@ from .build_dataset import build_all
 from .export_app import build_bundle, export_bundle
 from .fantasy import _normalize_lane
 from .fetch import RoneClient, raw_exists
+from .meta_weekly import META_SOURCE_URL, _upsert_manifest_entry
+from .pro_item_archive import update_archive
 from .rone_expand import fetch_item_sources
 from .train_model import train_and_validate
 
@@ -129,10 +131,30 @@ def fetch_all(raw_dir: str | Path = config.DATA_RAW, client: RoneClient | None =
 
 
 def _fetch_everything(force: bool) -> dict:
-    """Core draft data, then the Phase 3 item sources (both cache-first)."""
+    """Core draft data, then the Phase 3 item sources (both cache-first) and the match archive."""
     core = fetch_all(force=force) or {}
-    items = fetch_item_sources(force=force) or {}
-    return {key: int(core.get(key, 0)) + int(items.get(key, 0)) for key in ("fetched", "cached", "requests")}
+    archive = config.PRO_ITEMS_ARCHIVE
+    items = fetch_item_sources(force=force, archive_path=archive) or {}
+    update_archive(config.DATA_RAW, archive)
+    _upsert_manifest_entry(config.EXTERNAL_DIR, archive.name, url=f"{META_SOURCE_URL}/esports/{{id,ph,my}}/matches")
+    totals = {key: int(core.get(key, 0)) + int(items.get(key, 0)) for key in ("fetched", "cached", "requests")}
+    return {**totals, "errors": items.get("errors", [])}
+
+
+def _print_fetch_summary(summary: dict) -> None:
+    print(
+        "Fetched {fetched} / cached {cached} Rone Arena responses "
+        "({requests} total).".format(
+            fetched=summary.get("fetched", 0),
+            cached=summary.get("cached", 0),
+            requests=summary.get("requests", 0),
+        )
+    )
+    errors = summary.get("errors") or []
+    if errors:
+        print(f"{len(errors)} item-source download{'s' if len(errors) != 1 else ''} failed:")
+        for error in errors:
+            print(f"  {error.get('path')} ({str(error.get('error', ''))[:120]})")
 
 
 def run_refresh(
@@ -153,15 +175,7 @@ def run_refresh(
 
     try:
         if not skip_fetch:
-            fetch_summary = fetch() or {}
-            print(
-                "Fetched {fetched} / cached {cached} Rone Arena responses "
-                "({requests} total).".format(
-                    fetched=fetch_summary.get("fetched", 0),
-                    cached=fetch_summary.get("cached", 0),
-                    requests=fetch_summary.get("requests", 0),
-                )
-            )
+            _print_fetch_summary(fetch() or {})
 
         dataset = build() or {}
         print(

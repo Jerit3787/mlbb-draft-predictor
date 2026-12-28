@@ -9,11 +9,13 @@ from __future__ import annotations
 import argparse
 import json
 import re
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from . import config
 from .fetch import RoneClient, load_raw, raw_exists
+from .pro_item_archive import is_settled, load_archive
 
 
 EXTRA_GLOBAL = [
@@ -116,11 +118,11 @@ def _safe(value: str) -> str:
     return re.sub(r"[^a-zA-Z0-9_-]+", "_", str(value)).strip("_") or "unknown"
 
 
-def _default_client(raw_dir: Path) -> RoneClient:
+def _default_client(raw_dir: Path, max_retries: int = 0) -> RoneClient:
     return RoneClient(
         raw_dir=raw_dir,
         min_interval=config.MIN_REQUEST_INTERVAL,
-        max_retries=0,
+        max_retries=max_retries,
         upstream_backoff=0.25,
         timeout=15.0,
     )
@@ -189,13 +191,19 @@ def _hero_ids_from_cache(raw_dir: Path) -> list[int]:
 
 
 ITEM_SOURCE_LEAGUES = ("id", "ph", "my")
+ITEM_SOURCE_RETRIES = 2
 
 
-def fetch_item_sources(raw_dir=config.DATA_RAW, client=None, force=False) -> dict:
+def fetch_item_sources(raw_dir=config.DATA_RAW, client=None, force=False, *, archive_path=None) -> dict:
     """Phase 3 inputs, cache-first, under the same ``extra_*`` names as ``fetch_expanded``:
-    the item catalogue, each hero's player guides and pro match details."""
+    the item catalogue, each hero's player guides and pro match details.
+
+    Matches already settled in the archive are never requested again, even with ``force``.
+    """
     raw_dir = Path(raw_dir)
-    client = client or _default_client(raw_dir)
+    client = client or _default_client(raw_dir, max_retries=ITEM_SOURCE_RETRIES)
+    today = datetime.now(timezone.utc).date()
+    settled = {key for key, record in load_archive(archive_path).items() if is_settled(record, today)}
     counts = {"planned": 0, "requests": 0, "cached": 0, "fetched": 0, "failed": 0}
     errors: list = []
     get = _cached_getter(raw_dir, client, force, counts, errors)
@@ -218,12 +226,10 @@ def fetch_item_sources(raw_dir=config.DATA_RAW, client=None, force=False) -> dic
             body = get(f"/esports/{league}/{suffix}", None, f"extra_esports_{league}_{suffix}")
             _played_match_ids(body, match_ids)
         for match_id in sorted(match_ids):
-            get(
-                f"/esports/{league}/matches/{match_id}",
-                None,
-                f"extra_esports_{league}_match_{_safe(match_id)}",
-            )
-    return {"fetched": counts["fetched"], "cached": counts["cached"], "requests": counts["requests"], "failed": counts["failed"]}
+            cache_name = f"extra_esports_{league}_match_{_safe(match_id)}"
+            if cache_name not in settled:
+                get(f"/esports/{league}/matches/{match_id}", None, cache_name)
+    return {**{key: counts[key] for key in ("fetched", "cached", "requests", "failed")}, "errors": errors}
 
 
 def fetch_expanded(
@@ -521,8 +527,6 @@ def summarize_expanded(raw_dir=config.DATA_RAW, output_dir=config.DATA_PROCESSED
 
 
 def _now():
-    from datetime import datetime, timezone
-
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 

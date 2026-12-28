@@ -1,19 +1,19 @@
 """Item catalogue, hero item affinity and pro counter-item evidence (Phase 3).
 
-Everything here reads cached Rone Arena payloads only:
+Everything here reads cached Rone Arena payloads and the committed match archive only:
 - ``extra_global_academy_equipment_expanded`` (item stats and passives),
 - ``extra_hero_NNN_academy_recommended`` (player guides),
-- ``extra_esports_{id,ph,my}_match_*`` (pro games with final items).
+- ``extra_esports_{id,ph,my}_match_*`` and ``rone_pro_items.json`` (pro games with final items).
 """
 
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path
 from typing import Any
 
 from .names import normalize_name
+from .pro_item_archive import load_archive, matches_from_raw, merge_matches
 
 FINISHED_TYPES = {"Attack", "Magic", "Defense", "Movement"}
 REMOVED_MARKERS = ("(removed)", "(discarded)", "已废弃", "已删除")
@@ -153,54 +153,19 @@ def base_item_map(expanded_body: Any) -> dict[str, str]:
     return mapping
 
 
-PRO_MATCH_RE = re.compile(r"^extra_esports_(id|ph|my)_match_.+\.json$")
-
-
-def _load_json(path: Path) -> Any:
-    with path.open("r", encoding="utf-8") as handle:
-        return json.load(handle)
-
-
-SCHEDULE_FILE_RE = re.compile(r"^extra_esports_([a-z]+)_(schedule|playoffs)\.json$")
-
-
-def _match_dates(raw_dir: Path) -> dict[str, str]:
-    """Match cache stem -> match day (YYYY-MM-DD), from the cached schedule and playoffs files."""
-    from .rone_expand import _safe  # cache-name rule shared with the fetcher
-
-    dates: dict[str, str] = {}
-
-    def walk(value: Any, league: str) -> None:
-        if isinstance(value, dict):
-            match_id = value.get("match_id")
-            start = value.get("start_at")
-            if match_id not in (None, "") and isinstance(start, str) and len(start) >= 10:
-                dates[f"extra_esports_{league}_match_{_safe(match_id)}"] = start[:10]
-            for item in value.values():
-                if isinstance(item, (dict, list)):
-                    walk(item, league)
-        elif isinstance(value, list):
-            for item in value:
-                walk(item, league)
-
-    if not raw_dir.is_dir():
-        return dates
-    for path in sorted(raw_dir.glob("extra_esports_*.json")):
-        found = SCHEDULE_FILE_RE.match(path.name)
-        if found:
-            walk((_load_json(path) or {}).get("body"), found.group(1))
-    return dates
-
-
 def load_pro_item_rows(
-    raw_dir: str | Path, heroes: list[dict], items: dict, base_map: dict
+    raw_dir: str | Path,
+    heroes: list[dict],
+    items: dict,
+    base_map: dict,
+    archive_path: str | Path | None = None,
 ) -> dict:
     """One row per pro player-game: hero, finished items (base-mapped) and result.
 
+    Reads the committed match archive merged with any raw matches cached locally.
     ``win`` is None when the feed has no winner for that game. Players whose hero
     name does not match the bundle are counted in the summary and skipped.
     """
-    raw_dir = Path(raw_dir)
     by_name = {normalize_name(h["name"]): h for h in heroes}
     rows: list[dict] = []
     summary = {
@@ -212,26 +177,18 @@ def load_pro_item_rows(
         "files": 0,
     }
     unmatched: set[str] = set()
-    match_dates = _match_dates(raw_dir)
-    paths = sorted(p for p in raw_dir.glob("extra_esports_*_match_*.json") if PRO_MATCH_RE.match(p.name)) if raw_dir.is_dir() else []
-    for path in paths:
-        body = (_load_json(path) or {}).get("body") or {}
-        games = body.get("games") if isinstance(body, dict) else None
-        if not isinstance(games, list):
-            continue
+    matches = merge_matches(load_archive(archive_path), matches_from_raw(raw_dir))
+    for key, match in sorted(matches.items()):
         summary["files"] += 1
-        for game in games:
-            teams = game.get("teams") if isinstance(game, dict) else None
-            if not isinstance(teams, list) or len(teams) != 2:
-                continue
+        for game in match["games"]:
+            teams = game["teams"]
             summary["games"] += 1
-            if any(isinstance(t.get("winner"), bool) for t in teams):
+            if any(team["win"] is not None for team in teams):
                 summary["gamesWithWinner"] += 1
             sides: list[list[tuple[dict, list[str]]]] = []
             for team in teams:
                 side = []
-                for player in team.get("players") or []:
-                    name = str(((player or {}).get("hero") or {}).get("name") or "")
+                for name, item_ids in team["players"]:
                     hero = by_name.get(normalize_name(name))
                     if hero is None:
                         summary["unmatchedHeroRows"] += 1
@@ -239,29 +196,26 @@ def load_pro_item_rows(
                             unmatched.add(name)
                         continue
                     ids: list[str] = []
-                    for entry in player.get("items") or []:
-                        mapped = base_map.get(str((entry or {}).get("id") or ""))
+                    for item_id in item_ids:
+                        mapped = base_map.get(item_id)
                         if mapped in items and mapped not in ids:
                             ids.append(mapped)
                     side.append((hero, ids))
                 sides.append(side)
-            game_key = f"{path.stem}#{game.get('number')}"
             for index, team in enumerate(teams):
-                winner = team.get("winner")
-                win = winner if isinstance(winner, bool) else None
                 enemy_ids = [int(hero["id"]) for hero, _ in sides[1 - index]]
                 for hero, ids in sides[index]:
                     roles = hero.get("roles") or []
                     rows.append(
                         {
-                            "game": game_key,
+                            "game": f"{key}#{game['n']}",
                             "team": index,
                             "heroId": int(hero["id"]),
                             "role": roles[0] if roles else "",
                             "items": ids,
-                            "win": win,
+                            "win": team["win"],
                             "enemyHeroIds": enemy_ids,
-                            "date": match_dates.get(path.stem),
+                            "date": match["date"],
                         }
                     )
     summary["playerRows"] = len(rows)
