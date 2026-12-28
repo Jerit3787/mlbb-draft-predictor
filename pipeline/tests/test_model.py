@@ -1139,5 +1139,127 @@ class EndToEndTrainingTests(unittest.TestCase):
             self.assertEqual(chrono["nTrain"], 52)
 
 
+
+class RefreshRankedTests(unittest.TestCase):
+    RANKED_FIELDS = (
+        "heroIds",
+        "heroPrior",
+        "rankPriors",
+        "allyMatrix",
+        "counterMatrix",
+        "heroFrontline",
+        "heroHardCc",
+        "heroEarlyWr",
+        "heroLateWr",
+    )
+
+    def setUp(self):
+        from pipeline import train_model as tm
+
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.processed = Path(self._tmp.name) / "processed"
+        self.out = Path(self._tmp.name) / "out"
+        self.heroes, self.meta, _ = EndToEndTrainingTests()._write_fixture(self.processed)
+        self._pin_variant(tm, "hero_only")
+        tm.train_and_validate(self.processed, self.out)
+        self.before = self._model(self.out)
+        self.metrics_before = self._metrics(self.out)
+
+    def _pin_variant(self, tm, kind):
+        original = tm.select_variant
+        tm.select_variant = lambda *_, **__: kind
+        self.addCleanup(setattr, tm, "select_variant", original)
+
+    def _model(self, out):
+        return json.loads((out / "model.json").read_text(encoding="utf-8"))
+
+    def _metrics(self, out):
+        return json.loads((out / "model_metrics.json").read_text(encoding="utf-8"))
+
+    def _shift_meta(self):
+        """New rates and pair data, plus a new hero whose ID sorts into the middle."""
+        heroes = json.loads(json.dumps(self.heroes))
+        for i, hero in enumerate(heroes):
+            hero["winRate"] = 0.45 + 0.01 * (i % 9)
+            hero["rankStats"] = {
+                tier: {"winRate": 0.44 + 0.01 * (i % 7), "pickRate": 0.02, "banRate": 0.0}
+                for tier in ("epic", "legend", "mythic", "honor", "glory")
+            }
+        ids = [h["id"] for h in heroes]
+        for hero in heroes[6:]:  # open a gap in the middle of the ID order
+            hero["id"] += 1
+        self.new_id = heroes[5]["id"] + 1
+        self.id_map = dict(zip(ids, [h["id"] for h in heroes]))
+        heroes.append({**json.loads(json.dumps(heroes[0])), "id": self.new_id, "name": "Newcomer"})
+        heroes.sort(key=lambda h: h["id"])
+        n = len(heroes)
+        counter = [[0.003 * ((j - i) % 4 - 1) if i < j else 0.0 for j in range(n)] for i in range(n)]
+        for i in range(n):
+            for j in range(i):
+                counter[i][j] = -counter[j][i]
+        meta = {
+            "heroIds": [h["id"] for h in heroes],
+            "allyMatrix": [[0.0 if i == j else 0.001 * ((i + j) % 3) for j in range(n)] for i in range(n)],
+            "counterMatrix": counter,
+        }
+        (self.processed / "heroes.json").write_text(json.dumps(heroes), encoding="utf-8")
+        (self.processed / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
+
+    def _renumber(self, model):
+        """Keep the trained model on the same hero IDs the shifted dataset uses."""
+        model["heroIds"] = [self.id_map[i] for i in model["heroIds"]]
+        (self.out / "model.json").write_text(json.dumps(model), encoding="utf-8")
+
+    def test_refresh_ranked_matches_training_for_ranked_and_keeps_pro(self):
+        from pipeline.train_model import refresh_ranked, train_and_validate
+
+        self._shift_meta()
+        self._renumber(self.before)
+        returned = refresh_ranked(self.processed, self.out)
+        after = self._model(self.out)
+        metrics = self._metrics(self.out)
+        self.assertEqual(returned, metrics)
+
+        trained_out = Path(self._tmp.name) / "trained"
+        train_and_validate(self.processed, trained_out)
+        trained = self._model(trained_out)
+        for field in self.RANKED_FIELDS:
+            self.assertEqual(after[field], trained[field], field)
+        self.assertNotEqual(after["heroPrior"][0], self.before["heroPrior"][0])
+        self.assertEqual(after["lenses"]["ranked"], trained["lenses"]["ranked"])
+        trained_metrics = self._metrics(trained_out)
+        self.assertEqual(metrics["rankedLens"], trained_metrics["rankedLens"])
+        self.assertEqual(metrics["heroCoverage"], trained_metrics["heroCoverage"])
+
+        old_weight = dict(zip(self.before["heroIds"], self.before["lenses"]["pro"]["heroWeights"]))
+        new_weight = dict(zip(after["heroIds"], after["lenses"]["pro"]["heroWeights"]))
+        self.assertEqual(new_weight.pop(self.new_id), 0.0)
+        self.assertEqual(new_weight, old_weight)
+        self.assertEqual(after["heroWeights"], after["lenses"]["pro"]["heroWeights"])
+        self.assertEqual(after["temperature"], self.before["temperature"])
+        self.assertEqual(after["training"], self.before["training"])
+        for key in ("cv", "cvEloPlusDraft", "variants", "chronological", "calibration", "selected"):
+            self.assertEqual(metrics[key], self.metrics_before[key], key)
+
+    def test_refresh_ranked_without_changes_is_a_no_op(self):
+        from pipeline.train_model import refresh_ranked
+
+        refresh_ranked(self.processed, self.out)
+        self.assertEqual(self._model(self.out), self.before)
+        self.assertEqual(self._metrics(self.out), self.metrics_before)
+
+    def test_refresh_ranked_needs_a_hero_only_model(self):
+        from pipeline.train_model import refresh_ranked
+
+        self.before["training"]["modelKind"] = "full"
+        (self.out / "model.json").write_text(json.dumps(self.before), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "without --no-train"):
+            refresh_ranked(self.processed, self.out)
+        (self.out / "model.json").unlink()
+        with self.assertRaisesRegex(ValueError, "without --no-train"):
+            refresh_ranked(self.processed, self.out)
+
+
 if __name__ == "__main__":
     unittest.main()

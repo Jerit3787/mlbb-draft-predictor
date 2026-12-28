@@ -15,7 +15,7 @@ from .fetch import RoneClient, raw_exists
 from .meta_weekly import META_SOURCE_URL, _upsert_manifest_entry
 from .pro_item_archive import update_archive
 from .rone_expand import fetch_item_sources
-from .train_model import train_and_validate
+from .train_model import refresh_ranked, train_and_validate
 
 
 def _lanes_from_positions(positions_body: Any) -> dict[int, list[str]]:
@@ -166,11 +166,13 @@ def run_refresh(
     fetch_fn: Any = None,
     build_fn: Any = None,
     train_fn: Any = None,
+    ranked_fn: Any = None,
     export_fn: Any = None,
 ) -> int:
     fetch = fetch_fn or (lambda: _fetch_everything(force))
     build = build_fn or (lambda: build_all(config.DATA_RAW, config.DATA_PROCESSED))
     train = train_fn or (lambda: train_and_validate(config.DATA_PROCESSED, config.DATA_PROCESSED))
+    refresh_model = ranked_fn or (lambda: refresh_ranked(config.DATA_PROCESSED, config.DATA_PROCESSED))
     export = export_fn or export_bundle
 
     try:
@@ -186,10 +188,7 @@ def run_refresh(
             )
         )
 
-        if not skip_train:
-            train_result = train() or {}
-        else:
-            train_result = {}
+        train_result = (refresh_model() if skip_train else train()) or {}
 
         bundle = build_bundle(config.DATA_PROCESSED)
         export(bundle)
@@ -197,7 +196,7 @@ def run_refresh(
         metrics = (bundle.get("model") or {}).get("metrics") or train_result or {}
         cv = metrics.get("cv") or {}
         if "logLoss" in cv:
-            prefix = "Trained" if not skip_train else "Reused model"
+            prefix = "Trained" if not skip_train else "Kept Pro lens"
             print(
                 f"{prefix}: {metrics.get('nGames', bundle['model'].get('training', {}).get('nGames', '?'))} games | "
                 f"CV log loss {cv['logLoss']:.4f} | Brier {cv['brier']:.4f} | accuracy {cv['accuracy']:.4f}"
@@ -221,7 +220,7 @@ def run_refresh(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Refresh Rone Arena data, retrain and export the web bundle.")
     parser.add_argument("--no-fetch", action="store_true", help="Use cached raw data only.")
-    parser.add_argument("--no-train", action="store_true", help="Reuse the existing model artifact.")
+    parser.add_argument("--no-train", action="store_true", help="Keep the existing Pro lens and refresh only ranked model data.")
     parser.add_argument("--allow-stale", action="store_true", help="Keep the previous bundle on failure.")
     parser.add_argument("--force", action="store_true", help="Ignore the raw response cache when fetching.")
     args = parser.parse_args(argv)

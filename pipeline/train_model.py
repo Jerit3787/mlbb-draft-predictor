@@ -866,15 +866,154 @@ def _write_json(path: Path, payload: Any) -> None:
         handle.write("\n")
 
 
+def _chronological_split(series_ids: list[str], dates: list[str], is_tier1: np.ndarray) -> dict:
+    """Hold out the latest 20% of series (Tier-1 series only when tiers are mixed).
+
+    With a Tier-1 holdout, training rows are strictly dated before the first held-out
+    series. Both masks are empty when there are too few series to split.
+    """
+    n = len(series_ids)
+    first_date = _series_first_dates(series_ids, dates)
+    tier1_series = sorted({sid for sid, flag in zip(series_ids, is_tier1) if flag})
+    use_tier1 = (
+        len(tier1_series) >= int(config.TIER1_CHRONO_MIN_SERIES) and int((~is_tier1).sum()) > 0
+    )
+    split = {
+        "scope": "tier1" if use_tier1 else "all",
+        "cutoffDate": "",
+        "train": np.zeros(n, dtype=bool),
+        "test": np.zeros(n, dtype=bool),
+    }
+    scope_series = tier1_series if use_tier1 else sorted(set(series_ids))
+    ordered = sorted(scope_series, key=lambda s: (first_date.get(s, ""), s))
+    holdout_count = max(1, int(round(0.2 * len(ordered))))
+    if len(ordered) - holdout_count < 1:
+        return split
+    held_out = set(ordered[-holdout_count:])
+    in_holdout = np.asarray([sid in held_out for sid in series_ids], dtype=bool)
+    if not use_tier1:
+        return {**split, "train": ~in_holdout, "test": in_holdout}
+    cutoff = min((first_date[s] for s in held_out if first_date.get(s)), default="")
+    before_cutoff = np.asarray([not cutoff or (bool(d) and d < cutoff) for d in dates], dtype=bool)
+    return {
+        **split,
+        "cutoffDate": cutoff,
+        "train": ~in_holdout & before_cutoff,
+        "test": in_holdout & is_tier1,
+    }
+
+
+def _ranked_model_fields(
+    heroes: list[dict], meta: dict, hero_ids: list[int], prior: np.ndarray, vectors: dict
+) -> dict:
+    """Every model.json field that comes from the current ranked data, not from pro games."""
+
+    def rounded(values: Any, digits: int = 10) -> list[float]:
+        return [float(round(v, digits)) for v in values]
+
+    hero_prior = rounded(prior)
+    fields = {
+        "heroIds": hero_ids,
+        "heroPrior": hero_prior,
+        "heroFrontline": rounded(vectors["frontline"], 6),
+        "heroHardCc": rounded(vectors["hardCc"], 6),
+        "heroEarlyWr": rounded(vectors["earlyWr"]),
+        "heroLateWr": rounded(vectors["lateWr"]),
+        "allyMatrix": [rounded(row) for row in np.asarray(meta["allyMatrix"], dtype=float)],
+        "counterMatrix": [rounded(row) for row in np.asarray(meta["counterMatrix"], dtype=float)],
+        "otherNames": list(config.OTHER_FEATURES),
+    }
+    rank_priors = compute_rank_priors(heroes, hero_ids, hero_prior)
+    if rank_priors is not None:
+        fields["rankPriors"] = rank_priors
+    return fields
+
+
+def _ranked_lens_metrics(X: np.ndarray, y: np.ndarray, hero_count: int, holdout: np.ndarray) -> dict:
+    """Cross-check the ranked lens on pro outcomes and describe its spread on real boards."""
+    lens = build_ranked_lens(hero_count)
+    fitted = {
+        "wHero": np.asarray(lens["heroWeights"], dtype=float),
+        "wOther": np.asarray(lens["otherWeights"], dtype=float),
+        "scales": np.asarray(lens["otherScales"], dtype=float),
+    }
+    z = predict_logit(fitted, X, hero_count)
+    p = expit(z / float(lens["temperature"]))
+    spread = {
+        f"p{q:02d}": _round(float(np.percentile(p, q)), 6) for q in (1, 5, 25, 50, 75, 95, 99)
+    }
+    return {
+        "kind": "empirical-bayes-mythic",
+        "metaPickShrink": float(config.META_PICK_SHRINK),
+        "weights": dict(config.RANKED_LENS_WEIGHTS),
+        "boardSpread": {**spread, "stdLogit": _round(float(np.std(z)), 6)},
+        "proCheck": {
+            "chronologicalHoldout": (
+                _round_metrics(metrics_from_probs(y[holdout], p[holdout])) if holdout.any() else None
+            ),
+            "allGames": _round_metrics(metrics_from_probs(y, p)),
+        },
+    }
+
+
+def _hero_coverage(pick_counts: np.ndarray) -> dict:
+    return {"heroesWithAnyPick": int(np.count_nonzero(pick_counts > 0)), "totalHeroes": len(pick_counts)}
+
+
+def _load_training_inputs(processed_dir: str | Path) -> tuple[list[dict], dict, list[dict]]:
+    heroes, meta, games = (
+        json.loads((Path(processed_dir) / name).read_text(encoding="utf-8"))
+        for name in ("heroes.json", "meta.json", "pro_games.json")
+    )
+    return heroes, meta, games
+
+
+def refresh_ranked(processed_dir: str | Path, output_dir: str | Path) -> dict:
+    """Rebuild everything ranked in the existing model and carry the Pro lens over by hero ID.
+
+    Used by ``refresh --no-train``. Heroes the Pro lens has never seen get a neutral weight
+    until the next training run.
+    """
+    output_dir = Path(output_dir)
+    model_path = output_dir / "model.json"
+    metrics_path = output_dir / "model_metrics.json"
+    if not model_path.is_file() or not metrics_path.is_file():
+        raise ValueError("No trained model to reuse; run refresh without --no-train first")
+    model = json.loads(model_path.read_text(encoding="utf-8"))
+    metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+    kind = (model.get("training") or {}).get("modelKind")
+    if kind != "hero_only":
+        raise ValueError(
+            f"The Pro lens is '{kind}', whose weights depend on ranked data; "
+            "run refresh without --no-train"
+        )
+
+    heroes, meta, games = _load_training_inputs(processed_dir)
+    data = build_training_data(heroes, meta, games)
+    hero_ids = data["heroIds"]
+    prior = compute_hero_prior(heroes, hero_ids)
+    known = dict(zip(model["heroIds"], model["lenses"]["pro"]["heroWeights"]))
+    pro_weights = [known.get(hero_id, 0.0) for hero_id in hero_ids]
+
+    model.pop("rankPriors", None)
+    model.update(_ranked_model_fields(heroes, meta, hero_ids, prior, data["heroVectors"]))
+    model["heroWeights"] = pro_weights
+    model["lenses"]["pro"]["heroWeights"] = pro_weights
+    model["lenses"]["ranked"] = build_ranked_lens(len(hero_ids))
+    split = _chronological_split(data["seriesIds"], data["dates"], data["isTier1"])
+    metrics["rankedLens"] = _ranked_lens_metrics(data["X"], data["y"], len(hero_ids), split["test"])
+    metrics["heroCoverage"] = _hero_coverage(data["heroPickCounts"])
+
+    _write_json(model_path, model)
+    _write_json(metrics_path, metrics)
+    return metrics
+
+
 def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dict:
-    processed_dir = Path(processed_dir)
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    heroes = json.loads((processed_dir / "heroes.json").read_text(encoding="utf-8"))
-    meta = json.loads((processed_dir / "meta.json").read_text(encoding="utf-8"))
-    games = json.loads((processed_dir / "pro_games.json").read_text(encoding="utf-8"))
-
+    heroes, meta, games = _load_training_inputs(processed_dir)
     data = build_training_data(heroes, meta, games)
     X = data["X"]
     y = data["y"]
@@ -1011,16 +1150,11 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
 
     # Chronological holdout: latest 20% of Tier-1 series when mixed tiers exist
     # (training strictly on games dated < cutoff_date to prevent leakage), else all series.
-    first_date = _series_first_dates(series_ids, dates)
-    tier1_series = sorted({sid for sid, flag in zip(series_ids, is_tier1) if flag})
-    use_tier1_chrono = (
-        len(tier1_series) >= int(config.TIER1_CHRONO_MIN_SERIES)
-        and int((~is_tier1).sum()) > 0
-    )
-    chrono_scope = "tier1" if use_tier1_chrono else "all"
-    scope_series = tier1_series if use_tier1_chrono else unique_series
-    ordered_series = sorted(scope_series, key=lambda s: (first_date.get(s, ""), s))
-    holdout_count = max(1, int(round(0.2 * len(ordered_series))))
+    split = _chronological_split(series_ids, dates, is_tier1)
+    chrono_scope = split["scope"]
+    cutoff_date = split["cutoffDate"]
+    train_mask = split["train"]
+    test_mask_chrono = split["test"]
     chronological: dict[str, Any] = {
         "nTrain": int(len(y)),
         "nTest": 0,
@@ -1028,76 +1162,54 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
         "eloPlusDraft": None,
         "draftOnly": None,
     }
-    test_mask_chrono = np.zeros(len(y), dtype=bool)
-    if len(ordered_series) - holdout_count >= 1:
-        test_series = set(ordered_series[-holdout_count:])
-        if use_tier1_chrono:
-            cutoff_candidates = [first_date[s] for s in test_series if first_date.get(s)]
-            cutoff_date = min(cutoff_candidates) if cutoff_candidates else ""
-            test_mask_chrono = np.asarray(
-                [(sid in test_series) and bool(flag) for sid, flag in zip(series_ids, is_tier1)],
-                dtype=bool,
+    if train_mask.any() and test_mask_chrono.any():
+        w_elo_c = _fit_single_scalar(elo_diff[train_mask], y[train_mask])
+        sw_train_c = compute_sample_weights(
+            [d for d, keep in zip(dates, train_mask) if keep],
+            [t for t, keep in zip(tiers, train_mask) if keep],
+            half_life,
+            a_tier_weight,
+        )
+        if kind == "hero_only":
+            fitted_chrono = fit_model(
+                X[train_mask, :hero_count],
+                y[train_mask],
+                prior,
+                hero_count=hero_count,
+                gamma=gamma,
+                l2_hero=l2_hero,
+                l2_other=0.0,
+                offset=w_elo_c * elo_diff[train_mask],
+                sample_weight=sw_train_c,
             )
-            train_mask = np.asarray(
-                [
-                    (sid not in test_series)
-                    and ((bool(d) and d < cutoff_date) if cutoff_date else True)
-                    for sid, d in zip(series_ids, dates)
-                ],
-                dtype=bool,
-            )
+            z_test = predict_logit(fitted_chrono, X[test_mask_chrono, :hero_count], hero_count)
         else:
-            cutoff_date = ""
-            test_mask_chrono = np.asarray([sid in test_series for sid in series_ids], dtype=bool)
-            train_mask = ~test_mask_chrono
-        if train_mask.any() and test_mask_chrono.any():
-            w_elo_c = _fit_single_scalar(elo_diff[train_mask], y[train_mask])
-            sw_train_c = compute_sample_weights(
-                [d for d, keep in zip(dates, train_mask) if keep],
-                [t for t, keep in zip(tiers, train_mask) if keep],
-                half_life,
-                a_tier_weight,
+            fitted_chrono = fit_model(
+                X[train_mask],
+                y[train_mask],
+                prior,
+                hero_count=hero_count,
+                gamma=gamma,
+                l2_hero=l2_hero,
+                l2_other=l2_other,
+                offset=w_elo_c * elo_diff[train_mask],
+                sample_weight=sw_train_c,
             )
-            if kind == "hero_only":
-                fitted_chrono = fit_model(
-                    X[train_mask, :hero_count],
-                    y[train_mask],
-                    prior,
-                    hero_count=hero_count,
-                    gamma=gamma,
-                    l2_hero=l2_hero,
-                    l2_other=0.0,
-                    offset=w_elo_c * elo_diff[train_mask],
-                    sample_weight=sw_train_c,
-                )
-                z_test = predict_logit(fitted_chrono, X[test_mask_chrono, :hero_count], hero_count)
-            else:
-                fitted_chrono = fit_model(
-                    X[train_mask],
-                    y[train_mask],
-                    prior,
-                    hero_count=hero_count,
-                    gamma=gamma,
-                    l2_hero=l2_hero,
-                    l2_other=l2_other,
-                    offset=w_elo_c * elo_diff[train_mask],
-                    sample_weight=sw_train_c,
-                )
-                z_test = predict_logit(fitted_chrono, X[test_mask_chrono], hero_count)
-            chrono_elo_draft = metrics_from_probs(
-                y[test_mask_chrono],
-                expit(w_elo_c * elo_diff[test_mask_chrono] + z_test / elo_draft_temp),
-            )
-            chrono_draft = metrics_from_probs(y[test_mask_chrono], expit(z_test / temperature))
-            chronological = {
-                "nTrain": int(train_mask.sum()),
-                "nTest": int(test_mask_chrono.sum()),
-                "evalScope": chrono_scope,
-                "eloPlusDraft": _round_metrics(chrono_elo_draft),
-                "draftOnly": _round_metrics(chrono_draft),
-            }
-            if cutoff_date:
-                chronological["cutoffDate"] = cutoff_date
+            z_test = predict_logit(fitted_chrono, X[test_mask_chrono], hero_count)
+        chrono_elo_draft = metrics_from_probs(
+            y[test_mask_chrono],
+            expit(w_elo_c * elo_diff[test_mask_chrono] + z_test / elo_draft_temp),
+        )
+        chrono_draft = metrics_from_probs(y[test_mask_chrono], expit(z_test / temperature))
+        chronological = {
+            "nTrain": int(train_mask.sum()),
+            "nTest": int(test_mask_chrono.sum()),
+            "evalScope": chrono_scope,
+            "eloPlusDraft": _round_metrics(chrono_elo_draft),
+            "draftOnly": _round_metrics(chrono_draft),
+        }
+        if cutoff_date:
+            chronological["cutoffDate"] = cutoff_date
 
     # Final Pro MPL refit on all games with Elo offset + selected recency & tier weights.
     w_elo_all = _fit_single_scalar(elo_diff, y)
@@ -1140,31 +1252,6 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
     pro_scales_rounded = [float(round(v, 12)) for v in final["scales"]]
     pro_temp_rounded = float(round(temperature, 8))
 
-    ranked_lens = build_ranked_lens(hero_count)
-    ranked_fitted = {
-        "wHero": np.asarray(ranked_lens["heroWeights"], dtype=float),
-        "wOther": np.asarray(ranked_lens["otherWeights"], dtype=float),
-        "scales": np.asarray(ranked_lens["otherScales"], dtype=float),
-    }
-    ranked_z_all = predict_logit(ranked_fitted, X, hero_count)
-    ranked_p_all = expit(ranked_z_all / float(ranked_lens["temperature"]))
-    ranked_all_metrics = metrics_from_probs(y, ranked_p_all)
-    ranked_chrono_metrics = (
-        metrics_from_probs(y[test_mask_chrono], ranked_p_all[test_mask_chrono])
-        if test_mask_chrono.any()
-        else None
-    )
-    board_spread = {
-        "p01": _round(float(np.percentile(ranked_p_all, 1)), 6),
-        "p05": _round(float(np.percentile(ranked_p_all, 5)), 6),
-        "p25": _round(float(np.percentile(ranked_p_all, 25)), 6),
-        "p50": _round(float(np.percentile(ranked_p_all, 50)), 6),
-        "p75": _round(float(np.percentile(ranked_p_all, 75)), 6),
-        "p95": _round(float(np.percentile(ranked_p_all, 95)), 6),
-        "p99": _round(float(np.percentile(ranked_p_all, 99)), 6),
-        "stdLogit": _round(float(np.std(ranked_z_all)), 6),
-    }
-
     pro_description = (
         "Elo-deconfounded, recency-weighted pro hero-strength model (2024-2026 Liquipedia S+A "
         "tier pro games) with Mythic fallback for unseen heroes."
@@ -1186,34 +1273,16 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
     }
 
     n_games = int(len(y))
-    used_heroes = int(np.count_nonzero(pick_counts > 0))
-
-    hero_prior_rounded = [float(round(v, 10)) for v in prior]
-    rank_priors = compute_rank_priors(heroes, hero_ids, hero_prior_rounded)
 
     model = {
-        "heroIds": hero_ids,
-        "heroPrior": hero_prior_rounded,
-        "heroFrontline": [float(round(v, 6)) for v in vectors["frontline"]],
-        "heroHardCc": [float(round(v, 6)) for v in vectors["hardCc"]],
-        "heroEarlyWr": [float(round(v, 10)) for v in vectors["earlyWr"]],
-        "heroLateWr": [float(round(v, 10)) for v in vectors["lateWr"]],
+        **_ranked_model_fields(heroes, meta, hero_ids, prior, vectors),
         "heroWeights": pro_w_hero_rounded,
-        "allyMatrix": [
-            [float(round(v, 10)) for v in row]
-            for row in np.asarray(meta["allyMatrix"], dtype=float)
-        ],
-        "counterMatrix": [
-            [float(round(v, 10)) for v in row]
-            for row in np.asarray(meta["counterMatrix"], dtype=float)
-        ],
-        "otherNames": list(config.OTHER_FEATURES),
         "otherScales": pro_scales_rounded,
         "otherWeights": pro_w_other_rounded,
         "temperature": pro_temp_rounded,
         "defaultLens": "ranked",
         "lenses": {
-            "ranked": ranked_lens,
+            "ranked": build_ranked_lens(hero_count),
             "pro": pro_lens,
         },
         "training": {
@@ -1235,8 +1304,6 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
             "modelKind": kind,
         },
     }
-    if rank_priors is not None:
-        model["rankPriors"] = rank_priors
     metrics = {
         "nGames": n_games,
         "nSeries": len(unique_series),
@@ -1276,21 +1343,8 @@ def train_and_validate(processed_dir: str | Path, output_dir: str | Path) -> dic
             "scale": float(round(fallback_scale, 8)),
             "count": unseen_count,
         },
-        "rankedLens": {
-            "kind": "empirical-bayes-mythic",
-            "metaPickShrink": float(config.META_PICK_SHRINK),
-            "weights": dict(config.RANKED_LENS_WEIGHTS),
-            "boardSpread": board_spread,
-            "proCheck": {
-                "chronologicalHoldout": (
-                    _round_metrics(ranked_chrono_metrics)
-                    if ranked_chrono_metrics is not None
-                    else None
-                ),
-                "allGames": _round_metrics(ranked_all_metrics),
-            },
-        },
-        "heroCoverage": {"heroesWithAnyPick": used_heroes, "totalHeroes": hero_count},
+        "rankedLens": _ranked_lens_metrics(X, y, hero_count, test_mask_chrono),
+        "heroCoverage": _hero_coverage(pick_counts),
         "blueWinRate": float(round(data["blueWinRate"], 8)),
     }
     if use_tier1_cv:

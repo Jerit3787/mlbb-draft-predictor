@@ -582,10 +582,11 @@ class RunRefreshTests(unittest.TestCase):
             fetch_fn=fetch_fn,
             build_fn=build_fn,
             train_fn=train_fn,
+            ranked_fn=lambda: calls.append("ranked"),
             export_fn=export_fn,
         )
         self.assertEqual(code, 0)
-        self.assertEqual(calls, ["fetch", "build", "export"])
+        self.assertEqual(calls, ["fetch", "build", "ranked", "export"])
         self.assertEqual(len(exported), 1)
 
     def test_run_refresh_failure_leaves_previous_bundle_and_stale_flag(self):
