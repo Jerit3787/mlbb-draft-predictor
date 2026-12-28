@@ -510,7 +510,7 @@ function predictionNode(prediction, variant = "bar") {
       text:
         lens === "pro"
           ? "Pro MPL calibrated draft estimate (equal-skill teams), not a guarantee."
-          : `Current-patch ${rankTierLabel(tier)} empirical draft estimate, not a guarantee.`,
+          : `Current-patch ${rankTierLabel(tier)} empirical estimate, not a guarantee.`,
     })
   );
   return wrap;
@@ -881,7 +881,10 @@ function renderPicks(side) {
           h(
             "span",
             { class: "pick-info" },
-            h("span", { class: "pick-name", text: hero.name }),
+            h("span", {
+              class: `pick-name${hero.name.length > 11 ? " long" : ""}`,
+              text: hero.name,
+            }),
             h("span", {
               class: "pick-meta",
               text: `${hero.roles.map(roleLabel).join(" · ") || "Flex"}${
@@ -914,14 +917,19 @@ function renderPicks(side) {
             ? `Swap ${hero.name} (${laneLabel(lane)}) with ${occupant.name} (${laneLabel(toLane)})`
             : `Move ${hero.name} to ${laneLabel(toLane)}`;
           swapButtons.push(
-            h("button", {
-              type: "button",
-              class: "slot-swap-btn",
-              dataset: { action: "move-pick", side, from: lane, to: toLane },
-              title: actionLabel,
-              "aria-label": actionLabel,
-              text: `\u21c4 ${laneShortLabel(toLane)}`,
-            })
+            h(
+              "button",
+              {
+                type: "button",
+                class: "slot-swap-btn",
+                dataset: { action: "move-pick", side, from: lane, to: toLane },
+                title: actionLabel,
+                "aria-label": actionLabel,
+              },
+              // Phones show only the first letter of the lane.
+              `\u21c4 ${laneShortLabel(toLane).slice(0, 1)}`,
+              h("span", { class: "swap-rest", text: laneShortLabel(toLane).slice(1) })
+            )
           );
         }
       }
@@ -1363,15 +1371,9 @@ function recommendationButton(mode, row, rank) {
     main.appendChild(
       h("span", {
         class: "rec-reply",
-        text: `Our estimate after ban: ${formatPercent(row.ourProbabilityAfter)}`,
-      })
-    );
-    main.appendChild(
-      h("span", {
-        class: "rec-reply",
-        text: `Enemy's best remaining pick: ${replyName} (${formatPercent(
-          row.enemyProbabilityAfter
-        )})`,
+        text: `After ban: ${formatPercent(
+          row.ourProbabilityAfter
+        )} \u00b7 enemy's best left: ${replyName} (${formatPercent(row.enemyProbabilityAfter)})`,
       })
     );
     const threatTier = lens === "pro" ? DEFAULT_RANK_TIER : rankTier;
@@ -1381,7 +1383,9 @@ function recommendationButton(mode, row, rank) {
       banDelta !== null && Math.abs(banDelta) >= MOMENTUM_BAN_BADGE_PP
         ? ` \u00b7 ${banDelta > 0 ? "\u25b2 +" : "\u25bc "}${banDelta.toFixed(1)} pp ban`
         : "";
-    main.appendChild(
+    const reasons = h("span", { class: "rec-reasons" });
+    main.appendChild(reasons);
+    reasons.appendChild(
       h("span", {
         class: "rec-reason ban-threat",
         title: banTrendText ? `Ban trend (${momentumBasisLabel()})` : "",
@@ -1390,7 +1394,7 @@ function recommendationButton(mode, row, rank) {
         )} \u00b7 pick ${formatPercent(threatStats.pickRate)}${banTrendText}`,
       })
     );
-    main.appendChild(
+    reasons.appendChild(
       h("span", {
         class: "rec-reason",
         text: `Why: ${explanationSummary(app.bundle, row.breakdown, { rankTier: threatTier })}`,
@@ -1423,7 +1427,7 @@ function banNotesNodes() {
     nodes.push(
       h("p", {
         class: "ban-wave-note",
-        text: "Blind ban wave: both teams can ban the same hero. If the enemy matches your ban, it is marked as wasted \u2014 the hero is still removed once.",
+        text: "Blind bans: both teams can ban the same hero.",
       })
     );
   }
@@ -1683,18 +1687,19 @@ function renderRecommendations() {
     return;
   }
 
-  const nodes = [...banNotesNodes()];
+  const notes = h("div", { class: "ban-notes" }, ...banNotesNodes());
+  const nodes = [notes];
   if (recs.baseline) {
     const reply = recs.baseline.enemyBestReply;
     const replyName = reply ? heroName(reply.heroId) : "—";
-    nodes.push(
+    notes.appendChild(
       h(
         "div",
         { class: "ban-baseline" },
         h("span", {
           text: `Enemy's best pick now: ${replyName} (${formatPercent(
             recs.baseline.enemyProbability
-          )} enemy win estimate)`,
+          )})`,
         }),
         h("span", {
           class: "muted",

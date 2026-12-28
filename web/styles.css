@@ -3499,6 +3499,34 @@ body.modal-open {
   margin-bottom: 9px;
 }
 
+.ban-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-bottom: 9px;
+}
+
+.ban-notes > * {
+  margin: 0;
+  padding: 7px 11px;
+  font-size: 0.76rem;
+}
+
+.ban-notes > .ban-baseline {
+  flex: 1 1 auto;
+}
+
+.rec-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 14px;
+  min-width: 0;
+}
+
+.rec-reasons > * {
+  max-width: 100%;
+}
+
 @media (min-width: 961px) {
   .controls {
     align-items: center;
@@ -3633,7 +3661,16 @@ body.modal-open {
   }
 
   .ban-remove {
-    padding: 4px 6px;
+    padding: 4px 5px;
+  }
+
+  /* Five bans fill the line, so the label gives its room to the names. */
+  .bans-row:has(.ban-chip-wrap:nth-child(5)) .bans-label {
+    display: none;
+  }
+
+  .bans:has(.ban-chip-wrap:nth-child(5)) {
+    gap: 4px;
   }
 
   .ban-remove,
@@ -3644,6 +3681,14 @@ body.modal-open {
 
   .ban-chip {
     min-width: 0;
+    gap: 4px;
+    padding: 4px 5px 4px 4px;
+    font-size: 0.72rem;
+  }
+
+  .ban-chip .portrait {
+    width: 24px;
+    height: 24px;
   }
 
   .ban-chip .ban-name {
@@ -3651,9 +3696,27 @@ body.modal-open {
   }
 }
 
+@media (min-width: 961px) and (max-width: 1299px) {
+  .bans {
+    flex-wrap: wrap;
+  }
+
+  .pick-name.long {
+    font-size: 0.72rem;
+    line-height: 1;
+    white-space: normal;
+  }
+
+  .pick-slot:has(.long) .portrait {
+    width: 26px;
+    height: 26px;
+  }
+}
+
 @media (min-width: 1200px) {
   .prediction-inner.bar {
     flex-wrap: nowrap;
+    gap: 9px;
   }
 
   .prediction-inner.bar .prediction-detail {
@@ -3767,17 +3830,84 @@ body.modal-open {
 }
 
 @media (max-width: 640px) {
-  .rec-row.primary .portrait {
+  .pick-name.long {
+    font-size: 0.7rem;
+    line-height: 1;
+    white-space: normal;
+  }
+
+  .swap-rest {
+    display: none;
+  }
+
+  .slot-swap-btn {
+    padding: 3px 6px;
+  }
+
+  .tabs {
+    display: flex;
+    width: 100%;
+  }
+
+  .tab-btn {
+    flex: 1 1 auto;
+    padding: 8px 4px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+
+  /* The prediction strip already names the lens and calls itself an estimate. */
+  .rec-sub,
+  .prediction-inner.bar .prediction-disclaimer,
+  .prediction-inner.bar.none .prediction-eyebrow,
+  .rec-row .ban-badge {
+    display: none;
+  }
+
+  /* The rank sits above the portrait, which leaves the text more width. */
+  .rec-row.primary,
+  .rec-row.compact {
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-content: center;
+  }
+
+  .rec-row > .rec-rank {
+    grid-area: 1 / 1;
+    align-self: end;
+  }
+
+  .rec-row > .portrait {
+    grid-area: 2 / 1;
+    align-self: start;
+    justify-self: center;
+  }
+
+  .rec-row.primary > .portrait {
     width: 38px;
     height: 38px;
   }
 
-  /* Enemy flex and bans share a line while they fit. */
+  .rec-row > .rec-main {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  .rec-row > .rec-metric {
+    grid-area: 1 / 3 / 3 / 4;
+  }
+
+  /* Bans flow straight into the panel, so enemy flex can follow the last one. */
   .team-panel {
     display: flex;
     flex-wrap: wrap;
     align-content: flex-start;
-    gap: 6px;
+    align-items: center;
+    gap: 5px 4px;
+  }
+
+  .bans-row,
+  .bans {
+    display: contents;
   }
 
   .team-head,
@@ -3801,8 +3931,8 @@ body.modal-open {
     font-size: 0.64rem;
   }
 
-  .bans-row,
   .flex-row {
+    order: 1;
     flex: 0 1 auto;
     min-height: 0;
     margin: 0;
@@ -3816,15 +3946,102 @@ body.modal-open {
     display: none;
   }
 
-  .bans {
-    gap: 4px;
+  /* Three to a line, so five bans take two. */
+  .ban-chip {
+    padding: 2px;
   }
 
-  .ban-chip {
-    padding: 3px;
+  .ban-chip .portrait {
+    width: 23px;
+    height: 23px;
+    border-radius: 7px;
   }
 
   .ban-remove {
-    padding: 4px 5px;
+    padding: 4px;
+  }
+
+  .btn-add-ban,
+  .btn-add-flex {
+    padding: 5px 9px;
+  }
+
+  .pick-slot {
+    height: 42px;
+  }
+
+  .picks {
+    gap: 4px;
+  }
+
+  /* A long name takes two lines, so its swap button moves up a little. */
+  .pick-row:has(.long) .slot-swap-group {
+    top: 1px;
+  }
+
+  .pick-row:has(.long) .slot-swap-btn {
+    padding: 1px 6px;
+    line-height: 1;
+  }
+
+  .rec-row > .rec-main {
+    gap: 2px;
+  }
+
+  .ban-notes {
+    gap: 5px;
+  }
+
+  .ban-notes > * {
+    padding: 5px 9px;
+    font-size: 0.72rem;
+  }
+
+  .ban-notes > .ban-baseline {
+    gap: 0 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .team-panel {
+    column-gap: 2px;
+  }
+
+  .pick-slot {
+    padding: 3px 4px;
+    column-gap: 5px;
+  }
+
+  .slot-remove {
+    width: 23px;
+  }
+
+  .slot-swap-group {
+    right: 29px;
+  }
+
+  .slot-swap-btn,
+  .pick-row:has(.long) .slot-swap-btn {
+    padding-inline: 4px;
+  }
+
+  .lane-badge {
+    letter-spacing: 0;
+  }
+
+  .prediction-inner.bar {
+    gap: 3px 10px;
+  }
+
+  .prediction-inner.bar .prediction-context {
+    font-size: 0.69rem;
+  }
+
+  .recommendations {
+    padding: 9px 10px;
+  }
+
+  .tab-btn {
+    padding-block: 6px;
   }
 }
