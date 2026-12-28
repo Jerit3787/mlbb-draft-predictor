@@ -11,6 +11,8 @@ Notable changes to Draft Room, newest first. Versions follow the project's desig
 - **Updates dialog** on a server: see what is new, update, go back, or update automatically.
 - **Save backup / Load backup** in My results, to move the hero pool and games to another browser.
 - **Compact layout:** a shorter board puts the recommendations on the first screen on laptops and phones. On phones and tablets, controls and most header buttons sit behind **Menu**.
+- **Scout sheet redesign, part 2:** the hero detail leads with the reason, matchups and build. It now shows who counters a hero and who it is good against, in win-rate points. Everything else is in sections you open when you need them.
+- **Clearer reasons:** each suggestion now names the picks it is good into, weak to or pairs well with. Before, the text described both full teams, so it could contradict the hero's own matchups.
 - **Scout sheet redesign, part 1:** a light interface that follows the draft through Bans, Picks and Game plan, with a plain-words reason for every suggestion. Settings are one line in the header (in Menu on a phone).
 - `pipeline.check_bundle`, a publish gate that refuses a bundle with missing heroes, lost details, less item evidence or a changed Pro lens.
 - `data/external/rone_pro_items.json`, a committed archive of pro match items that keeps evidence across seasons.

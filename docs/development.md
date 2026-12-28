@@ -53,6 +53,7 @@ web/
     results.js             personal match-result log + calibration summary + CSV export
     share.js               URL hash board encoder/decoder
     sounds.js              original Web Audio synth cues + action mapping
+    matchups.js            who a hero does well or badly against, from the ranked matchup table
     wording.js             plain-language reasons, bar lengths and Game plan rows
     app.js                 DOM rendering, modals, events, keyboard shortcuts
   fonts/                   Archivo (SIL Open Font License, see OFL.txt)

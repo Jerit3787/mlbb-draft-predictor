@@ -31,12 +31,21 @@ Lane words: `roam`, `jungle` (`jg`, `jung`), `mid`, `gold` (`gl`), `exp` (`xp`).
 ## Stages
 
 - **Bans.** Rows are sorted by **Points denied**: how much the ban lowers the enemy's best remaining picks. Each row also shows their best pick left after the ban, with their win chance, and why the hero is worth a ban (how often it is banned and picked in your rank, and a rising ban rate). Both teams can ban the same hero.
-- **Picks.** Rows show your win chance after the enemy's best answer, that answer, and a short reason: the strongest point for the hero and the strongest against, whether it is easy or hard to counter, and a recent win-rate change. In `Pro · MPL` the reason is the hero's pro record. On a phone the reason is in the hero detail. The first 12 heroes are listed; **Show all** lists the rest. **Prefer my pool** (on by default) boosts pool heroes in the ranking only (`Main +2.0`, `Comfort +1.0`, `Learning +0.5` pp); the displayed win chance never changes. **Pool only** limits the list to your pool.
+- **Picks.** Rows show your win chance after the enemy's best answer, that answer, and a short reason: how strong the hero is in your rank, which of their picks it is good into or weak to, which of yours it pairs well or badly with, and whether it is easy to counter. In `Pro · MPL` the reason is the hero's pro record. On a phone the reason is in the hero detail. The first 12 heroes are listed; **Show all** lists the rest. **Prefer my pool** (on by default) boosts pool heroes in the ranking only (`Main +2.0`, `Comfort +1.0`, `Learning +0.5` pp); the displayed win chance never changes. **Pool only** limits the list to your pool.
 - **Game plan.** Compares both teams regardless of lane focus or pool-only: early and late win rate, crowd control, frontline, damage and roles, with what each difference means. Notes cover wasted bans, build swaps, their team, pool options and the pick/ban plan.
 
 ## Hero detail
 
-Selecting a row or a board hero shows: model estimate or ban details, `Counter drop` for picks, a compact active-tier rank & momentum summary line (hover for all 5 tiers), **My pool** tier buttons, CC / hard-CC chips, a win-rate-by-game-length chart (early 10–14 min, late 18+ min), the score breakdown, the published reference build, and a **vs this enemy** block with up to two pro-backed counter-item swaps. See [features.md](features.md#counter-build-swaps).
+Choose a row in the list, or a hero or ban on the board. On a phone or tablet the detail opens below the list, and **Back to list** returns you to it.
+
+What you need during the draft comes first:
+
+- **The number from the list and why**, in full sentences.
+- **Matchups.** How the hero does against their picks so far, who to **watch out for** and who it is **good against**. Only heroes they can still pick are listed. For an enemy hero or a ban target, you see your best answers and who to avoid instead. The numbers are win-rate points for you, from ranked Mythic games: green helps you, red hurts you.
+- **Build.** Up to three published builds with spell, emblem and talents. For your own picks, a blue box says which item to swap against this enemy. See [features.md](features.md#counter-build-swaps).
+- **My pool.** Mark the hero as Main, Comfort or Learning.
+
+The rest is closed until you open it, and a section you open stays open while you look at other heroes: **Behind the win chance** (what helps and hurts), **Skills and combos**, **Game length** (win rate early and late), **Pro games** and **By rank**.
 
 ## Prediction, results and sharing
 

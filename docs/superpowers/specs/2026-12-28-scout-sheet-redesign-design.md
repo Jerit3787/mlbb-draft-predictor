@@ -31,6 +31,15 @@ Each part ships by itself.
 - **Type.** Archivo, served by the app (SIL Open Font License), with system fonts as the fallback.
 - **Colours.** Defined once at the top of `web/styles.css`; no other rule contains a colour value.
 
+## Part 2: hero detail
+
+- **Order.** What helps during a draft comes first: the number and reason, matchups, build, pool. Then closed sections, each showing its main figure: Behind the win chance, Skills and combos, Game length, Pro games, By rank. Open sections stay open from hero to hero.
+- **Matchups.** New to the screen, from the ranked matchup table the model already uses. Points are always from your side. Only heroes the other team can still pick (not banned or taken, with a lane open) and edges of at least one point are listed, three at most. Banned heroes have no matchups.
+- **Reasons.** They come from the hero itself against the real picks, never from the team-against-team breakdown, which includes heroes nobody has picked. That breakdown is only shown in Behind the win chance, and labelled as such.
+- **Build swaps** sit right under the items they change.
+- **Narrow screens.** Tapping a hero anywhere brings the detail into view; Back to list returns.
+- **Target.** Reason, matchups and items visible without scrolling mid-draft at 1366×768 and 390×844.
+
 ## Targets (mid-draft and opening bans)
 
 | Screen | Fully visible suggestions |

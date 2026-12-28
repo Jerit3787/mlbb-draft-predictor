@@ -46,9 +46,13 @@ For each of your heroes (and pick suggestions as if placed), the hero panel show
 - **Anti-heal is a team check:** if the enemy has a healer/shielder and nobody on your team carries anti-heal, it is suggested for the hero most likely to build it.
 - Suggestions only — nothing here changes the model or any win %.
 
+## Matchups
+
+The hero detail lists edges from the ranked matchup table (`model.counterMatrix`), in win-rate points for you. The table averages both heroes' records against each other and shrinks pairs with few games. A hero is listed only when the other team can still pick it and the edge is at least 1 point; their picks so far are always listed. The Ranked win chance already includes these edges; the Pro one does not use them.
+
 ## Reference builds & loading-screen cheat sheet
 
-Hero detail serves as a complete loading-screen cheat sheet (reference only — never alters model probabilities):
+The hero detail is also a loading-screen cheat sheet (**Build** and **Skills and combos**; reference only — never alters model probabilities):
 
 - **Combat profile & skill max priority (`hero.profile`):** 4-axis Rone Arena ratings (`Durability`, `Offense`, `Control`, `Difficulty`) plus official skill-leveling order (`Ult → S1 → S2`, handling 4-skill, 4th-special-skill, and no-Ult heroes accurately across all 133 heroes).
 - **Official skill combos (`hero.combos`):** tabbed `Laning` / `Jungler` and `Teamfight` hotkey sequences (`Ult → S2 → S1 → BA`, skill names in legend and tooltips) with Moonton's concise execution notes across all 133 heroes.
@@ -56,12 +60,12 @@ Hero detail serves as a complete loading-screen cheat sheet (reference only — 
 
 ## Pro draft intel
 
-Shown inside **Hero detail** whenever a hero has recent pro pair data (`proMatchups`) or MPL Indonesia S18 lane splits (`proLanes`). Purely descriptive — never alters model probabilities.
+Shown in **Pro games** in the hero detail whenever a hero has recent pro pair data (`proMatchups`) or MPL Indonesia S18 lane splits (`proLanes`). Purely descriptive — never alters model probabilities.
 
 - **Pro duos & toughest opponents (`2025–2026` S+A, 7,850 games, `n ≥ 20`):** top 3 ally partners and top 3 toughest opponents ranked by empirical-Bayes shrunk win-rate lift `(n / (n + 25)) × (pairWR − heroWR)`.
 - **Perspective-aware live-board alerts (`web/js/proIntel.js`):**
-  - Pick recommendations, our picks, and Meta selections highlight allies on `ourPicks` (`Pro duo on team`) and opponents on `enemyPicks` / `enemyFlex` (`Pro counter on enemy`).
-  - Ban recommendations and enemy board picks flip perspective (`Pro duo on enemy` warning when a ban breaks their pro combo; `Countered by our team` when we already hold a pro counter).
+  - Pick recommendations, our picks, and Meta selections say how the hero does in pro games with your picks and against theirs. The line sits under **Matchups**.
+  - Ban recommendations and enemy board picks flip perspective: how the hero does with their picks and against yours.
   - Banned heroes show neutral pro stats without misleading team alerts.
 - **MPL Indonesia S18 lane splits (215 games, 64 heroes, `n ≥ 5`, CC BY 4.0):** derived from `pick_slot` role order (`1=Exp`, `2=Jungle`, `3=Mid`, `4=Roam`, `5=Gold`), marking heroes with ≥ 15% secondary lane share as `Pro flex`.
 

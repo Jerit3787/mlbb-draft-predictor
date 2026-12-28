@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import {
   pickReason,
   proReason,
+  chanceNotes,
+  chanceParts,
+  shapeText,
+  signedPoints,
   banReason,
   pickBar,
   banBar,
@@ -18,30 +22,22 @@ const row = (breakdown, counterDropPp = 1.5) => ({
   worstReply: { heroId: 1 },
 });
 
-test("pickReason names the main strength and only drawbacks worth saying", () => {
-  assert.equal(pickReason(row({ meta: 0.24, composition: -0.04 }, 0.4)), "Strong in Mythic, hard to counter");
-  assert.equal(
-    pickReason(row({ meta: 0.27, ally: -0.07 }), { tierLabel: "Epic" }),
-    "Strong in Epic, but less fit with your team"
-  );
-  assert.equal(
-    pickReason(row({ meta: 0.32, counter: -0.09 }, 3), { wrDeltaPp: 1.6 }),
-    "Strong in Mythic, win rate up 1.6 points, but struggles into their picks"
-  );
-  assert.equal(pickReason(row({ meta: 0.3, counter: -0.09 }, 0.4)), "Strong in Mythic, but struggles into their picks");
-  assert.equal(pickReason(row({ meta: 0.3 }, 3)), "Strong in Mythic, but easy to counter");
-  assert.equal(pickReason(row({ counter: -0.2 }), { wrDeltaPp: -1 }), "Struggles into their picks, win rate down 1.0 points");
-  assert.equal(pickReason(row({})), "No single reason stands out");
-  assert.equal(pickReason({}), "No single reason stands out");
+const EVEN = { strength: 0, goodInto: null, weakTo: null, pairsWith: null, clashesWith: null, addsFrontline: false };
+const reason = (edges, drop, options) =>
+  pickReason(row({}, drop), { ...EVEN, ...edges }, { nameOf: (id) => `Hero ${id}`, ...options });
+
+test("pickReason names the hero behind each strength and drawback", () => {
+  assert.equal(reason({ strength: 1, goodInto: 4, weakTo: 5 }), "Strong in Mythic, good into Hero 4, but weak to Hero 5");
+  assert.equal(reason({ pairsWith: 2, addsFrontline: true }), "Pairs well with Hero 2, adds a frontline");
+  assert.equal(reason({ strength: 1, clashesWith: 3 }, 3, { tierLabel: "Epic" }), "Strong in Epic, but pairs badly with Hero 3, easy to counter");
+  assert.equal(reason({ strength: -1 }, 1.5, { wrDeltaPp: -1 }), "Weaker in Mythic, win rate down 1.0 points");
 });
 
-test("pickReason does not mention teams that have no picks yet", () => {
-  const breakdown = { ally: -0.08, composition: 0.09, counter: -0.06 };
-  assert.equal(
-    pickReason(row(breakdown), { ourPicks: 0, enemyPicks: 0 }),
-    "Struggles into their best answer"
-  );
-  assert.equal(pickReason(row(breakdown)), "Balances your team, but less fit with your team");
+test("pickReason keeps to two of each and does not contradict itself", () => {
+  assert.equal(reason({ strength: 1, goodInto: 4, pairsWith: 2 }, 0.4, { wrDeltaPp: 1.6 }), "Strong in Mythic, good into Hero 4");
+  assert.equal(reason({ strength: 1 }, 0.4), "Strong in Mythic, hard to counter");
+  assert.equal(reason({ strength: 1, weakTo: 5 }, 0.4), "Strong in Mythic, but weak to Hero 5");
+  assert.equal(reason({}), "No single reason stands out");
 });
 
 test("proReason gives the pro record", () => {
@@ -124,4 +120,45 @@ test("planRows stays quiet when there is nothing to compare", () => {
   assert.equal(noteFor(rows, "Hard"), "");
   assert.equal(noteFor(rows, "Damage"), "");
   assert.equal(rows.find((r) => r.label.startsWith("Early")).theirs, "\u2014");
+});
+
+test("signedPoints keeps the sign and never shows a signed zero", () => {
+  assert.deepEqual([1.26, -0.44, 0.04, -0.04].map(signedPoints), ["+1.3", "\u22120.4", "0.0", "0.0"]);
+});
+
+test("chanceNotes says where you stood, what the pick does and what is assumed", () => {
+  const reply = { worstReply: { heroId: 2 }, counterAware: true };
+  assert.deepEqual(chanceNotes({ probability: 0.563, swingPp: -1.9, counterDropPp: 0.4, ...reply }), [
+    "Your chance is 58.2% before this pick. It drops 1.9 points because this counts their best answer too.",
+    "Their best answer costs you 0.4 points: hard to counter.",
+  ]);
+  assert.equal(
+    chanceNotes({ probability: 0.53, swingPp: 2.6 })[0],
+    "Your chance is 50.4% before this pick. It adds 2.6 points."
+  );
+  assert.equal(
+    chanceNotes({ probability: 0.5, swingPp: 0 })[0],
+    "Your chance is 50.0% before this pick, and it stays there."
+  );
+  assert.equal(
+    chanceNotes({ probability: 0.5, swingPp: -1 })[0],
+    "Your chance is 51.0% before this pick. It drops 1.0 points."
+  );
+});
+
+test("chanceParts orders what matters and drops the rest", () => {
+  assert.deepEqual(chanceParts({ ally: -0.08, composition: 0.1, meta: 0.02, hero: 0.004 }, { tierLabel: "Epic" }), [
+    { label: "Team balance", helps: true, width: 100 },
+    { label: "Teamwork", helps: false, width: 80 },
+    { label: "Strength in Epic", helps: true, width: 20 },
+  ]);
+  assert.deepEqual(chanceParts({}), []);
+});
+
+test("shapeText compares a part of the game with the hero's average", () => {
+  assert.equal(shapeText(0.576, 0.9), "57.6%, 0.9 points above its average");
+  assert.equal(shapeText(0.552, -1.5), "55.2%, 1.5 points below its average");
+  assert.equal(shapeText(0.5, 0), "50.0%, the same as its average");
+  assert.equal(shapeText(0.5, null), "50.0%");
+  assert.equal(shapeText(null, null), "\u2014");
 });

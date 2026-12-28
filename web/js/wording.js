@@ -6,38 +6,10 @@
 import { blindSafetyInfo } from "./explain.js";
 import { TIMING_EDGE_PP } from "./strategy.js";
 
-/** Smaller contributions than this are not worth a mention in one short line. */
-const WORTH_SAYING = 0.05;
 const MIN_BAR = 3;
-
-const FOR = {
-  ally: () => "fits your team",
-  counter: (tier, facing) => `good into ${facing}`,
-  composition: () => "balances your team",
-  hero: () => "strong hero overall",
-  meta: (tier) => `strong in ${tier}`,
-};
-const AGAINST = {
-  ally: () => "less fit with your team",
-  counter: (tier, facing) => `struggles into ${facing}`,
-  composition: () => "leaves your team unbalanced",
-  hero: () => "weaker hero overall",
-  meta: (tier) => `weaker in ${tier}`,
-};
 
 function sentence(text) {
   return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-function strongest(breakdown, sign, keys) {
-  let best = null;
-  for (const key of keys) {
-    const value = Number(breakdown?.[key] ?? 0) * sign;
-    if (Number.isFinite(value) && value >= WORTH_SAYING && (!best || value > best.value)) {
-      best = { key, value };
-    }
-  }
-  return best?.key ?? null;
 }
 
 function points(value) {
@@ -45,32 +17,32 @@ function points(value) {
 }
 
 /**
- * Why a pick is suggested. `wrDeltaPp` is its recent win-rate change, or null.
- * The model fills empty lanes with average heroes, so team fit is only mentioned
- * once there is a team, and "their picks" only once they have some.
+ * Why a pick is suggested. `edges` comes from pickEdges, `nameOf` turns a hero id into a
+ * name and `wrDeltaPp` is the hero's recent win-rate change, or null.
  */
-export function pickReason(
-  row,
-  { tierLabel = "Mythic", wrDeltaPp = null, ourPicks = 1, enemyPicks = 1 } = {}
-) {
-  const keys = ourPicks > 0 ? Object.keys(FOR) : ["counter", "hero", "meta"];
-  const facing = enemyPicks > 0 ? "their picks" : "their best answer";
-  const good = [];
-  const bad = [];
-  const plus = strongest(row?.breakdown, 1, keys);
-  const minus = strongest(row?.breakdown, -1, keys);
+export function pickReason(row, edges, { nameOf = String, tierLabel = "Mythic", wrDeltaPp = null } = {}) {
   const blind = blindSafetyInfo(row)?.level ?? null;
-  if (plus) good.push(FOR[plus](tierLabel, facing));
-  // "Hard to counter" would sound wrong beside "struggles into their picks".
-  const facesCounters = minus === "counter";
-  if (blind === "safe" && !facesCounters) good.push("hard to counter");
-  if (wrDeltaPp > 0) good.push(`win rate up ${points(wrDeltaPp)} points`);
-  if (minus) bad.push(AGAINST[minus](tierLabel, facing));
-  if (blind === "risky" && !facesCounters) bad.push("easy to counter");
-  if (wrDeltaPp < 0) bad.push(`win rate down ${points(wrDeltaPp)} points`);
-  if (good.length === 0 && bad.length === 0) return "No single reason stands out";
-  if (good.length === 0) return sentence(bad.join(", "));
-  return sentence(good.join(", ") + (bad.length > 0 ? `, but ${bad.join(", ")}` : ""));
+  const good = [
+    edges.strength > 0 && `strong in ${tierLabel}`,
+    edges.goodInto !== null && `good into ${nameOf(edges.goodInto)}`,
+    edges.pairsWith !== null && `pairs well with ${nameOf(edges.pairsWith)}`,
+    edges.addsFrontline && "adds a frontline",
+    // Would sound wrong beside "weak to" one of their picks.
+    blind === "safe" && edges.weakTo === null && "hard to counter",
+    wrDeltaPp > 0 && `win rate up ${points(wrDeltaPp)} points`,
+  ];
+  const bad = [
+    edges.weakTo !== null && `weak to ${nameOf(edges.weakTo)}`,
+    edges.clashesWith !== null && `pairs badly with ${nameOf(edges.clashesWith)}`,
+    blind === "risky" && "easy to counter",
+    edges.strength < 0 && `weaker in ${tierLabel}`,
+    wrDeltaPp < 0 && `win rate down ${points(wrDeltaPp)} points`,
+  ];
+  // Two of each keeps it to a line or two.
+  const pros = good.filter(Boolean).slice(0, 2).join(", ");
+  const cons = bad.filter(Boolean).slice(0, 2).join(", ");
+  if (!pros && !cons) return "No single reason stands out";
+  return sentence(pros && cons ? `${pros}, but ${cons}` : pros || cons);
 }
 
 /** The Pro lens rates a hero by pro results alone, so its record is the reason. */
@@ -207,4 +179,59 @@ export function planRows({ ours, theirs, diff }) {
     });
   }
   return rows;
+}
+
+/** A signed number of points, e.g. "+1.3" or "−0.4". */
+export function signedPoints(value) {
+  const rounded = Number(value).toFixed(1);
+  if (Number(rounded) === 0) return "0.0";
+  return Number(value) > 0 ? `+${rounded}` : `\u2212${points(value)}`;
+}
+
+/** What the win chance on a pick means, one sentence each. */
+export function chanceNotes(row) {
+  const swing = Number(row?.swingPp);
+  const notes = [];
+  if (Number.isFinite(swing)) {
+    const now = `Your chance is ${rate(Number(row.probability) - swing / 100)} before this pick`;
+    if (Math.abs(swing) < 0.05) notes.push(`${now}, and it stays there.`);
+    else if (swing > 0) notes.push(`${now}. It adds ${points(swing)} points.`);
+    else if (row.worstReply) {
+      notes.push(`${now}. It drops ${points(swing)} points because this counts their best answer too.`);
+    } else notes.push(`${now}. It drops ${points(swing)} points.`);
+  }
+  const risk = { safe: "hard to counter", moderate: "some risk", risky: "easy to counter" };
+  const blind = blindSafetyInfo(row);
+  if (blind) notes.push(`Their best answer costs you ${points(row.counterDropPp)} points: ${risk[blind.level]}.`);
+  return notes;
+}
+
+const PARTS = {
+  ally: () => "Teamwork",
+  counter: () => "Matchups",
+  composition: () => "Team balance",
+  hero: () => "Hero overall",
+  meta: (tier) => `Strength in ${tier}`,
+};
+
+/** What pushes the win chance up or down, team against team, biggest first. Widths are in % of the biggest. */
+export function chanceParts(breakdown, { tierLabel = "Mythic" } = {}) {
+  const parts = Object.keys(PARTS)
+    .map((key) => ({ label: PARTS[key](tierLabel), value: Number(breakdown?.[key] ?? 0) }))
+    .filter(({ value }) => Number.isFinite(value) && Math.abs(value) >= 0.005)
+    .sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
+  const biggest = Math.abs(parts[0]?.value ?? 1);
+  return parts.map(({ label, value }) => ({
+    label,
+    helps: value > 0,
+    width: Math.max(MIN_BAR, Math.round((Math.abs(value) / biggest) * 100)),
+  }));
+}
+
+/** "57.6%, 0.9 points above its average" for one part of the game. */
+export function shapeText(winRate, shapePp) {
+  if (winRate === null || winRate === undefined) return "\u2014";
+  if (shapePp === null || shapePp === undefined) return rate(winRate);
+  if (Math.abs(shapePp) < 0.05) return `${rate(winRate)}, the same as its average`;
+  return `${rate(winRate)}, ${points(shapePp)} points ${shapePp > 0 ? "above" : "below"} its average`;
 }
