@@ -488,10 +488,16 @@
       "sha256": "acdfdb9b796e17d19025468f4b23b8dbfded91e9136d19f74cb38bf1bbc7cf4f"
     },
     {
+      "path": "rone_weekly_meta/2026-12-28.json",
+      "url": "https://arena.rone.dev/api/academy/meta/version + /heroes/rank",
+      "bytes": 295916,
+      "sha256": "06389a13b0bc8218ec6f38c9845b4f9bc5e126a2801987a28a7fef5ad5a93544"
+    },
+    {
       "path": "rone_weekly_meta/history.csv",
       "url": "https://arena.rone.dev/api/academy/meta/version + /heroes/rank",
-      "bytes": 376904,
-      "sha256": "22e335d4de67f36c2100a2fd654ca55c113b6404c253f42e71b4a0ba183a1053"
+      "bytes": 566062,
+      "sha256": "84d042b70476fd7d0dae9c18c3fcad85d37d7c601b50fbc8c924d7d708790c40"
     }
   ]
 }
