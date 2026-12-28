@@ -313,7 +313,7 @@ test("only heroes whose primary role is marksman count as enemy marksmen", () =>
   assert.deepEqual(enemyThreats(bundle, draft), []);
 });
 
-test("real exported bundle: full board under 5 ms, and Tigreal swaps for Chastise Pauldron against Karrie", (t) => {
+test("real exported bundle: full board under 5 ms, and swaps only use known items", (t) => {
   const bundlePath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "data", "draft-data.json");
   if (!fs.existsSync(bundlePath)) {
     t.skip("exported bundle not present");
@@ -335,7 +335,12 @@ test("real exported bundle: full board under 5 ms, and Tigreal swaps for Chastis
   times.sort((a, b) => a - b);
   assert.ok(times[25] < 5, `median ${times[25]} ms`);
 
-  const solo = { ...draft, ourPicks: { roam: id("Tigreal") }, enemyPicks: { gold: id("Karrie") } };
-  const tigreal = teamSwaps(bundle, solo).byLane.roam;
-  assert.deepEqual(tigreal.swaps.map((swap) => bundle.items[swap.in].name), ["Chastise Pauldron"]);
+  // Which swaps appear depends on the week's builds; the rules are covered on fixtures above.
+  for (const entry of Object.values(teamSwaps(bundle, draft).byLane)) {
+    assert.ok(entry.swaps.length <= 2);
+    for (const swap of entry.swaps) {
+      assert.ok(bundle.items[swap.in], `unknown item in: ${swap.in}`);
+      assert.ok(bundle.items[swap.out], `unknown item out: ${swap.out}`);
+    }
+  }
 });

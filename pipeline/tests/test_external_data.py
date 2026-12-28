@@ -170,7 +170,8 @@ class ExternalCatalogTests(unittest.TestCase):
             games = json.loads((out / "historical_games.json").read_text(encoding="utf-8"))
             self.assertEqual(len(games), 13611)
             stats = json.loads((out / "historical_hero_stats.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(stats), 133)
+            heroes = json.loads((ROOT / "data" / "processed" / "heroes.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(stats), len(heroes))
             self.assertEqual(sum(v["picks"] for v in stats.values()), 136110)
 
 

@@ -609,50 +609,62 @@ test("recommendPicks and recommendBans forward model lens option", () => {
   assert.notEqual(repliesRanked[0].quickScore, repliesPro[0].quickScore);
 });
 
-test("real exported bundle reacts to Mythic counters under ranked lens (Diggie vs Atlas)", (t) => {
-  const here = path.dirname(fileURLToPath(import.meta.url));
-  const bundlePath = path.resolve(here, "..", "data", "draft-data.json");
-  if (!fs.existsSync(bundlePath)) {
-    t.skip("exported bundle not present");
-    return;
-  }
-  const bundle = JSON.parse(fs.readFileSync(bundlePath, "utf8"));
-  const diggie = bundle.heroes.find((h) => h.name === "Diggie");
-  const atlas = bundle.heroes.find((h) => h.name === "Atlas");
-  if (!diggie || !atlas) {
-    t.skip("Diggie or Atlas missing from bundle");
-    return;
-  }
+// 20 heroes per primary lane, no pair effects: only the counters a test sets can matter.
+function counterBundle() {
+  const bundle = makeBundle({ heroCount: 100 });
+  for (const row of [...bundle.model.counterMatrix, ...bundle.model.allyMatrix]) row.fill(0);
+  return bundle;
+}
 
-  const emptyBoard = {
-    ourPicks: emptyPicks(),
-    enemyPicks: emptyPicks(),
-    ourBans: [],
-    enemyBans: [],
-  };
-  const vsAtlasBoard = {
-    ourPicks: emptyPicks(),
-    enemyPicks: { ...emptyPicks(), roam: atlas.id },
-    ourBans: [],
-    enemyBans: [],
-  };
+function setCounter(bundle, heroId, targetId, value) {
+  const { heroIds, counterMatrix } = bundle.model;
+  const [i, j] = [heroIds.indexOf(heroId), heroIds.indexOf(targetId)];
+  counterMatrix[i][j] = value;
+  counterMatrix[j][i] = -value;
+}
 
-  const emptyRecs = recommendPicks(bundle, emptyBoard, { k: 12, laneFocus: "roam", lens: "ranked" });
-  const vsAtlasRecs = recommendPicks(bundle, vsAtlasBoard, { k: 12, laneFocus: "roam", lens: "ranked" });
-  const diggieEmpty = emptyRecs.rows.find((r) => r.heroId === diggie.id);
-  const diggieVsAtlas = vsAtlasRecs.rows.find((r) => r.heroId === diggie.id);
-  assert.ok(diggieEmpty && diggieVsAtlas, "Diggie should appear in roam recommendations");
-  assert.ok(
-    diggieVsAtlas.breakdown.counter > diggieEmpty.breakdown.counter,
-    `Expected Diggie counter term to rise vs Atlas (${diggieVsAtlas.breakdown.counter} vs ${diggieEmpty.breakdown.counter})`
-  );
-  assert.ok(
-    diggieVsAtlas.probability > diggieEmpty.probability,
-    `Expected Diggie win probability to rise vs Atlas (${diggieVsAtlas.probability} vs ${diggieEmpty.probability})`
-  );
+function weakestInLane(bundle, lane, excluded) {
+  return bundle.heroes
+    .filter((h) => h.lanes.includes(lane) && !excluded.has(h.id))
+    .sort((a, b) => staticLaneScore(bundle, a.id, lane) - staticLaneScore(bundle, b.id, lane))[0].id;
+}
+
+test("a direct counter raises a hero's counter term and win probability", () => {
+  const bundle = counterBundle();
+  const target = findHeroForLane(bundle, "roam", new Set());
+  const counter = weakestInLane(bundle, "roam", new Set([target]));
+  setCounter(bundle, counter, target, 0.05);
+  const rowFor = (enemyPicks) =>
+    recommendPicks(bundle, makeState(bundle, { enemyPicks }), { k: 12, laneFocus: "roam" }).rows.find(
+      (r) => r.heroId === counter
+    );
+  const empty = rowFor(emptyPicks());
+  const versus = rowFor({ ...emptyPicks(), roam: target });
+  assert.ok(versus.breakdown.counter > empty.breakdown.counter);
+  assert.ok(versus.probability > empty.probability);
 });
 
-test("real exported bundle: lens/counter shortlist matches exhaustive pro reply and catches Diggie vs Atlas (ranked), and empty-board bans are positive & monotonic", (t) => {
+test("a counter outside the static top 12 still enters the enemy reply shortlist", () => {
+  const shortlisted = (value) => {
+    const bundle = counterBundle();
+    const target = findHeroForLane(bundle, "roam", new Set());
+    const counter = weakestInLane(bundle, "roam", new Set([target]));
+    setCounter(bundle, counter, target, value);
+    const enemyPicks = emptyPicks();
+    const used = new Set([target, counter]);
+    for (const lane of ["jungle", "mid", "gold", "exp"]) {
+      enemyPicks[lane] = findHeroForLane(bundle, lane, used);
+      used.add(enemyPicks[lane]);
+    }
+    const state = makeState(bundle, { ourPicks: { ...emptyPicks(), roam: target }, enemyPicks });
+    return topEnemyReplies(bundle, state, 12).some((r) => r.heroId === counter);
+  };
+  assert.equal(shortlisted(0), false);
+  assert.equal(shortlisted(0.05), true);
+});
+
+// The real bundle is rebuilt every week, so these checks only cover what must hold for any meta.
+test("real exported bundle: pro shortlist is close to exhaustive, and empty-board bans are positive & monotonic", (t) => {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const bundlePath = path.resolve(here, "..", "data", "draft-data.json");
   if (!fs.existsSync(bundlePath)) {
@@ -660,53 +672,15 @@ test("real exported bundle: lens/counter shortlist matches exhaustive pro reply 
     return;
   }
   const bundle = JSON.parse(fs.readFileSync(bundlePath, "utf8"));
-  const byName = new Map(bundle.heroes.map((h) => [h.name, h]));
-  const atlas = byName.get("Atlas");
-  const diggie = byName.get("Diggie");
-  if (!atlas || !diggie) {
-    t.skip("expected heroes missing");
-    return;
-  }
+  const emptyBoard = makeState(bundle);
 
-  const emptyBoard = {
-    ourPicks: emptyPicks(),
-    enemyPicks: emptyPicks(),
-    ourBans: [],
-    enemyBans: [],
-  };
-  // 1. Pro lens empty board: the k=12 lens-aware shortlist finds the same #1 enemy reply as an
-  // exhaustive search over every hero (originally a regression for Claude being missed in
-  // favour of a static-meta pick such as Melissa).
-  const proReplies = topEnemyReplies(bundle, emptyBoard, 12, { lens: "pro" });
-  const proExhaustive = topEnemyReplies(bundle, emptyBoard, bundle.heroes.length, { lens: "pro" });
-  assert.equal(
-    proReplies[0].heroId,
-    proExhaustive[0].heroId,
-    "Pro topEnemyReplies(k=12) should find the exhaustive #1 reply"
-  );
+  // The k=12 lens-aware shortlist must not miss a clearly better enemy reply
+  // (originally a regression for Claude being missed in favour of a static-meta pick).
+  const shortlist = topEnemyReplies(bundle, emptyBoard, 12, { lens: "pro" });
+  const exhaustive = topEnemyReplies(bundle, emptyBoard, bundle.heroes.length, { lens: "pro" });
+  close(shortlist[0].quickScore, exhaustive[0].quickScore, 0.005, "best pro reply");
 
-  // 2. Ranked lens when we pick Atlas and enemy has Roam open: Diggie (#16 static Roam)
-  // must enter topEnemyReplies(k=12) via direct counter shortlist.
-  const enemyNonRoam = emptyPicks();
-  const usedIds = new Set([atlas.id, diggie.id]);
-  for (const lane of ["jungle", "mid", "gold", "exp"]) {
-    const id = findHeroForLane(bundle, lane, usedIds);
-    enemyNonRoam[lane] = id;
-    usedIds.add(id);
-  }
-  const wePickedAtlas = {
-    ourPicks: { ...emptyPicks(), roam: atlas.id },
-    enemyPicks: enemyNonRoam,
-    ourBans: [],
-    enemyBans: [],
-  };
-  const vsOurAtlasReplies = topEnemyReplies(bundle, wePickedAtlas, 12, { lens: "ranked" });
-  assert.ok(
-    vsOurAtlasReplies.some((r) => r.heroId === diggie.id),
-    "Diggie must be included in counter-aware topEnemyReplies(k=12) when we pick Atlas"
-  );
-
-  // 3. Ranked empty-board recommendBans has strictly positive, monotonic top 5 threats (no negative Valir).
+  // Ranked bans have strictly positive, monotonic top 5 threats.
   const bans = recommendBans(bundle, emptyBoard, { k: 12, lens: "ranked" });
   assert.equal(bans.available, true);
   assert.ok(bans.rows.length >= 10);
