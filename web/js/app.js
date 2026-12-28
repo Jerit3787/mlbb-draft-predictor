@@ -28,6 +28,7 @@ import {
   boardSnapshot,
   serializeDraft,
 } from "./state.js";
+import { dataAge } from "./dataAge.js";
 import { soundForAction, createSoundPlayer } from "./sounds.js";
 import {
   POOL_STORAGE_KEY,
@@ -759,7 +760,11 @@ function renderHeader() {
   const meta = app.bundle.meta ?? {};
   const patch = meta.rankMeta?.latestVersion ? ` · Patch ${meta.rankMeta.latestVersion}` : "";
   const chipScope = activeLensKey() === "pro" ? "Pro · MPL" : rankTierLabel(activeRankTier());
-  $("meta-chip").textContent = `${chipScope}${patch} · snapshot ${meta.snapshotDate ?? "—"}`;
+  const age = dataAge(meta.snapshotDate);
+  const chip = $("meta-chip");
+  chip.textContent = `${chipScope}${patch} · ${age.label}${age.stale ? " · run git pull" : ""}`;
+  chip.title = `Snapshot ${meta.snapshotDate ?? "—"}`;
+  chip.classList.toggle("chip-stale", age.stale);
   $("attribution").textContent =
     meta.attribution ??
     "Data from Rone Arena API (https://arena.rone.dev). Game data © Moonton.";

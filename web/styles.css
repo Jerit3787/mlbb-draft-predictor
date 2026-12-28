@@ -140,6 +140,12 @@ body.modal-open {
   white-space: nowrap;
 }
 
+.chip-stale {
+  border-color: rgba(251, 191, 36, 0.4);
+  background: rgba(251, 191, 36, 0.1);
+  color: var(--amber);
+}
+
 .topbar-actions {
   display: flex;
   align-items: center;
