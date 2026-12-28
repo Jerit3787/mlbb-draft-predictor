@@ -1,7 +1,7 @@
 # Weekly Refresh — Design Spec
 
 Date: 2026-12-28
-Status: Draft (awaiting approval)
+Status: Approved 2026-12-28
 
 ## 1. Intent & why
 
