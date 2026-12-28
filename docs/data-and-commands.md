@@ -33,7 +33,7 @@ Python tests:
 ### CI & scheduled workflows
 
 - **CI** (`.github/workflows/ci.yml`): runs on every push/PR — Python `unittest` suite, external source-manifest rebuild, and Node test suite.
-- **Weekly data refresh** (`.github/workflows/meta-weekly.yml`): every Monday at 09:00 Asia/Kuala_Lumpur (01:00 UTC), in about 35 minutes:
+- **Weekly data refresh** (`.github/workflows/meta-weekly.yml`): every Monday at 09:00 Asia/Kuala_Lumpur (01:00 UTC), in about 15 minutes:
   1. Collects the dated meta snapshot and commits it on its own (`data: weekly meta snapshot`).
   2. Rebuilds the app data with `pipeline.refresh --no-train`.
   3. Runs the publish gate (`python -m pipeline.check_bundle --baseline <previous bundle>`) and both test suites.

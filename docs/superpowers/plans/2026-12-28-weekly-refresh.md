@@ -93,5 +93,5 @@
 - [x] Workflow per spec 4.1: snapshot commit and push, copy the current bundle aside, refresh, gate, Python tests, JS tests, commit, `git pull --rebase`, push. 60-minute timeout; `concurrency` group without cancelling.
 - [x] Refresh the app data on this branch and seed the archive; pass the gate, both suites, the benchmark and `pipeline.external_data`.
 - [x] Break the bundle on purpose in a throwaway copy and confirm the gate stops the sequence before the commit.
-- [ ] Push, run the workflow on this branch, and confirm its commit.
+- [x] Push, run the workflow on this branch, and confirm its commit.
 - [x] Commit docs.
