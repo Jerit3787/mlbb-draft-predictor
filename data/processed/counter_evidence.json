@@ -30,10 +30,10 @@
         "without": 0.0051
       },
       "fighter": {
-        "nWith": 289,
-        "nWithout": 724,
-        "with": 0.2284,
-        "without": 0.1547
+        "nWith": 286,
+        "nWithout": 723,
+        "with": 0.2273,
+        "without": 0.1549
       },
       "mage": {
         "nWith": 248,
@@ -54,10 +54,10 @@
         "without": 0.4513
       },
       "tank": {
-        "nWith": 382,
-        "nWithout": 885,
-        "with": 0.7539,
-        "without": 0.6791
+        "nWith": 385,
+        "nWithout": 886,
+        "with": 0.7506,
+        "without": 0.6783
       }
     },
     "marksman": {
@@ -68,9 +68,9 @@
         "without": 0.0
       },
       "fighter": {
-        "nWith": 639,
+        "nWith": 635,
         "nWithout": 374,
-        "with": 0.205,
+        "with": 0.2031,
         "without": 0.107
       },
       "mage": {
@@ -92,9 +92,9 @@
         "without": 0.1825
       },
       "tank": {
-        "nWith": 982,
+        "nWith": 986,
         "nWithout": 285,
-        "with": 0.5947,
+        "with": 0.5943,
         "without": 0.3298
       }
     },
@@ -107,9 +107,9 @@
       },
       "fighter": {
         "nWith": 18,
-        "nWithout": 995,
+        "nWithout": 991,
         "with": 0.0556,
-        "without": 0.008
+        "without": 0.0081
       },
       "mage": {
         "nWith": 20,
@@ -131,9 +131,9 @@
       },
       "tank": {
         "nWith": 21,
-        "nWithout": 1246,
+        "nWithout": 1250,
         "with": 0.2381,
-        "without": 0.0682
+        "without": 0.068
       }
     }
   }

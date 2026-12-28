@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-15T18:42:28Z",
+  "builtAt": "2026-12-28T08:49:54Z",
   "coverage": {
     "aTierScrapedDateRange": {
       "latest": "2026-12-13",
@@ -15,77 +15,77 @@
     "combinedProGames": 29160,
     "combinedProGamesCoreFormula": 19778,
     "combinedProOverlap": {
-      "currentProGames": 4336,
-      "currentProUniqueKeys": 4334,
+      "currentProGames": 11296,
+      "currentProUniqueKeys": 11294,
       "deduplicatedCombinedGames": 29160,
-      "historicalCurrentOverlap": 0,
+      "historicalCurrentOverlap": 64,
       "historicalGames": 13611,
       "historicalUniqueKeys": 13607,
       "key": "date + blue/red sorted 5-hero lineups + blue_win (fallback game_id)",
       "scrapedGames": 24995,
-      "scrapedNewUniqueGames": 11219,
-      "scrapedOverlapCurrent": 4326,
+      "scrapedNewUniqueGames": 4323,
+      "scrapedOverlapCurrent": 11286,
       "scrapedOverlapHistorical": 8743,
       "scrapedUniqueKeys": 24288,
       "sources": [
         {
           "games": 3509,
           "name": "s-tier-2025-2026",
-          "overlapAnyExisting": 2729,
-          "overlapCurrent": 2729,
+          "overlapAnyExisting": 3506,
+          "overlapCurrent": 3506,
           "overlapHistorical": 0,
           "overlapPriorScraped": 0,
-          "uniqueAdded": 779,
+          "uniqueAdded": 2,
           "uniqueDraftKeys": 3508
         },
         {
           "games": 1051,
           "name": "a-tier-2025-2026",
-          "overlapAnyExisting": 0,
-          "overlapCurrent": 0,
+          "overlapAnyExisting": 1017,
+          "overlapCurrent": 1017,
           "overlapHistorical": 0,
           "overlapPriorScraped": 0,
-          "uniqueAdded": 1017,
+          "uniqueAdded": 0,
           "uniqueDraftKeys": 1017
         },
         {
           "games": 5778,
           "name": "a-tier-leagues",
-          "overlapAnyExisting": 5355,
-          "overlapCurrent": 1593,
+          "overlapAnyExisting": 5606,
+          "overlapCurrent": 1844,
           "overlapHistorical": 3762,
           "overlapPriorScraped": 0,
-          "uniqueAdded": 420,
+          "uniqueAdded": 169,
           "uniqueDraftKeys": 5775
         },
         {
           "games": 4228,
           "name": "a-tier-older",
-          "overlapAnyExisting": 1917,
-          "overlapCurrent": 0,
+          "overlapAnyExisting": 4210,
+          "overlapCurrent": 2357,
           "overlapHistorical": 1917,
           "overlapPriorScraped": 0,
-          "uniqueAdded": 2311,
+          "uniqueAdded": 18,
           "uniqueDraftKeys": 4228
         },
         {
           "games": 2986,
           "name": "a-tier-regional",
-          "overlapAnyExisting": 807,
-          "overlapCurrent": 0,
+          "overlapAnyExisting": 2780,
+          "overlapCurrent": 1973,
           "overlapHistorical": 807,
           "overlapPriorScraped": 0,
-          "uniqueAdded": 2179,
+          "uniqueAdded": 206,
           "uniqueDraftKeys": 2986
         },
         {
           "games": 819,
           "name": "a-tier-remaining",
-          "overlapAnyExisting": 96,
-          "overlapCurrent": 4,
+          "overlapAnyExisting": 598,
+          "overlapCurrent": 506,
           "overlapHistorical": 92,
           "overlapPriorScraped": 0,
-          "uniqueAdded": 723,
+          "uniqueAdded": 221,
           "uniqueDraftKeys": 819
         },
         {
@@ -102,9 +102,9 @@
           "games": 1236,
           "name": "bc-tier-2024-2023",
           "overlapAnyExisting": 645,
-          "overlapCurrent": 0,
+          "overlapCurrent": 56,
           "overlapHistorical": 589,
-          "overlapPriorScraped": 56,
+          "overlapPriorScraped": 0,
           "uniqueAdded": 591,
           "uniqueDraftKeys": 1236
         },
@@ -122,9 +122,9 @@
           "games": 1469,
           "name": "bc-tier-2025-2026",
           "overlapAnyExisting": 133,
-          "overlapCurrent": 0,
+          "overlapCurrent": 59,
           "overlapHistorical": 0,
-          "overlapPriorScraped": 133,
+          "overlapPriorScraped": 74,
           "uniqueAdded": 1335,
           "uniqueDraftKeys": 1468
         },
@@ -151,11 +151,11 @@
         {
           "games": 1137,
           "name": "s-tier-remaining",
-          "overlapAnyExisting": 1045,
-          "overlapCurrent": 0,
+          "overlapAnyExisting": 1128,
+          "overlapCurrent": 394,
           "overlapHistorical": 733,
-          "overlapPriorScraped": 312,
-          "uniqueAdded": 90,
+          "overlapPriorScraped": 1,
+          "uniqueAdded": 7,
           "uniqueDraftKeys": 1135
         }
       ]
@@ -178,18 +178,22 @@
       "s-tier-remaining"
     ],
     "currentProDateRange": {
-      "latest": "2026-11-15",
-      "oldest": "2024-03-08"
+      "latest": "2026-12-13",
+      "oldest": "2024-01-20"
     },
-    "currentProGames": 4336,
+    "currentProGames": 11296,
     "currentProLeagues": {
-      "Cambodia": 378,
-      "Indonesia": 1264,
+      "A-Tier": 4560,
+      "Cambodia": 674,
+      "Indonesia": 1270,
+      "LATAM": 408,
       "M-Series": 270,
+      "MENA": 585,
       "MSC": 324,
       "Malaysia": 878,
+      "Other S-Tier": 860,
       "Philippines": 1016,
-      "Singapore": 206
+      "Singapore": 451
     },
     "currentProSeasons": {
       "10": 218,
@@ -203,9 +207,9 @@
       "18": 556,
       "9": 99
     },
-    "currentProSeries": 1681,
+    "currentProSeries": 4467,
     "externalDatasets": 18,
-    "heroes": 133,
+    "heroes": 134,
     "historicalDateRange": {
       "latest": "2024-04-21",
       "oldest": "2017-09-01"
@@ -426,10 +430,10 @@
     "roneRankSnapshots": 25,
     "roneUnusedPublicGetEndpoints": 67,
     "roneUsedEndpoints": 12,
-    "roneWeeklyMetaLatestDate": "2026-12-15",
+    "roneWeeklyMetaLatestDate": "2026-12-28",
     "roneWeeklyMetaLatestVersion": "2.1.18",
     "roneWeeklyMetaRankWindows": 25,
-    "roneWeeklyMetaSnapshots": 1,
+    "roneWeeklyMetaSnapshots": 3,
     "scrapedDateRange": {
       "latest": "2026-11-15",
       "oldest": "2024-03-08"
@@ -437,8 +441,8 @@
     "scrapedGames": 3509,
     "scrapedSeries": 1360,
     "scrapedTournaments": 27,
-    "sourceBytes": 28989868,
-    "sourceFiles": 81,
+    "sourceBytes": 30280827,
+    "sourceFiles": 84,
     "staticEmblems": 7,
     "staticHeroes": 134,
     "staticItems": 89,
@@ -4738,61 +4742,61 @@
       {
         "games": 3509,
         "name": "s-tier-2025-2026",
-        "overlapAnyExisting": 2729,
-        "overlapCurrent": 2729,
+        "overlapAnyExisting": 3506,
+        "overlapCurrent": 3506,
         "overlapHistorical": 0,
         "overlapPriorScraped": 0,
-        "uniqueAdded": 779,
+        "uniqueAdded": 2,
         "uniqueDraftKeys": 3508
       },
       {
         "games": 1051,
         "name": "a-tier-2025-2026",
-        "overlapAnyExisting": 0,
-        "overlapCurrent": 0,
+        "overlapAnyExisting": 1017,
+        "overlapCurrent": 1017,
         "overlapHistorical": 0,
         "overlapPriorScraped": 0,
-        "uniqueAdded": 1017,
+        "uniqueAdded": 0,
         "uniqueDraftKeys": 1017
       },
       {
         "games": 5778,
         "name": "a-tier-leagues",
-        "overlapAnyExisting": 5355,
-        "overlapCurrent": 1593,
+        "overlapAnyExisting": 5606,
+        "overlapCurrent": 1844,
         "overlapHistorical": 3762,
         "overlapPriorScraped": 0,
-        "uniqueAdded": 420,
+        "uniqueAdded": 169,
         "uniqueDraftKeys": 5775
       },
       {
         "games": 4228,
         "name": "a-tier-older",
-        "overlapAnyExisting": 1917,
-        "overlapCurrent": 0,
+        "overlapAnyExisting": 4210,
+        "overlapCurrent": 2357,
         "overlapHistorical": 1917,
         "overlapPriorScraped": 0,
-        "uniqueAdded": 2311,
+        "uniqueAdded": 18,
         "uniqueDraftKeys": 4228
       },
       {
         "games": 2986,
         "name": "a-tier-regional",
-        "overlapAnyExisting": 807,
-        "overlapCurrent": 0,
+        "overlapAnyExisting": 2780,
+        "overlapCurrent": 1973,
         "overlapHistorical": 807,
         "overlapPriorScraped": 0,
-        "uniqueAdded": 2179,
+        "uniqueAdded": 206,
         "uniqueDraftKeys": 2986
       },
       {
         "games": 819,
         "name": "a-tier-remaining",
-        "overlapAnyExisting": 96,
-        "overlapCurrent": 4,
+        "overlapAnyExisting": 598,
+        "overlapCurrent": 506,
         "overlapHistorical": 92,
         "overlapPriorScraped": 0,
-        "uniqueAdded": 723,
+        "uniqueAdded": 221,
         "uniqueDraftKeys": 819
       },
       {
@@ -4809,9 +4813,9 @@
         "games": 1236,
         "name": "bc-tier-2024-2023",
         "overlapAnyExisting": 645,
-        "overlapCurrent": 0,
+        "overlapCurrent": 56,
         "overlapHistorical": 589,
-        "overlapPriorScraped": 56,
+        "overlapPriorScraped": 0,
         "uniqueAdded": 591,
         "uniqueDraftKeys": 1236
       },
@@ -4829,9 +4833,9 @@
         "games": 1469,
         "name": "bc-tier-2025-2026",
         "overlapAnyExisting": 133,
-        "overlapCurrent": 0,
+        "overlapCurrent": 59,
         "overlapHistorical": 0,
-        "overlapPriorScraped": 133,
+        "overlapPriorScraped": 74,
         "uniqueAdded": 1335,
         "uniqueDraftKeys": 1468
       },
@@ -4858,86 +4862,86 @@
       {
         "games": 1137,
         "name": "s-tier-remaining",
-        "overlapAnyExisting": 1045,
-        "overlapCurrent": 0,
+        "overlapAnyExisting": 1128,
+        "overlapCurrent": 394,
         "overlapHistorical": 733,
-        "overlapPriorScraped": 312,
-        "uniqueAdded": 90,
+        "overlapPriorScraped": 1,
+        "uniqueAdded": 7,
         "uniqueDraftKeys": 1135
       }
     ],
     "summary": {
-      "currentProGames": 4336,
-      "currentProUniqueKeys": 4334,
+      "currentProGames": 11296,
+      "currentProUniqueKeys": 11294,
       "deduplicatedCombinedGames": 29160,
-      "historicalCurrentOverlap": 0,
+      "historicalCurrentOverlap": 64,
       "historicalGames": 13611,
       "historicalUniqueKeys": 13607,
       "key": "date + blue/red sorted 5-hero lineups + blue_win (fallback game_id)",
       "scrapedGames": 24995,
-      "scrapedNewUniqueGames": 11219,
-      "scrapedOverlapCurrent": 4326,
+      "scrapedNewUniqueGames": 4323,
+      "scrapedOverlapCurrent": 11286,
       "scrapedOverlapHistorical": 8743,
       "scrapedUniqueKeys": 24288,
       "sources": [
         {
           "games": 3509,
           "name": "s-tier-2025-2026",
-          "overlapAnyExisting": 2729,
-          "overlapCurrent": 2729,
+          "overlapAnyExisting": 3506,
+          "overlapCurrent": 3506,
           "overlapHistorical": 0,
           "overlapPriorScraped": 0,
-          "uniqueAdded": 779,
+          "uniqueAdded": 2,
           "uniqueDraftKeys": 3508
         },
         {
           "games": 1051,
           "name": "a-tier-2025-2026",
-          "overlapAnyExisting": 0,
-          "overlapCurrent": 0,
+          "overlapAnyExisting": 1017,
+          "overlapCurrent": 1017,
           "overlapHistorical": 0,
           "overlapPriorScraped": 0,
-          "uniqueAdded": 1017,
+          "uniqueAdded": 0,
           "uniqueDraftKeys": 1017
         },
         {
           "games": 5778,
           "name": "a-tier-leagues",
-          "overlapAnyExisting": 5355,
-          "overlapCurrent": 1593,
+          "overlapAnyExisting": 5606,
+          "overlapCurrent": 1844,
           "overlapHistorical": 3762,
           "overlapPriorScraped": 0,
-          "uniqueAdded": 420,
+          "uniqueAdded": 169,
           "uniqueDraftKeys": 5775
         },
         {
           "games": 4228,
           "name": "a-tier-older",
-          "overlapAnyExisting": 1917,
-          "overlapCurrent": 0,
+          "overlapAnyExisting": 4210,
+          "overlapCurrent": 2357,
           "overlapHistorical": 1917,
           "overlapPriorScraped": 0,
-          "uniqueAdded": 2311,
+          "uniqueAdded": 18,
           "uniqueDraftKeys": 4228
         },
         {
           "games": 2986,
           "name": "a-tier-regional",
-          "overlapAnyExisting": 807,
-          "overlapCurrent": 0,
+          "overlapAnyExisting": 2780,
+          "overlapCurrent": 1973,
           "overlapHistorical": 807,
           "overlapPriorScraped": 0,
-          "uniqueAdded": 2179,
+          "uniqueAdded": 206,
           "uniqueDraftKeys": 2986
         },
         {
           "games": 819,
           "name": "a-tier-remaining",
-          "overlapAnyExisting": 96,
-          "overlapCurrent": 4,
+          "overlapAnyExisting": 598,
+          "overlapCurrent": 506,
           "overlapHistorical": 92,
           "overlapPriorScraped": 0,
-          "uniqueAdded": 723,
+          "uniqueAdded": 221,
           "uniqueDraftKeys": 819
         },
         {
@@ -4954,9 +4958,9 @@
           "games": 1236,
           "name": "bc-tier-2024-2023",
           "overlapAnyExisting": 645,
-          "overlapCurrent": 0,
+          "overlapCurrent": 56,
           "overlapHistorical": 589,
-          "overlapPriorScraped": 56,
+          "overlapPriorScraped": 0,
           "uniqueAdded": 591,
           "uniqueDraftKeys": 1236
         },
@@ -4974,9 +4978,9 @@
           "games": 1469,
           "name": "bc-tier-2025-2026",
           "overlapAnyExisting": 133,
-          "overlapCurrent": 0,
+          "overlapCurrent": 59,
           "overlapHistorical": 0,
-          "overlapPriorScraped": 133,
+          "overlapPriorScraped": 74,
           "uniqueAdded": 1335,
           "uniqueDraftKeys": 1468
         },
@@ -5003,11 +5007,11 @@
         {
           "games": 1137,
           "name": "s-tier-remaining",
-          "overlapAnyExisting": 1045,
-          "overlapCurrent": 0,
+          "overlapAnyExisting": 1128,
+          "overlapCurrent": 394,
           "overlapHistorical": 733,
-          "overlapPriorScraped": 312,
-          "uniqueAdded": 90,
+          "overlapPriorScraped": 1,
+          "uniqueAdded": 7,
           "uniqueDraftKeys": 1135
         }
       ]
@@ -127678,15 +127682,169 @@
     }
   },
   "roneWeeklyMeta": {
-    "builtAt": "2026-12-15T16:14:37Z",
-    "changesVsPrevious": null,
-    "historyCsv": "E:\\repo\\mlbb-draft-predictor\\data\\external\\rone_weekly_meta\\history.csv",
+    "builtAt": "2026-12-28T07:44:06Z",
+    "changesVsPrevious": {
+      "comparedHeroes": 134,
+      "currentDate": "2026-12-28",
+      "days": 7,
+      "pickRateFallers": [
+        {
+          "deltaBanRate": -0.060788,
+          "deltaPickRate": -0.019039,
+          "deltaWinRate": -0.052003,
+          "heroId": 60,
+          "name": "Hanabi"
+        },
+        {
+          "deltaBanRate": -0.044155,
+          "deltaPickRate": -0.014483,
+          "deltaWinRate": -0.008652,
+          "heroId": 1,
+          "name": "Miya"
+        },
+        {
+          "deltaBanRate": -0.021289,
+          "deltaPickRate": -0.014161,
+          "deltaWinRate": -0.035171,
+          "heroId": 18,
+          "name": "Layla"
+        },
+        {
+          "deltaBanRate": -0.046634,
+          "deltaPickRate": -0.012822,
+          "deltaWinRate": -0.047356,
+          "heroId": 5,
+          "name": "Nana"
+        },
+        {
+          "deltaBanRate": -0.015954,
+          "deltaPickRate": -0.010711,
+          "deltaWinRate": -0.009128,
+          "heroId": 85,
+          "name": "Dyrroth"
+        }
+      ],
+      "pickRateRisers": [
+        {
+          "deltaBanRate": 0.053753,
+          "deltaPickRate": 0.016757,
+          "deltaWinRate": 0.02371,
+          "heroId": 115,
+          "name": "Xavier"
+        },
+        {
+          "deltaBanRate": 0.064053,
+          "deltaPickRate": 0.0109,
+          "deltaWinRate": 0.018327,
+          "heroId": 80,
+          "name": "Guinevere"
+        },
+        {
+          "deltaBanRate": 0.049514,
+          "deltaPickRate": 0.009698,
+          "deltaWinRate": 0.021055,
+          "heroId": 12,
+          "name": "Bruno"
+        },
+        {
+          "deltaBanRate": 0.362659,
+          "deltaPickRate": 0.008225,
+          "deltaWinRate": -0.00506,
+          "heroId": 134,
+          "name": "Dori"
+        },
+        {
+          "deltaBanRate": -0.003548,
+          "deltaPickRate": 0.007185,
+          "deltaWinRate": 0.012122,
+          "heroId": 30,
+          "name": "Yi Sun-shin"
+        }
+      ],
+      "previousDate": "2026-12-21",
+      "rank": "mythic",
+      "winRateFallers": [
+        {
+          "deltaBanRate": -0.307515,
+          "deltaPickRate": -0.003527,
+          "deltaWinRate": -0.070849,
+          "heroId": 35,
+          "name": "Hilda"
+        },
+        {
+          "deltaBanRate": 0.032491,
+          "deltaPickRate": -0.006069,
+          "deltaWinRate": -0.068087,
+          "heroId": 27,
+          "name": "Sun"
+        },
+        {
+          "deltaBanRate": -0.003899,
+          "deltaPickRate": -0.005519,
+          "deltaWinRate": -0.054345,
+          "heroId": 2,
+          "name": "Balmond"
+        },
+        {
+          "deltaBanRate": -0.060788,
+          "deltaPickRate": -0.019039,
+          "deltaWinRate": -0.052003,
+          "heroId": 60,
+          "name": "Hanabi"
+        },
+        {
+          "deltaBanRate": -0.028147,
+          "deltaPickRate": -0.004812,
+          "deltaWinRate": -0.050072,
+          "heroId": 32,
+          "name": "Johnson"
+        }
+      ],
+      "winRateRisers": [
+        {
+          "deltaBanRate": -0.006014,
+          "deltaPickRate": 0.000956,
+          "deltaWinRate": 0.040443,
+          "heroId": 114,
+          "name": "Melissa"
+        },
+        {
+          "deltaBanRate": -0.002118,
+          "deltaPickRate": 0.003123,
+          "deltaWinRate": 0.037609,
+          "heroId": 31,
+          "name": "Moskov"
+        },
+        {
+          "deltaBanRate": 0.081137,
+          "deltaPickRate": 0.001153,
+          "deltaWinRate": 0.033474,
+          "heroId": 48,
+          "name": "Diggie"
+        },
+        {
+          "deltaBanRate": 0.216168,
+          "deltaPickRate": 0.00624,
+          "deltaWinRate": 0.025603,
+          "heroId": 62,
+          "name": "Kaja"
+        },
+        {
+          "deltaBanRate": -0.180964,
+          "deltaPickRate": -0.004163,
+          "deltaWinRate": 0.025225,
+          "heroId": 3,
+          "name": "Saber"
+        }
+      ]
+    },
+    "historyCsv": "/home/runner/work/mlbb-draft-predictor/mlbb-draft-predictor/data/external/rone_weekly_meta/history.csv",
     "latest": {
-      "capturedAt": "2026-12-15T16:14:37Z",
+      "capturedAt": "2026-12-28T07:44:06Z",
       "counts": {
         "errors": 0,
-        "heroRows": 3325,
-        "heroes": 133,
+        "heroRows": 3350,
+        "heroes": 134,
         "metaVersions": 5,
         "rankWindows": 25
       },
@@ -127699,83 +127857,85 @@
         "1.9.42",
         "1.9.21"
       ],
-      "snapshotDate": "2026-12-15",
+      "snapshotDate": "2026-12-28",
       "topMythic7": [
         {
-          "banRate": 0.701338,
-          "heroId": 34,
-          "name": "Estes",
-          "pickRate": 0.005093,
-          "winRate": 0.532607
-        },
-        {
-          "banRate": 0.601294,
-          "heroId": 70,
-          "name": "Belerick",
-          "pickRate": 0.013768,
-          "winRate": 0.543762
-        },
-        {
-          "banRate": 0.491038,
-          "heroId": 15,
-          "name": "Eudora",
-          "pickRate": 0.017856,
-          "winRate": 0.510561
-        },
-        {
-          "banRate": 0.484879,
-          "heroId": 27,
-          "name": "Sun",
-          "pickRate": 0.019559,
-          "winRate": 0.55461
-        },
-        {
-          "banRate": 0.485892,
-          "heroId": 130,
-          "name": "Obsidia",
-          "pickRate": 0.015508,
-          "winRate": 0.535177
-        },
-        {
-          "banRate": 0.48807,
-          "heroId": 3,
-          "name": "Saber",
-          "pickRate": 0.012816,
-          "winRate": 0.51024
-        },
-        {
-          "banRate": 0.476389,
+          "banRate": 0.851416,
           "heroId": 133,
           "name": "Hirara",
-          "pickRate": 0.004372,
-          "winRate": 0.500707
+          "pickRate": 0.008848,
+          "winRate": 0.507735
         },
         {
-          "banRate": 0.428555,
-          "heroId": 104,
-          "name": "Gloo",
-          "pickRate": 0.005431,
-          "winRate": 0.547252
+          "banRate": 0.825827,
+          "heroId": 132,
+          "name": "Marcel",
+          "pickRate": 0.003206,
+          "winRate": 0.567328
         },
         {
-          "banRate": 0.384207,
-          "heroId": 35,
-          "name": "Hilda",
-          "pickRate": 0.007423,
-          "winRate": 0.538958
+          "banRate": 0.557637,
+          "heroId": 70,
+          "name": "Belerick",
+          "pickRate": 0.014995,
+          "winRate": 0.493397
         },
         {
-          "banRate": 0.293173,
+          "banRate": 0.48532,
+          "heroId": 27,
+          "name": "Sun",
+          "pickRate": 0.010954,
+          "winRate": 0.479182
+        },
+        {
+          "banRate": 0.451507,
+          "heroId": 134,
+          "name": "Dori",
+          "pickRate": 0.01106,
+          "winRate": 0.489627
+        },
+        {
+          "banRate": 0.427726,
+          "heroId": 130,
+          "name": "Obsidia",
+          "pickRate": 0.021756,
+          "winRate": 0.481275
+        },
+        {
+          "banRate": 0.424104,
+          "heroId": 92,
+          "name": "Carmilla",
+          "pickRate": 0.016404,
+          "winRate": 0.509764
+        },
+        {
+          "banRate": 0.326456,
+          "heroId": 34,
+          "name": "Estes",
+          "pickRate": 0.005293,
+          "winRate": 0.516873
+        },
+        {
+          "banRate": 0.306442,
           "heroId": 122,
           "name": "Nolan",
-          "pickRate": 0.014621,
-          "winRate": 0.489053
+          "pickRate": 0.014655,
+          "winRate": 0.467589
+        },
+        {
+          "banRate": 0.30899,
+          "heroId": 62,
+          "name": "Kaja",
+          "pickRate": 0.010437,
+          "winRate": 0.513526
         }
       ]
     },
     "license": "Rone Arena public API; game data (c) Moonton",
     "snapshotDates": [
-      "2026-12-15"
+      "2026-12-15",
+      "2026-12-21",
+      "2026-12-28"
     ],
     "source": "https://arena.rone.dev/api"
   },
@@ -128492,6 +128652,15 @@
       "url": "https://arena.rone.dev/api/openapi.json"
     },
     {
+      "actualBytes": 321039,
+      "actualSha256": "a7541ab33de932d0ee41650c5610975b168db6b1f26416bee63d273b33e1685b",
+      "bytes": 321039,
+      "exists": true,
+      "path": "rone_pro_items.json",
+      "sha256": "a7541ab33de932d0ee41650c5610975b168db6b1f26416bee63d273b33e1685b",
+      "url": "https://arena.rone.dev/api/esports/{id,ph,my}/matches"
+    },
+    {
       "actualBytes": 293773,
       "actualSha256": "9a6f1929bf9f30cfb9888c3ed209081a2c7687f9f4973bbe651705f83811bb65",
       "bytes": 293773,
@@ -128501,12 +128670,30 @@
       "url": "https://arena.rone.dev/api/academy/meta/version + /heroes/rank"
     },
     {
-      "actualBytes": 187860,
-      "actualSha256": "7c6d28000d9850773a07228452be79f595882b0784d0d12415242b3f4ccf35f2",
-      "bytes": 187860,
+      "actualBytes": 295802,
+      "actualSha256": "acdfdb9b796e17d19025468f4b23b8dbfded91e9136d19f74cb38bf1bbc7cf4f",
+      "bytes": 295802,
+      "exists": true,
+      "path": "rone_weekly_meta/2026-12-21.json",
+      "sha256": "acdfdb9b796e17d19025468f4b23b8dbfded91e9136d19f74cb38bf1bbc7cf4f",
+      "url": "https://arena.rone.dev/api/academy/meta/version + /heroes/rank"
+    },
+    {
+      "actualBytes": 295916,
+      "actualSha256": "06389a13b0bc8218ec6f38c9845b4f9bc5e126a2801987a28a7fef5ad5a93544",
+      "bytes": 295916,
+      "exists": true,
+      "path": "rone_weekly_meta/2026-12-28.json",
+      "sha256": "06389a13b0bc8218ec6f38c9845b4f9bc5e126a2801987a28a7fef5ad5a93544",
+      "url": "https://arena.rone.dev/api/academy/meta/version + /heroes/rank"
+    },
+    {
+      "actualBytes": 566062,
+      "actualSha256": "84d042b70476fd7d0dae9c18c3fcad85d37d7c601b50fbc8c924d7d708790c40",
+      "bytes": 566062,
       "exists": true,
       "path": "rone_weekly_meta/history.csv",
-      "sha256": "7c6d28000d9850773a07228452be79f595882b0784d0d12415242b3f4ccf35f2",
+      "sha256": "84d042b70476fd7d0dae9c18c3fcad85d37d7c601b50fbc8c924d7d708790c40",
       "url": "https://arena.rone.dev/api/academy/meta/version + /heroes/rank"
     }
   ],

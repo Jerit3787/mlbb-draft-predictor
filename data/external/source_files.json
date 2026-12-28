@@ -476,6 +476,12 @@
       "sha256": "ed7f92971ce52d876bf7fa20abba430c4eb88a270a5103f0da49a38dec1b467d"
     },
     {
+      "path": "rone_pro_items.json",
+      "url": "https://arena.rone.dev/api/esports/{id,ph,my}/matches",
+      "bytes": 321039,
+      "sha256": "a7541ab33de932d0ee41650c5610975b168db6b1f26416bee63d273b33e1685b"
+    },
+    {
       "path": "rone_weekly_meta/2026-12-15.json",
       "url": "https://arena.rone.dev/api/academy/meta/version + /heroes/rank",
       "bytes": 293773,

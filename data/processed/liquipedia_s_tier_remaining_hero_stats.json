@@ -350,6 +350,15 @@
     "winRate": null,
     "wins": 0
   },
+  "134": {
+    "banRate": 0.0,
+    "bans": 0,
+    "pickRate": 0.0,
+    "picks": 0,
+    "presence": 0.0,
+    "winRate": null,
+    "wins": 0
+  },
   "14": {
     "banRate": 0.03430079155672823,
     "bans": 39,

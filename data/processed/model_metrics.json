@@ -102,35 +102,35 @@
   "eloDraftTemperature": 0.15965631,
   "heroCoverage": {
     "heroesWithAnyPick": 133,
-    "totalHeroes": 133
+    "totalHeroes": 134
   },
   "modelKind": "hero_only",
   "nGames": 11296,
   "nSeries": 4467,
   "rankedLens": {
     "boardSpread": {
-      "p01": 0.379642,
-      "p05": 0.416995,
-      "p25": 0.466386,
-      "p50": 0.500586,
-      "p75": 0.534655,
-      "p95": 0.583224,
-      "p99": 0.618094,
-      "stdLogit": 0.205389
+      "p01": 0.370147,
+      "p05": 0.406941,
+      "p25": 0.462281,
+      "p50": 0.501242,
+      "p75": 0.53986,
+      "p95": 0.592019,
+      "p99": 0.626144,
+      "stdLogit": 0.228172
     },
     "kind": "empirical-bayes-mythic",
     "metaPickShrink": 0.002,
     "proCheck": {
       "allGames": {
-        "accuracy": 0.50637394,
-        "brier": 0.25123783,
-        "logLoss": 0.69566696,
+        "accuracy": 0.52540722,
+        "brier": 0.24867877,
+        "logLoss": 0.69049188,
         "n": 11296
       },
       "chronologicalHoldout": {
-        "accuracy": 0.54960091,
-        "brier": 0.24642817,
-        "logLoss": 0.68595542,
+        "accuracy": 0.54846066,
+        "brier": 0.24712084,
+        "logLoss": 0.68735093,
         "n": 877
       }
     },

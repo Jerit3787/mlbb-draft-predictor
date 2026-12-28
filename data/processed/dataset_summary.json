@@ -1,8 +1,8 @@
 {
-  "builtAt": "2026-12-16T03:59:00Z",
-  "dataFetchedLatest": "2026-12-15T06:40:54Z",
-  "dataFetchedOldest": "2026-12-15T05:08:23Z",
-  "heroCount": 133,
+  "builtAt": "2026-12-28T08:46:50Z",
+  "dataFetchedLatest": "2026-12-28T08:13:39Z",
+  "dataFetchedOldest": "2026-12-28T08:05:18Z",
+  "heroCount": 134,
   "itemData": {
     "guideBuilds": 3886,
     "items": 61,
@@ -170,12 +170,12 @@
     "defaultTier": "mythic",
     "latestVersion": "2.1.18",
     "momentumBasis": {
-      "currentDate": "2026-12-15",
-      "label": "7d vs 30d",
-      "mode": "window",
-      "previousDate": null
+      "currentDate": "2026-12-28",
+      "label": "7d vs prev week (2026-12-21)",
+      "mode": "weekly",
+      "previousDate": "2026-12-21"
     },
-    "snapshotDate": "2026-12-15",
+    "snapshotDate": "2026-12-28",
     "tierLabels": {
       "epic": "Epic",
       "glory": "Glory",
@@ -192,6 +192,6 @@
     ]
   },
   "skippedGames": 13,
-  "snapshotDate": "2026-12-15",
+  "snapshotDate": "2026-12-28",
   "unresolvedHeroes": []
 }
