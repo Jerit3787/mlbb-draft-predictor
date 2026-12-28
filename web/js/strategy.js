@@ -508,7 +508,7 @@ export function buildStrategyRead(bundle, draft, { pool, rankedPickRows, banRecs
       bullet(
         "info",
         "Scope",
-        "Pool-only filter and lane focus apply to Pick for me only; this overview covers all lanes."
+        "Pool-only filter and lane focus apply to Picks only; this overview covers all lanes."
       )
     );
   }

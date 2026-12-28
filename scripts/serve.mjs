@@ -16,6 +16,7 @@ const MIME = {
   ".png": "image/png",
   ".webp": "image/webp",
   ".ico": "image/x-icon",
+  ".woff2": "font/woff2",
 };
 
 function send(res, status, body = "", headers = {}) {

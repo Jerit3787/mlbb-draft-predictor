@@ -1,5 +1,7 @@
 # Compact Layout — Design
 
+Superseded by `2026-12-28-scout-sheet-redesign-design.md`.
+
 Status: Approach B chosen from mockups on 2026-12-28; details below settled while building
 
 ## Why

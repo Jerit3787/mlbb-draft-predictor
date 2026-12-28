@@ -118,9 +118,22 @@ function normalizedPreferences(source) {
   return prefs;
 }
 
-export function desiredTab(hasAnyPick, prioritizeBan) {
+/** The tab that fits the board: bans, then picks, then the game plan once both teams are full. */
+export function desiredTab(state, prioritizeBan) {
   if (!prioritizeBan) return null;
-  return hasAnyPick ? "pick" : "ban";
+  if (bothTeamsFull(state)) return "strategy";
+  if (stateHasAnyPick(state)) return "pick";
+  return (state?.ourBans ?? []).length >= 5 && (state?.enemyBans ?? []).length >= 5 ? "pick" : "ban";
+}
+
+function bothTeamsFull(state) {
+  const count = (picks) => Object.values(picks ?? {}).filter((id) => id !== null && id !== undefined).length;
+  const lanes = Object.keys(state?.ourPicks ?? {}).length;
+  return (
+    lanes > 0 &&
+    count(state.ourPicks) === lanes &&
+    count(state.enemyPicks) + (state.enemyFlex ?? []).length >= lanes
+  );
 }
 
 export function tabOrder(prioritizeBan) {
@@ -142,7 +155,7 @@ export function stateHasAnyPick(state) {
 
 export function applyAutoTab(state, autoTab) {
   if (!state || !autoTab || !state.prioritizeBan) return state;
-  const tab = desiredTab(stateHasAnyPick(state), true);
+  const tab = desiredTab(state, true);
   if (!tab || tab === state.tab) return state;
   return { ...state, tab, selected: null };
 }

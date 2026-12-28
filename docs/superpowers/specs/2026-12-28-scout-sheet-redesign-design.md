@@ -1,0 +1,47 @@
+# Scout Sheet Redesign — Design
+
+Status: Direction B chosen from mockups on 2026-12-28; details below settled while building
+
+## Why
+
+The app is read beside the phone, against a draft timer. Top suggestions are often within half a point of each other, so the screen must make them easy to compare, and show more of them at once.
+
+## Approaches
+
+- **A, broadcast:** large hero portraits. Best view of both teams, but only five suggestions fit.
+- **B, scout sheet (chosen):** both teams as two rows lined up by lane, above a ranked list.
+- **C, one answer:** a single recommendation. Fastest to act on, but it hides near-ties.
+
+## Parts
+
+1. **Board, suggestions and game plan**, plus the light colours for the whole app. The hero detail and dialogs keep their structure but take the new colours, because they share the screen.
+2. **Hero detail.**
+3. **Dialogs.**
+
+Each part ships by itself.
+
+## Part 1
+
+- **Stages.** Tabs in the header: Bans, Picks, Game plan. While auto-tab is on, the screen moves to Picks after the first pick or the tenth ban, and to Game plan when both teams are full. Clicking a tab stops this until Reset, as before.
+- **Board.** One row per team under shared lane headings. In Bans the row holds the bans and picks shrink to portraits at the end; in Picks and Game plan it is the other way round. You are always the top row; colours follow the in-game side.
+- **Settings.** One line in the header opens lane focus, side, model lens, rank and pool options. Other actions are in Menu. Up to 1100 px, both are in Menu.
+- **Win chance.** One strip under the board, with Won/Lost buttons once the draft is full.
+- **Suggestions.** A table: hero, number with a bar, what the enemy does next, and why in plain words. Bars lose a tenth of their width for each point behind the best pick, so a near-tie looks like one.
+- **Game plan.** Your team against theirs with what each line means, then notes.
+- **Type.** Archivo, served by the app (SIL Open Font License), with system fonts as the fallback.
+- **Colours.** Defined once at the top of `web/styles.css`; no other rule contains a colour value.
+
+## Targets (mid-draft and opening bans)
+
+| Screen | Fully visible suggestions |
+| --- | --- |
+| 1440×900 | at least 7 |
+| 1366×768 | at least 6 |
+| 390×844 | at least 5 |
+| 360×740 | at least 3 |
+
+No sideways scrolling from 360 px up. No feature is removed.
+
+## Out of scope
+
+The model, the data and a dark theme.

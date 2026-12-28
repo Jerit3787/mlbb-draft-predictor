@@ -7,10 +7,10 @@ Everything here runs synchronously in the browser on the exported bundle (`web/d
 - **Lane score.** For an eligible `(hero, lane)`: `staticScore = heroPrior + clamp(laneWinRate − heroWinRate, ±0.03) × pickRate / (pickRate + 0.002)`.
 - **Neutral completion** fills unknown picks with an alternating greedy draft: the side with fewer picks moves next; it takes its best available eligible hero for an open lane (ties: score → lower hero ID → lane order `Roam, Jungle, Mid, Gold, Exp`).
 - `valueForUs(A, B)` averages both starting orders: `0.5 × (p(us | us first) + 1 − p(enemy | enemy first))`. So `value(A, B) + value(B, A) = 1` and an empty board is exactly 50%.
-- **Prediction bar:** `p > 50% → WIN`, `< 50% → LOSE`, `= 50% → EVEN`. Strength: `Near coin flip` (< 1.5 pp), `Slight` (1.5–5), `Clear` (5–10), `Strong edge` / `Steep deficit` (10+). A completed 5v5 equals the calibrated model estimate.
+- **Prediction bar:** above 50% is called a win and below 50% a loss (used by My results). Strength: `Near coin flip` (< 1.5 pp), `Slight` (1.5–5), `Clear` (5–10), `Strong edge` / `Steep deficit` (10+). A completed 5v5 equals the calibrated model estimate.
 - A compiled `Float64Array` evaluator and allocation-free completion keep this fast.
 
-## Pick for me
+## Picks
 
 For each legal `(hero, open lane)` for our side (or the focused lane):
 
@@ -23,16 +23,16 @@ For each legal `(hero, open lane)` for our side (or the focused lane):
 
 All root candidates are evaluated; only the enemy reply list is bounded. A lane can be missing from the all-lanes list when its heroes rank better elsewhere; use **Lane focus** to see it.
 
-## Ban for me
+## Bans
 
 Available while we have a ban slot and the enemy has an open pick slot.
 
 - **Threat pool:** the enemy's ranked reply list on the current board, one row per hero. With `openSlots` enemy slots, `M = 1` if one slot is left, else `min(10, openSlots × 2)`; threat = decay-weighted mean (`0.65^r`) of the top `M` reply strengths.
 - **Estimate:** remove each candidate from the pool and re-score against the fixed baseline weights (`banValuePp = (baseline − filtered) × 100`). If a ban leaves an enemy lane unfillable, it counts as full denial.
-- **Exact refinement:** the top `k` rows (12 in the app) are re-scored with the ban really applied (re-running the reply search), re-sorting until the top `k` are all exact. Estimated rows below show `≈+x.x pp`.
+- **Exact refinement:** the top `k` rows (12 in the app) are re-scored with the ban really applied (re-running the reply search), re-sorting until the top `k` are all exact. Rows below that are estimates, marked `≈`.
 - Duplicate-banned heroes are already unavailable and never appear as rows.
 
-## Draft strategy
+## Game plan
 
 Ignores lane focus and pool-only (adds a scope note if either is on). Runs `recommendPicks` (all lanes) and `recommendBans`, then builds team profiles (roles, frontline, CC/hard CC, damage mix, early/late win rate) and bullets in a fixed order: Timing (±0.75 pp threshold), Hard CC (gap ≥ 2), Frontline, Wasted bans, Build swaps, Pool options, Scope, Pick plan, Ban plan.
 

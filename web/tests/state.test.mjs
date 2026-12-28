@@ -651,12 +651,23 @@ test("resetBoard keeps preferences and chooses tab by prioritizeBan", () => {
 });
 
 test("desiredTab and board snapshots/restore", () => {
-  assert.equal(desiredTab(false, true), "ban");
-  assert.equal(desiredTab(true, true), "pick");
-  assert.equal(desiredTab(false, false), null);
-  assert.equal(desiredTab(true, false), null);
-
   const bundle = makeBundle({ heroCount: 24 });
+  const start = createEmptyDraft(bundle);
+  const full = { roam: 1, jungle: 2, mid: 3, gold: 4, exp: 5 };
+  assert.equal(desiredTab(start, true), "ban");
+  assert.equal(desiredTab({ ...start, ourBans: [1, 2, 3, 4, 5], enemyBans: [6, 7, 8, 9] }, true), "ban");
+  assert.equal(desiredTab({ ...start, ourBans: [1, 2, 3, 4, 5], enemyBans: [6, 7, 8, 9, 10] }, true), "pick");
+  assert.equal(desiredTab({ ...start, enemyFlex: [1] }, true), "pick");
+  assert.equal(desiredTab({ ...start, ourPicks: full }, true), "pick", "one full team is not a full draft");
+  assert.equal(desiredTab({ ...start, ourPicks: full, enemyPicks: full }, true), "strategy");
+  assert.equal(
+    desiredTab({ ...start, ourPicks: full, enemyPicks: { ...full, exp: null }, enemyFlex: [9] }, true),
+    "strategy",
+    "an enemy without a lane yet still counts"
+  );
+  assert.equal(desiredTab(start, false), null);
+  assert.equal(desiredTab({ ...start, ourPicks: full }, false), null);
+
   const roamHero = findHeroForLane(bundle, "roam");
   const goldHero = findHeroForLane(bundle, "gold", new Set([roamHero]));
   let state = createEmptyDraft(bundle);

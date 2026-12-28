@@ -455,7 +455,7 @@ test("buildStrategyRead scope note, plan bullets and empty draft", () => {
   const scope = read.bullets.find((b) => b.topic === "Scope");
   assert.equal(
     scope.text,
-    "Pool-only filter and lane focus apply to Pick for me only; this overview covers all lanes."
+    "Pool-only filter and lane focus apply to Picks only; this overview covers all lanes."
   );
   const pickPlan = read.bullets.find((b) => b.topic === "Pick plan");
   assert.equal(pickPlan.tone, "info");

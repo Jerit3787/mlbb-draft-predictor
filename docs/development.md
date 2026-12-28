@@ -53,7 +53,9 @@ web/
     results.js             personal match-result log + calibration summary + CSV export
     share.js               URL hash board encoder/decoder
     sounds.js              original Web Audio synth cues + action mapping
+    wording.js             plain-language reasons, bar lengths and Game plan rows
     app.js                 DOM rendering, modals, events, keyboard shortcuts
+  fonts/                   Archivo (SIL Open Font License, see OFL.txt)
   data/draft-data.json     exported bundle consumed by the browser
   tests/                   node:test unit tests + synthetic bundle helper
 scripts/
