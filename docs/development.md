@@ -55,7 +55,7 @@ web/
     sounds.js              original Web Audio synth cues + action mapping
     app.js                 DOM rendering, modals, events, keyboard shortcuts
   data/draft-data.json     exported bundle consumed by the browser
-  tests/                   205 node:test unit tests + synthetic bundle helper
+  tests/                   206 node:test unit tests + synthetic bundle helper
 scripts/
   serve.mjs                dependency-free static server
   benchmark.mjs            real-bundle optimizer latency check (300 ms median budget)
@@ -73,7 +73,7 @@ The real bundle changes every week, so tests must not assert facts about the cur
 ## Verification
 
 ```powershell
-npm test                                                       # 205 JS tests
+npm test                                                       # 206 JS tests
 .venv\Scripts\python -m unittest discover -s pipeline\tests -v # 162 Python tests
 npm run benchmark                                              # all 5 medians < 300 ms
 ```

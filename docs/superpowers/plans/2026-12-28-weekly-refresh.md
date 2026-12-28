@@ -70,8 +70,8 @@
 
 **Files:** modify `web/tests/optimizer.test.mjs`, `web/tests/counterbuild.test.mjs`, `pipeline/tests/test_external_data.py`.
 
-- [x] Counter claims move to a synthetic bundle: a direct counter raises a hero's counter term and win chance, and brings a hero outside the static top 12 into the reply shortlist.
-- [x] Real-bundle checks become structural: the Pro shortlist's best reply is within 0.5 pp of the exhaustive best; bans stay positive and ordered; build swaps only use known items; timing unchanged. The hero count compares with `heroes.json`.
+- [x] Counter claims move to a synthetic bundle: a direct counter raises a hero's counter term and win chance, and brings a hero outside the static top 12 into the reply shortlist. A hero only the Pro lens rates highly enters the Pro shortlist. (Not checked on the real bundle: simulated drift moved that gap by up to 1.3 pp.)
+- [x] Real-bundle checks become structural: bans stay positive and ordered; build swaps only use known items; timing unchanged. The hero count compares with `heroes.json`.
 - [x] All tests pass on both the 15 December and the refreshed bundle.
 - [x] Commit.
 

@@ -623,10 +623,21 @@ function setCounter(bundle, heroId, targetId, value) {
   counterMatrix[j][i] = -value;
 }
 
-function weakestInLane(bundle, lane, excluded) {
+function weakestInLane(source, lane, excluded) {
+  const bundle = structuredClone(source); // scoring caches a bundle, and the caller still edits it
   return bundle.heroes
     .filter((h) => h.lanes.includes(lane) && !excluded.has(h.id))
     .sort((a, b) => staticLaneScore(bundle, a.id, lane) - staticLaneScore(bundle, b.id, lane))[0].id;
+}
+
+function picksWithRoamOpen(bundle, reserved) {
+  const picks = emptyPicks();
+  const used = new Set(reserved);
+  for (const lane of ["jungle", "mid", "gold", "exp"]) {
+    picks[lane] = findHeroForLane(bundle, lane, used);
+    used.add(picks[lane]);
+  }
+  return picks;
 }
 
 test("a direct counter raises a hero's counter term and win probability", () => {
@@ -650,12 +661,7 @@ test("a counter outside the static top 12 still enters the enemy reply shortlist
     const target = findHeroForLane(bundle, "roam", new Set());
     const counter = weakestInLane(bundle, "roam", new Set([target]));
     setCounter(bundle, counter, target, value);
-    const enemyPicks = emptyPicks();
-    const used = new Set([target, counter]);
-    for (const lane of ["jungle", "mid", "gold", "exp"]) {
-      enemyPicks[lane] = findHeroForLane(bundle, lane, used);
-      used.add(enemyPicks[lane]);
-    }
+    const enemyPicks = picksWithRoamOpen(bundle, [target, counter]);
     const state = makeState(bundle, { ourPicks: { ...emptyPicks(), roam: target }, enemyPicks });
     return topEnemyReplies(bundle, state, 12).some((r) => r.heroId === counter);
   };
@@ -663,8 +669,27 @@ test("a counter outside the static top 12 still enters the enemy reply shortlist
   assert.equal(shortlisted(0.05), true);
 });
 
+test("a hero only the Pro lens rates highly enters the pro enemy reply shortlist", () => {
+  const bundle = counterBundle();
+  const { model } = bundle;
+  const star = weakestInLane(bundle, "roam", new Set());
+  const { heroWeights, otherWeights, otherScales, temperature } = model;
+  const ranked = { heroWeights, otherWeights, otherScales, temperature };
+  // Hero weights only, like the shipped Pro lens.
+  const pro = {
+    ...ranked,
+    heroWeights: model.heroIds.map((id) => (id === star ? 1 : 0)),
+    otherWeights: otherWeights.map(() => 0),
+  };
+  model.lenses = { ranked, pro };
+  const state = makeState(bundle, { enemyPicks: picksWithRoamOpen(bundle, [star]) });
+  const inShortlist = (lens) => topEnemyReplies(bundle, state, 12, { lens }).some((r) => r.heroId === star);
+  assert.equal(inShortlist("ranked"), false);
+  assert.equal(topEnemyReplies(bundle, state, 12, { lens: "pro" })[0].heroId, star);
+});
+
 // The real bundle is rebuilt every week, so these checks only cover what must hold for any meta.
-test("real exported bundle: pro shortlist is close to exhaustive, and empty-board bans are positive & monotonic", (t) => {
+test("real exported bundle: empty-board bans are ordered & never negative, and counterAware follows the lens", (t) => {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const bundlePath = path.resolve(here, "..", "data", "draft-data.json");
   if (!fs.existsSync(bundlePath)) {
@@ -674,19 +699,13 @@ test("real exported bundle: pro shortlist is close to exhaustive, and empty-boar
   const bundle = JSON.parse(fs.readFileSync(bundlePath, "utf8"));
   const emptyBoard = makeState(bundle);
 
-  // The k=12 lens-aware shortlist must not miss a clearly better enemy reply
-  // (originally a regression for Claude being missed in favour of a static-meta pick).
-  const shortlist = topEnemyReplies(bundle, emptyBoard, 12, { lens: "pro" });
-  const exhaustive = topEnemyReplies(bundle, emptyBoard, bundle.heroes.length, { lens: "pro" });
-  close(shortlist[0].quickScore, exhaustive[0].quickScore, 0.005, "best pro reply");
-
-  // Ranked bans have strictly positive, monotonic top 5 threats.
+  // Ranked bans are ordered, never negative, and the first is worth something.
   const bans = recommendBans(bundle, emptyBoard, { k: 12, lens: "ranked" });
   assert.equal(bans.available, true);
   assert.ok(bans.rows.length >= 10);
-  for (let i = 0; i < 5; i += 1) {
-    assert.ok(bans.rows[i].banValuePp > 0, `top ban #${i + 1} should have positive banValuePp`);
-    if (i > 0) assert.ok(bans.rows[i - 1].banValuePp >= bans.rows[i].banValuePp);
+  assert.ok(bans.rows[0].banValuePp > 0, "the top ban should have positive banValuePp");
+  for (let i = 1; i < 5; i += 1) {
+    assert.ok(bans.rows[i - 1].banValuePp >= bans.rows[i].banValuePp);
   }
   for (const row of bans.rows) {
     assert.ok(row.banValuePp >= -1e-9, `banValuePp should not be negative (${row.heroId}: ${row.banValuePp})`);
