@@ -276,10 +276,7 @@
       <div class="modal-backdrop" data-action="close-modal" data-modal="picker"></div>
       <div class="modal-card picker-card">
         <header class="modal-head">
-          <div>
-            <p class="eyebrow" id="picker-eyebrow">Add pick</p>
-            <h2 id="picker-title">Choose a hero</h2>
-          </div>
+          <h2 id="picker-title" tabindex="-1">Choose a hero</h2>
           <button
             type="button"
             class="icon-btn"
@@ -294,17 +291,16 @@
           <input
             id="picker-search"
             type="search"
-            placeholder="Search heroes…"
+            placeholder="Search by name or nickname"
             autocomplete="off"
             aria-label="Search heroes"
           />
-          <span id="picker-count" class="muted"></span>
-          <label class="toggle-field picker-pool-toggle" for="picker-pool-only">
+          <label class="toggle-field" for="picker-pool-only">
             <input type="checkbox" id="picker-pool-only" />
             <span>My pool only</span>
           </label>
           <label
-            class="toggle-field picker-pool-toggle"
+            class="toggle-field"
             for="picker-any-lane"
             id="picker-any-lane-field"
             title="Include heroes not usually played in this lane"
@@ -312,6 +308,7 @@
             <input type="checkbox" id="picker-any-lane" />
             <span>Off-lane heroes</span>
           </label>
+          <span id="picker-count" class="muted" role="status"></span>
         </div>
         <p id="picker-context" class="picker-context"></p>
         <div id="picker-grid" class="hero-grid"></div>
@@ -328,10 +325,7 @@
       <div class="modal-backdrop" data-action="close-modal" data-modal="meta"></div>
       <div class="modal-card meta-card">
         <header class="modal-head">
-          <div>
-            <p class="eyebrow">Mythic + pro</p>
-            <h2 id="meta-title">Meta &amp; pool</h2>
-          </div>
+          <h2 id="meta-title">Meta &amp; pool</h2>
           <button
             type="button"
             class="icon-btn"
@@ -356,12 +350,9 @@
       aria-labelledby="how-title"
     >
       <div class="modal-backdrop" data-action="close-modal" data-modal="how"></div>
-      <div class="modal-card how-card">
+      <div class="modal-card reading-card">
         <header class="modal-head">
-          <div>
-            <p class="eyebrow">Model &amp; data</p>
-            <h2 id="how-title">How it works</h2>
-          </div>
+          <h2 id="how-title">How it works</h2>
           <button
             type="button"
             class="icon-btn"
@@ -386,12 +377,9 @@
       aria-labelledby="results-title"
     >
       <div class="modal-backdrop" data-action="close-modal" data-modal="results"></div>
-      <div class="modal-card how-card">
+      <div class="modal-card reading-card">
         <header class="modal-head">
-          <div>
-            <p class="eyebrow">Your games</p>
-            <h2 id="results-title">My results</h2>
-          </div>
+          <h2 id="results-title">My results</h2>
           <button
             type="button"
             class="icon-btn"
@@ -402,7 +390,7 @@
             ×
           </button>
         </header>
-        <div id="results-body" class="how-body results-body"></div>
+        <div id="results-body" class="how-body"></div>
       </div>
     </div>
 
@@ -414,12 +402,9 @@
       aria-labelledby="updates-title"
     >
       <div class="modal-backdrop" data-action="close-modal" data-modal="updates"></div>
-      <div class="modal-card how-card">
+      <div class="modal-card reading-card">
         <header class="modal-head">
-          <div>
-            <p class="eyebrow">This server</p>
-            <h2 id="updates-title">Updates</h2>
-          </div>
+          <h2 id="updates-title">Updates</h2>
           <button
             type="button"
             class="icon-btn"

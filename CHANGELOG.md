@@ -11,6 +11,7 @@ Notable changes to Draft Room, newest first. Versions follow the project's desig
 - **Updates dialog** on a server: see what is new, update, go back, or update automatically.
 - **Save backup / Load backup** in My results, to move the hero pool and games to another browser.
 - **Compact layout:** a shorter board puts the recommendations on the first screen on laptops and phones. On phones and tablets, controls and most header buttons sit behind **Menu**.
+- **Scout sheet redesign, part 3:** the dialogs. The hero picker shows every hero for a lane at once on a laptop, and all or nearly all on a phone. Meta & pool fits the screen without scrolling sideways, and its headings sort. How it works starts with a plain explanation. My results lists games in a readable form on a phone.
 - **Scout sheet redesign, part 2:** the hero detail leads with the reason, matchups and build. It now shows who counters a hero and who it is good against, in win-rate points. Everything else is in sections you open when you need them.
 - **Clearer reasons:** each suggestion now names the picks it is good into, weak to or pairs well with. Before, the text described both full teams, so it could contradict the hero's own matchups.
 - **Scout sheet redesign, part 1:** a light interface that follows the draft through Bans, Picks and Game plan, with a plain-words reason for every suggestion. Settings are one line in the header (in Menu on a phone).
@@ -32,6 +33,8 @@ Notable changes to Draft Room, newest first. Versions follow the project's desig
   - UI: `Rank tier` control (disabled in `Pro · MPL`), patch version in header chip, tier-aware Ban threat & momentum tags, Primary Pick WR trend chips, Hero detail rank summary, and `Meta & pool` rank picker + **Movers** strip + sortable `Δ WR` / `Δ Ban` columns.
 
 ### Fixed
+- Meta & pool said its pro numbers came from all 11,296 pro games. They come from the 1,607 MPL games of seasons 16 to 18.
+- Tab stays inside an open dialog, and closing one opened from Menu returns the keyboard to Menu.
 - Crowd-control and skill-tag data, which was empty for every hero in the first 2026-12-28 refresh because Rone stopped sending skill tags. Heroes now keep their last known tags, and the publish gate refuses a bundle in which any hero field collapses.
 
 ### Changed

@@ -159,3 +159,46 @@ export function metaMovers(bundle, rankTier = "mythic", limit = 3) {
     .slice(0, cap);
   return { risingWr, fallingWr, risingBan };
 }
+
+/**
+ * The table's columns. Wide screens show every group, narrow ones the chosen group.
+ * `change` is the sort key of the weekly change shown under the rate.
+ */
+export const META_GROUPS = [
+  {
+    key: "ranked",
+    label: "Ranked",
+    columns: [
+      { key: "winRate", label: "Win", change: "wrDeltaPp" },
+      { key: "pickRate", label: "Picked" },
+      { key: "banRate", label: "Banned", change: "banDeltaPp" },
+    ],
+  },
+  {
+    key: "pro",
+    label: "Pro games",
+    columns: [
+      { key: "proWinRate", label: "Win" },
+      { key: "proPickRate", label: "Picked" },
+      { key: "proBanRate", label: "Banned" },
+    ],
+  },
+  {
+    key: "style",
+    label: "Style",
+    columns: [
+      { key: "ccSkills", label: "CC skills" },
+      { key: "hardCcSkills", label: "Hard CC" },
+      { key: "earlyShapePp", label: "Early" },
+      { key: "lateShapePp", label: "Late" },
+    ],
+  },
+];
+
+/** The column group that shows what the table is sorted by. */
+export function groupForSort(sortKey) {
+  const group = META_GROUPS.find(({ columns }) =>
+    columns.some((column) => column.key === sortKey || column.change === sortKey)
+  );
+  return group?.key ?? (sortKey === "proPresence" ? "pro" : "ranked");
+}

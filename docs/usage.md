@@ -9,7 +9,7 @@ The screen follows the draft in three stages: **Bans**, **Picks** and **Game pla
 - **Settings.** On a laptop, click the line in the header that reads like `Ranked, Mythic · You are blue · All lanes`. On a phone or tablet, open **Menu**. **Lane focus** and **Your side** (`Blue` / `Red`) only filter and label; the model treats both teams the same.
 - **Stages.** With `Prioritise ban` on (the default), a fresh board opens on **Bans**. It moves to **Picks** at the first pick or once all ten bans are in, and to **Game plan** when both teams are full. Clicking a stage yourself stops this until **Reset** (or until you turn `Prioritise ban` back on).
 - **Model lens & Rank tier.** Choose `Ranked` (default) or `Pro · MPL`, plus your **Rank tier** (`Epic`, `Legend`, `Mythic`, `Honor`, `Glory`; default `Mythic`). In `Ranked` mode, Rank tier switches hero priors, ban threat rates, and momentum badges to match your lobby; in `Pro · MPL`, Rank tier is disabled (Pro ignores rank brackets). When the data is 10 or more days old, a line in the header says so: run `git pull` to get the latest Monday refresh. See [model.md](model.md).
-- **Picks.** Tap a lane slot and search for the hero. The picker lists heroes usually played in that lane; turn on **Off-lane heroes** to log an off-meta pick (for example a tank in Mid). Off-lane picks are marked `off-lane`, count fully in the win estimate, and show timing/build data from the hero's usual lane.
+- **Picks.** Tap a lane slot and search for the hero. The picker shows the heroes usually played in that lane, on one screen where possible; turn on **Off-lane heroes** to log an off-meta pick (for example a tank in Mid). Off-lane picks are marked `off-lane`, count fully in the win estimate, and show timing/build data from the hero's usual lane.
 - **Lane swaps.** Filled slots show compact `⇄ Lane` buttons to move a hero to one of its usual lanes (empty, or swapping with a hero who usually plays the slot being left).
 - **Enemy Flex.** When the enemy locks a hero whose lane isn't known yet, add it with `+ Flex` beside **Them**. It waits in a **Lane not known yet** row. The engine places it in the enemy's best open lane; lock its lane with one click once you know it.
 - **Logging bans.** Tap an empty ban slot. Ranked bans are blind, so you can log a hero the *other* team already banned: both chips turn amber and a **Wasted bans** note names the hero, each side uses a ban slot, and the hero is removed once.
@@ -50,12 +50,16 @@ The rest is closed until you open it, and a section you open stays open while yo
 ## Prediction, results and sharing
 
 - **Prediction bar.** Your win chance, a bar split between the two teams, and a strength label (`Near coin flip`, `Slight`, `Clear`, `Strong edge` / `Steep deficit`). Partial boards are filled neutrally. It is an estimate, not a guarantee.
-- **My results.** When both teams have 5 picks (no pending flex), the bar asks `How did it go?` with **We won** and **We lost**. Tapping logs the game with the app's estimate at that moment. `My results` in **Menu** shows your record, how often the WIN/LOSE call was right, a table by estimate band, the last 20 games, `Export CSV` and `Clear all`. `Save backup` and `Load backup` move your games and hero pool to another browser or address. Under 20 games it says the sample is too small.
+- **My results.** When both teams have 5 picks (no pending flex), the bar asks `How did it go?` with **We won** and **We lost**. Tapping logs the game with the app's estimate at that moment. `My results` in **Menu** shows your record, how often the app named the winner, what it said against what happened, the last 20 games, `Export CSV` and `Clear all`. `Save backup` and `Load backup` move your games and hero pool to another browser or address. Under 20 games it says the sample is too small.
 - **Copy link.** Copies a link holding the board (side, lens, non-Mythic rank tier, picks, flex, bans; not preferences or pool). Opening it loads that board and keeps your previous board one Undo away. Unknown heroes are skipped with a count; a damaged link changes nothing.
 
 ## Meta & pool
 
-In **Menu**. Search, filter by **Rank** (`Epic` through `Glory`, defaulting to your current draft tier without mutating it), lane or role, inspect the **Movers** strip (`Rising WR`, `Falling WR`, `Ban surge`), sort by ranked/pro rates, presence, `Δ WR`, `Δ Ban`, CC/hard CC, or early/late shape (missing values always last), and set pool tiers in the table.
+In **Menu**. Search by name or nickname, filter by rank (`Epic` through `Glory`; this doesn't change your draft's rank), lane or role, and set your pool tier in the last column.
+
+The table has three groups of columns: **Ranked** (win, picked and banned, with the weekly change underneath), **Pro games** and **Style** (crowd control, early and late game). A laptop shows them all; on a phone or tablet, choose one with the buttons above the table. Click a column heading to sort, and again to turn the order around. **Sort by** also has the weekly changes and picked-or-banned totals. Heroes without a value always come last.
+
+**Biggest changes** opens the heroes whose win or ban rate moved most, and **About these numbers** says where each column comes from.
 
 ## Undo, Reset and saved state
 
@@ -65,4 +69,4 @@ In **Menu**. Search, filter by **Rank** (`Epic` through `Glory`, defaulting to y
 
 ## Sounds and How it works
 
-`Sounds: On/Off` toggles original synthesized Web Audio cues; audio errors are silent and never block drafting. **How it works** (in **Menu**) shows data sources, counts, validation metrics, model settings, limits and attributions.
+`Sounds: On/Off` toggles original synthesized Web Audio cues; audio errors are silent and never block drafting. **How it works** (in **Menu**) explains the win chance and how far to trust it. Sections below hold the data sources, model settings, test results and known limits.

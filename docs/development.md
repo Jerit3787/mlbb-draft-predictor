@@ -45,7 +45,8 @@ web/
     pool.js                hero pool storage, pool bonuses + ranking-only overlay
     strategy.js            timing curves, team profiles, ban priority, damage profile, strategy read
     counterbuild.js        enemy threats, pro-evidenced counter-item swaps, team anti-heal check
-    meta.js                Meta & pool table extraction, filtering and sorting
+    howItWorks.js          Text of How it works, filled in from the published figures
+    meta.js                Meta & pool table columns, filtering and sorting
     aliases.js             hero nickname & abbreviation table
     heroSearch.js          fuzzy hero matcher (nicknames, initials, substrings, typos)
     dataAge.js             age of the exported data for the header chip

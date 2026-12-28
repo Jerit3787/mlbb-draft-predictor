@@ -60,6 +60,8 @@ import {
   metaRows,
   filterAndSortMetaHeroes,
   metaMovers,
+  META_GROUPS,
+  groupForSort,
 } from "./meta.js";
 import { draftPrediction } from "./prediction.js";
 import { orderPickerHeroes } from "./heroSearch.js";
@@ -101,6 +103,7 @@ import {
   shapeText,
   signedPoints,
 } from "./wording.js";
+import { howItWorks } from "./howItWorks.js";
 import { heroMatchups, pickEdges } from "./matchups.js";
 import { heroProIntel, detailPerspective } from "./proIntel.js";
 import {
@@ -155,6 +158,7 @@ const app = {
     rankTier: DEFAULT_RANK_TIER,
     sortKey: "presence",
     sortDir: "desc",
+    group: "ranked",
   },
   howOpen: false,
   resultsOpen: false,
@@ -453,8 +457,11 @@ function rankTierLabel(tier = activeRankTier()) {
   );
 }
 
+/** What the change numbers compare with, to follow "change in points". */
 function momentumBasisLabel() {
-  return app.bundle?.meta?.rankMeta?.momentumBasis?.label ?? "7d vs 30d";
+  const basis = app.bundle?.meta?.rankMeta?.momentumBasis;
+  if (basis?.mode !== "weekly") return "against the last 30 days";
+  return `against the week before${basis.previousDate ? ` (${basis.previousDate})` : ""}`;
 }
 
 function activeLensKey() {
@@ -554,140 +561,69 @@ function renderResultsBody() {
   const summary = summarizeResults(app.results);
   if (summary.games === 0) {
     body.replaceChildren(
-      h("p", {
-        class: "placeholder",
-        text: "No games logged yet. When both teams have 5 picks, tap We won or We lost under the board.",
-      })
+      h("p", { text: "No games yet. When both teams have five picks, tap We won or We lost under the board." }),
+      backupNode()
     );
-    body.appendChild(backupNode());
     return;
   }
-  const children = [];
-  children.push(
+  const pct = (value) => (value === null ? "\u2014" : `${Math.round(value * 100)}%`);
+  const recent = [...app.results.entries].slice(-20).reverse();
+  const nodes = [
+    h("p", { class: "dialog-lead results-record", text: `${summary.wins} won, ${summary.losses} lost` }),
     h("p", {
-      class: "results-record",
-      text: `${summary.games} game${summary.games === 1 ? "" : "s"} \u00b7 ${summary.wins} won \u00b7 ${summary.losses} lost`,
-    })
-  );
-  children.push(
-    h("p", {
-      class: "results-calls",
       text:
         summary.callRate === null
-          ? "No calls yet."
-          : `App's call: right ${summary.callsRight} of ${summary.called} (${Math.round(summary.callRate * 100)}%)`,
-    })
-  );
-  if (!summary.enoughGames) {
-    children.push(
-      h("p", {
-        class: "results-warning",
-        text: `Too few games to judge the app yet (${summary.games} of ${MIN_GAMES_TO_JUDGE}).`,
-      })
-    );
-  }
-  const pct = (value) => (value === null ? "\u2014" : `${Math.round(value * 100)}%`);
-  children.push(
-    h(
-      "table",
-      { class: "results-table" },
-      h(
-        "thead",
-        {},
-        h(
-          "tr",
-          {},
-          h("th", { text: "Estimate" }),
-          h("th", { text: "Games" }),
-          h("th", { text: "Avg estimate" }),
-          h("th", { text: "Won" })
-        )
-      ),
-      h(
-        "tbody",
-        {},
-        ...summary.bands.map((band) =>
-          h(
-            "tr",
-            {},
-            h("td", { text: band.label }),
-            h("td", { text: String(band.games) }),
-            h("td", { text: pct(band.avgEstimate) }),
-            h("td", { text: pct(band.winRate) })
-          )
-        )
-      )
-    )
-  );
-  const recent = [...app.results.entries].slice(-20).reverse();
-  children.push(h("h3", { text: "Last games" }));
-  children.push(
-    h(
-      "table",
-      { class: "results-table results-games" },
-      h(
-        "thead",
-        {},
-        h(
-          "tr",
-          {},
-          h("th", { text: "When" }),
-          h("th", { text: "Your team" }),
-          h("th", { text: "Enemy" }),
-          h("th", { text: "Estimate" }),
-          h("th", { text: "Result" }),
-          h("th", { text: "" })
-        )
-      ),
-      h(
-        "tbody",
-        {},
-        ...recent.map((entry) =>
-          h(
-            "tr",
-            {},
-            h("td", { text: formatResultDate(entry.at) }),
-            h("td", { text: teamNames(entry.ourPicks) }),
-            h("td", { text: teamNames(entry.enemyPicks) }),
-            h("td", { text: pct(entry.probability) }),
-            h("td", { class: `result-cell ${entry.result}`, text: entry.result === "won" ? "Won" : "Lost" }),
-            h(
-              "td",
-              {},
-              h("button", {
-                class: "icon-btn",
-                type: "button",
-                "data-action": "delete-result",
-                "data-id": entry.id,
-                "aria-label": "Delete this game",
-                text: "\u00d7",
-              })
-            )
-          )
-        )
-      )
-    )
-  );
-  children.push(
+          ? "The app has not favoured a side in any of these games."
+          : `The app named the winner in ${summary.callsRight} of ${summary.called} games (${pct(summary.callRate)}).`,
+    }),
+    summary.enoughGames
+      ? null
+      : h("p", {
+          class: "muted",
+          text: `That says little yet: ${summary.games} of the ${MIN_GAMES_TO_JUDGE} games needed to judge it.`,
+        }),
+    h("h3", { text: "What it said, and what happened" }),
+    plainTable(
+      ["App said", "On average", "You won", "Games"],
+      summary.bands.map((band) => [band.label, pct(band.avgEstimate), pct(band.winRate), String(band.games)])
+    ),
+    h("h3", { text: summary.games > recent.length ? `Last ${recent.length} games` : "Your games" }),
+    h("ul", { class: "game-list" }, ...recent.map(gameRow)),
     h(
       "div",
-      { class: "results-actions" },
-      h("button", {
-        class: "btn btn-ghost",
-        type: "button",
-        "data-action": "export-results",
-        text: "Export CSV",
-      }),
-      h("button", {
-        class: "btn btn-ghost",
-        type: "button",
-        "data-action": "clear-results",
-        text: "Clear all",
-      })
-    )
+      { class: "dialog-actions" },
+      h("button", { class: "btn", type: "button", "data-action": "export-results", text: "Export CSV" }),
+      h("button", { class: "btn", type: "button", "data-action": "clear-results", text: "Clear all" })
+    ),
+    backupNode(),
+  ];
+  body.replaceChildren(...nodes.filter(Boolean));
+}
+
+function gameRow(entry) {
+  const won = entry.result === "won";
+  const estimate = entry.probability === null || entry.probability === undefined ? null : Math.round(entry.probability * 100);
+  const when = formatResultDate(entry.at);
+  return h(
+    "li",
+    {},
+    h("strong", { class: `result-cell ${entry.result}`, text: won ? "Won" : "Lost" }),
+    h(
+      "div",
+      {},
+      h("p", { class: "muted", text: estimate === null ? when : `${when}. App said ${estimate}%` }),
+      h("p", {}, h("span", { class: "muted", text: "You: " }), teamNames(entry.ourPicks)),
+      h("p", {}, h("span", { class: "muted", text: "Them: " }), teamNames(entry.enemyPicks))
+    ),
+    h("button", {
+      class: "icon-btn",
+      type: "button",
+      "data-action": "delete-result",
+      "data-id": entry.id,
+      "aria-label": `Delete the game of ${when}`,
+      text: "\u00d7",
+    })
   );
-  children.push(backupNode());
-  body.replaceChildren(...children);
 }
 
 function backupNode() {
@@ -696,14 +632,13 @@ function backupNode() {
     {},
     h("h3", { text: "Move to another browser" }),
     h("p", {
-      class: "muted",
-      text: "Your hero pool and games are stored only in this browser. Save them to a file, then load it in the other browser. Loading adds to what is there.",
+      text: "Your pool and games are stored only in this browser. Save them to a file, then load it in the other browser. Loading adds to what is there.",
     }),
     h(
       "div",
-      { class: "results-actions" },
-      h("button", { class: "btn btn-ghost", type: "button", "data-action": "save-backup", text: "Save backup" }),
-      h("button", { class: "btn btn-ghost", type: "button", "data-action": "load-backup", text: "Load backup" }),
+      { class: "dialog-actions" },
+      h("button", { class: "btn", type: "button", "data-action": "save-backup", text: "Save backup" }),
+      h("button", { class: "btn", type: "button", "data-action": "load-backup", text: "Load backup" }),
       h("input", { id: "backup-file", class: "hidden", type: "file", accept: ".json,application/json" })
     )
   );
@@ -737,22 +672,13 @@ function openResults() {
   app.lastFocus = document.activeElement;
   app.resultsOpen = true;
   renderResultsBody();
-  $("results-modal").classList.remove("hidden");
-  syncModalClass();
-  const closeBtn = $("results-modal").querySelector(".icon-btn");
-  if (closeBtn) closeBtn.focus();
+  showDialog("results");
 }
 
 function closeResults() {
   if (!app.resultsOpen) return;
   app.resultsOpen = false;
-  $("results-modal").classList.add("hidden");
-  syncModalClass();
-  const target = app.lastFocus;
-  app.lastFocus = null;
-  if (target && typeof target.focus === "function" && document.contains(target)) {
-    target.focus();
-  }
+  hideDialog("results");
 }
 
 function localDateStamp(date) {
@@ -1311,7 +1237,7 @@ function suggestionReason(mode, row, hero) {
     const banDeltaPp = trend(momentum?.banDeltaPp, MOMENTUM_BAN_BADGE_PP);
     return {
       text: banReason(stats, { tierLabel, banDeltaPp }),
-      title: banDeltaPp !== null ? `Change: ${momentumBasisLabel()}` : null,
+      title: banDeltaPp !== null ? `Change ${momentumBasisLabel()}` : null,
     };
   }
   if (lens === "pro") return { text: proReason(hero.pro), title: null };
@@ -1322,7 +1248,7 @@ function suggestionReason(mode, row, hero) {
       tierLabel,
       wrDeltaPp,
     }),
-    title: wrDeltaPp !== null ? `Change: ${momentumBasisLabel()}` : null,
+    title: wrDeltaPp !== null ? `Change ${momentumBasisLabel()}` : null,
   };
 }
 
@@ -2197,7 +2123,7 @@ function rankFold(hero) {
         })
       )
     ),
-    noteEl(`Change in points: ${momentumBasisLabel()}.`)
+    noteEl(`Change in points ${momentumBasisLabel()}.`)
   );
 }
 
@@ -2309,481 +2235,106 @@ function counterLines({ result, entry }, viewingAltBuild) {
   return lines;
 }
 
-function metricCell(value, digits = 4) {
-  const number = Number(value);
-  return Number.isFinite(number) ? number.toFixed(digits) : "—";
+/** Label and value pairs, such as "Pro games: 11,296". */
+function factList(facts) {
+  return h(
+    "dl",
+    { class: "build-lines" },
+    ...facts.map(([label, value]) => h("div", {}, h("dt", { text: label }), h("dd", { text: value })))
+  );
 }
 
-function accuracyCell(value) {
-  const number = Number(value);
-  return Number.isFinite(number) ? formatPercent(number) : "—";
+/** A small table: the first column holds the labels, the others hold numbers. */
+function plainTable(head, rows) {
+  return h(
+    "table",
+    { class: "detail-table" },
+    h("thead", {}, h("tr", {}, ...head.map((text) => h("th", { scope: "col", text })))),
+    h(
+      "tbody",
+      {},
+      ...rows.map(([label, ...cells]) =>
+        h("tr", {}, h("th", { scope: "row", text: label }), ...cells.map((text) => h("td", { text })))
+      )
+    )
+  );
 }
 
-function tableCell(text, className = "") {
-  return h("td", { class: className, text });
+function howBlock({ text, list, facts, table }) {
+  if (list) return h("ul", { class: "plain-list" }, ...list.map((item) => h("li", { text: item })));
+  if (facts) return factList(facts);
+  if (table) return plainTable(table.head, table.rows);
+  return h("p", { text });
 }
 
 function renderHowBody() {
-  const bundle = app.bundle;
-  const meta = bundle.meta ?? {};
-  const model = bundle.model ?? {};
-  const metrics = model.metrics ?? {};
-  const training = model.training ?? {};
-  const selected = metrics.selected ?? {};
-  const proData = meta.proData ?? {};
-  const nodes = [];
-
-  const fetchedAt = meta.dataFetchedAt ?? {};
-  const fetchedCopy =
-    fetchedAt.oldest && fetchedAt.latest
-      ? fetchedAt.oldest === fetchedAt.latest
-        ? `, data fetched ${fetchedAt.latest}`
-        : `, data fetched ${fetchedAt.oldest} \u2192 ${fetchedAt.latest}`
-      : "";
-  const seasons = Object.keys(proData.seasons ?? {})
-    .map(Number)
-    .filter(Number.isFinite)
-    .sort((a, b) => a - b);
-  const seasonRange = seasons.length
-    ? `S${seasons[0]}\u2013S${seasons[seasons.length - 1]}`
-    : "S16\u2013S18";
-  const leagueCopy = Object.entries(proData.leagues ?? {})
-    .map(([league, count]) => `${league} ${count}`)
-    .join(" \u00b7 ");
-  const seasonCopy = Object.entries(proData.seasons ?? {})
-    .map(([season, count]) => `S${season} ${count}`)
-    .join(" \u00b7 ");
-  const dateRange = proData.dateRange ?? {};
-  const skippedReasons = Object.entries(proData.skippedReasons ?? {})
-    .map(([reason, count]) => `${reason.replace(/_/g, " ")} ${count}`)
-    .join(", ");
-  const unresolvedBans = Array.isArray(proData.unresolvedBanNames)
-    ? proData.unresolvedBanNames
-    : [];
-  const unresolvedBanCopy = unresolvedBans.length
-    ? `; unresolved ban name${unresolvedBans.length > 1 ? "s" : ""} omitted from ban counts: ${unresolvedBans.join(", ")}`
-    : "";
-  const blueWinRate = Number.isFinite(Number(proData.blueWinRate))
-    ? formatPercent(Number(proData.blueWinRate))
-    : "\u2014";
-  const csvSha = String(proData.csvSha256 ?? "");
-  const csvShaCopy = csvSha ? `${csvSha.slice(0, 12)}\u2026` : "\u2014";
-  const proGames = proData.games ?? meta.proGameCount ?? metrics.nGames ?? "\u2014";
-  const proSeries = proData.series ?? meta.proSeriesCount ?? metrics.nSeries ?? "\u2014";
-  const hasTierBreakdown =
-    Number.isFinite(Number(proData.sTierGames)) && Number.isFinite(Number(proData.aTierGames));
-  const tierCopy = hasTierBreakdown
-    ? ` (${proData.sTierGames} S-tier incl. ${proData.tier1Games ?? proData.sTierGames} Tier-1 MPL/MSC/M-Series, ${proData.aTierGames} A-tier)`
-    : "";
-
-  nodes.push(
-    h("p", {
-      text: `Draft Room combines Rone Arena live data with Liquipedia pro draft outcomes. Rone Arena supplies the current Mythic aggregate rates, hero skills/tags, lane win-rate timelines, pair effects and reference builds (generated ${meta.generatedAt ?? "\u2014"}, mythic snapshot ${meta.snapshotDate ?? "\u2014"}${fetchedCopy}). Pro training data comes from Liquipedia 2024\u20132026 S-tier and A-tier tournaments (MPL ${seasonRange}, MSC, M-series and regional leagues): ${proGames} valid games in ${proSeries} series${tierCopy} (${proData.skippedRows ?? "\u2014"} invalid base CSV rows skipped${skippedReasons ? `: ${skippedReasons}` : ""}${unresolvedBanCopy}). Dates ${dateRange.oldest ?? "\u2014"} \u2192 ${dateRange.latest ?? "\u2014"}; leagues ${leagueCopy || "\u2014"}; MPL seasons ${seasonCopy || "\u2014"}; Blue side won ${blueWinRate} of games (context only \u2014 side is not a model input). The snapshot date is the fetch date of the oldest cached Rone response used; a cached rebuild does not advance it.`,
-    })
-  );
-
-  const coverage = metrics.heroCoverage ?? {};
-  const stats = [
-    ["Heroes", String(meta.heroCount ?? bundle.heroes.length)],
-    ["Pro games", String(proGames)],
-    ["Pro series", String(proSeries)],
-    ["Pro leagues / seasons", `${leagueCopy || "\u2014"} / ${seasonCopy || "\u2014"}`],
-    ["Rone snapshot", String(meta.snapshotDate ?? "\u2014")],
-    [
-      "Hero coverage",
-      `${coverage.heroesWithAnyPick ?? "\u2014"} / ${coverage.totalHeroes ?? meta.heroCount ?? "\u2014"} seen in training`,
-    ],
+  const meta = app.bundle.meta ?? {};
+  const { intro, details } = howItWorks(app.bundle);
+  const credits = [
+    meta.attribution ?? "Data from Rone Arena API (https://arena.rone.dev). Game data \u00a9 Moonton.",
+    meta.proData?.attribution ?? PRO_ATTRIBUTION,
+    PRO_MIRROR_CREDIT,
+    meta.proIntel?.laneSplits ? MPL_ID_S18_ATTRIBUTION : "",
+    "Not affiliated with Moonton. The sounds are made for this app and are not Moonton audio.",
   ];
-  nodes.push(
+  $("how-body").replaceChildren(
+    ...intro.flatMap(({ title, text }) => [h("h3", { text: title }), h("p", { text })]),
     h(
       "div",
-      { class: "how-meta-grid" },
-      ...stats.map(([label, value]) =>
-        h(
-          "div",
-          { class: "how-stat" },
-          h("span", { class: "how-stat-label", text: label }),
-          h("span", { class: "how-stat-value", text: value })
-        )
-      )
-    )
+      { class: "how-details" },
+      ...details.map(({ key, title, figure, blocks }) => foldEl(key, title, figure, ...blocks.map(howBlock)))
+    ),
+    ...credits.filter(Boolean).map((text) => h("p", { class: "credits", text }))
   );
-
-  const rankedMeta = metrics.rankedLens ?? null;
-  if (rankedMeta) {
-    nodes.push(h("h3", { text: "Ranked (Mythic) lens — current-patch empirical model" }));
-    const spread = rankedMeta.boardSpread ?? {};
-    const weights = rankedMeta.weights ?? {};
-    nodes.push(
-      h("p", {
-        text: `Default lens for ranked drafting. Combines current-patch Mythic hero win-rate priors, 100%-dense ally synergy and enemy counter matrices (per-slot reliability shrinkage ${
-          rankedMeta.metaPickShrink ?? 0.002
-        }), and non-linear frontline/hard-CC guardrails: meta ${weights.meta ?? 0.6}, ally ${
-          weights.ally_synergy ?? 1.8
-        }, counter ${weights.counter_edge ?? 2.2}, frontline ${weights.frontline ?? 0.06}, hard CC ${
-          weights.hard_cc ?? 0.04
-        }. This is an empirical-Bayes current-patch ladder model (not fit on ranked game outcomes). Across the ${
-          metrics.nGames ?? proGames
-        } historical 5v5 boards its estimates span ${formatPercent(spread.p05 ?? 0.41)}–${formatPercent(
-          spread.p95 ?? 0.58
-        )} (5th–95th percentile; 1st–99th ${formatPercent(spread.p01 ?? 0.37)}–${formatPercent(
-          spread.p99 ?? 0.62
-        )}).`,
-      })
-    );
-    const proCheck = rankedMeta.proCheck ?? {};
-    const checkRows = [];
-    if (proCheck.chronologicalHoldout) {
-      checkRows.push([
-        `Ranked lens on latest MPL holdout (${proCheck.chronologicalHoldout.n ?? "\u2014"} recent games)`,
-        proCheck.chronologicalHoldout.logLoss,
-        proCheck.chronologicalHoldout.brier,
-        proCheck.chronologicalHoldout.accuracy,
-        proCheck.chronologicalHoldout.n,
-      ]);
-    }
-    if (proCheck.allGames) {
-      checkRows.push([
-        "Ranked lens on all pro training games (includes older patches)",
-        proCheck.allGames.logLoss,
-        proCheck.allGames.brier,
-        proCheck.allGames.accuracy,
-        proCheck.allGames.n,
-      ]);
-    }
-    if (checkRows.length > 0) {
-      const rTable = h("table", { class: "how-table" });
-      rTable.appendChild(
-        h(
-          "thead",
-          {},
-          h(
-            "tr",
-            {},
-            h("th", { text: "Cross-check on MPL games" }),
-            h("th", { class: "num", text: "Log loss" }),
-            h("th", { class: "num", text: "Brier" }),
-            h("th", { class: "num", text: "Accuracy" }),
-            h("th", { class: "num", text: "Games" })
-          )
-        )
-      );
-      const rBody = h("tbody", {});
-      for (const [label, ll, br, acc, n] of checkRows) {
-        rBody.appendChild(
-          h(
-            "tr",
-            {},
-            h("td", { text: label }),
-            tableCell(metricCell(ll), "num"),
-            tableCell(metricCell(br), "num"),
-            tableCell(accuracyCell(acc), "num"),
-            tableCell(Number.isFinite(Number(n)) ? String(Number(n)) : "\u2014", "num")
-          )
-        );
-      }
-      rTable.appendChild(rBody);
-      nodes.push(h("div", { class: "how-table-wrap" }, rTable));
-    }
-  }
-
-  const cvScopeLabel =
-    metrics.cvEvalScope === "tier1" ? " — Tier-1 MPL/MSC/M-Series evaluation" : "";
-  nodes.push(h("h3", { text: `Pro (MPL) lens — validation (grouped by series${cvScopeLabel})` }));
-  const baselines = metrics.baselines ?? {};
-  const variants = metrics.variants ?? {};
-  const cv = metrics.cv ?? {};
-  const cvElo = metrics.cvEloPlusDraft ?? null;
-  const chrono = metrics.chronological ?? {};
-  const chronoElo = chrono.eloPlusDraft ?? null;
-  const chronoDraft = chrono.draftOnly ?? chrono;
-  const modelKind = metrics.modelKind ?? selected.kind ?? training.modelKind ?? "\u2014";
-  const otherVariantKey = modelKind === "hero_only" ? "full" : "tunedHeroOnly";
-  const otherVariantLabel =
-    modelKind === "hero_only" ? "Tuned full model (not selected)" : "Tuned hero-only model (not selected)";
-  const otherVariantBlock = variants[otherVariantKey] ?? {};
-  const otherVariantElo = otherVariantBlock.eloPlusDraft ?? null;
-  const otherVariantDraft = otherVariantBlock.draftOnly ?? otherVariantBlock;
-
-  const makeValidationTable = (heading, tableRows) => {
-    const tbl = h("table", { class: "how-table" });
-    tbl.appendChild(
-      h(
-        "thead",
-        {},
-        h(
-          "tr",
-          {},
-          h("th", { text: heading }),
-          h("th", { class: "num", text: "Log loss" }),
-          h("th", { class: "num", text: "Brier" }),
-          h("th", { class: "num", text: "Accuracy" }),
-          h("th", { class: "num", text: "Games" })
-        )
-      )
-    );
-    const body = h("tbody", {});
-    for (const [label, logLoss, brier, accuracy, games] of tableRows) {
-      body.appendChild(
-        h(
-          "tr",
-          {},
-          h("td", { text: label }),
-          tableCell(metricCell(logLoss), "num"),
-          tableCell(metricCell(brier), "num"),
-          tableCell(accuracyCell(accuracy), "num"),
-          tableCell(Number.isFinite(Number(games)) ? String(Number(games)) : "\u2014", "num")
-        )
-      );
-    }
-    tbl.appendChild(body);
-    return h("div", { class: "how-table-wrap" }, tbl);
-  };
-
-  if (cvElo && baselines.eloOnly) {
-    const eloRows = [
-      [
-        "Team Elo only (pre-series baseline)",
-        baselines.eloOnly.logLoss,
-        baselines.eloOnly.brier,
-        baselines.eloOnly.accuracy,
-        baselines.eloOnly.n,
-      ],
-      [
-        "Elo + Draft (selected, residual-calibrated)",
-        cvElo.logLoss,
-        cvElo.brier,
-        cvElo.accuracy,
-        cvElo.n,
-      ],
-      [
-        `Elo + Draft — ${otherVariantLabel}`,
-        otherVariantElo?.logLoss,
-        otherVariantElo?.brier,
-        otherVariantElo?.accuracy,
-        otherVariantElo?.n,
-      ],
-      [
-        `Chronological holdout — Elo + Draft (${chrono.nTrain ?? "\u2014"} train)`,
-        chronoElo?.logLoss,
-        chronoElo?.brier,
-        chronoElo?.accuracy,
-        chrono.nTest,
-      ],
-    ];
-    nodes.push(makeValidationTable("With Team Elo (pro de-confounding likelihood)", eloRows));
-  }
-
-  const draftRows = [
-    ["Draft-only CV (selected, elo = 0)", cv.logLoss, cv.brier, cv.accuracy, cv.n],
-    [
-      `Draft-only CV — ${otherVariantLabel}`,
-      otherVariantDraft.logLoss,
-      otherVariantDraft.brier,
-      otherVariantDraft.accuracy,
-      otherVariantDraft.n,
-    ],
-    [
-      "Constant 50% probability",
-      baselines.constant50?.logLoss,
-      baselines.constant50?.brier,
-      baselines.constant50?.accuracy,
-      baselines.constant50?.n,
-    ],
-    [
-      "Mythic prior only",
-      baselines.metaOnly?.logLoss,
-      baselines.metaOnly?.brier,
-      baselines.metaOnly?.accuracy,
-      baselines.metaOnly?.n,
-    ],
-    [
-      "Hero strength only (fixed v1 baseline)",
-      baselines.heroOnly?.logLoss,
-      baselines.heroOnly?.brier,
-      baselines.heroOnly?.accuracy,
-      baselines.heroOnly?.n,
-    ],
-    [
-      `Chronological holdout — Draft-only (${chrono.nTrain ?? "\u2014"} train)`,
-      chronoDraft?.logLoss,
-      chronoDraft?.brier,
-      chronoDraft?.accuracy,
-      chrono.nTest,
-    ],
-  ];
-  nodes.push(makeValidationTable("Draft-only (elo = 0, equal-skill inference)", draftRows));
-
-  const fallbackInfo = metrics.unseenHeroFallback ?? {};
-  nodes.push(
-    h("p", {
-      class: "how-callout",
-      text: `Pro MPL training controls for pre-series Team Elo (K=${
-        training.eloK ?? 32
-      }) so draft weights are de-confounded from team skill, then sets Elo diff = 0 for equal-skill drafting. Grouped CV selected ${modelKind} (half-life ${
-        selected.halfLifeDays ?? "uniform"
-      } days; Elo+Draft CV ${metricCell(cvElo?.logLoss)} vs ${metricCell(
-        baselines.eloOnly?.logLoss
-      )} Elo-only; Draft-only chronological holdout ${metricCell(
-        chronoDraft?.logLoss
-      )} vs 0.6931 constant). ${fallbackInfo.count ?? 0} MPL-unseen heroes fall back to scaled Mythic prior (scale ${metricCell(
-        fallbackInfo.scale ?? 0,
-        3
-      )}). Treat every probability as a model estimate, not a guaranteed win rate.`,
-    })
-  );
-
-  const calibration = Array.isArray(metrics.calibration) ? metrics.calibration : [];
-  nodes.push(h("h3", { text: "Calibration (Pro MPL draft-only out-of-fold, elo = 0)" }));
-  if (calibration.length === 0) {
-    nodes.push(h("p", { class: "placeholder", text: "No calibration bins available." }));
-  } else {
-    const calTable = h("table", { class: "how-table" });
-    calTable.appendChild(
-      h(
-        "thead",
-        {},
-        h(
-          "tr",
-          {},
-          h("th", { text: "Estimated range" }),
-          h("th", { class: "num", text: "Games" }),
-          h("th", { class: "num", text: "Mean estimate" }),
-          h("th", { class: "num", text: "Observed win rate" })
-        )
-      )
-    );
-    const calBody = h("tbody", {});
-    for (const bin of calibration) {
-      calBody.appendChild(
-        h(
-          "tr",
-          {},
-          h("td", {
-            text: `${formatPercent(bin.lo)} \u2013 ${formatPercent(bin.hi)}`,
-          }),
-          tableCell(String(bin.n), "num"),
-          tableCell(accuracyCell(bin.predicted), "num"),
-          tableCell(accuracyCell(bin.observed), "num")
-        )
-      );
-    }
-    calTable.appendChild(calBody);
-    nodes.push(h("div", { class: "how-table-wrap" }, calTable));
-    nodes.push(
-      h("p", {
-        class: "muted",
-        text: "Bins group out-of-fold predictions by estimated probability; observed is the actual win rate within each bin.",
-      })
-    );
-  }
-
-  nodes.push(h("h3", { text: "Pro (MPL) model settings" }));
-  const fittingCopy =
-    modelKind === "hero_only"
-      ? "hero weights are fitted from Liquipedia pro games while ally synergy, counter and composition terms are zeroed because the tuned hero-only variant won grouped CV selection"
-      : "ally synergy, counter matchups and composition terms are fitted from Liquipedia pro games";
-  nodes.push(
-    h("p", {
-      text: `Symmetric logistic model with pre-series Team Elo de-confounding (K=${
-        training.eloK ?? 32
-      }, elo_diff = 0 at draft inference): hero weights shrink toward a scaled Mythic win-rate prior; ${fittingCopy}. Grid points and variant choice use residual-calibrated Elo + Draft out-of-fold log loss (T_elo_draft ${metricCell(
-        metrics.eloDraftTemperature,
-        3
-      )}); live probabilities use Draft-only temperature ${metricCell(
-        metrics.temperature ?? model.temperature,
-        3
-      )}. Selected variant ${modelKind}; half-life ${
-        selected.halfLifeDays ?? training.halfLifeDays ?? "uniform"
-      } days, A-tier weight ${
-        selected.aTierWeight ?? training.aTierWeight ?? 1
-      }, gamma ${selected.gamma ?? training.gamma ?? "\u2014"}, L2 hero ${
-        selected.l2Hero ?? training.l2Hero ?? "\u2014"
-      }, L2 other ${selected.l2Other ?? training.l2Other ?? "\u2014"}; ${
-        training.folds ?? "\u2014"
-      } grouped folds by series, seed ${training.seed ?? "\u2014"}, trained on ${
-        training.nGames ?? metrics.nGames ?? "\u2014"
-      } games from ${training.nSeries ?? metrics.nSeries ?? "\u2014"} series (data source ${
-        training.dataSource ?? "\u2014"
-      }; CSV SHA-256 ${csvShaCopy}).`,
-    })
-  );
-
-  nodes.push(h("h3", { text: "What this model can and cannot know" }));
-  const limits = [
-    "Training outcomes are 2024\u20132026 Liquipedia S-tier and A-tier pro games, not your ranked games (evaluated on Tier-1 MPL/MSC/M-Series series; 13 invalid base CSV rows are skipped and one unresolved ban name val is omitted from ban counts). Hero pro pick and ban rates in Meta & pool still describe MPL S16\u2013S18 only.",
-    "Pro draft intel in Hero detail shows empirical-Bayes shrunk 2025\u20132026 S+A pro duos and toughest opponents (n \u2265 20) plus MPL Indonesia S18 lane splits (n \u2265 5, derived from slot-role order 1=Exp to 5=Gold, not chronological pick order). It is descriptive evidence only and never modifies model probabilities.",
-    `Pro records contain final five-hero lineups and per-side bans, not chronological pick order; bans are not model inputs. The model learns hero and composition value and treats both teams symmetrically (no Blue/Red side intercept; the ${blueWinRate} Blue win rate in this sample is context only).`,
-    "Unknown future picks are filled by a deterministic neutral-completion heuristic, not a forecast of what either team will actually take.",
-    "Pick and ban values use one adversarial reply from a lens- and counter-aware shortlist and then neutral completion; bans score weighted denial across the enemy's top threat pool, and unplaced Enemy Flex picks are resolved jointly into open lanes. This is not a full draft simulator.",
-    "The WIN/LOSE draft prediction is a threshold call on the calibrated model estimate for your side: partial boards are filled by neutral completion and averaged over both starting orders; 50% is even, above is WIN and below is LOSE. It is an estimate, not a guarantee.",
-    "CC and hard-CC counts are derived from Moonton skill tags/descriptions with a curated keyword table; they are analysis heuristics, not frame-perfect combat simulation. Early/late timing compares historical win rate by game length, not a causal power spike.",
-    "Pool tiers (Main +2.0, Comfort +1.0, Learning +0.5 pp) and Prefer my pool change pick ordering only; the displayed calibrated estimate never changes. Pool-only filtering and lane focus apply to Picks only; Game plan always covers all lanes.",
-    "Ranked bans are blind, so the same hero can be banned by both teams; duplicate bans consume one slot per side, are marked wasted, and remove the hero once.",
-    "Reference builds (up to 3 published builds per hero-lane), combat ratings, skill max priority, and official skill combos come from Rone Arena reference data, not the draft model. Sound cues are original synthesized Web Audio tones, not Moonton audio.",
-    "In Ranked mode, the selected Rank tier swaps hero priors and neutral-completion lane scores using Rone's 7-day bracket stats (Epic through Glory); teammate synergy, counter matchups, and lane timelines remain Mythic-wide because Rone publishes academy pairs for Mythic only. Pro · MPL ignores Rank tier. Momentum badges compare 7-day rates against the previous weekly snapshot when available, or against the 30-day window otherwise.",
-    "Every probability shown is a model estimate of draft strength, not a guarantee or an official win rate.",
-  ];
-  nodes.push(h("ul", { class: "how-list" }, ...limits.map((text) => h("li", { text }))));
-
-  const roneAttribution =
-    meta.attribution ??
-    "Data from Rone Arena API (https://arena.rone.dev). Game data \u00a9 Moonton.";
-  const proAttribution = proData.attribution ?? PRO_ATTRIBUTION;
-  nodes.push(
-    h(
-      "div",
-      { class: "how-attribution" },
-      h("p", { text: roneAttribution }),
-      h("p", { text: proAttribution }),
-      h("p", { text: PRO_MIRROR_CREDIT }),
-      meta.proIntel?.laneSplits ? h("p", { text: MPL_ID_S18_ATTRIBUTION }) : null,
-      h("p", { text: "Not affiliated with Moonton." }),
-      h("p", {
-        class: "muted",
-        text: "Sound cues are original synthesized Web Audio tones, not Moonton audio.",
-      })
-    )
-  );
-
-  $("how-body").replaceChildren(...nodes);
 }
 
 /* Modals */
 
 function syncModalClass() {
-  document.body.classList.toggle(
-    "modal-open",
-    app.picker.open || app.howOpen || app.metaOpen || app.resultsOpen || app.updates.open
-  );
+  const open = anyModalOpen();
+  document.body.classList.toggle("modal-open", open);
+  // Keeps Tab inside the dialog.
+  document.querySelector(".app-shell").inert = open;
+}
+
+function showDialog(name, focus = ".icon-btn") {
+  const dialog = $(`${name}-modal`);
+  dialog.classList.remove("hidden");
+  syncModalClass();
+  dialog.querySelector(".modal-card").lastElementChild.scrollTop = 0;
+  dialog.querySelector(focus).focus();
+}
+
+/** Call after the dialog is marked as closed. Puts the focus back where it was. */
+function hideDialog(name) {
+  $(`${name}-modal`).classList.add("hidden");
+  syncModalClass();
+  const target = app.lastFocus;
+  app.lastFocus = null;
+  if (!target || !document.contains(target)) return;
+  // A menu entry is hidden again by now, so go back to the Menu button.
+  (target.getClientRects().length > 0 ? target : $("menu-btn")).focus();
 }
 
 function pickerContext() {
-  const { purpose, side, lane } = app.picker;
-  const team = side === "our" ? "Your team" : "Enemy team";
+  const { purpose, side, lane, anyLane } = app.picker;
+  const ours = side === "our";
   if (purpose === "ban") {
+    const theirBans = app.draft[ours ? "enemyBans" : "ourBans"].length;
     return {
-      eyebrow: team,
-      title: "Ban a hero",
-      context: `Choose any available hero to ban for ${
-        side === "our" ? "your" : "the enemy"
-      } team. A hero already banned by the other team can be banned again and is marked as wasted.`,
+      title: ours ? "Ban for your team" : "Ban for their team",
+      context: theirBans > 0 ? "Banning a hero the other team already banned wastes the ban." : "",
     };
   }
   if (purpose === "flex") {
     return {
-      eyebrow: "Enemy team · Flex",
-      title: "Add enemy flex pick",
-      context:
-        "Choose a hero whose lane is not confirmed yet. The engine assigns unplaced Enemy Flex heroes into open enemy lanes automatically until you lock their lane.",
+      title: "Their pick, lane not known yet",
+      context: "The app works out the most likely lane until you set it.",
     };
   }
   return {
-    eyebrow: `${team} · ${laneLabel(lane)}`,
-    title: "Choose a hero",
-    context: app.picker.anyLane
-      ? `${laneLabel(lane)} pick: heroes usually played here come first; off-lane heroes are marked. Off-meta lanes are logged as picked.`
-      : `${laneLabel(lane)} pick: heroes usually played in this lane. Turn on Off-lane heroes to log an off-meta pick.`,
+    title: `${laneLabel(lane)} for ${ours ? "your" : "their"} team`,
+    context: anyLane ? `Heroes usually played in ${laneLabel(lane)} come first.` : "",
   };
 }
 
@@ -2823,62 +2374,47 @@ function renderPickerGrid() {
         isOffLane
       );
 
-  $("picker-count").textContent = `${available.length} available`;
+  $("picker-count").textContent = `${available.length} hero${available.length === 1 ? "" : "es"}`;
   if (available.length === 0) {
-    grid.replaceChildren(
-      h("p", {
-        class: "placeholder hero-grid-empty",
-        text: enemySlotBlockedByFlex
-          ? "Assign or remove an Enemy Flex pick first — this lane is needed for existing flex picks."
-          : laneFiltered && !anyLane
-            ? "No available heroes usually played in this lane match. Turn on Off-lane heroes to pick from every hero."
-            : poolOnly
-              ? "No available heroes from your pool match this search."
-              : "No available heroes match your search.",
-      })
-    );
+    let text = "No hero matches your search.";
+    if (enemySlotBlockedByFlex) {
+      text = "One of their flex picks needs this lane. Set or remove the flex pick first.";
+    } else if (poolOnly) {
+      text = "No hero from your pool fits here. Turn off My pool only to see the rest.";
+    } else if (laneFiltered && !anyLane) {
+      text = `No match among heroes usually played in ${laneLabel(lane)}. Turn on Off-lane heroes to search them all.`;
+    }
+    grid.replaceChildren(h("p", { class: "placeholder hero-grid-empty", text }));
     return;
   }
   const options = available.map((hero) => {
     const tier = poolTier(app.pool, hero.id);
     const offLane = isOffLane(hero);
+    const lanes = hero.lanes.map(laneLabel).join(", ");
     return h(
       "button",
       {
         type: "button",
         class: offLane ? "hero-option off-lane" : "hero-option",
+        title: `${hero.name}: ${hero.roles.map(roleLabel).join(", ")}. ${lanes}`,
         dataset: { action: "choose-hero", heroId: String(hero.id) },
         "aria-label": `Choose ${hero.name}${
           app.picker.purpose === "pick" && lane ? ` for ${laneLabel(lane)}` : ""
-        }${offLane ? " (off-lane)" : ""}`,
+        }${offLane ? ` (off-lane, usually ${lanes})` : ""}${tier ? `, ${capitalize(tier)} in your pool` : ""}`,
       },
       portraitEl(hero),
-      h(
-        "span",
-        { class: "hero-option-text" },
-        h(
-          "span",
-          { class: "hero-option-titlerow" },
-          h("span", { class: "hero-option-name", text: hero.name }),
-          tier ? h("span", { class: `pool-badge ${tier}`, text: poolBadge(tier) }) : null,
-          offLane ? h("span", { class: "off-lane-badge", text: "Off-lane" }) : null
-        ),
-        h("span", {
-          class: "hero-option-meta",
-          text: `${hero.roles.map(roleLabel).join(" / ")} · ${hero.lanes
-            .map(laneLabel)
-            .join(" / ")}`,
-        })
-      )
+      h("span", { class: "hero-option-name", text: hero.name }),
+      tier ? h("span", { class: `hero-option-note ${tier}`, text: capitalize(tier) }) : null,
+      offLane ? h("span", { class: "hero-option-note", text: lanes }) : null
     );
   });
   grid.replaceChildren(...options);
+  grid.scrollTop = 0;
 }
 
 function renderPicker() {
   if (!app.picker.open) return;
   const copy = pickerContext();
-  $("picker-eyebrow").textContent = copy.eyebrow;
   $("picker-title").textContent = copy.title;
   $("picker-context").textContent = copy.context;
   const anyLaneField = $("picker-any-lane-field");
@@ -2894,412 +2430,284 @@ function openPicker(purpose, side, lane = null) {
   if (poolToggle) poolToggle.checked = false;
   const anyLaneToggle = $("picker-any-lane");
   if (anyLaneToggle) anyLaneToggle.checked = false;
-  $("picker-modal").classList.remove("hidden");
-  syncModalClass();
   renderPicker();
-  requestAnimationFrame(() => $("picker-search").focus());
+  // On a touch screen the keyboard would cover half the heroes, so wait for a tap.
+  const typing = window.matchMedia("(pointer: fine)").matches;
+  showDialog("picker", typing ? "#picker-search" : "#picker-title");
 }
 
 function closePicker() {
   if (!app.picker.open) return;
   app.picker = { ...app.picker, open: false, search: "", poolOnly: false, anyLane: false };
-  $("picker-modal").classList.add("hidden");
-  syncModalClass();
-  const target = app.lastFocus;
-  app.lastFocus = null;
-  if (target && typeof target.focus === "function" && document.contains(target)) {
-    target.focus();
-  }
+  hideDialog("picker");
 }
 
 const META_SORT_LABELS = {
-  presence: "Ranked presence (pick + ban)",
-  winRate: "Ranked win rate",
-  pickRate: "Ranked pick rate",
-  banRate: "Ranked ban rate",
-  wrDeltaPp: "\u0394 WR (pp)",
-  banDeltaPp: "\u0394 Ban (pp)",
+  presence: "Picked or banned",
+  winRate: "Win rate",
+  pickRate: "Picked",
+  banRate: "Banned",
+  wrDeltaPp: "Win rate change",
+  banDeltaPp: "Ban rate change",
   proWinRate: "Pro win rate",
-  proPickRate: "Pro pick rate",
-  proBanRate: "Pro ban rate",
-  proPresence: "Pro presence",
+  proPickRate: "Pro picked",
+  proBanRate: "Pro banned",
+  proPresence: "Pro picked or banned",
   ccSkills: "CC skills",
-  hardCcSkills: "Hard CC",
-  earlyShapePp: "Early shape (pp)",
-  lateShapePp: "Late shape (pp)",
+  hardCcSkills: "Hard CC skills",
+  earlyShapePp: "Early game",
+  lateShapePp: "Late game",
 };
 
-function metaShapeValue(value) {
-  if (value === null || value === undefined || !Number.isFinite(Number(value))) return "\u2014";
-  const number = Number(value);
-  const rounded = Math.abs(number) < 1e-9 ? 0 : number;
-  return `${rounded >= 0 ? "+" : ""}${rounded.toFixed(1)}`;
+function metaTier() {
+  return hasRankMeta() ? app.meta.rankTier ?? activeRankTier() : DEFAULT_RANK_TIER;
 }
 
-function metaShapeText(row) {
-  const early = row?.earlyShapePp;
-  const late = row?.lateShapePp;
-  if (
-    (early === null || early === undefined) &&
-    (late === null || late === undefined)
-  ) {
-    return "\u2014";
-  }
-  return `${metaShapeValue(early)} / ${metaShapeValue(late)} pp`;
+/** Sorts by a column, turning the order around when it is already sorted by it. */
+function sortMeta(sortKey) {
+  const again = app.meta.sortKey === sortKey;
+  const sortDir = again && app.meta.sortDir === "desc" ? "asc" : "desc";
+  app.meta = { ...app.meta, sortKey, sortDir, group: groupForSort(sortKey) };
+  syncMetaControls();
+  renderMetaResults();
+}
+
+/** Brings the controls in line after a change made elsewhere, without losing the focus. */
+function syncMetaControls() {
+  $("meta-sort").value = app.meta.sortKey;
+  const descending = app.meta.sortDir !== "asc";
+  $("meta-dir").textContent = descending ? "High to low" : "Low to high";
+  $("meta-results").dataset.group = app.meta.group;
+  document.querySelectorAll(".meta-groups .switcher-btn").forEach((button, idx) => {
+    const active = META_GROUPS[idx].key === app.meta.group;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", active ? "true" : "false");
+  });
 }
 
 function renderMetaBody() {
-  const body = $("meta-body");
-  if (!body) return;
   const bundle = app.bundle;
-  const controls = h("div", { class: "meta-controls" });
-
+  const select = (id, label, options, value) => {
+    const node = h("select", { id, "aria-label": label }, ...options.map(([key, text]) => h("option", { value: key, text })));
+    node.value = value;
+    return node;
+  };
   const search = h("input", {
     id: "meta-search",
     type: "search",
-    placeholder: "Search heroes\u2026",
+    placeholder: "Search by name or nickname",
     autocomplete: "off",
     "aria-label": "Search heroes",
   });
   search.value = app.meta.search;
-  controls.appendChild(
-    h(
-      "label",
-      { class: "meta-control meta-search-field" },
-      h("span", { class: "meta-control-label", text: "Search" }),
-      search
-    )
-  );
+  const tiers = bundle.meta?.rankMeta?.tiers ?? RANK_TIERS;
 
-  if (hasRankMeta()) {
-    const rankSelect = h("select", { id: "meta-rank", "aria-label": "Rank tier" });
-    const tiers = bundle.meta?.rankMeta?.tiers ?? RANK_TIERS;
-    for (const tier of tiers) {
-      rankSelect.appendChild(h("option", { value: tier, text: rankTierLabel(tier) }));
-    }
-    rankSelect.value = app.meta.rankTier ?? activeRankTier();
-    controls.appendChild(
-      h(
-        "label",
-        { class: "meta-control" },
-        h("span", { class: "meta-control-label", text: "Rank" }),
-        rankSelect
-      )
-    );
-  }
-
-  const laneSelect = h("select", { id: "meta-lane", "aria-label": "Filter by lane" });
-  laneSelect.appendChild(h("option", { value: "all", text: "All lanes" }));
-  for (const lane of bundle.lanes) {
-    laneSelect.appendChild(h("option", { value: lane, text: laneLabel(lane) }));
-  }
-  laneSelect.value = app.meta.lane;
-  controls.appendChild(
-    h(
-      "label",
-      { class: "meta-control" },
-      h("span", { class: "meta-control-label", text: "Lane" }),
-      laneSelect
-    )
-  );
-
-  const roleSelect = h("select", { id: "meta-role", "aria-label": "Filter by role" });
-  roleSelect.appendChild(h("option", { value: "all", text: "All roles" }));
-  for (const role of bundle.roles ?? []) {
-    roleSelect.appendChild(h("option", { value: role, text: roleLabel(role) }));
-  }
-  roleSelect.value = app.meta.role;
-  controls.appendChild(
-    h(
-      "label",
-      { class: "meta-control" },
-      h("span", { class: "meta-control-label", text: "Role" }),
-      roleSelect
-    )
-  );
-
-  const sortSelect = h("select", { id: "meta-sort", "aria-label": "Sort heroes" });
-  for (const key of META_SORT_KEYS) {
-    sortSelect.appendChild(
-      h("option", { value: key, text: META_SORT_LABELS[key] ?? key })
-    );
-  }
-  sortSelect.value = app.meta.sortKey;
-  const dirButton = h("button", {
-    id: "meta-dir",
-    type: "button",
-    class: "btn btn-ghost meta-dir-btn",
-    dataset: { action: "meta-toggle-dir" },
-    "aria-label": "Toggle sort direction",
-    text: app.meta.sortDir === "asc" ? "Asc \u2191" : "Desc \u2193",
-  });
-  controls.appendChild(
+  $("meta-body").replaceChildren(
     h(
       "div",
-      { class: "meta-control meta-sort-field" },
-      h("span", { class: "meta-control-label", text: "Sort" }),
-      h("div", { class: "meta-sort-row" }, sortSelect, dirButton)
-    )
+      { class: "meta-controls" },
+      search,
+      hasRankMeta() ? select("meta-rank", "Rank", tiers.map((tier) => [tier, rankTierLabel(tier)]), metaTier()) : null,
+      select("meta-lane", "Lane", [["all", "All lanes"], ...bundle.lanes.map((lane) => [lane, laneLabel(lane)])], app.meta.lane),
+      select("meta-role", "Role", [["all", "All roles"], ...(bundle.roles ?? []).map((role) => [role, roleLabel(role)])], app.meta.role),
+      h(
+        "div",
+        { class: "meta-sort" },
+        h("label", { for: "meta-sort", text: "Sort by" }),
+        select("meta-sort", "Sort by", META_SORT_KEYS.map((key) => [key, META_SORT_LABELS[key] ?? key]), app.meta.sortKey),
+        h("button", {
+          id: "meta-dir",
+          type: "button",
+          class: "btn",
+          dataset: { action: "meta-toggle-dir" },
+        })
+      )
+    ),
+    h("div", { class: "meta-groups" }, switcher("Columns", "meta-group", META_GROUPS.map(({ label }) => label), 0)),
+    h("div", { id: "meta-results" })
   );
-
-  body.replaceChildren(controls, h("div", { id: "meta-results" }));
+  syncMetaControls();
   renderMetaResults();
 }
 
-function formatDeltaCell(value) {
-  if (value === null || value === undefined || !Number.isFinite(Number(value))) {
-    return tableCell("\u2014", "num");
+/** Who moved most this week, closed so the table starts high on the screen. */
+function metaMoversFold(tier) {
+  if (!hasRankMeta()) return null;
+  const { risingWr, fallingWr, risingBan } = metaMovers(app.bundle, tier, 3);
+  const names = (list, key) => list.map((item) => `${item.hero.name} ${signedPoints(item[key])}`).join(", ");
+  const lines = [
+    ["Winning more", names(risingWr, "wrDeltaPp")],
+    ["Winning less", names(fallingWr, "wrDeltaPp")],
+    ["Banned more", names(risingBan.slice(0, 2), "banDeltaPp")],
+  ].filter(([, text]) => text);
+  if (lines.length === 0) return null;
+  const lead = [names(risingWr.slice(0, 1), "wrDeltaPp"), names(fallingWr.slice(0, 1), "wrDeltaPp")];
+  const patch = app.bundle.meta?.rankMeta?.latestVersion;
+  return foldEl(
+    "meta-movers",
+    "Biggest changes",
+    lead.filter(Boolean).join(", "),
+    factList(lines),
+    h("p", {
+      class: "muted",
+      text: `Change in points ${momentumBasisLabel()}. ${rankTierLabel(tier)}${patch ? `, patch ${patch}` : ""}.`,
+    })
+  );
+}
+
+/** The value of one column, with the weekly change or the number of games under it. */
+function metaCell(hero, row, group, column) {
+  const value = row[column.key];
+  const missing = value === null || value === undefined || !Number.isFinite(Number(value));
+  let text = "\u2014";
+  let note = null;
+  if (group === "style") {
+    if (!missing) text = column.key.endsWith("Skills") ? String(value) : signedPoints(value);
+  } else if (!missing) {
+    text = formatPercent(value);
   }
-  const n = Number(value);
-  const rounded = Math.abs(n) < 0.05 ? 0 : n;
-  const text = `${rounded > 0 ? "+" : ""}${rounded.toFixed(1)} pp`;
-  const cls = rounded > 0 ? "num delta-pos" : rounded < 0 ? "num delta-neg" : "num";
-  return tableCell(text, cls);
+  const change = column.change ? row[column.change] : null;
+  if (change !== null && change !== undefined) {
+    const direction = column.key === "winRate" && Math.abs(change) >= 0.05 ? (change > 0 ? " delta-pos" : " delta-neg") : "";
+    note = h("span", { class: `meta-change${direction}`, text: signedPoints(change) });
+  } else if (column.key === "proWinRate" && !missing) {
+    const games = Number(hero.pro?.picks) || 0;
+    note = h("span", { class: "meta-change", text: `${games} game${games === 1 ? "" : "s"}` });
+  }
+  return h("td", { class: `num in-${group}` }, text, note);
+}
+
+function metaPoolSelect(hero) {
+  const tier = poolTier(app.pool, hero.id) ?? "";
+  const select = h(
+    "select",
+    { class: `meta-pool ${tier}`, "data-pool-hero": hero.id, "aria-label": `${hero.name} in my pool` },
+    ...["", "main", "comfort", "learning"].map((value) =>
+      h("option", { value, text: value ? capitalize(value) : "None" })
+    )
+  );
+  select.value = tier;
+  return select;
+}
+
+function metaNotesFold(tierName) {
+  const meta = app.bundle.meta ?? {};
+  const pro = meta.proData ?? {};
+  const snapshot = (hasRankMeta() && meta.rankMeta?.snapshotDate) || meta.snapshotDate || "\u2014";
+  const bonus = (tier) => `${capitalize(tier)} ${POOL_BONUS_PP[tier].toFixed(1)}`;
+  return foldEl(
+    "meta-notes",
+    "About these numbers",
+    snapshot,
+    h(
+      "ul",
+      { class: "plain-list" },
+      ...[
+        `Ranked: ${tierName} rates over 7 days from Rone Arena, ${snapshot}. The small number is the change in points.`,
+        `Pro games: ${pro.csvGames ? `${pro.csvGames.toLocaleString("en-US")} ` : ""}MPL games from seasons 16 to 18.`,
+        "CC skills can slow or stop a hero. Hard CC stops them completely, for example a stun, knock-up or freeze. Both are counted from the skill descriptions.",
+        "Early and Late: win rate in games of 10 to 14 minutes and of 18 minutes or more, in points against the hero's average.",
+        `My pool moves heroes up your list of picks, by these points: ${bonus("main")}, ${bonus("comfort")}, ${bonus("learning")}. The win chance stays the same.`,
+      ].map((text) => h("li", { text }))
+    )
+  );
 }
 
 function renderMetaResults() {
   const container = $("meta-results");
   if (!container) return;
   const bundle = app.bundle;
-  const viewTier = hasRankMeta() ? app.meta.rankTier ?? activeRankTier() : DEFAULT_RANK_TIER;
+  const viewTier = metaTier();
   const tierName = rankTierLabel(viewTier);
-  const metricsById = new Map(
-    metaRows(bundle, { rankTier: viewTier }).map((row) => [Number(row.hero.id), row])
-  );
-  const heroes = filterAndSortMetaHeroes(bundle, {
-    search: app.meta.search,
-    lane: app.meta.lane,
-    role: app.meta.role,
-    rankTier: viewTier,
-    sortKey: app.meta.sortKey,
-    sortDir: app.meta.sortDir,
-  });
+  const rows = new Map(metaRows(bundle, { rankTier: viewTier }).map((row) => [Number(row.hero.id), row]));
+  const { search, lane, role, sortKey, sortDir } = app.meta;
+  const heroes = filterAndSortMetaHeroes(bundle, { search, lane, role, rankTier: viewTier, sortKey, sortDir });
 
-  const topNodes = [];
-  if (hasRankMeta()) {
-    const movers = metaMovers(bundle, viewTier, 3);
-    if (
-      movers.risingWr.length > 0 ||
-      movers.fallingWr.length > 0 ||
-      movers.risingBan.length > 0
-    ) {
-      const patch = bundle.meta?.rankMeta?.latestVersion
-        ? ` \u00b7 Patch ${bundle.meta.rankMeta.latestVersion}`
-        : "";
-      const strip = h(
-        "div",
-        { class: "meta-movers", "aria-label": `${tierName} meta movers` },
-        h("span", {
-          class: "meta-movers-head",
-          text: `${tierName} movers${patch} \u00b7 ${momentumBasisLabel()}`,
-        })
-      );
-      if (movers.risingWr.length > 0) {
-        strip.appendChild(
-          h(
-            "span",
-            { class: "meta-movers-group" },
-            h("span", { class: "meta-movers-label", text: "Rising WR:" }),
-            ...movers.risingWr.map((m) =>
-              h(
-                "span",
-                { class: "mover-chip up" },
-                m.hero.name,
-                h("strong", { text: `+${m.wrDeltaPp.toFixed(1)}` })
-              )
-            )
-          )
-        );
-      }
-      if (movers.fallingWr.length > 0) {
-        strip.appendChild(
-          h(
-            "span",
-            { class: "meta-movers-group" },
-            h("span", { class: "meta-movers-label", text: "Falling WR:" }),
-            ...movers.fallingWr.map((m) =>
-              h(
-                "span",
-                { class: "mover-chip down" },
-                m.hero.name,
-                h("strong", { text: `${m.wrDeltaPp.toFixed(1)}` })
-              )
-            )
-          )
-        );
-      }
-      if (movers.risingBan.length > 0) {
-        strip.appendChild(
-          h(
-            "span",
-            { class: "meta-movers-group" },
-            h("span", { class: "meta-movers-label", text: "Ban surge:" }),
-            ...movers.risingBan.slice(0, 2).map((m) =>
-              h(
-                "span",
-                { class: "mover-chip up" },
-                m.hero.name,
-                h("strong", { text: `+${m.banDeltaPp.toFixed(1)}` })
-              )
-            )
-          )
-        );
-      }
-      topNodes.push(strip);
-    }
-  }
-
-  const summary = h("p", {
-    class: "meta-summary muted",
-    text: `${heroes.length} of ${bundle.heroes.length} heroes${
-      hasRankMeta() ? ` \u00b7 Viewing ${tierName}` : ""
-    }`,
-  });
-  topNodes.push(summary);
-  if (heroes.length === 0) {
-    container.replaceChildren(
-      ...topNodes,
-      h("p", { class: "placeholder", text: "No heroes match these filters." })
+  const sortHead = (group, column, idx) => {
+    const sorted = column.key === sortKey;
+    return h(
+      "th",
+      {
+        class: `num in-${group}${idx === 0 ? " group-start" : ""}`,
+        scope: "col",
+        "aria-sort": sorted ? (sortDir === "asc" ? "ascending" : "descending") : null,
+      },
+      h("button", {
+        type: "button",
+        class: sorted ? `sort-btn ${sortDir}` : "sort-btn",
+        dataset: { action: "meta-sort", key: column.key },
+        text: column.label,
+      })
     );
-    return;
-  }
-
-  const table = h("table", { class: "meta-table" });
-  const headers = [
-    ["Hero", ""],
-    ["Lanes", ""],
-    ["Roles", ""],
-    [`${tierName} WR`, "num"],
-    [`${tierName} Pick`, "num"],
-    [`${tierName} Ban`, "num"],
-    ["\u0394 WR", "num"],
-    ["\u0394 Ban", "num"],
-    ["Pro WR (picks)", "num"],
-    ["Pro Pick", "num"],
-    ["Pro Ban", "num"],
-    ["Pro Presence", "num"],
-    ["CC / Hard CC", "num"],
-    ["Early / Late shape", "num"],
-    ["Pool", ""],
-  ];
-  table.appendChild(
+  };
+  const table = h(
+    "table",
+    { class: "meta-table" },
     h(
       "thead",
       {},
       h(
         "tr",
-        {},
-        ...headers.map(([label, className]) => h("th", { class: className, text: label }))
-      )
-    )
-  );
-  const tbody = h("tbody", {});
-  for (const hero of heroes) {
-    const row = metricsById.get(Number(hero.id)) ?? {};
-    const pro = hero.pro && typeof hero.pro === "object" ? hero.pro : {};
-    const proPicks = Number(pro.picks) || 0;
-    const proWinRate =
-      proPicks > 0 && row.proWinRate !== null && row.proWinRate !== undefined
-        ? `${formatPercent(pro.winRate)} (${proPicks})`
-        : "\u2014";
-    const currentTier = poolTier(app.pool, hero.id);
-    const poolButtons = h("div", {
-      class: "pool-buttons meta-pool-buttons",
-      role: "group",
-      "aria-label": `Pool tier for ${hero.name}`,
-    });
-    const tierOptions = [
-      { value: null, label: "Not in pool" },
-      { value: "main", label: "Main" },
-      { value: "comfort", label: "Comfort" },
-      { value: "learning", label: "Learning" },
-    ];
-    for (const option of tierOptions) {
-      const active = (currentTier ?? null) === option.value;
-      poolButtons.appendChild(
-        h("button", {
-          type: "button",
-          class: `pool-btn${active ? " active" : ""}`,
-          dataset: {
-            action: "set-pool-tier",
-            heroId: String(hero.id),
-            tier: option.value ?? "",
-          },
-          "aria-pressed": active ? "true" : "false",
-          text: option.label,
-        })
-      );
-    }
-    tbody.appendChild(
+        { class: "meta-group-row" },
+        h("td"),
+        ...META_GROUPS.map((group) =>
+          h("th", {
+            class: `in-${group.key}`,
+            colspan: group.columns.length,
+            scope: "colgroup",
+            text: group.key === "ranked" ? `Ranked, ${tierName}` : group.label,
+          })
+        ),
+        h("td")
+      ),
       h(
         "tr",
         {},
+        h("th", { scope: "col", text: `${heroes.length} hero${heroes.length === 1 ? "" : "es"}` }),
+        ...META_GROUPS.flatMap((group) => group.columns.map((column, idx) => sortHead(group.key, column, idx))),
+        h("th", { class: "num", scope: "col", text: "My pool" })
+      )
+    ),
+    h(
+      "tbody",
+      {},
+      ...heroes.map((hero) =>
         h(
-          "td",
+          "tr",
           {},
           h(
-            "span",
-            { class: "meta-hero-cell" },
-            portraitEl(hero, "tiny"),
-            h("span", { class: "meta-hero-name", text: hero.name })
-          )
-        ),
-        h("td", { text: (hero.lanes ?? []).map(laneLabel).join(", ") || "\u2014" }),
-        h("td", { text: (hero.roles ?? []).map(roleLabel).join(", ") || "\u2014" }),
-        tableCell(formatPercent(row.winRate ?? 0), "num"),
-        tableCell(formatPercent(row.pickRate ?? 0), "num"),
-        tableCell(formatPercent(row.banRate ?? 0), "num"),
-        formatDeltaCell(row.wrDeltaPp),
-        formatDeltaCell(row.banDeltaPp),
-        tableCell(proWinRate, "num"),
-        tableCell(formatPercent(pro.pickRate ?? 0), "num"),
-        tableCell(formatPercent(pro.banRate ?? 0), "num"),
-        tableCell(formatPercent(pro.presence ?? 0), "num"),
-        tableCell(
-          `${Number(hero.traits?.ccSkills) || 0} / ${Number(hero.traits?.hardCcSkills) || 0}`,
-          "num"
-        ),
-        tableCell(metaShapeText(row), "num"),
-        h("td", {}, poolButtons)
+            "th",
+            { scope: "row" },
+            h(
+              "span",
+              { class: "meta-hero" },
+              portraitEl(hero, "small"),
+              h(
+                "span",
+                {},
+                h("span", { class: "meta-hero-name", text: hero.name }),
+                h("span", { class: "meta-hero-lanes", text: (hero.lanes ?? []).map(laneLabel).join(", ") }),
+                h("span", { class: "meta-hero-roles", text: (hero.roles ?? []).map(roleLabel).join(", ") })
+              )
+            )
+          ),
+          ...META_GROUPS.flatMap((group) =>
+            group.columns.map((column) => metaCell(hero, rows.get(Number(hero.id)) ?? {}, group.key, column))
+          ),
+          h("td", { class: "num" }, metaPoolSelect(hero))
+        )
       )
-    );
-  }
-  table.appendChild(tbody);
-
-  const meta = bundle.meta ?? {};
-  const proData = meta.proData ?? {};
-  const notes = h(
-    "div",
-    { class: "meta-notes" },
-    h("p", {
-      text: hasRankMeta()
-        ? `${tierName} snapshot ${meta.rankMeta?.snapshotDate ?? meta.snapshotDate ?? "\u2014"} \u00b7 7-day ${tierName.toLowerCase()} aggregate rates from Rone Arena.`
-        : `Mythic snapshot ${meta.snapshotDate ?? "\u2014"} \u00b7 ${meta.rank ?? "mythic"} aggregate rates from Rone Arena.`,
-    }),
-    h("p", {
-      text: `Pro stats from Liquipedia MPL S16\u2013S18: ${proData.games ?? meta.proGameCount ?? "\u2014"} valid games, ${
-        proData.series ?? meta.proSeriesCount ?? "\u2014"
-      } series, ${proData.skippedRows ?? "\u2014"} skipped rows (${proData.license ?? "CC BY-SA 3.0"}).`,
-    }),
-    h("p", {
-      text: "CC = skills tagged CC; hard CC = CC-tagged skills with hard-CC wording (stun, airborne, knockback, pull, taunt, fear, charm, petrify, freeze, immobilize, suppress, sleep), derived from Moonton skill tags/descriptions.",
-    }),
-    h("p", {
-      text: "Timing shape compares historical win rate by game length with the hero's best-lane total (early: 10\u201312 and 12\u201314 min mean; late: 18\u201320 and 20+ min mean); historical association, not a causal power spike.",
-    }),
-    h("p", {
-      text: `Pool tiers affect pick ranking only: Main +${POOL_BONUS_PP.main.toFixed(
-        1
-      )}, Comfort +${POOL_BONUS_PP.comfort.toFixed(1)}, Learning +${POOL_BONUS_PP.learning.toFixed(
-        1
-      )} pp; model estimates never change.`,
-    }),
-    h("p", {
-      class: "meta-attribution",
-      text: `${proData.attribution ?? PRO_ATTRIBUTION} ${PRO_MIRROR_CREDIT}`,
-    })
+    )
   );
-  container.replaceChildren(...topNodes, h("div", { class: "meta-table-wrap" }, table), notes);
+
+  container.replaceChildren(
+    ...[
+      metaMoversFold(viewTier),
+      heroes.length > 0 ? table : h("p", { class: "placeholder", text: "No hero matches these filters." }),
+      metaNotesFold(tierName),
+      h("p", { class: "credits", text: `${bundle.meta?.proData?.attribution ?? PRO_ATTRIBUTION} ${PRO_MIRROR_CREDIT}` }),
+    ].filter(Boolean)
+  );
 }
 
 function openMeta() {
@@ -3307,44 +2715,26 @@ function openMeta() {
   app.metaOpen = true;
   app.meta = { ...app.meta, rankTier: activeRankTier() };
   renderMetaBody();
-  $("meta-modal").classList.remove("hidden");
-  syncModalClass();
-  const closeBtn = $("meta-modal").querySelector(".icon-btn");
-  if (closeBtn) closeBtn.focus();
+  showDialog("meta");
 }
 
 function closeMeta() {
   if (!app.metaOpen) return;
   app.metaOpen = false;
-  $("meta-modal").classList.add("hidden");
-  syncModalClass();
-  const target = app.lastFocus;
-  app.lastFocus = null;
-  if (target && typeof target.focus === "function" && document.contains(target)) {
-    target.focus();
-  }
+  hideDialog("meta");
 }
 
 function openHow() {
   app.lastFocus = document.activeElement;
   app.howOpen = true;
   renderHowBody();
-  $("how-modal").classList.remove("hidden");
-  syncModalClass();
-  const closeBtn = $("how-modal").querySelector(".icon-btn");
-  if (closeBtn) closeBtn.focus();
+  showDialog("how");
 }
 
 function closeHow() {
   if (!app.howOpen) return;
   app.howOpen = false;
-  $("how-modal").classList.add("hidden");
-  syncModalClass();
-  const target = app.lastFocus;
-  app.lastFocus = null;
-  if (target && typeof target.focus === "function" && document.contains(target)) {
-    target.focus();
-  }
+  hideDialog("how");
 }
 
 /* Updates */
@@ -3356,19 +2746,13 @@ function openUpdates() {
   app.updates.open = true;
   app.updates.message = "";
   renderUpdatesBody();
-  $("updates-modal").classList.remove("hidden");
-  syncModalClass();
-  $("updates-modal").querySelector(".icon-btn").focus();
+  showDialog("updates");
 }
 
 function closeUpdates() {
   if (!app.updates.open) return;
   app.updates.open = false;
-  $("updates-modal").classList.add("hidden");
-  syncModalClass();
-  const target = app.lastFocus;
-  app.lastFocus = null;
-  if (target && typeof target.focus === "function" && document.contains(target)) target.focus();
+  hideDialog("updates");
 }
 
 function pendingReload() {
@@ -3409,23 +2793,23 @@ function renderUpdatesBody() {
   const locked = Boolean(working) || !status.passwordSet || !status.tokenSet;
   const button = (action, text, { primary = false, disabled = locked } = {}) =>
     h("button", {
-      class: `btn ${primary ? "btn-primary" : "btn-ghost"}`,
+      class: `btn ${primary ? "btn-primary" : ""}`,
       type: "button",
       "data-action": action,
       disabled,
       text,
     });
   const news = status.available ? changesSince(status.latest?.changes, status.current?.commit) : [];
-  const checked = status.checkedAt ? ` · checked ${formatResultDate(status.checkedAt)}` : "";
+  const checked = status.checkedAt ? `. Checked ${formatResultDate(status.checkedAt)}` : "";
   const nodes = [
-    h("p", { class: "updates-state", role: "status", text: working || message || describeUpdate(status) }),
+    h("p", { class: "dialog-lead updates-state", role: "status", text: working || message || describeUpdate(status) }),
     h("p", { class: "muted", text: `Running: ${releaseName(status.current)}${checked}` }),
   ];
   if (news.length > 0) {
-    nodes.push(h("h3", { text: "What's new" }), h("ul", {}, ...news.map((text) => h("li", { text }))));
+    nodes.push(h("h3", { text: "What's new" }), h("ul", { class: "plain-list" }, ...news.map((text) => h("li", { text }))));
   }
   if (!status.passwordSet) {
-    nodes.push(h("p", { class: "results-warning", text: "Set UPDATE_PASSWORD on the server to use these controls." }));
+    nodes.push(h("p", { class: "dialog-warning", text: "Set UPDATE_PASSWORD on the server to use these controls." }));
   } else {
     const input = h("input", {
       id: "update-password",
@@ -3437,7 +2821,7 @@ function renderUpdatesBody() {
   }
   const auto = h("input", { id: "update-auto", type: "checkbox", disabled: locked });
   auto.checked = status.auto;
-  const actions = h("div", { class: "results-actions" });
+  const actions = h("div", { class: "dialog-actions" });
   if (pendingReload() !== null) actions.appendChild(button("reload-page", "Reload now", { primary: true, disabled: false }));
   if (status.available && !status.needsPull) {
     actions.appendChild(button("install-update", "Update now", { primary: true }));
@@ -3778,11 +3162,16 @@ function handleClick(event) {
         break;
       case "meta-toggle-dir":
         app.meta = { ...app.meta, sortDir: app.meta.sortDir === "asc" ? "desc" : "asc" };
-        renderMetaBody();
-        requestAnimationFrame(() => {
-          const dirButton = $("meta-dir");
-          if (dirButton) dirButton.focus();
-        });
+        syncMetaControls();
+        renderMetaResults();
+        break;
+      case "meta-sort":
+        sortMeta(target.dataset.key);
+        document.querySelector(`.sort-btn[data-key="${target.dataset.key}"]`)?.focus();
+        break;
+      case "meta-group":
+        app.meta = { ...app.meta, group: META_GROUPS[Number(target.dataset.index)].key };
+        syncMetaControls();
         break;
       case "toggle-sounds": {
         const nextEnabled = !(app.draft.soundsEnabled !== false);
@@ -4008,25 +3397,8 @@ function handleClick(event) {
       case "set-pool-tier": {
         const rawTier = target.dataset.tier;
         const changed = changePoolTier(Number(target.dataset.heroId), rawTier ? rawTier : null);
-        if (changed && !app.metaOpen) {
-          // The detail was drawn again; keep the keyboard where it was.
-          document.querySelector(`.detail-pool [data-tier="${rawTier ?? ""}"]`)?.focus();
-        }
-        if (changed && app.metaOpen) {
-          const group =
-            typeof target.closest === "function"
-              ? target.closest(".meta-pool-buttons")
-              : null;
-          if (group) {
-            const selectedTier = rawTier ?? "";
-            for (const button of group.querySelectorAll('[data-action="set-pool-tier"]')) {
-              const active = (button.dataset.tier ?? "") === selectedTier;
-              button.classList.toggle("active", active);
-              button.setAttribute("aria-pressed", active ? "true" : "false");
-            }
-            if (typeof target.focus === "function") target.focus();
-          }
-        }
+        // The detail was drawn again; keep the keyboard where it was.
+        if (changed) document.querySelector(`.detail-pool [data-tier="${rawTier ?? ""}"]`)?.focus();
         break;
       }
       case "back-to-list": {
@@ -4138,7 +3510,14 @@ function handleChange(event) {
             ? "role"
             : "sortKey";
     app.meta = { ...app.meta, [key]: target.value };
+    if (key === "sortKey") app.meta.group = groupForSort(target.value);
+    syncMetaControls();
     renderMetaResults();
+    return;
+  }
+  if (target?.dataset?.poolHero) {
+    changePoolTier(Number(target.dataset.poolHero), target.value || null);
+    target.className = `meta-pool ${target.value}`;
     return;
   }
   if (target && target.id === "picker-pool-only" && app.picker.open) {

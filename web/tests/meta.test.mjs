@@ -10,6 +10,8 @@ import {
   metaRows,
   filterAndSortMetaHeroes,
   metaMovers,
+  META_GROUPS,
+  groupForSort,
 } from "../js/meta.js";
 
 const close = (actual, expected, eps = 1e-9) =>
@@ -341,4 +343,16 @@ test("metaRows, sorting and metaMovers switch by rankTier and handle legacy bund
   assert.deepEqual(movers.risingWr.map((m) => m.hero.name), ["Bravo", "Charlie"]);
   assert.deepEqual(movers.fallingWr.map((m) => m.hero.name), ["Alpha"]);
   assert.deepEqual(movers.risingBan.map((m) => m.hero.name), ["Bravo", "Charlie"]);
+});
+
+test("every sort key belongs to a column group, so the sorted numbers are on screen", () => {
+  const shown = META_GROUPS.flatMap(({ columns }) => columns.flatMap(({ key, change }) => [key, change ?? key]));
+  for (const key of META_SORT_KEYS) {
+    // Presence is picked plus banned, which sit next to each other.
+    if (!key.toLowerCase().endsWith("presence")) assert.ok(shown.includes(key), key);
+    assert.ok(META_GROUPS.some((group) => group.key === groupForSort(key)), key);
+  }
+  assert.equal(groupForSort("banDeltaPp"), "ranked");
+  assert.equal(groupForSort("proPresence"), "pro");
+  assert.equal(groupForSort("lateShapePp"), "style");
 });

@@ -40,6 +40,14 @@ Each part ships by itself.
 - **Narrow screens.** Tapping a hero anywhere brings the detail into view; Back to list returns.
 - **Target.** Reason, matchups and items visible without scrolling mid-draft at 1366×768 and 390×844.
 
+## Part 3: dialogs
+
+- **All dialogs.** Title and close button only. On a phone they fill the screen. Tab stays inside.
+- **Hero picker.** Portraits with names in a grid, without role and lane text; off-lane heroes show their usual lanes and pool heroes their tier. On a touch screen the keyboard waits until you tap the search, because it would cover half the heroes. Target: every hero of a lane visible at once at 1366×768 and 390×844.
+- **Meta & pool.** Three column groups, all visible from 961 px and one at a time below. Sorting shows the group it sorts by. Pro presence is no longer a column, because it is picked plus banned; you can still sort by it.
+- **How it works.** Four short answers first: what the number means, how far to trust it, how suggestions are chosen, Ranked or Pro. Everything technical is in closed sections, and all figures come from the app data.
+- **My results and Updates.** The outcome first, then the details; games are a list, not a table.
+
 ## Targets (mid-draft and opening bans)
 
 | Screen | Fully visible suggestions |
