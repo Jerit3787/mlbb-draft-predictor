@@ -41,24 +41,29 @@ This goes by the address the visitor asked for, so it is a second lock beside th
 
 [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/) gives the app a public HTTPS address without opening a port on your router. Your domain must already be on Cloudflare. Tailscale keeps working beside it.
 
+This uses a named tunnel made with `cloudflared login`. The script uses `cloudflared` if it is installed, or its Docker image if not.
+
 1. **Set `UPDATE_HOSTS`** as above, to your Tailscale address and not your public domain.
-2. **Create the tunnel.** In the Cloudflare dashboard, open *Networking → Tunnels* and select *Create a tunnel*. Name it, choose *Docker*, and copy only the token from the command it shows: the long text that starts with `eyJ`. Do not run the command.
-3. **Add to `.env`:**
+2. **Download the script** into the folder with `docker-compose.yml`:
 
-   ```
-   COMPOSE_PROFILES=tunnel
-   TUNNEL_TOKEN=eyJ...
+   ```bash
+   curl -fsSLO https://raw.githubusercontent.com/Jerit3787/mlbb-draft-predictor/main/scripts/setup_tunnel.sh
    ```
 
-   Anyone with this token can run your tunnel, so keep it secret.
+3. **Run it with your domain,** without `sudo`:
+
+   ```bash
+   bash setup_tunnel.sh draft.example.com
+   ```
+
+   The first time, it prints a link: open it, sign in and choose the domain. It then creates a tunnel named `draft-room`, adds the DNS record, writes `cloudflared/config.yml` and `cloudflared/credentials.json`, and turns the tunnel on in `.env`. It never replaces a DNS record that points elsewhere. Anyone with `credentials.json` can run your tunnel, so keep it secret.
 4. **Start it:**
 
    ```bash
    docker compose up -d
    ```
 
-5. **Connect your domain.** In the tunnel's *Routes* tab, choose *Add route → Published application*. Enter the subdomain, choose the domain, and use `http://draft-room:8080` as the service URL. Leave *HTTP Host Header* empty.
-6. **Turn off browser caching.** Cloudflare may tell browsers to keep files for 4 hours, so visitors can get a mix of old and new files after an update. Under the domain's *Caching → Configuration*, set *Browser Cache TTL* to *Respect Existing Headers*. This applies to the whole domain. For this app only, use a Cache Rule for its hostname with *Browser TTL* set to *Respect origin*.
+5. **Turn off browser caching.** Cloudflare may tell browsers to keep files for 4 hours, so visitors can get a mix of old and new files after an update. Under the domain's *Caching → Configuration*, set *Browser Cache TTL* to *Respect Existing Headers*. This applies to the whole domain. For this app only, use a Cache Rule for its hostname with *Browser TTL* set to *Respect origin*.
 
 Check it: the public address must open the app without **Menu → Updates**, and your Tailscale address must still show it.
 
@@ -92,6 +97,7 @@ docker compose up -d
 ## Troubleshooting
 
 - **No Updates in the menu:** the name in the address bar is not in `UPDATE_HOSTS`. Change `.env`, then run `docker compose up -d`.
-- **The domain does not open:** look at `docker compose logs tunnel`. A message about the token, or *Unauthorized*, means `TUNNEL_TOKEN` is wrong. Error 502 means the service URL is not `http://draft-room:8080`.
+- **The domain does not open:** look at `docker compose logs tunnel`. *Permission denied* or *no such file* means `cloudflared/` belongs to another user or is missing: run `setup_tunnel.sh` again. Error 502 means the app is not running.
+- **To stop using the domain:** remove `tunnel` from `COMPOSE_PROFILES` in `.env`, run `docker compose up -d --remove-orphans`, then delete the DNS record in Cloudflare.
 - **"refused GHCR_TOKEN":** the token has expired or lacks `read:packages`. Put a new one in `.env`, then run `docker compose up -d`.
 - **Logs:** `docker compose logs draft-room`

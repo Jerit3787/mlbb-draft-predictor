@@ -8,15 +8,18 @@ REGISTRY=localhost:5055
 IMAGE=$REGISTRY/owner/app:latest
 URL=http://localhost:8099
 A=$(printf 'a%.0s' {1..40})
+FOLDER=$(mktemp -d)
 B=$(printf 'b%.0s' {1..40})
 
 cleanup() {
-  docker rm -f "$NAME" "$NAME-registry" >/dev/null 2>&1 || true
+  docker rm -f "$NAME" "$NAME-registry" "$NAME-tunnel" >/dev/null 2>&1 || true
   docker volume rm "$NAME" >/dev/null 2>&1 || true
-  rm -f web/version.json
+  docker network rm "${NAME}_default" >/dev/null 2>&1 || true
+  rm -rf web/version.json "$FOLDER"
 }
 trap cleanup EXIT
 cleanup
+mkdir -p "$FOLDER"
 
 build() {
   local info="{\"commit\":\"$1\",\"committedAt\":\"$2\",\"server\":1,\"changes\":[]}"
@@ -42,6 +45,21 @@ docker compose config --quiet
 [ "$(docker compose config --services)" = draft-room ]
 [ "$(docker compose --profile tunnel config --services | sort | xargs)" = "draft-room tunnel" ]
 echo "ok: the tunnel starts only when asked for"
+
+# The files setup_tunnel.sh writes, with made-up credentials: the container must be able to read them.
+id=00000000-0000-0000-0000-000000000001
+secret=$(head -c 32 /dev/zero | base64)
+mkdir -m 700 "$FOLDER/cloudflared"
+printf 'tunnel: %s\ncredentials-file: /etc/cloudflared/credentials.json\ningress:\n  - service: http://draft-room:8080\n' \
+  "$id" > "$FOLDER/cloudflared/config.yml"
+printf '{"AccountTag":"%032d","TunnelSecret":"%s","TunnelID":"%s"}' 0 "$secret" "$id" > "$FOLDER/cloudflared/credentials.json"
+chmod 600 "$FOLDER"/cloudflared/*
+TUNNEL_UID=$(id -u) TUNNEL_GID=$(id -g) docker compose -f docker-compose.yml --project-directory "$FOLDER" \
+  -p "$NAME" --profile tunnel run -d --no-deps --name "$NAME-tunnel" tunnel >/dev/null
+for _ in $(seq 1 25); do docker logs "$NAME-tunnel" 2>&1 | grep -q "Starting tunnel" && break; sleep 0.2; done
+docker logs "$NAME-tunnel" 2>&1 | grep -q "Starting tunnel" || { echo "FAILED: tunnel"; docker logs "$NAME-tunnel"; exit 1; }
+docker rm -f "$NAME-tunnel" >/dev/null
+echo "ok: the tunnel reads its files"
 
 docker run -d --name "$NAME-registry" -p 5055:5000 registry:2 >/dev/null
 build "$A" 2026-01-01T00:00:00Z

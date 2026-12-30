@@ -8,7 +8,7 @@ Open Draft Room at a public domain through Cloudflare Tunnel, and show the updat
 
 ## Design
 
-- **Tunnel.** An optional `tunnel` service in `docker-compose.yml`, off until `.env` has `COMPOSE_PROFILES=tunnel`. It runs `cloudflared` with a token; the route is set in Cloudflare's dashboard. It opens no port.
+- **Tunnel.** An optional `tunnel` service in `docker-compose.yml`, off until `.env` has `COMPOSE_PROFILES=tunnel`. `scripts/setup_tunnel.sh` logs in with `cloudflared login`, creates or reuses a named tunnel, adds the DNS record, and writes `cloudflared/config.yml` and `credentials.json`. It replaced a first version with a dashboard token, which nobody had used. It opens no port.
 - **`UPDATE_HOSTS`.** The names that may show updates, compared exactly with the `Host` header. Tailscale Serve and `cloudflared` both pass that header on unchanged (checked in their source).
 - **Enforced by the server.** Elsewhere `/api/update/*` answers 403 and `/recover` 404, before the password is looked at, so strangers cannot guess it or lock the owner out.
 - **Safe when forgotten.** With `UPDATE_HOSTS` empty, requests through Cloudflare (`Cf-Ray`) get no controls. A setting without one usable name closes them everywhere.

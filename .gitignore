@@ -6,4 +6,5 @@ data/raw/
 web/data.tmp-*
 web/data.bak
 .env
+cloudflared/
 web/version.json
