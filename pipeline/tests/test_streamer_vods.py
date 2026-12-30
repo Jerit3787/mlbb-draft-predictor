@@ -838,3 +838,22 @@ class FullFidelityTests(unittest.TestCase):
             self.assertEqual(summary["ocrLines"], 42)
             self.assertEqual(summary["frameFiles"], 9)
             self.assertEqual(summary["rawVideoBytes"], 1234)
+
+
+class VideoMetaCacheTests(unittest.TestCase):
+    def test_get_video_meta_reuses_cached_meta_json(self):
+        from pipeline.streamer_vods import get_video_meta
+
+        with tempfile.TemporaryDirectory() as tmp:
+            raw = Path(tmp)
+            d = raw / "videos" / "v1"
+            d.mkdir(parents=True)
+            cached = {"video_id": "v1", "title": "T", "upload_date": "2026-12-30", "duration_s": 100.0, "channel": "Sorman", "channel_id": "UCx"}
+            (d / "meta.json").write_text(json.dumps(cached), encoding="utf-8")
+            runner = FakeRunner([])
+            self.assertEqual(get_video_meta("v1", raw, runner=runner), cached)
+            self.assertEqual(runner.calls, [])
+            runner2 = FakeRunner([b"Title\t20261231\t200\tOther\tUCy\n"])
+            fetched = get_video_meta("v2", raw, runner=runner2)
+            self.assertEqual(fetched["upload_date"], "2026-12-31")
+            self.assertTrue((raw / "videos" / "v2" / "meta.json").is_file())

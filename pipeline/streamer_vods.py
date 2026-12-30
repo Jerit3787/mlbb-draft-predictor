@@ -1022,6 +1022,22 @@ def fetch_video_meta(video_id: str, runner=run_cmd) -> dict:
     }
 
 
+def get_video_meta(video_id: str, raw_root: Path, runner=run_cmd) -> dict:
+    """Return cached meta.json when present, otherwise fetch and cache it."""
+    meta_path = Path(raw_root) / "videos" / video_id / "meta.json"
+    if meta_path.is_file():
+        try:
+            cached = json.loads(meta_path.read_text(encoding="utf-8"))
+            if isinstance(cached, dict) and cached.get("video_id") == video_id:
+                return cached
+        except (OSError, ValueError):
+            pass
+    meta = fetch_video_meta(video_id, runner=runner)
+    meta_path.parent.mkdir(parents=True, exist_ok=True)
+    meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    return meta
+
+
 def download_video(video_id: str, video_dir: Path, runner=run_cmd, redownload: bool = False) -> Path:
     """Download a low-resolution video-only copy, reusing an existing file."""
     video_dir = Path(video_dir)
@@ -1386,7 +1402,7 @@ def main(argv: list[str] | None = None) -> int:
 
     results = []
     for video_id in video_ids:
-        meta = fetch_video_meta(video_id)
+        meta = get_video_meta(video_id, raw_root)
         channel_name = meta.get("channel") or ""
         payload = process_video(
             video_id,
