@@ -64,6 +64,7 @@ import {
   groupForSort,
 } from "./meta.js";
 import { standouts, weeklyTrend } from "./standouts.js";
+import { analyseGames } from "./myGames.js";
 import { draftPrediction } from "./prediction.js";
 import { orderPickerHeroes } from "./heroSearch.js";
 import { parseCommand, commandRows, applyCommand, shouldOpenCommandBar } from "./command.js";
@@ -81,6 +82,7 @@ import {
   logResult,
   latestEntryFor,
   removeResult,
+  setMyLane,
   summarizeResults,
   resultsToCsv,
   deserializeResults,
@@ -122,6 +124,9 @@ const PRO_ATTRIBUTION =
 const PRO_MIRROR_CREDIT = "CSV mirror: RynLarps/mlbb-draft-predictor (GitHub).";
 const MPL_ID_S18_ATTRIBUTION =
   "MPL Indonesia S18 lane splits from id-mpl.com via MPLAnalisis (CC BY 4.0).";
+
+/** Logged games listed at first, and how many each "Show older games" adds. */
+const RECENT_GAMES = 20;
 
 const app = {
   bundle: null,
@@ -176,6 +181,7 @@ const app = {
   // The hero opened from What stands out, whose weekly line leads the detail: { heroId, tier }.
   trendLead: null,
   standoutsSeen: false,
+  resultsShown: RECENT_GAMES,
   lastFocus: null,
 };
 
@@ -536,8 +542,24 @@ function resultLogNode() {
     { class: "result-log" },
     h("span", { class: "result-log-label", text: logged ? "Saved:" : "How did it go?" }),
     button("won", "We won"),
-    button("lost", "We lost")
+    button("lost", "We lost"),
+    logged ? playedSelect(logged) : null
   );
+}
+
+/** Which of our five heroes the player had in a logged game. */
+function playedSelect(entry) {
+  const lanes = (app.bundle?.lanes ?? []).filter((lane) => entry.ourPicks?.[lane] != null);
+  const select = h(
+    "select",
+    { class: "played-select", "data-played": entry.id, "aria-label": "The hero you played" },
+    h("option", { value: "", text: "Your hero?" }),
+    ...lanes.map((lane) =>
+      h("option", { value: lane, text: `You: ${heroName(entry.ourPicks[lane])}, ${laneLabel(lane)}` })
+    )
+  );
+  select.value = lanes.includes(entry.myLane) ? entry.myLane : "";
+  return select;
 }
 
 function formatResultDate(iso) {
@@ -572,7 +594,7 @@ function renderResultsBody() {
     return;
   }
   const pct = (value) => (value === null ? "\u2014" : `${Math.round(value * 100)}%`);
-  const recent = [...app.results.entries].slice(-20).reverse();
+  const recent = [...app.results.entries].slice(-app.resultsShown).reverse();
   const nodes = [
     h("p", { class: "dialog-lead results-record", text: `${summary.wins} won, ${summary.losses} lost` }),
     h("p", {
@@ -587,6 +609,7 @@ function renderResultsBody() {
           class: "muted",
           text: `That says little yet: ${summary.games} of the ${MIN_GAMES_TO_JUDGE} games needed to judge it.`,
         }),
+    ...gamesAnalysisNodes(),
     h("h3", { text: "What it said, and what happened" }),
     plainTable(
       ["App said", "On average", "You won", "Games"],
@@ -594,6 +617,9 @@ function renderResultsBody() {
     ),
     h("h3", { text: summary.games > recent.length ? `Last ${recent.length} games` : "Your games" }),
     h("ul", { class: "game-list" }, ...recent.map(gameRow)),
+    summary.games > recent.length
+      ? h("button", { class: "btn more-games", type: "button", "data-action": "more-games", text: "Show older games" })
+      : null,
     h(
       "div",
       { class: "dialog-actions" },
@@ -603,6 +629,67 @@ function renderResultsBody() {
     backupNode(),
   ];
   body.replaceChildren(...nodes.filter(Boolean));
+}
+
+/** What the logged games show by hero, lane, side and enemy hero. */
+function gamesAnalysisNodes() {
+  const tier = activeRankTier();
+  const found = analyseGames(app.results, app.bundle, { rankTier: tier });
+  const compared = { better: "Better than your other games", worse: "Worse than your other games" };
+  const row = (item, name, extra) =>
+    h(
+      "li",
+      { class: "standout-row" },
+      item.hero ? portraitEl(item.hero, "small") : null,
+      h(
+        "span",
+        {},
+        h("strong", { text: name }),
+        h("span", {
+          class: "standout-why",
+          text: `Won ${item.wins} of ${item.games}, ${Math.round((item.wins / item.games) * 100)}%${extra ? `. ${extra}` : ""}`,
+        }),
+        item.verdict ? h("span", { class: `game-verdict ${item.verdict}`, text: compared[item.verdict] }) : null
+      )
+    );
+  const group = (title, rows, none) =>
+    h(
+      "section",
+      { class: "standout-group" },
+      h("h4", { text: title }),
+      rows.length > 0 ? h("ul", { class: "standout-list" }, ...rows) : h("p", { class: "muted", text: none })
+    );
+  const chooseHero = "Choose your hero in the games below.";
+  const later = `Appears after ${MIN_GAMES_TO_JUDGE} games. You have ${found.games}.`;
+  const enemies = (list) => list.map((item) => row(item, item.hero.name));
+  const missing = found.missingHero;
+  return [
+    h("h3", { text: "What your games show" }),
+    missing > 0
+      ? h("p", {
+          text: `Your hero is missing in ${missing} game${missing === 1 ? "" : "s"}. Choose it in the list of games to count ${missing === 1 ? "it" : "them"} by hero and lane.`,
+        })
+      : null,
+    h(
+      "div",
+      { class: "standout-groups" },
+      group(
+        "Your heroes",
+        found.heroes.slice(0, 6).map((item) =>
+          row(item, item.hero.name, `All ${rankTierLabel(tier)} players: ${formatPercent(item.everyone)}`)
+        ),
+        chooseHero
+      ),
+      group("Your lanes", found.lanes.map((item) => row(item, laneLabel(item.key))), chooseHero),
+      group("Lost most against", enemies(found.hard), found.enough ? "No enemy hero stands out." : later),
+      group("Won most against", enemies(found.good), found.enough ? "No enemy hero stands out." : later),
+      group("Your side", found.sides.map((item) => row(item, `${capitalize(item.key)} side`)), later)
+    ),
+    h("p", {
+      class: "muted",
+      text: "Differences are often luck. A comment such as \u201cbetter than your other games\u201d appears only when luck is unlikely to explain it.",
+    }),
+  ];
 }
 
 function gameRow(entry) {
@@ -618,7 +705,8 @@ function gameRow(entry) {
       {},
       h("p", { class: "muted", text: estimate === null ? when : `${when}. App said ${estimate}%` }),
       h("p", {}, h("span", { class: "muted", text: "You: " }), teamNames(entry.ourPicks)),
-      h("p", {}, h("span", { class: "muted", text: "Them: " }), teamNames(entry.enemyPicks))
+      h("p", {}, h("span", { class: "muted", text: "Them: " }), teamNames(entry.enemyPicks)),
+      playedSelect(entry)
     ),
     h("button", {
       class: "icon-btn",
@@ -674,6 +762,7 @@ async function loadBackupFile(input) {
 }
 
 function openResults() {
+  app.resultsShown = RECENT_GAMES;
   app.lastFocus = document.activeElement;
   app.resultsOpen = true;
   renderResultsBody();
@@ -3429,9 +3518,17 @@ function handleClick(event) {
             probability,
             lens: app.draft.modelLens,
             rankTier: activeRankTier(),
+            myLane: app.draft.laneFocus,
           })
         );
         renderPredictionBar();
+        break;
+      }
+      case "more-games": {
+        const before = app.resultsShown;
+        app.resultsShown += RECENT_GAMES;
+        renderResultsBody();
+        document.querySelectorAll(".game-list .played-select")[before]?.focus();
         break;
       }
       case "delete-result":
@@ -3715,6 +3812,17 @@ function handleChange(event) {
     if (key === "sortKey") app.meta.group = groupForSort(target.value);
     syncMetaControls();
     renderMetaResults();
+    return;
+  }
+  if (target?.dataset?.played) {
+    const { played } = target.dataset;
+    const inList = Boolean(target.closest("#results-body"));
+    changeResults((current) => setMyLane(current, played, target.value));
+    renderPredictionBar();
+    if (inList) renderResultsBody();
+    document
+      .querySelector(`${inList ? "#results-body" : ".result-log"} [data-played="${CSS.escape(played)}"]`)
+      ?.focus({ preventScroll: true });
     return;
   }
   if (target?.dataset?.poolHero) {

@@ -1378,6 +1378,12 @@ select:disabled {
 
   .result-log {
     flex-basis: 100%;
+    flex-wrap: wrap;
+  }
+
+  .result-log .played-select {
+    flex: 1 1 100%;
+    min-width: 0;
   }
 
   .workspace {
@@ -2547,6 +2553,56 @@ select:disabled {
 
 /* My results */
 
+.played-select {
+  max-width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-size: var(--t-small);
+}
+
+.game-list .played-select {
+  margin-top: 5px;
+}
+
+#results-body .standout-groups {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#results-body .standout-group h4 {
+  margin-top: 0;
+  color: var(--ink);
+  font-size: var(--t-base);
+}
+
+.standout-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 4px 0;
+  font-size: var(--t-small);
+}
+
+.game-verdict {
+  display: block;
+  font-weight: 600;
+}
+
+.game-verdict.better {
+  color: var(--good);
+}
+
+.game-verdict.worse {
+  color: var(--bad);
+}
+
+.more-games {
+  margin-top: 10px;
+}
+
 .game-list {
   margin: 0;
   padding: 0;
@@ -2645,7 +2701,8 @@ select:disabled {
     padding: 14px;
   }
 
-  .standout-groups {
+  .standout-groups,
+  #results-body .standout-groups {
     grid-template-columns: minmax(0, 1fr);
   }
 

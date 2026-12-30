@@ -49,3 +49,11 @@ test("broken entries inside a backup are left out", () => {
   assert.deepEqual(loaded.pool.tiers, { 2: "main" });
   assert.deepEqual(loaded.results.entries.map((entry) => entry.id), ["ok"]);
 });
+
+test("loading fills in the played hero without changing one chosen here", () => {
+  const here = [{ ...game("a", "1"), myLane: null }, { ...game("b", "2"), myLane: "mid" }];
+  const text = createBackup(pool({}), results({ ...game("a", "1"), myLane: "gold" }, { ...game("b", "2"), myLane: "exp" }));
+  const loaded = loadBackup(text, { pool: pool({}), results: results(...here), bundle });
+  assert.deepEqual(loaded.results.entries.map((entry) => entry.myLane), ["gold", "mid"]);
+  assert.equal(loaded.addedGames, 0);
+});

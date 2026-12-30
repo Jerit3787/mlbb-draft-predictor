@@ -49,7 +49,24 @@ function validProbability(value) {
   return value === null || value === undefined || !Number.isFinite(p) ? null : p;
 }
 
-export function logResult(results, draft, { result, probability, lens, rankTier, now, id } = {}) {
+function laneOf(game, lane) {
+  const heroId = game?.ourPicks?.[lane];
+  return heroId === null || heroId === undefined ? null : lane;
+}
+
+/** The hero the player had in a logged game, or null when they have not said. */
+export function myHeroId(entry) {
+  return laneOf(entry, entry?.myLane) === null ? null : Number(entry.ourPicks[entry.myLane]);
+}
+
+export function setMyLane(results, id, lane) {
+  const entries = (results?.entries ?? []).map((entry) =>
+    entry.id === id ? { ...entry, myLane: laneOf(entry, lane) } : entry
+  );
+  return { version: 1, entries };
+}
+
+export function logResult(results, draft, { result, probability, lens, rankTier, myLane, now, id } = {}) {
   if (!RESULT_VALUES.has(result)) throw new Error(`Unknown result: ${result}`);
   const entries = [...(results?.entries ?? [])];
   const signature = boardSignature(draft);
@@ -64,6 +81,7 @@ export function logResult(results, draft, { result, probability, lens, rankTier,
       result,
       lens: effectiveLens,
       rankTier: storedRankTier,
+      myLane: last.myLane ?? laneOf(last, myLane),
       probability: validProbability(probability),
     };
     return { version: 1, entries };
@@ -80,6 +98,8 @@ export function logResult(results, draft, { result, probability, lens, rankTier,
     enemyPicks: { ...(draft?.enemyPicks ?? {}) },
     ourBans: [...(draft?.ourBans ?? [])],
     enemyBans: [...(draft?.enemyBans ?? [])],
+    // Which of our five picks the player had, or null when they have not said.
+    myLane: laneOf(draft, myLane),
     probability: validProbability(probability),
     result,
   });
@@ -158,6 +178,8 @@ export function resultsToCsv(results, bundle) {
     "our_bans",
     "enemy_bans",
     "rank_tier",
+    "my_lane",
+    "my_hero",
   ];
   const rows = (results?.entries ?? []).map((entry) => [
     entry.at,
@@ -170,6 +192,8 @@ export function resultsToCsv(results, bundle) {
     (entry.ourBans ?? []).map(heroName).join("; "),
     (entry.enemyBans ?? []).map(heroName).join("; "),
     entry.rankTier ?? "",
+    myHeroId(entry) === null ? "" : entry.myLane,
+    heroName(myHeroId(entry)),
   ]);
   return `${[header, ...rows].map((row) => row.map(csvField).join(",")).join("\n")}\n`;
 }

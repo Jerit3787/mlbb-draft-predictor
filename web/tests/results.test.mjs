@@ -16,6 +16,8 @@ import {
   serializeResults,
   deserializeResults,
   updateStoredResults,
+  setMyLane,
+  myHeroId,
 } from "../js/results.js";
 
 const LANES = ["roam", "jungle", "mid", "gold", "exp"];
@@ -83,6 +85,7 @@ test("logging the same board again changes its entry", () => {
       "enemyPicks",
       "id",
       "lens",
+      "myLane",
       "ourBans",
       "ourPicks",
       "ourSide",
@@ -164,7 +167,7 @@ test("csv", () => {
   assert.equal(
     lines[0],
     "date,side,lens,estimate,result,our_roam,our_jungle,our_mid,our_gold,our_exp," +
-      "enemy_roam,enemy_jungle,enemy_mid,enemy_gold,enemy_exp,our_bans,enemy_bans,rank_tier"
+      "enemy_roam,enemy_jungle,enemy_mid,enemy_gold,enemy_exp,our_bans,enemy_bans,rank_tier,my_lane,my_hero"
   );
   assert.equal(lines.length, 3);
   assert.ok(lines[1].includes('"Lapu, Lapu"'), lines[1]);
@@ -254,7 +257,28 @@ test("logResult stores rankTier for ranked games, null for pro games, and export
   assert.equal(updatedPro.entries[1].lens, "pro");
   assert.equal(updatedPro.entries[1].rankTier, null);
   const lines = resultsToCsv(results, bundle).trim().split("\n");
-  assert.ok(lines[0].endsWith(",enemy_bans,rank_tier"), lines[0]);
-  assert.ok(lines[1].endsWith(",glory"), lines[1]);
-  assert.ok(lines[2].endsWith(","), lines[2]);
+  assert.ok(lines[0].endsWith(",enemy_bans,rank_tier,my_lane,my_hero"), lines[0]);
+  assert.ok(lines[1].endsWith(",glory,,"), lines[1]);
+  assert.ok(lines[2].endsWith(",,,"), lines[2]);
+});
+
+test("the played lane is saved, kept when the result changes, and never points at an empty pick", () => {
+  const meta = { result: "won", probability: 0.5, lens: "ranked" };
+  let results = logResult(createEmptyResults(), BOARD, { ...meta, myLane: "mid", id: "a" });
+  assert.equal(myHeroId(results.entries[0]), 3);
+  results = logResult(results, BOARD, { ...meta, result: "lost" });
+  assert.equal(results.entries[0].myLane, "mid");
+  results = setMyLane(results, "a", "gold");
+  assert.equal(myHeroId(results.entries[0]), 4);
+  assert.equal(myHeroId(setMyLane(results, "a", null).entries[0]), null);
+  assert.equal(setMyLane(results, "a", "nowhere").entries[0].myLane, null);
+  assert.equal(myHeroId(logResult(createEmptyResults(), board([1]), { ...meta, myLane: "exp" }).entries[0]), null);
+  assert.equal(myHeroId({ ourPicks: { mid: 3 } }), null); // logged before this existed
+});
+
+test("CSV names the played lane and hero", () => {
+  const bundle = makeBundle({ heroCount: 14 });
+  const results = logResult(createEmptyResults(), BOARD, { result: "won", probability: 0.5, lens: "ranked", myLane: "mid" });
+  const [, row] = resultsToCsv(results, bundle).split("\n");
+  assert.ok(row.endsWith(`,mid,${bundle.heroes[2].name}`), row);
 });
