@@ -462,7 +462,7 @@ function rankTierLabel(tier = activeRankTier()) {
 function momentumBasisLabel() {
   const basis = app.bundle?.meta?.rankMeta?.momentumBasis;
   if (basis?.mode !== "weekly") return "against the last 30 days";
-  return `against the week before${basis.previousDate ? ` (${basis.previousDate})` : ""}`;
+  return basis.previousDate ? `against the 7 days up to ${basis.previousDate}` : "against the week before";
 }
 
 function activeLensKey() {

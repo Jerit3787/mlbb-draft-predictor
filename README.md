@@ -11,7 +11,7 @@ Runs entirely in your browser on an exported local bundle — zero npm runtime d
 - **Flex & real-match board** — one-click lane swaps, off-lane pick toggle, `+ Flex` for enemy heroes whose lane is not known yet, blind duplicate-ban tracking, and a live win-chance bar.
 - **Strategy & counter-build swaps** — whole-board comparison (roles, frontline, CC/hard CC, damage mix, early/late timing) plus up to two pro-evidenced item swaps per hero and a team anti-heal check.
 - **Live-draft speed & personal tracking** — keyboard quick-entry bar (`/`) with fuzzy nickname search (`yss`, `yz`, `esme`), `Ctrl+Z` undo, **My pool** comfort tiers, **My results** calibration log with CSV export, and shareable board links.
-- **Expanded data archive** — **29,160 deduplicated pro games** (2017–2026 across all Liquipedia S-tier and A-tier pages + B/C batches), MPL ID/MY box scores, 25 Rone rank-window snapshots, and app data rebuilt every Monday (`git pull` to get it).
+- **Expanded data archive** — **29,160 deduplicated pro games** (2017–2026 across all Liquipedia S-tier and A-tier pages + B/C batches), MPL ID/MY box scores, 25 Rone rank-window snapshots, and app data rebuilt every day (`git pull` to get it).
 
 ## Quick start
 
@@ -40,7 +40,7 @@ npm run benchmark                                              # real-bundle lat
 - [Using Draft Room](docs/usage.md) — controls, quick entry, tabs, hero detail, results log, share links
 - [Model & metrics](docs/model.md) — dual lenses, `H + 7` features, Team Elo de-confounding, validation tables
 - [Recommendations & engine](docs/features.md) — neutral completion, pick/ban math, counter-build swaps, state v4, benchmarks
-- [Data sources & commands](docs/data-and-commands.md) — every `npm` script, CI/weekly workflows, parsing notes, licensing
+- [Data sources & commands](docs/data-and-commands.md) — every `npm` script, CI/daily workflows, parsing notes, licensing
 - [Data coverage inventory](docs/data-coverage.md) — 29,160-game pro archive, Rone OpenAPI coverage, overlap reports
 - [Run it on a server](docs/deploy.md) — Docker setup, in-app updates, moving your data
 - [Development & troubleshooting](docs/development.md) — repo layout, export flow, common issues

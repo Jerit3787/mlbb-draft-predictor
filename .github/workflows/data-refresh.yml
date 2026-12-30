@@ -1,16 +1,16 @@
-name: Weekly data refresh
+name: Daily data refresh
 
 on:
   schedule:
-    # Mondays 09:00 Asia/Kuala_Lumpur (UTC+8)
-    - cron: "0 1 * * 1"
+    # 00:17 Asia/Kuala_Lumpur (UTC+8). GitHub can start this hours late, so it runs overnight.
+    - cron: "17 16 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: weekly-data-refresh
+  group: data-refresh
   cancel-in-progress: false
 
 jobs:
@@ -35,7 +35,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      - name: Collect dated weekly meta snapshot
+      - name: Collect dated meta snapshot
         run: python -m pipeline.meta_weekly --force
       # Pushed on its own first: these rates cannot be collected again later.
       - name: Commit snapshot if the meta changed
@@ -45,7 +45,7 @@ jobs:
             echo "No meta snapshot changes to commit."
             exit 0
           fi
-          git commit -m "data: weekly meta snapshot"
+          git commit -m "data: daily meta snapshot"
           git pull --rebase
           git push
       # From here on, any failure leaves the published app data as it was.
@@ -63,12 +63,16 @@ jobs:
       - name: Publish app data
         id: publish
         run: |
-          git add web/data data/processed data/external
+          git add web/data data/external
+          # The working files are large and nothing needs them daily: the next run rebuilds them.
+          # Keeping them once a week, on Sundays UTC, stops the repository growing too fast.
+          if [ "$(date -u +%u)" = 7 ]; then git add data/processed; fi
           if git diff --cached --quiet; then
             echo "No app data changes to commit."
             exit 0
           fi
-          git commit -m "data: weekly app refresh"
+          git commit -m "data: daily app refresh"
+          git restore data/processed
           git pull --rebase
           git push
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"

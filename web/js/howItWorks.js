@@ -249,7 +249,7 @@ function limits() {
     "Crowd control is counted from the game's skill tags and descriptions, so it is a rough guide.",
     "Early and late numbers compare win rates by game length. They don't prove that a hero gets stronger at that point.",
     "Builds, ratings, skill order and combos are published by Rone Arena and don't change the win chance.",
-    "Weekly changes compare with the week before when it is available, otherwise with the last 30 days.",
+    "Weekly changes compare the last 7 days with 7 days that ended at least a week earlier. Without such data, they compare with the last 30 days.",
   ];
   return { key: "how-limits", title: "Known limits", figure: `${list.length}`, blocks: [{ list }] };
 }

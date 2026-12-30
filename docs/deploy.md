@@ -27,7 +27,7 @@ They are stored per browser and address, so the server starts empty. In the old 
 
 ## Updates
 
-Every change to `main` that passes its checks is published within a few minutes, and so is the Monday data refresh. The server looks for a new version every 6 hours (`UPDATE_CHECK_HOURS`). A dot on **Menu** means one is ready: open **Menu**, then **Updates**.
+Every change to `main` that passes its checks is published within a few minutes, and so is the daily data refresh. The server looks for a new version every 6 hours (`UPDATE_CHECK_HOURS`). A dot on **Menu** means one is ready: open **Menu**, then **Updates**.
 
 - **Update now** downloads the new version, checks it and switches. If a check fails, nothing changes.
 - **Install new versions automatically** does the same on each check.

@@ -34,7 +34,7 @@ class FakeMetaClient:
 
 
 class MetaWeeklyTests(unittest.TestCase):
-    def test_collect_builds_dated_snapshot_history_and_week_diff(self):
+    def test_collect_builds_dated_snapshot_and_week_diff(self):
         from pipeline.meta_weekly import collect_meta_snapshot
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -83,9 +83,8 @@ class MetaWeeklyTests(unittest.TestCase):
             self.assertEqual(changes["comparedHeroes"], 1)
             self.assertAlmostEqual(changes["winRateRisers"][0]["deltaWinRate"], 0.05)
 
-            history = (external / "rone_weekly_meta" / "history.csv").read_text(encoding="utf-8").splitlines()
-            self.assertEqual(len(history), 1 + 25 * 2)
-            self.assertIn("snapshotDate,rank,days,heroId,name,winRate,pickRate,banRate", history[0])
+            files = sorted(path.name for path in (external / "rone_weekly_meta").iterdir())
+            self.assertEqual(files, ["2026-12-08.json", "2026-12-15.json"])
 
     def test_partial_failure_still_writes_snapshot_and_records_error(self):
         from pipeline.meta_weekly import collect_meta_snapshot
@@ -190,6 +189,43 @@ class MetaWeeklyTests(unittest.TestCase):
             self.assertIsNone(out["momentumByHero"][2]["glory"]["wrDeltaPp"])
             self.assertIsNone(out["momentumByHero"][2]["glory"]["banDeltaPp"])
             self.assertIsNone(out["momentumByHero"][2]["glory"]["pickDeltaPp"])
+
+    def test_the_comparison_is_the_newest_snapshot_at_least_a_week_old(self):
+        from pipeline.meta_weekly import _week_earlier
+
+        def pick(*dates):
+            return _week_earlier([(date, {"snapshotDate": date}) for date in dates])[0]
+
+        daily = [f"2026-12-{day:02d}" for day in range(10, 31)]
+        self.assertEqual(pick(*daily), "2026-12-23")
+        # A missed day falls back to the one before it, never to a shorter gap.
+        self.assertEqual(pick(*[date for date in daily if date != "2026-12-23"]), "2026-12-22")
+        self.assertEqual(pick("2026-12-21", "2026-12-28", "2026-12-30"), "2026-12-21")
+        # Across a year end.
+        self.assertEqual(pick("2026-12-27", "2026-12-28", "2027-01-04"), "2026-12-28")
+        # Overlapping 7-day windows are not compared.
+        self.assertIsNone(pick("2026-12-28", "2026-12-30"))
+        self.assertIsNone(pick("2026-12-30"))
+
+    def test_daily_snapshots_still_compare_with_the_week_before(self):
+        from pipeline.meta_weekly import build_meta_summary, load_rank_meta
+
+        with tempfile.TemporaryDirectory() as tmp:
+            snap_dir = Path(tmp) / "snapshots"
+            snap_dir.mkdir()
+            for date, win in (("2026-12-23", 0.45), ("2026-12-29", 0.47), ("2026-12-30", 0.48)):
+                rows = [{"heroId": 1, "name": "Miya", "winRate": win, "pickRate": 0.01, "banRate": 0.02}]
+                windows = {f"{rank}_7": {"rank": rank, "days": 7, "heroes": rows} for rank in ("mythic", "glory")}
+                (snap_dir / f"{date}.json").write_text(
+                    json.dumps({"snapshotDate": date, "rankSnapshots": windows}), encoding="utf-8"
+                )
+            heroes = [{"id": 1, "name": "Miya", "winRate": 0.48, "pickRate": 0.01, "banRate": 0.02}]
+            out = load_rank_meta(snap_dir, heroes)
+            self.assertEqual(out["rankMeta"]["snapshotDate"], "2026-12-30")
+            self.assertEqual(out["rankMeta"]["momentumBasis"]["previousDate"], "2026-12-23")
+            self.assertEqual(out["momentumByHero"][1]["glory"]["wrDeltaPp"], 3.0)
+            summary = build_meta_summary(snap_dir, Path(tmp) / "processed")
+            self.assertEqual(summary["changesVsPrevious"]["previousDate"], "2026-12-23")
 
     def test_load_rank_meta_empty_dir_returns_none(self):
         from pipeline.meta_weekly import _safe_rate, load_rank_meta

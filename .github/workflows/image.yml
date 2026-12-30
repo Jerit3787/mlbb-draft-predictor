@@ -1,6 +1,6 @@
 name: Docker image
 
-# Called by ci.yml and meta-weekly.yml once their checks pass.
+# Called by ci.yml and data-refresh.yml once their checks pass.
 on:
   workflow_call:
     inputs:

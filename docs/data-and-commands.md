@@ -11,7 +11,7 @@ Run from the repository root in PowerShell. `npm run refresh` and `npm run train
 | `npm run dev` | Serves `web/` on `127.0.0.1:5173` (set `PORT` to override). |
 | `npm run refresh` | Runs `pipeline.refresh`: fetch missing Rone live/hero responses (cache-first) → build datasets from Rone + committed Liquipedia CSVs → train/validate → export bundle atomically. |
 | `npm run refresh -- --no-fetch` | Rebuild, train, and export from cached Rone raw data and committed Liquipedia CSVs. |
-| `npm run refresh -- --no-train` | Rebuild and export everything ranked, and keep the Pro lens as last trained. This is what the Monday job runs. Heroes the Pro lens has never seen get a neutral weight until the next training run. |
+| `npm run refresh -- --no-train` | Rebuild and export everything ranked, and keep the Pro lens as last trained. This is what the daily job runs. Heroes the Pro lens has never seen get a neutral weight until the next training run. |
 | `npm run refresh -- --allow-stale` | On failure, keep the previous `web/data` bundle and exit 0 with the error printed. |
 | `npm run refresh -- --force` | Ignore cached Rone responses and refetch them (Liquipedia CSVs are committed inputs, not fetched by `refresh`). |
 | `npm run train` | Re-run training and validation only on existing `data/processed/` inputs. |
@@ -19,7 +19,7 @@ Run from the repository root in PowerShell. `npm run refresh` and `npm run train
 | `npm run benchmark` | Times optimizer calls (including empty-board Strategy) on the real bundle against the 300 ms median budget. |
 | `npm run data:build` | Validates `data/external/source_files.json`, parses historical Liquipedia + MPL ID S18 + MPL MY + static attributes + Rone OpenAPI catalog, and updates `data/processed/external_data_summary.json` and overlap reports. |
 | `npm run data:rones` | Fetches unused public Rone Arena hero/academy/esports endpoints cache-first into `data/raw/` and writes `data/processed/rone_extras_summary.json`. Supports `--scope all\|global\|heroes\|esports`, `--league id\|ph\|my\|kh`, `--max-fetches N`. |
-| `npm run data:meta` | Collects a dated weekly meta snapshot (25 rank windows across epic/legend/mythic/honor/glory × 1/3/7/15/30 days + patch versions) into `data/external/rone_weekly_meta/`, updates `history.csv`, and writes week-over-week movers to `data/processed/rone_weekly_meta_summary.json`. |
+| `npm run data:meta` | Collects a dated meta snapshot (25 rank windows across epic/legend/mythic/honor/glory × 1/3/7/15/30 days + patch versions) into `data/external/rone_weekly_meta/`, and writes week-over-week movers to `data/processed/rone_weekly_meta_summary.json`. |
 | `npm run data:tournaments` | Indexes all Liquipedia S/A/B/C tournament pages via MediaWiki API into `data/external/liquipedia_tournament_catalog.json`. |
 | `npm run data:liquipedia` | Scrapes Liquipedia tournament stage wikitext via MediaWiki API (serialized, ≥3 s gap) into `data/external/liquipedia_*_games.csv`; rerun `npm run data:build` afterwards. |
 | `npm run data:train-history` | Runs the combined historical + current model experiment (not the shipped app model) into `data/processed/model_historical_experiment.json`. |
@@ -33,11 +33,13 @@ Python tests:
 ### CI & scheduled workflows
 
 - **CI** (`.github/workflows/ci.yml`): runs on every push/PR — Python `unittest` suite, external source-manifest rebuild, and Node test suite.
-- **Weekly data refresh** (`.github/workflows/meta-weekly.yml`): every Monday at 09:00 Asia/Kuala_Lumpur (01:00 UTC), in about 15 minutes:
-  1. Collects the dated meta snapshot and commits it on its own (`data: weekly meta snapshot`).
+- **Daily data refresh** (`.github/workflows/data-refresh.yml`): every day at 00:17 Asia/Kuala_Lumpur (16:17 UTC), in about 15 minutes. GitHub can start it several hours late:
+  1. Collects the dated meta snapshot and commits it on its own (`data: daily meta snapshot`).
   2. Rebuilds the app data with `pipeline.refresh --no-train`.
   3. Runs the publish gate (`python -m pipeline.check_bundle --baseline <previous bundle>`) and both test suites.
-  4. Commits the new app data (`data: weekly app refresh`). `git pull` brings it to your machine.
+  4. Commits the new app data (`data: daily app refresh`). `git pull` brings it to your machine.
+
+  The working files in `data/processed/` are committed on Sundays (UTC) only, to keep the repository small. On other days they are older than the app data, so run `npm run refresh` before you export from them.
 
   If step 2 or 3 fails, the run turns red and the app data stays as it was. The gate lists every reason, such as a missing hero, lost builds or combos, fewer pro item games, or any hero field that vanishes from more than a fifth of the heroes that had it. Large win-rate moves are allowed. To retry, use **Run workflow** on the Actions page.
 

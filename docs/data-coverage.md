@@ -15,7 +15,7 @@ Last updated: 2026-12-15.
 | Pair synergy/counters | Rone Arena | ally/counter matrices for 134 heroes | app bundle `meta.json` |
 | Builds, items, spells, emblems, talents | Rone Arena + MLBB-API | 134 hero build entries / 164 hero-lane builds; 89 static items, 7 emblems, 26 talents | app bundle + `data/external/mlbb_api/` |
 | Hero stats/trends/relations/skill combos/compatibility/recommended | Rone Arena expanded endpoints | 134 heroes; 35 global endpoints including **25 rank snapshots** (epic/legend/mythic/honor/glory ? 1/3/7/15/30 days); 4 esports leagues with 200 match details, 35 team details, 96 Cambodia player details | `data/processed/rone_extras_summary.json` / `data/raw/extra_*` |
-| Weekly meta snapshots | Rone Arena `/heroes/rank` + `/academy/meta/version` | Dated snapshots (`data/external/rone_weekly_meta/<date>.json`): 25 rank windows / 3,325 hero rows + patch versions; `history.csv` and week-over-week movers; collected weekly via `npm run data:meta` | `data/processed/rone_weekly_meta_summary.json` |
+| Daily meta snapshots | Rone Arena `/heroes/rank` + `/academy/meta/version` | Dated snapshots (`data/external/rone_weekly_meta/<date>.json`): 25 rank windows / 3,325 hero rows + patch versions; week-over-week movers; collected daily via `npm run data:meta` | `data/processed/rone_weekly_meta_summary.json` |
 | Pro draft outcomes, current MPL S16–S18 | Liquipedia mirror CSV | 1,607 valid games / 614 series; 52.46% blue win rate | app bundle + `pro_games.json` |
 | Historical pro tournament drafts | Liquipedia-derived consolidation | 13,611 valid games / 178 tournaments, 2017-09-01 → 2024-04-21 | `data/processed/historical_games.json` / `historical_hero_stats.json` |
 | Liquipedia tournament index | Liquipedia MediaWiki API | 1,504 tournament pages (S 53, A 306, B 617, C 528); per-tournament coverage report: 748 attempted, 379 with parsed drafts, 756 remaining (S 0 / A 0 / B 404 / C 352) | `data/external/liquipedia_tournament_catalog.json` + `data/processed/liquipedia_tournament_coverage.json` |
@@ -59,7 +59,7 @@ Last updated: 2026-12-15.
 
 - `npm run data:build` validates every file hash and rebuilds the historical/MPL/static/catalog artifacts.
 - `npm run data:rones` records endpoint counts and failures in `rone_extra_fetch_summary.json`; scoped runs accept `--scope all|global|heroes|esports`, `--league id|ph|my|kh`, `--max-fetches N`.
-- `npm run data:meta` writes a dated snapshot, `history.csv`, manifest hashes and week-over-week movers; run weekly (GitHub Actions workflow `.github/workflows/meta-weekly.yml`, Mondays 09:00 Asia/Kuala_Lumpur / 01:00 UTC).
+- `npm run data:meta` writes a dated snapshot, manifest hashes and week-over-week movers; run daily (GitHub Actions workflow `.github/workflows/data-refresh.yml`, 00:17 Asia/Kuala_Lumpur / 16:17 UTC).
 - `npm run data:liquipedia` records per-tournament game counts and errors in the scrape summary; separate A-tier batches run with `--tier A-Tier --output data/external/liquipedia_a_tier_2025_2026_games.csv --summary data/external/liquipedia_a_tier_2025_2026_summary.json`.
 - `npm run data:train-history` reproduces the historical+current model experiment.
 - `python -m unittest discover -s pipeline\tests` covers the historical and scraped loaders, source manifest, MPL table counts and Rone catalog. Node tests cover the app/engine behavior independently.

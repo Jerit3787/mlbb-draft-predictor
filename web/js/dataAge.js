@@ -1,7 +1,7 @@
 /** How old the exported data is, in calendar days, for the header chip. */
 
-// One weekly refresh plus room for a late run.
-export const STALE_AFTER_DAYS = 10;
+// The data is refreshed daily, so this allows for one missed run and a late one.
+export const STALE_AFTER_DAYS = 3;
 const DAY_MS = 86_400_000;
 
 export function dataAge(snapshotDate, now = new Date()) {

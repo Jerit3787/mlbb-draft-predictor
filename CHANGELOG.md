@@ -5,10 +5,10 @@ Notable changes to Draft Room, newest first. Versions follow the project's desig
 ## [Unreleased]
 
 ### Added
-- **Buffs and nerfs:** heroes changed by a patch that their numbers do not fully include yet are marked in the suggestions. The hero detail names every change of the last four weeks, and Meta & pool lists them by patch. The weekly refresh reads new patches from MLBBDex.
-- **Weekly app refresh:** the Monday workflow now rebuilds, checks and commits the app data, not just the rate snapshot. A failed check leaves the published data as it was.
-- **Data age in the header:** `data 3 days old`, turning amber with `run git pull` from 10 days.
-- **Docker image** on GHCR for Intel/AMD and ARM servers, published after every passing change to `main` and after the weekly refresh. See `docs/deploy.md`.
+- **Buffs and nerfs:** heroes changed by a patch that their numbers do not fully include yet are marked in the suggestions. The hero detail names every change of the last four weeks, and Meta & pool lists them by patch. The refresh reads new patches from MLBBDex.
+- **Daily app refresh:** a workflow rebuilds, checks and commits the app data every night, not just the rate snapshot. A failed check leaves the published data as it was. Changes in points still compare with a week earlier.
+- **Data age in the header:** `data 3 days old`, turning amber with `run git pull` from 3 days.
+- **Docker image** on GHCR for Intel/AMD and ARM servers, published after every passing change to `main` and after the daily refresh. See `docs/deploy.md`.
 - **Updates dialog** on a server: see what is new, update, go back, or update automatically.
 - **Save backup / Load backup** in My results, to move the hero pool and games to another browser.
 - **Compact layout:** a shorter board puts the recommendations on the first screen on laptops and phones. On phones and tablets, controls and most header buttons sit behind **Menu**.

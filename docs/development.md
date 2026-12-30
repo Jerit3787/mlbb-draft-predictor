@@ -20,7 +20,7 @@ pipeline/                  Python data + model pipeline
   historical.py            historical Liquipedia-derived tournament game loader + stats
   external_data.py         source manifest, historical/MPL/static/Rone catalog + overlap builder
   rone_expand.py           caches expanded public Rone hero/academy/esports endpoints
-  meta_weekly.py           dated weekly meta snapshots + history + week-over-week movers
+  meta_weekly.py           dated meta snapshots + week-over-week movers
   hero_insights.py         CC/hard-CC traits, damage type, skill tags + lane timing curves
   item_insights.py         item catalogue + counter tags, hero item affinity, pro counter evidence
   patches.py               who the latest official patches changed, from MLBBDex
@@ -75,7 +75,7 @@ docs/                      user guide, model, features, data coverage, design sp
 
 `fetch_all` → `build_all` → `train_and_validate` (or `refresh_ranked` with `--no-train`) → `build_bundle` → `export_bundle`.
 
-The real bundle changes every week, so tests must not assert facts about the current meta, such as which hero counters which. Test those rules on synthetic bundles, and use the real one for structure and speed.
+The real bundle changes every day, so tests must not assert facts about the current meta, such as which hero counters which. Test those rules on synthetic bundles, and use the real one for structure and speed.
 
 `export_bundle` writes to a staging directory (`web/data.tmp-*`), swaps it with `web/data`, and restores the previous directory if the swap fails — so a fetch or training error never leaves the app with a half-written bundle.
 
@@ -90,7 +90,7 @@ npm run benchmark                                              # all 5 medians <
 ## Troubleshooting
 
 - **`Could not load draft data. Run the refresh command first.`** — `web/data/draft-data.json` is missing or invalid. Run `npm run refresh` and start `npm run dev` from the repository root.
-- **First refresh takes minutes / data looks stale** — run `git pull` first; app data is rebuilt every Monday. A full Rone fetch makes about 1,200 throttled sequential requests (around 30 minutes); raw responses are cached under `data/raw/`. Reruns skip HTTP unless `--force` is passed. If upstream returns 429/503, the client backs off and retries; an interrupted run resumes from cache.
+- **First refresh takes minutes / data looks stale** — run `git pull` first; app data is rebuilt every day. A full Rone fetch makes about 1,200 throttled sequential requests (around 30 minutes); raw responses are cached under `data/raw/`. Reruns skip HTTP unless `--force` is passed. If upstream returns 429/503, the client backs off and retries; an interrupted run resumes from cache.
 - **Refresh failed mid-way / keep old bundle** — run `npm run refresh -- --allow-stale` to retain the previous `web/data` and report the error.
 - **`py` cannot find numpy/scipy/requests** — invoke `.venv\Scripts\python` directly or use `npm run refresh` / `npm run train`.
 - **Port 5173 in use** — override in PowerShell: `$env:PORT=5174; npm run dev`.

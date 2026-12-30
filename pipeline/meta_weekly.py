@@ -1,12 +1,11 @@
-"""Collect a dated weekly snapshot of live MLBB meta data.
+"""Collect a dated snapshot of live MLBB meta data, once a day.
 
-The ranked meta shifts every week, while ``pipeline.rone_expand`` is a
+The ranked meta keeps shifting, while ``pipeline.rone_expand`` is a
 cache-first backfill that deliberately keeps its original raw responses.  This
 module writes fresh, date-stamped snapshots instead:
 
 * raw API responses are cached per UTC date under ``data/raw/meta_weekly/<date>/``
 * a compact snapshot is committed to ``data/external/rone_weekly_meta/<date>.json``
-* a long-format ``history.csv`` is rewritten from all committed snapshots
 * ``data/processed/rone_weekly_meta_summary.json`` records counts + week-over-week movers
 
 The collector only uses public Rone Arena endpoints and does not touch the
@@ -16,11 +15,10 @@ shipped app bundle or model.
 from __future__ import annotations
 
 import argparse
-import csv
 import hashlib
 import json
 import math
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -33,16 +31,8 @@ META_SOURCE_URL = "https://arena.rone.dev/api"
 META_LICENSE = "Rone Arena public API; game data (c) Moonton"
 
 SNAPSHOT_DIR_NAME = "rone_weekly_meta"
-HISTORY_FIELDS = (
-    "snapshotDate",
-    "rank",
-    "days",
-    "heroId",
-    "name",
-    "winRate",
-    "pickRate",
-    "banRate",
-)
+# The rates cover 7 days, so a closer snapshot would share days with the latest one.
+COMPARE_DAYS = 7
 
 
 def _utc_now() -> str:
@@ -204,46 +194,8 @@ def collect_meta_snapshot(
         url=f"{META_SOURCE_URL}/academy/meta/version + /heroes/rank",
     )
 
-    history_path = snapshot_dir / "history.csv"
-    _write_history(snapshot_dir, history_path)
-    _upsert_manifest_entry(
-        external_dir,
-        f"{SNAPSHOT_DIR_NAME}/{history_path.name}",
-        url=f"{META_SOURCE_URL}/academy/meta/version + /heroes/rank",
-    )
-
     summary = build_meta_summary(snapshot_dir, processed_dir)
     return {"snapshotPath": str(snapshot_path), "snapshot": snapshot, "summary": summary}
-
-
-def _write_history(snapshot_dir: Path, history_path: Path) -> None:
-    rows: list[dict] = []
-    for path in sorted(snapshot_dir.glob("*.json")):
-        try:
-            snapshot = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            continue
-        snapshot_date = snapshot.get("snapshotDate") or path.stem
-        for key, window in sorted((snapshot.get("rankSnapshots") or {}).items()):
-            rank = window.get("rank")
-            days = window.get("days")
-            for hero in window.get("heroes") or []:
-                rows.append(
-                    {
-                        "snapshotDate": snapshot_date,
-                        "rank": rank,
-                        "days": days,
-                        "heroId": hero.get("heroId"),
-                        "name": hero.get("name"),
-                        "winRate": hero.get("winRate"),
-                        "pickRate": hero.get("pickRate"),
-                        "banRate": hero.get("banRate"),
-                    }
-                )
-    with history_path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=HISTORY_FIELDS, lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
 
 
 def _snapshot_files(snapshot_dir: Path) -> list[tuple[str, dict]]:
@@ -257,6 +209,12 @@ def _snapshot_files(snapshot_dir: Path) -> list[tuple[str, dict]]:
         items.append((str(date), snapshot))
     items.sort(key=lambda item: item[0])
     return items
+
+
+def _week_earlier(items: list[tuple[str, dict]]) -> tuple[str | None, dict | None]:
+    """The snapshot to compare the latest one with: the newest at least a week older, if any."""
+    cutoff = (date.fromisoformat(items[-1][0]) - timedelta(days=COMPARE_DAYS)).isoformat()
+    return next((item for item in reversed(items) if item[0] <= cutoff), (None, None))
 
 
 def _window_index(snapshot: dict) -> dict[tuple, dict]:
@@ -353,7 +311,7 @@ def build_meta_summary(snapshot_dir: str | Path, processed_dir: str | Path) -> d
         raise ValueError(f"No weekly meta snapshots found in {snapshot_dir}")
 
     latest_date, latest = items[-1]
-    previous_date, previous = items[-2] if len(items) > 1 else (None, None)
+    _, previous = _week_earlier(items)
     changes = _diff_snapshots(previous, latest) if previous else None
     summary = {
         "builtAt": _utc_now(),
@@ -370,7 +328,6 @@ def build_meta_summary(snapshot_dir: str | Path, processed_dir: str | Path) -> d
             "errors": latest.get("errors", []),
         },
         "changesVsPrevious": changes,
-        "historyCsv": str(snapshot_dir / "history.csv"),
     }
     target = processed_dir / "rone_weekly_meta_summary.json"
     target.write_bytes((json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8"))
@@ -393,13 +350,13 @@ def _delta_pp(after: Any, before: Any) -> float | None:
 
 
 def load_rank_meta(snapshot_dir: str | Path, heroes: list[dict]) -> dict | None:
-    """Build per-tier rankStats, momentum deltas and rankMeta from committed weekly snapshots.
+    """Build per-tier rankStats, momentum deltas and rankMeta from the committed snapshots.
 
     Mythic 7d rankStats are pinned to each hero's existing ``winRate``/``pickRate``/``banRate``
     so Mythic mode stays bit-for-bit identical to ``rank_mythic``. Momentum deltas always compare
-    two windows inside the weekly snapshot series: ``latest_7`` vs ``prev_7`` when >= 2 snapshots
-    exist (strictly ``None`` for heroes/tiers missing in ``prev_7``), or ``latest_7`` vs
-    ``latest_30`` when only 1 snapshot exists.
+    two windows inside the snapshot series: ``latest_7`` vs ``prev_7`` when a snapshot at least a
+    week older exists (strictly ``None`` for heroes/tiers missing in ``prev_7``), or ``latest_7`` vs
+    ``latest_30`` when none does.
     """
     snap_path = Path(snapshot_dir)
     if not snap_path.is_dir():
@@ -409,7 +366,7 @@ def load_rank_meta(snapshot_dir: str | Path, heroes: list[dict]) -> dict | None:
         return None
 
     latest_date, latest = items[-1]
-    prev_date, previous = items[-2] if len(items) >= 2 else (None, None)
+    prev_date, previous = _week_earlier(items)
     latest_idx = _window_index(latest)
     prev_idx = _window_index(previous) if previous is not None else None
 
@@ -418,7 +375,7 @@ def load_rank_meta(snapshot_dir: str | Path, heroes: list[dict]) -> dict | None:
             "mode": "weekly",
             "currentDate": latest_date,
             "previousDate": prev_date,
-            "label": f"7d vs prev week ({prev_date})",
+            "label": f"7d vs 7d to {prev_date}",
         }
     else:
         momentum_basis = {
@@ -524,7 +481,7 @@ def main(argv: list[str] | None = None) -> None:
     snapshot = result["snapshot"]
     counts = snapshot["counts"]
     print(
-        f"Weekly meta snapshot {snapshot['snapshotDate']}: "
+        f"Meta snapshot {snapshot['snapshotDate']}: "
         f"{counts['rankWindows']} rank windows, {counts['heroRows']} hero rows, "
         f"{counts['heroes']} heroes, version {snapshot['latestVersion']}, "
         f"errors {counts['errors']} -> {result['snapshotPath']}"

@@ -4,11 +4,11 @@ import { dataAge } from "../js/dataAge.js";
 
 const at = (day, hour = 12) => new Date(2026, 11, day, hour); // local time, December 2026
 
-test("dataAge counts calendar days and turns stale at 10", () => {
+test("dataAge counts calendar days and turns stale at 3", () => {
   assert.deepEqual(dataAge("2026-12-15", at(15)), { days: 0, label: "data from today", stale: false });
   assert.deepEqual(dataAge("2026-12-15", at(16)), { days: 1, label: "data 1 day old", stale: false });
-  assert.deepEqual(dataAge("2026-12-15", at(24)), { days: 9, label: "data 9 days old", stale: false });
-  assert.deepEqual(dataAge("2026-12-15", at(25)), { days: 10, label: "data 10 days old", stale: true });
+  assert.deepEqual(dataAge("2026-12-15", at(17)), { days: 2, label: "data 2 days old", stale: false });
+  assert.deepEqual(dataAge("2026-12-15", at(18)), { days: 3, label: "data 3 days old", stale: true });
 });
 
 test("dataAge uses calendar days, not elapsed hours", () => {

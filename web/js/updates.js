@@ -6,7 +6,7 @@ const PREFIX = /^(\w+)(?:\([^)]*\))?!?:\s*/;
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 function changeText(subject) {
-  if (/^data: weekly/.test(subject)) return "New weekly data";
+  if (/^data: (daily|weekly)/.test(subject)) return "New hero data";
   const type = PREFIX.exec(subject)?.[1];
   const rest = subject.replace(PREFIX, "");
   return type === "fix" ? `Fixed: ${rest}` : capitalize(rest);

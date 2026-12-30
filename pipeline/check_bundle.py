@@ -1,4 +1,4 @@
-"""Publish gate for the weekly refresh: refuse a bundle that lost data.
+"""Publish gate for the daily refresh: refuse a bundle that lost data.
 
 Compares a freshly built bundle with the one it would replace. Large win-rate moves are
 fine, because they are what a refresh is for. Missing heroes, lost details, shrinking
@@ -98,7 +98,7 @@ def check_bundle(new: dict, old: dict, snapshot: dict) -> list[str]:
     built_from = date.fromisoformat(new["meta"]["snapshotDate"])
     collected = date.fromisoformat(snapshot["snapshotDate"])
     if (collected - built_from).days > MAX_SNAPSHOT_LAG_DAYS:
-        problems.append(f"The bundle uses data from {built_from}, but the weekly snapshot is {collected}")
+        problems.append(f"The bundle uses data from {built_from}, but the latest snapshot is {collected}")
     return problems
 
 
@@ -110,7 +110,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check a refreshed bundle before publishing it.")
     parser.add_argument("--baseline", required=True, help="The bundle that would be replaced.")
     parser.add_argument("--bundle", default=str(config.WEB_DATA / BUNDLE_FILENAME))
-    parser.add_argument("--weekly", default=str(config.WEEKLY_META_DIR), help="Weekly snapshot directory.")
+    parser.add_argument("--weekly", default=str(config.WEEKLY_META_DIR), help="Snapshot directory.")
     args = parser.parse_args(argv)
     _, snapshot = _snapshot_files(Path(args.weekly))[-1]
     problems = check_bundle(_read(args.bundle), _read(args.baseline), snapshot)

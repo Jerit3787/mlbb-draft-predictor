@@ -2,7 +2,7 @@
 
 Rone only lists the current season, and ``data/raw`` is never committed. Without this
 archive, pro item evidence would shrink whenever a season rolls over or a clean machine
-(the weekly job) rebuilds the bundle. Matches are merged by cache name and never removed.
+(the daily job) rebuilds the bundle. Matches are merged by cache name and never removed.
 """
 
 from __future__ import annotations
@@ -119,7 +119,7 @@ def load_archive(path: str | Path | None) -> dict[str, dict]:
 
 
 def save_archive(path: str | Path, matches: dict[str, dict]) -> None:
-    """One match per line, so weekly diffs show only the matches that were added."""
+    """One match per line, so diffs show only the matches that were added."""
     rows = ",\n".join(
         f"{json.dumps(key)}:{json.dumps(matches[key], ensure_ascii=False, separators=(',', ':'))}"
         for key in sorted(matches)

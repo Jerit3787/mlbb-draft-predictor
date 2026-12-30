@@ -23,20 +23,21 @@ test("changesSince lists user-facing changes newer than the running version", ()
   const changes = [
     change("c3", "feat(ui): compact layout"),
     change("c2", "docs: fix a typo"),
+    change("c2d", "data: daily app refresh"),
     change("c2b", "data: weekly app refresh"),
     change("c2c", "fix: keep skill tags"),
     change("c1", "feat: older"),
   ];
   assert.deepEqual(changesSince(changes, "c1"), [
     "Compact layout",
-    "New weekly data",
+    "New hero data",
     "Fixed: keep skill tags",
   ]);
 });
 
 test("changesSince falls back to the whole list for an unknown version, and drops repeats", () => {
   const changes = [change("c2", "data: weekly app refresh"), change("c1", "data: weekly app refresh")];
-  assert.deepEqual(changesSince(changes, "zz"), ["New weekly data"]);
+  assert.deepEqual(changesSince(changes, "zz"), ["New hero data"]);
   assert.deepEqual(changesSince(undefined, "zz"), []);
 });
 
