@@ -39,6 +39,11 @@ DRAFT_PHRASES = (
     "BAN PHASE",
     "ENEMY IS PICKING",
     "YOUR TEAM IS PICKING",
+    "ALLY TEAM PICK",
+    "ENEMY TEAM PICK",
+    "YOUR TEAM HAS THE FIRST PICK",
+    "WHO TO BAN",
+    "SELECTING HERO",
 )
 GRID_TABS = ("SEMUA", "TANK", "FIGHTER", "ASSASSIN", "MARKSMAN", "MAGE", "SUPPORT")
 LOBBY_PHRASES = ("MULAI GAME", "MULAI", "RANKED", "PERINGKAT", "MENCARI LAWAN")
@@ -80,7 +85,8 @@ def classify_screen(words: list[str]) -> str:
     if any(phrase in joined for phrase in DRAFT_PHRASES):
         return "draft"
     tokens = set(joined.split())
-    if all(tab in tokens for tab in GRID_TABS):
+    role_tabs = GRID_TABS[1:]
+    if ("SEMUA" in tokens or "ALL" in tokens) and all(tab in tokens for tab in role_tabs):
         return "draft"
     if any(phrase in joined for phrase in LOBBY_PHRASES):
         return "lobby"
@@ -390,15 +396,19 @@ def filter_bans(
     return kept, complete
 
 
+def _hero_lookup(known_names: set[str]) -> dict[str, str]:
+    return {normalize_name(name): name for name in known_names}
+
+
 def parse_loading_picks(
     lines: list[dict],
     height: float,
     known_names: set[str],
 ) -> tuple[list[str], list[str]] | None:
-    """Read the 10 hero names from a loading-screen OCR frame (enemy top, ally bottom)."""
+    """Read the 10 hero names from a loading-screen OCR frame as (top_row, bottom_row)."""
     if not lines or not height:
         return None
-    lookup = {normalize_name(name): name for name in known_names}
+    lookup = _hero_lookup(known_names)
     top: list[tuple[float, str]] = []
     bottom: list[tuple[float, str]] = []
     for line in lines:
@@ -412,9 +422,9 @@ def parse_loading_picks(
         center_y = (float(box[1]) + float(box[3])) / 2.0
         rel = center_y / float(height)
         center_x = (float(box[0]) + float(box[2])) / 2.0
-        if 0.275 <= rel <= 0.315:
+        if 0.27 <= rel <= 0.305:
             top.append((center_x, canonical))
-        elif 0.715 <= rel <= 0.755:
+        elif 0.685 <= rel <= 0.755:
             bottom.append((center_x, canonical))
 
     def ordered(items: list[tuple[float, str]]) -> list[str] | None:
@@ -423,31 +433,162 @@ def parse_loading_picks(
             return None
         return names
 
-    red = ordered(top)
-    blue = ordered(bottom)
-    if blue is None or red is None or set(blue) & set(red):
+    top_heroes = ordered(top)
+    bottom_heroes = ordered(bottom)
+    if top_heroes is None or bottom_heroes is None or set(top_heroes) & set(bottom_heroes):
         return None
-    return blue, red
+    return top_heroes, bottom_heroes
+
+
+_UI_STOPWORDS = {
+    "PLAYER",
+    "TEAM",
+    "ALLY",
+    "ENEMY",
+    "PICK",
+    "PICKS",
+    "BAN",
+    "BANS",
+    "PHASE",
+    "FIRST",
+    "SECOND",
+    "YOUR",
+    "HAS",
+    "THE",
+    "TAP",
+    "ENTER",
+    "SHOW",
+    "SELECTING",
+    "HERO",
+    "HEROES",
+    "MATCH",
+    "STARTING",
+    "SOON",
+    "PROCEED",
+    "JUNGLE",
+    "JUNGLING",
+    "TIPS",
+    "ALL",
+    "TANK",
+    "FIGHTER",
+    "ASSASSIN",
+    "MARKSMAN",
+    "MAGE",
+    "SUPPORT",
+    "WAITING",
+    "OTHERS",
+    "ESTIMATED",
+    "SELECTION",
+    "COMPLETE",
+    "POSITIONS",
+    "HAVE",
+    "BEEN",
+    "SWAPPED",
+    "SYSTEM",
+    "NOTICE",
+    "CURRENTLY",
+    "HELPING",
+    "GAME",
+    "RANKED",
+    "MYTHIC",
+    "MODE",
+    "LOBBY",
+    "RETURN",
+    "STAR",
+    "PROTECTION",
+    "POINTS",
+    "ONLY",
+}
+
+
+def _name_tokens(text: str) -> set[str]:
+    return {tok for tok in re.findall(r"[A-Z0-9]{4,}", _norm(text))}
+
+
+def choose_ally_row(
+    draft_words: list[str],
+    lines: list[dict],
+    height: float,
+    known_names: set[str],
+) -> str:
+    """Return ``top`` or ``bottom`` for the loading row holding the streamer's team."""
+    hero_norms = set(_hero_lookup(known_names))
+    draft_tokens: set[str] = set()
+    for word in draft_words or []:
+        for token in _name_tokens(word):
+            if token in _UI_STOPWORDS or normalize_name(token) in hero_norms:
+                continue
+            draft_tokens.add(token)
+    if not draft_tokens or not height:
+        return "bottom"
+    top_tokens: set[str] = set()
+    bottom_tokens: set[str] = set()
+    for line in lines:
+        box = line.get("box")
+        if not box or len(box) != 4:
+            continue
+        rel = (float(box[1]) + float(box[3])) / 2.0 / float(height)
+        tokens = _name_tokens(line.get("text") or "")
+        if rel < 0.5:
+            top_tokens |= tokens
+        else:
+            bottom_tokens |= tokens
+    top_score = len(draft_tokens & top_tokens)
+    bottom_score = len(draft_tokens & bottom_tokens)
+    if top_score > bottom_score:
+        return "top"
+    return "bottom"
 
 
 def find_loading_picks(
     screens: list[dict],
     draft_end_s: float,
     known_names: set[str],
+    draft_words: list[str] | None = None,
     window_s: float = 120.0,
+    ocr=None,
+    frames_dir: Path | None = None,
 ) -> tuple[list[str], list[str], float] | None:
-    """Find the first loading-screen frame after a draft that yields both lineups."""
-    for frame in sorted(screens, key=lambda item: float(item["t"])):
+    """Find a loading screen after a draft and return (blue_picks, red_picks, t)."""
+    lookup = _hero_lookup(known_names)
+    ordered_screens = sorted(screens, key=lambda item: float(item["t"]))
+    for frame in ordered_screens:
         t = float(frame["t"])
         if t < draft_end_s or t > draft_end_s + window_s:
             continue
         size = frame.get("size")
         lines = frame.get("lines") or []
-        if not size or len(size) != 2 or not lines:
+        if not size or len(size) != 2:
             continue
-        picks = parse_loading_picks(lines, float(size[1]), known_names)
-        if picks is not None:
-            return picks[0], picks[1], t
+        height = float(size[1])
+        used_lines = lines
+        used_height = height
+        parsed = parse_loading_picks(lines, height, known_names) if lines else None
+        if parsed is None and ocr is not None and frames_dir is not None and frame.get("frame"):
+            hero_hits = sum(
+                1 for line in lines if lookup.get(normalize_name(line.get("text") or ""))
+            )
+            frame_path = Path(frames_dir) / str(frame["frame"])
+            if hero_hits >= 2 and frame_path.is_file():
+                with Image.open(frame_path) as img:
+                    upscaled = img.convert("RGB").resize(
+                        (img.width * 2, img.height * 2), Image.LANCZOS
+                    )
+                lines_2x = ocr.read_lines(np.asarray(upscaled))
+                parsed = parse_loading_picks(lines_2x, float(upscaled.height), known_names)
+                if parsed is not None:
+                    used_lines = lines_2x
+                    used_height = float(upscaled.height)
+        if parsed is None:
+            continue
+        top_heroes, bottom_heroes = parsed
+        if draft_words:
+            ally_row = choose_ally_row(draft_words, used_lines, used_height, known_names)
+        else:
+            ally_row = "bottom"
+        if ally_row == "top":
+            return top_heroes, bottom_heroes, t
+        return bottom_heroes, top_heroes, t
     return None
 
 
@@ -591,6 +732,8 @@ def extract_games(
     names_by_id: dict[int, str],
     known_names: set[str],
     layout: dict[str, list[tuple[float, float, float, float]]] | None = None,
+    ocr=None,
+    frames_dir: Path | None = None,
 ) -> dict:
     """Pair drafts with results, verify ranked mode and extract validated games."""
     sessions = group_events(screens, "draft")
@@ -652,7 +795,15 @@ def extract_games(
             "draft_end_s": draft_end_s,
         }
         candidates = choose_candidate_frames(session)
-        loading = find_loading_picks(screens, draft_end_s, known_names)
+        draft_words = [word for frame in session for word in (frame.get("words") or [])]
+        loading = find_loading_picks(
+            screens,
+            draft_end_s,
+            known_names,
+            draft_words=draft_words,
+            ocr=ocr,
+            frames_dir=frames_dir,
+        )
         loading_picks = (loading[0], loading[1]) if loading else None
         game, reason = extract_game_from_candidates(
             candidates,
@@ -1208,22 +1359,13 @@ def _run_frame_pass(
 
 
 def sample_frames(video_path: Path, frames_dir: Path, duration_s: float, runner=run_cmd) -> list[tuple[float, Path]]:
-    """Sample 640px JPEG frames from keyframes, falling back to 0.5 fps when sparse."""
-    frames_dir = Path(frames_dir)
-    frames = _run_frame_pass(
-        Path(video_path),
-        frames_dir,
-        ["-skip_frame", "nokey", "-i", str(video_path)],
-        "",
-        runner,
-    )
-    if duration_s <= 0 or len(frames) >= duration_s / 15.0:
-        return frames
+    """Sample native-resolution JPEG frames every 4 seconds."""
+    del duration_s
     return _run_frame_pass(
         Path(video_path),
-        frames_dir,
+        Path(frames_dir),
         ["-i", str(video_path)],
-        "fps=1/2",
+        "fps=1/4",
         runner,
     )
 
@@ -1463,7 +1605,9 @@ def scan_video_screens(
         cached = []
         for line in screens_path.read_text(encoding="utf-8").splitlines():
             if line.strip():
-                cached.append(json.loads(line))
+                entry = json.loads(line)
+                entry["screen"] = classify_screen(entry.get("words") or [])
+                cached.append(entry)
         return cached
     screens: list[dict] = []
     for t, frame_path in sample_frames(Path(video_path), video_dir / "frames", duration_s, runner=runner):
@@ -1526,7 +1670,18 @@ def process_video(
     def load_frame(t: float) -> np.ndarray:
         return load_frame_rgb(video_path, t, runner=runner)
 
-    out = extract_games(screens, meta, channel_name, video_id, load_frame, templates, names_by_id, known_names)
+    out = extract_games(
+        screens,
+        meta,
+        channel_name,
+        video_id,
+        load_frame,
+        templates,
+        names_by_id,
+        known_names,
+        ocr=ocr,
+        frames_dir=video_dir / "frames",
+    )
     frames_dir = video_dir / "frames"
     frame_files = len(list(frames_dir.glob("*.jpg"))) if frames_dir.is_dir() else 0
     ocr_lines = sum(len(frame.get("lines") or []) for frame in screens)

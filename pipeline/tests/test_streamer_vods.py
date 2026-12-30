@@ -558,7 +558,7 @@ class AdapterTests(unittest.TestCase):
             self.assertEqual(download_video("v1", d, runner=r2), p)
             self.assertEqual(r2.calls, [])  # cached, no command run
 
-    def test_sample_frames_keyframes_and_sparse_fallback(self):
+    def test_sample_frames_uses_fixed_4s_sampling(self):
         from pipeline.streamer_vods import sample_frames
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -566,38 +566,24 @@ class AdapterTests(unittest.TestCase):
             frames = d / "frames"
             video = d / "video.mp4"
             video.write_bytes(b"x")
+            calls = []
 
-            def make_runner(times):
+            def runner(cmd):
+                import subprocess
                 from PIL import Image
 
-                calls = []
+                calls.append(cmd)
+                frames.mkdir(parents=True, exist_ok=True)
+                times = [0.0, 4.0, 8.0, 12.0]
+                for i, t in enumerate(times, 1):
+                    Image.new("RGB", (32, 18)).save(frames / f"frame_{i:06d}.jpg")
+                info = "".join(f"[Parsed_showinfo_1] n:{i} pts_time:{t}\n" for i, t in enumerate(times))
+                return subprocess.CompletedProcess(cmd, 0, b"", info.encode())
 
-                def r(cmd):
-                    import subprocess
-
-                    calls.append(cmd)
-                    if frames.exists():
-                        for p in frames.iterdir():
-                            p.unlink()
-                    frames.mkdir(parents=True, exist_ok=True)
-                    for i, t in enumerate(times, 1):
-                        Image.new("RGB", (32, 18)).save(frames / f"frame_{i:06d}.jpg")
-                    info = "".join(
-                        f"[Parsed_showinfo_1] n:{i} pts_time:{t}\n" for i, t in enumerate(times)
-                    )
-                    return subprocess.CompletedProcess(cmd, 0, b"", info.encode())
-
-                return r, calls
-
-            dense, calls_dense = make_runner([float(i * 12) for i in range(8)])
-            out = sample_frames(video, frames, duration_s=100, runner=dense)
-            self.assertEqual(len(out), 8)
-            self.assertEqual(len(calls_dense), 1)
-            sparse, calls_sparse = make_runner([1.0, 41.0])
-            out2 = sample_frames(video, frames, duration_s=100, runner=sparse)
-            self.assertEqual([round(t, 1) for t, _ in out2], [1.0, 41.0])
-            self.assertEqual(len(calls_sparse), 2)
-            self.assertIn("fps=1/2", " ".join(calls_sparse[1]))
+            out = sample_frames(video, frames, duration_s=100, runner=runner)
+            self.assertEqual([t for t, _ in out], [0.0, 4.0, 8.0, 12.0])
+            self.assertEqual(len(calls), 1)
+            self.assertIn("fps=1/4", " ".join(calls[0]))
 
     def test_scan_video_screens_uses_cache_and_force(self):
         from pipeline.streamer_vods import scan_video_screens
@@ -920,9 +906,9 @@ class LoadingScreenTests(unittest.TestCase):
         }
         picks = parse_loading_picks(self._loading_lines(), 360, known)
         self.assertIsNotNone(picks)
-        blue, red = picks
-        self.assertEqual(blue, ["Fredrinn", "Angela", "Karrie", "X.Borg", "Valir"])
-        self.assertEqual(red, ["Belerick", "Hylos", "Gusion", "Hanabi", "Cyclops"])
+        top, bottom = picks
+        self.assertEqual(top, ["Belerick", "Hylos", "Gusion", "Hanabi", "Cyclops"])
+        self.assertEqual(bottom, ["Fredrinn", "Angela", "Karrie", "X.Borg", "Valir"])
 
     def test_find_loading_picks_window_and_size(self):
         from pipeline.streamer_vods import find_loading_picks
@@ -934,7 +920,10 @@ class LoadingScreenTests(unittest.TestCase):
         good = {"t": 410.0, "screen": "other", "words": [], "lines": self._loading_lines(), "size": [640, 360]}
         before = {"t": 200.0, "screen": "other", "words": [], "lines": self._loading_lines(), "size": [640, 360]}
         too_late = {"t": 520.0, "screen": "other", "words": [], "lines": self._loading_lines(), "size": [640, 360]}
-        found = find_loading_picks([before, good, too_late], 371.0, known)
+        found = find_loading_picks(
+            [before, good, too_late], 371.0, known,
+            draft_words=["H31Y YT SORM", "LIZABETH", "BTKP C H", "GEEK AG D R", "PIRRSSS"],
+        )
         self.assertIsNotNone(found)
         blue, red, t = found
         self.assertEqual(blue, ["Fredrinn", "Angela", "Karrie", "X.Borg", "Valir"])
@@ -983,3 +972,111 @@ class LoadingScreenTests(unittest.TestCase):
         self.assertEqual(g["blue_bans"], ["Hero11", "Hero12", "Hero13", "Hero14", "Hero15"])
         self.assertEqual(g["picks_source"], "loading_ocr")
         self.assertEqual(g["loading_t"], 1080.0)
+
+
+class LoadingLayoutVariantsTests(unittest.TestCase):
+    def test_english_draft_phrases_and_all_tab(self):
+        from pipeline.streamer_vods import classify_screen
+
+        self.assertEqual(
+            classify_screen(["ALLY TEAM PICK", "ALL", "TANK", "FIGHTER", "ASSASSIN", "MARKSMAN", "MAGE", "SUPPORT"]),
+            "draft",
+        )
+        self.assertEqual(
+            classify_screen(["ENEMY TEAM PICK", "ALL", "TANK", "FIGHTER", "ASSASSIN", "MARKSMAN", "MAGE", "SUPPORT"]),
+            "draft",
+        )
+
+    def _hikari_lines(self):
+        # 854x480 loading screen: top row ally (RZ party), bottom row enemy.
+        lines = []
+        top = ["Aulus", "Claude", "Valir", "Lukas", "Kalea"]
+        top_players = ["RZ Fierro", "RZ Hikari", "RZ Surma", "Darkk", "AMG Raph"]
+        for i, (hero, player) in enumerate(zip(top, top_players)):
+            x = 40 + i * 105
+            lines.append({"text": "SKIN", "raw": "Skin", "score": 1.0, "box": [x, 118.0, x + 50, 128.0]})
+            lines.append({"text": hero.upper(), "raw": hero, "score": 1.0, "box": [x, 132.0, x + 40, 142.0]})
+            lines.append({"text": player.upper(), "raw": player, "score": 1.0, "box": [x, 144.0, x + 50, 156.0]})
+        bottom = ["Arlott", "Edith", "Suyou", "Natan", "Chang'e"]
+        bottom_players = ["MR Louis", "Man of God", "Koteen", "Alcest", "Sandy"]
+        for i, (hero, player) in enumerate(zip(bottom, bottom_players)):
+            x = 280 + i * 105
+            lines.append({"text": "SKIN", "raw": "Skin", "score": 1.0, "box": [x, 320.0, x + 50, 330.0]})
+            lines.append({"text": hero.upper(), "raw": hero, "score": 1.0, "box": [x, 332.0, x + 40, 342.0]})
+            lines.append({"text": player.upper(), "raw": player, "score": 1.0, "box": [x, 346.0, x + 50, 358.0]})
+        return lines
+
+    def test_parse_hikari_band_and_ally_row_top(self):
+        from pipeline.streamer_vods import choose_ally_row, parse_loading_picks
+
+        known = {"Aulus", "Claude", "Valir", "Lukas", "Kalea", "Arlott", "Edith", "Suyou", "Natan", "Chang'e"}
+        lines = self._hikari_lines()
+        parsed = parse_loading_picks(lines, 480, known)
+        self.assertIsNotNone(parsed)
+        top, bottom = parsed
+        self.assertEqual(top, ["Aulus", "Claude", "Valir", "Lukas", "Kalea"])
+        self.assertEqual(bottom, ["Arlott", "Edith", "Suyou", "Natan", "Chang'e"])
+        draft_words = ["RZ FIERRO", "RZ HIKARI", "DARKK", "RZ SURMA", "AMG RAPH FT VIO", "ENEMY TEAM PICK"]
+        self.assertEqual(choose_ally_row(draft_words, lines, 480, known), "top")
+        sorman_words = ["H31Y YT SORM", "LIZABETH", "BTKP C H", "GEEK AG D R", "PIRRSSS", "PLAYER 1"]
+        self.assertEqual(choose_ally_row(sorman_words, lines, 480, known), "bottom")
+
+    def test_find_loading_picks_maps_top_row_to_blue_when_ally_names_are_top(self):
+        from pipeline.streamer_vods import find_loading_picks
+
+        known = {"Aulus", "Claude", "Valir", "Lukas", "Kalea", "Arlott", "Edith", "Suyou", "Natan", "Chang'e"}
+        frame = {"t": 1560.0, "screen": "other", "words": [], "lines": self._hikari_lines(), "size": [854, 480]}
+        found = find_loading_picks(
+            [frame], 1511.0, known,
+            draft_words=["RZ FIERRO", "RZ HIKARI", "DARKK", "RZ SURMA", "AMG RAPH FT VIOL"],
+        )
+        self.assertIsNotNone(found)
+        blue, red, t = found
+        self.assertEqual(blue, ["Aulus", "Claude", "Valir", "Lukas", "Kalea"])
+        self.assertEqual(red, ["Arlott", "Edith", "Suyou", "Natan", "Chang'e"])
+        self.assertEqual(t, 1560.0)
+
+    def test_find_loading_picks_retries_at_2x_with_ocr_when_names_missing(self):
+        from pipeline.streamer_vods import find_loading_picks
+
+        known = {"Aulus", "Claude", "Valir", "Lukas", "Kalea", "Arlott", "Edith", "Suyou", "Natan", "Chang'e"}
+        with tempfile.TemporaryDirectory() as tmp:
+            frames_dir = Path(tmp)
+            from PIL import Image
+
+            Image.new("RGB", (32, 18)).save(frames_dir / "frame_000001.jpg")
+            # Native frame only has two hero names; the 2x OCR pass returns all ten.
+            native_lines = [
+                {"text": "AULUS", "raw": "Aulus", "score": 1.0, "box": [2.0, 5.0, 10.0, 6.0]},
+                {"text": "KALEA", "raw": "Kalea", "score": 1.0, "box": [12.0, 5.0, 20.0, 6.0]},
+            ]
+            frame = {
+                "t": 1560.0,
+                "screen": "other",
+                "words": ["AULUS", "KALEA"],
+                "lines": native_lines,
+                "frame": "frame_000001.jpg",
+                "size": [32, 18],
+            }
+            full_2x = []
+            # 2x image is 64x36: top hero row mid ~10.3, bottom mid ~26.5.
+            for i, name in enumerate(["AULUS", "CLAUDE", "VALIR", "LUKAS", "KALEA"]):
+                x = 2 + i * 5
+                full_2x.append({"text": name, "raw": name, "score": 1.0, "box": [x, 9.0, x + 4, 11.5]})
+            for i, name in enumerate(["ARLOTT", "EDITH", "SUYOU", "NATAN", "CHANG E"]):
+                x = 28 + i * 5
+                full_2x.append({"text": name, "raw": name, "score": 1.0, "box": [x, 25.0, x + 4, 28.0]})
+
+            class FakeOcr:
+                def read_lines(self, image):
+                    return full_2x
+
+            found = find_loading_picks(
+                [frame], 1511.0, known,
+                draft_words=["H31Y YT SORM", "LIZABETH", "BTKP", "GEEK", "PIRRSSS"],
+                ocr=FakeOcr(), frames_dir=frames_dir,
+            )
+            self.assertIsNotNone(found)
+            blue, red, _ = found
+            self.assertEqual(blue, ["Arlott", "Edith", "Suyou", "Natan", "Chang'e"])
+            self.assertEqual(red, ["Aulus", "Claude", "Valir", "Lukas", "Kalea"])
