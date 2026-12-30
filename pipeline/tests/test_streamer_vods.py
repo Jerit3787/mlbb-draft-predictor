@@ -124,15 +124,16 @@ def _synthetic_icons(n=16):
     return icons
 
 
-def _synthetic_draft_frame(icon_images, templates, layout, assignment):
+def _synthetic_draft_frame(icon_images, templates, layout, assignment, size=(1280, 720)):
     import numpy as np
     from PIL import Image
     from pipeline.streamer_vods import scale_rect
 
-    frame = np.zeros((720, 1280, 3), dtype=np.uint8)
+    width, height = size
+    frame = np.zeros((height, width, 3), dtype=np.uint8)
     for key, ids in assignment.items():
         for rect, hero_id in zip(layout[key], ids):
-            x0, y0, x1, y1 = scale_rect(rect, 1280, 720)
+            x0, y0, x1, y1 = scale_rect(rect, width, height)
             tile = Image.fromarray(icon_images[hero_id]).resize((x1 - x0, y1 - y0))
             frame[y0:y1, x0:x1] = np.asarray(tile)
     return frame
@@ -1149,3 +1150,113 @@ class DagonVariantsTests(unittest.TestCase):
         self.assertEqual(out["result_events"], 1)
         self.assertEqual(out["unmatched_results"], [])
         self.assertEqual(out["games"][0]["ranked_evidence"], "lobby_ranked_mode+placeholders")
+
+
+class LayoutDetectionTests(unittest.TestCase):
+    def test_detect_layout_selects_the_matching_ui_scale(self):
+        from pipeline.streamer_vods import (
+            LAYOUT_COMPACT_480P,
+            LAYOUT_FULL_720P,
+            detect_layout,
+            prepare_icon,
+        )
+
+        icons = _synthetic_icons(16)
+        templates = {i: prepare_icon(img) for i, img in icons.items()}
+        names = {i: f"Hero{i}" for i in icons}
+        assignment = {"blue_bans": [11, 12, 13, 14, 15], "red_bans": [16, 15, 14, 13, 12]}
+        full = _synthetic_draft_frame(icons, templates, LAYOUT_FULL_720P, assignment)
+        compact = _synthetic_draft_frame(icons, templates, LAYOUT_COMPACT_480P, assignment)
+        self.assertIs(detect_layout(full, templates, names), LAYOUT_FULL_720P)
+        self.assertIs(detect_layout(compact, templates, names), LAYOUT_COMPACT_480P)
+
+    def test_low_resolution_frames_do_not_accept_ban_slots(self):
+        from pipeline.streamer_vods import LAYOUT_FULL_720P, extract_slots, prepare_icon
+
+        icons = _synthetic_icons(16)
+        templates = {i: prepare_icon(img) for i, img in icons.items()}
+        names = {i: f"Hero{i}" for i in icons}
+        assignment = {"blue_bans": [11, 12, 13, 14, 15], "red_bans": [16, 15, 14, 13, 12]}
+        frame = _synthetic_draft_frame(icons, templates, LAYOUT_FULL_720P, assignment, size=(640, 360))
+        slots = extract_slots(frame, templates, names)
+        self.assertFalse(
+            any(s["accepted"] for key in ("blue_bans", "red_bans") for s in slots[key])
+        )
+
+
+class LoadingRowClusteringTests(unittest.TestCase):
+    def test_parse_loading_picks_ignores_skin_row_fuzzy_collision(self):
+        from pipeline.streamer_vods import parse_loading_picks
+
+        known = {
+            "Valir", "Natan", "Angela", "Zilong", "Roger",
+            "Minotaur", "Selena", "Layla", "Jawhead", "Karina", "Aulus",
+        }
+        height, width = 720.0, 1280.0
+        lines = [{"text": "TAURUS", "box": [409.0, 0.686 * height - 10, 463.0, 0.686 * height + 10], "score": 1.0}]
+        for i, name in enumerate(["VALIR", "NATAN", "ANGELA", "ZIONG", "ROGER"]):
+            x = 104.0 + i * 158.0
+            lines.append({"text": name, "box": [x - 20, 0.286 * height - 10, x + 20, 0.286 * height + 10], "score": 1.0})
+        for i, name in enumerate(["MINOTAUR", "SELENA", "LAYLA", "JAWHEAD", "KARINA"]):
+            x = 439.0 + i * 158.0
+            lines.append({"text": name, "box": [x - 20, 0.714 * height - 10, x + 20, 0.714 * height + 10], "score": 1.0})
+        parsed = parse_loading_picks(lines, height, known, width=width)
+        self.assertEqual(
+            parsed,
+            (
+                ["Valir", "Natan", "Angela", "Zilong", "Roger"],
+                ["Minotaur", "Selena", "Layla", "Jawhead", "Karina"],
+            ),
+        )
+
+
+class AllyRowDetectionTests(unittest.TestCase):
+    def test_choose_ally_row_ignores_chat_overlay_tokens(self):
+        from pipeline.streamer_vods import choose_ally_row
+
+        draft_words = [
+            "MYA MYLES",
+            "8K JAYISCT",
+            "AVA REZZZZ",
+            "SHORT LIVE",
+            "PLAYER 1",
+        ]
+
+        def line(text, rel):
+            return {"text": text, "box": [80.0, rel * 720 - 8, 240.0, rel * 720 + 8]}
+
+        lines = [
+            line("TO MYLES", 0.314),
+            line("AYA REZZZZ", 0.315),
+            line("8K JAYISCT", 0.313),
+            line("ROYALBOY", 0.743),
+            line("MURAA", 0.743),
+            line("SHORT LIVE ON KARO", 0.91),
+        ]
+        self.assertEqual(
+            choose_ally_row(draft_words, lines, 720.0, {"Moskov"}, top_rel=0.286, bottom_rel=0.714),
+            "top",
+        )
+        # Without row positions the chat overlay still must not flip a real name match.
+        self.assertEqual(choose_ally_row(draft_words, lines, 720.0, {"Moskov"}), "top")
+
+    def test_draft_ally_tokens_reads_left_column_only(self):
+        from pipeline.streamer_vods import draft_ally_tokens
+
+        session = [
+            {
+                "t": 10.0,
+                "size": [1000, 500],
+                "lines": [
+                    {"text": "H31Y SORMAN", "box": [40.0, 100.0, 180.0, 120.0]},
+                    {"text": "FREDRINN", "box": [60.0, 150.0, 140.0, 170.0]},
+                    {"text": "PLAYER 1", "box": [820.0, 100.0, 900.0, 120.0]},
+                    {"text": "ENEMYNAME", "box": [800.0, 150.0, 940.0, 170.0]},
+                ],
+            }
+        ]
+        tokens = draft_ally_tokens(session, {"Fredrinn"})
+        self.assertIn("SORMAN", tokens)
+        self.assertNotIn("PLAYER", tokens)
+        self.assertNotIn("FREDRINN", tokens)
+        self.assertNotIn("ENEMYNAME", tokens)

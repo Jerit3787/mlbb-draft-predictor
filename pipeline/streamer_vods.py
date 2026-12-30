@@ -15,6 +15,7 @@ import hashlib
 import io
 import json
 import re
+import statistics
 import subprocess
 import sys
 from collections import Counter
@@ -209,6 +210,9 @@ def verify_ranked(screens: list[dict], session: list[dict], result: list[dict]) 
 
 SLOT_MIN_SCORE = 0.75
 SLOT_MIN_MARGIN = 0.08
+# Below 480p the 26-28px ban circles shrink to ~20px and template scores drift
+# into the accept range by chance (640x360 Dagon VODs), so bans are left empty.
+MIN_BAN_MATCH_WIDTH = 700
 ICON_SIZE = 64
 _MASK_RADIUS = 28.0
 _YY, _XX = np.mgrid[0:ICON_SIZE, 0:ICON_SIZE]
@@ -253,6 +257,29 @@ LAYOUT_FULL_720P: dict[str, list[tuple[float, float, float, float]]] = {
     ],
 }
 LAYOUT_KEYS = ("blue_picks", "red_picks", "blue_bans", "red_bans")
+
+
+def _r_px(x0: float, y0: float, x1: float, y1: float, width: int = 854, height: int = 480) -> tuple[float, float, float, float]:
+    """Normalize a pixel box measured on an 854x480 draft frame."""
+    return _r(x0 / width, y0 / height, x1 / width, y1 / height)
+
+
+# Second UI scale seen on HIKARI Mlbb (854x480): smaller 26px ban circles inset
+# from the corners (ally group x 46-229, enemy group x 623-806, y 6-32).
+LAYOUT_COMPACT_480P: dict[str, list[tuple[float, float, float, float]]] = {
+    "blue_picks": LAYOUT_FULL_720P["blue_picks"],
+    "red_picks": LAYOUT_FULL_720P["red_picks"],
+    "blue_bans": [
+        _r_px(46 + i * 39.25, 6, 72 + i * 39.25, 32) for i in range(5)
+    ],
+    "red_bans": [
+        _r_px(623 + i * 39.25, 6, 649 + i * 39.25, 32) for i in range(5)
+    ],
+}
+LAYOUTS: tuple[dict[str, list[tuple[float, float, float, float]]], ...] = (
+    LAYOUT_FULL_720P,
+    LAYOUT_COMPACT_480P,
+)
 
 
 def scale_rect(rect: tuple[float, float, float, float], width: int, height: int) -> tuple[int, int, int, int]:
@@ -352,6 +379,7 @@ def extract_slots(
     slots: dict[str, list[dict]] = {}
     for key in LAYOUT_KEYS:
         group = []
+        ban_unreadable = key.endswith("_bans") and width < MIN_BAN_MATCH_WIDTH
         for rect in rects[key]:
             crop = crop_rect(frame_rgb, scale_rect(rect, width, height))
             hero_id, score, margin = match_icon(crop, templates)
@@ -361,11 +389,42 @@ def extract_slots(
                     "hero": names_by_id.get(hero_id, str(hero_id)),
                     "score": round(score, 4),
                     "margin": round(margin, 4),
-                    "accepted": bool(score >= SLOT_MIN_SCORE and margin >= SLOT_MIN_MARGIN),
+                    "accepted": bool(
+                        not ban_unreadable
+                        and score >= SLOT_MIN_SCORE
+                        and margin >= SLOT_MIN_MARGIN
+                    ),
                 }
             )
         slots[key] = group
     return slots
+
+
+def _layout_evidence(slots: dict[str, list[dict]]) -> tuple[int, float]:
+    accepted = [
+        slot
+        for key in ("blue_bans", "red_bans")
+        for slot in slots[key]
+        if slot.get("accepted")
+    ]
+    return len(accepted), round(sum(float(slot["score"]) for slot in accepted), 4)
+
+
+def detect_layout(
+    frame_rgb: np.ndarray,
+    templates: dict[int, np.ndarray],
+    names_by_id: dict[int, str],
+    layouts: tuple[dict[str, list[tuple[float, float, float, float]]], ...] = LAYOUTS,
+) -> dict[str, list[tuple[float, float, float, float]]]:
+    """Pick the calibrated draft layout that best explains this frame's ban row."""
+    if len(layouts) == 1:
+        return layouts[0]
+    scored = []
+    for index, candidate in enumerate(layouts):
+        slots = extract_slots(frame_rgb, templates, names_by_id, candidate)
+        scored.append((_layout_evidence(slots), index, candidate))
+    scored.sort(key=lambda item: item[0], reverse=True)
+    return scored[0][2]
 
 
 def validate_picks(blue_picks: list[str], red_picks: list[str], known_names: set[str]) -> tuple[bool, str]:
@@ -427,14 +486,18 @@ def _levenshtein_up_to(first: str, second: str, limit: int = 2) -> int:
     return previous[-1]
 
 
-def resolve_hero_text(text: str, known_names: set[str], lookup: dict[str, str] | None = None) -> str | None:
-    """Resolve an OCR hero name, allowing up to two typo edits when the best match is unique."""
+def resolve_hero_match(
+    text: str,
+    known_names: set[str],
+    lookup: dict[str, str] | None = None,
+) -> tuple[str, int] | None:
+    """Resolve an OCR hero name to ``(canonical, edits)``; up to two unique-min edits."""
     lookup = lookup if lookup is not None else _hero_lookup(known_names)
     norm = normalize_name(text)
     if not norm:
         return None
     if norm in lookup:
-        return lookup[norm]
+        return lookup[norm], 0
     if len(norm) < 4:
         return None
     scored: list[tuple[int, str]] = []
@@ -450,45 +513,94 @@ def resolve_hero_text(text: str, known_names: set[str], lookup: dict[str, str] |
     best_distance = min(distance for distance, _ in scored)
     best_names = [name for distance, name in scored if distance == best_distance]
     if len(best_names) == 1:
-        return best_names[0]
+        return best_names[0], best_distance
     return None
+
+
+def resolve_hero_text(text: str, known_names: set[str], lookup: dict[str, str] | None = None) -> str | None:
+    """Resolve an OCR hero name, allowing up to two typo edits when the best match is unique."""
+    match = resolve_hero_match(text, known_names, lookup)
+    return match[0] if match else None
 
 
 def parse_loading_picks(
     lines: list[dict],
     height: float,
     known_names: set[str],
+    width: float | None = None,
 ) -> tuple[list[str], list[str]] | None:
-    """Read the 10 hero names from a loading-screen OCR frame as (top_row, bottom_row)."""
+    """Read the 10 hero names from a loading-screen OCR frame as (top_row, bottom_row).
+
+    Each side's hero names sit on one horizontal line between the skin line above
+    and the player line below. Skin names can fuzzy-collide with hero names (a
+    "Taurus" skin vs Aulus), so candidates are clustered by y into text rows and
+    the best 5-column row wins (preferring exact names over typo matches).
+    """
     if not lines or not height:
         return None
     lookup = _hero_lookup(known_names)
-    top: list[tuple[float, str]] = []
-    bottom: list[tuple[float, str]] = []
+    width = float(width) if width else float(height) * 16.0 / 9.0
+    rows: dict[str, list[dict]] = {"top": [], "bottom": []}
     for line in lines:
         box = line.get("box")
         text = line.get("text") or ""
         if not box or len(box) != 4:
             continue
-        canonical = resolve_hero_text(text, known_names, lookup)
-        if not canonical:
+        match = resolve_hero_match(text, known_names, lookup)
+        if not match:
             continue
+        canonical, distance = match
         center_y = (float(box[1]) + float(box[3])) / 2.0
         rel = center_y / float(height)
         center_x = (float(box[0]) + float(box[2])) / 2.0
+        item = {
+            "x": center_x,
+            "rel": rel,
+            "hero": canonical,
+            "distance": distance,
+            "score": float(line.get("score") or 0.0),
+        }
         if 0.27 <= rel <= 0.305:
-            top.append((center_x, canonical))
+            rows["top"].append(item)
         elif 0.685 <= rel <= 0.755:
-            bottom.append((center_x, canonical))
+            rows["bottom"].append(item)
 
-    def ordered(items: list[tuple[float, str]]) -> list[str] | None:
-        names = [name for _, name in sorted(items)]
-        if len(names) != 5 or len(set(names)) != 5:
+    def best_row(items: list[dict]) -> list[str] | None:
+        if not items:
             return None
-        return names
+        clusters: list[list[dict]] = []
+        for item in sorted(items, key=lambda entry: entry["rel"]):
+            if not clusters or item["rel"] - clusters[-1][-1]["rel"] > 0.012:
+                clusters.append([item])
+            else:
+                clusters[-1].append(item)
+        best: tuple[tuple, list[str]] | None = None
+        for cluster in clusters:
+            columns: list[list[dict]] = []
+            for item in sorted(cluster, key=lambda entry: entry["x"]):
+                if not columns or item["x"] - columns[-1][-1]["x"] > width * 0.05:
+                    columns.append([item])
+                else:
+                    columns[-1].append(item)
+            chosen = []
+            for column in columns:
+                column.sort(key=lambda entry: (entry["distance"], -entry["score"], entry["rel"]))
+                chosen.append(column[0])
+            if len(chosen) != 5:
+                continue
+            names = [item["hero"] for item in chosen]
+            if len(set(names)) != 5:
+                continue
+            key = (
+                sum(item["distance"] for item in chosen),
+                -sum(item["score"] for item in chosen),
+            )
+            if best is None or key < best[0]:
+                best = (key, names)
+        return best[1] if best else None
 
-    top_heroes = ordered(top)
-    bottom_heroes = ordered(bottom)
+    top_heroes = best_row(rows["top"])
+    bottom_heroes = best_row(rows["bottom"])
     if top_heroes is None or bottom_heroes is None or set(top_heroes) & set(bottom_heroes):
         return None
     return top_heroes, bottom_heroes
@@ -559,31 +671,75 @@ def _name_tokens(text: str) -> set[str]:
     return {tok for tok in re.findall(r"[A-Z0-9]{4,}", _norm(text))}
 
 
+def draft_ally_tokens(session: list[dict], known_names: set[str]) -> set[str]:
+    """Player-name tokens from the draft screen's left (ally) column only."""
+    hero_norms = set(_hero_lookup(known_names))
+    tokens: set[str] = set()
+    for frame in session:
+        size = frame.get("size")
+        width = float(size[0]) if size and len(size) == 2 else 0.0
+        if not width:
+            continue
+        for line in frame.get("lines") or []:
+            box = line.get("box")
+            if not box or len(box) != 4:
+                continue
+            center_x = (float(box[0]) + float(box[2])) / 2.0
+            if center_x >= width * 0.27:
+                continue
+            for token in _name_tokens(line.get("text") or ""):
+                if token in _UI_STOPWORDS or normalize_name(token) in hero_norms:
+                    continue
+                tokens.add(token)
+    return tokens
+
+
 def choose_ally_row(
     draft_words: list[str],
     lines: list[dict],
     height: float,
     known_names: set[str],
+    top_rel: float | None = None,
+    bottom_rel: float | None = None,
+    ally_tokens: set[str] | None = None,
 ) -> str:
-    """Return ``top`` or ``bottom`` for the loading row holding the streamer's team."""
+    """Return ``top`` or ``bottom`` for the loading row holding the streamer's team.
+
+    When the parsed hero rows' vertical positions are known, only the player-name
+    line just under each hero row (hero_rel + 0.012..0.05) is compared, so stream
+    chat overlays at the bottom of the video cannot outvote the real names.
+    """
     hero_norms = set(_hero_lookup(known_names))
-    draft_tokens: set[str] = set()
-    for word in draft_words or []:
-        for token in _name_tokens(word):
-            if token in _UI_STOPWORDS or normalize_name(token) in hero_norms:
-                continue
-            draft_tokens.add(token)
+    draft_tokens: set[str] = set(ally_tokens or ())
+    if not draft_tokens:
+        for word in draft_words or []:
+            for token in _name_tokens(word):
+                if token in _UI_STOPWORDS or normalize_name(token) in hero_norms:
+                    continue
+                draft_tokens.add(token)
     if not draft_tokens or not height:
         return "bottom"
     top_tokens: set[str] = set()
     bottom_tokens: set[str] = set()
+    have_rows = top_rel is not None and bottom_rel is not None
     for line in lines:
         box = line.get("box")
         if not box or len(box) != 4:
             continue
         rel = (float(box[1]) + float(box[3])) / 2.0 / float(height)
-        tokens = _name_tokens(line.get("text") or "")
-        if rel < 0.5:
+        tokens = {
+            token
+            for token in _name_tokens(line.get("text") or "")
+            if token not in _UI_STOPWORDS and normalize_name(token) not in hero_norms
+        }
+        if not tokens:
+            continue
+        if have_rows:
+            if top_rel + 0.012 <= rel <= top_rel + 0.05:
+                top_tokens |= tokens
+            elif bottom_rel + 0.012 <= rel <= bottom_rel + 0.05:
+                bottom_tokens |= tokens
+        elif rel < 0.5:
             top_tokens |= tokens
         else:
             bottom_tokens |= tokens
@@ -602,6 +758,7 @@ def find_loading_picks(
     window_s: float = 120.0,
     ocr=None,
     frames_dir: Path | None = None,
+    draft_ally_tokens: set[str] | None = None,
 ) -> tuple[list[str], list[str], float] | None:
     """Find a loading screen after a draft and return (blue_picks, red_picks, t)."""
     ordered_screens = sorted(screens, key=lambda item: float(item["t"]))
@@ -616,7 +773,7 @@ def find_loading_picks(
         height = float(size[1])
         used_lines = lines
         used_height = height
-        parsed = parse_loading_picks(lines, height, known_names) if lines else None
+        parsed = parse_loading_picks(lines, height, known_names, width=float(size[0])) if lines else None
         if parsed is None and ocr is not None and frames_dir is not None and frame.get("frame") and len(lines) >= 3:
             frame_path = Path(frames_dir) / str(frame["frame"])
             if frame_path.is_file():
@@ -625,15 +782,38 @@ def find_loading_picks(
                         (img.width * 2, img.height * 2), Image.LANCZOS
                     )
                 lines_2x = ocr.read_lines(np.asarray(upscaled))
-                parsed = parse_loading_picks(lines_2x, float(upscaled.height), known_names)
+                parsed = parse_loading_picks(
+                    lines_2x, float(upscaled.height), known_names, width=float(upscaled.width)
+                )
                 if parsed is not None:
                     used_lines = lines_2x
                     used_height = float(upscaled.height)
         if parsed is None:
             continue
         top_heroes, bottom_heroes = parsed
-        if draft_words:
-            ally_row = choose_ally_row(draft_words, used_lines, used_height, known_names)
+        if draft_words or draft_ally_tokens:
+            lookup = _hero_lookup(known_names)
+            top_rels: list[float] = []
+            bottom_rels: list[float] = []
+            for line in used_lines:
+                box = line.get("box")
+                match = resolve_hero_match(line.get("text") or "", known_names, lookup)
+                if not match or not box or len(box) != 4:
+                    continue
+                rel = (float(box[1]) + float(box[3])) / 2.0 / used_height
+                if match[0] in top_heroes and 0.27 <= rel <= 0.305:
+                    top_rels.append(rel)
+                elif match[0] in bottom_heroes and 0.685 <= rel <= 0.755:
+                    bottom_rels.append(rel)
+            ally_row = choose_ally_row(
+                draft_words,
+                used_lines,
+                used_height,
+                known_names,
+                top_rel=statistics.median(top_rels) if top_rels else None,
+                bottom_rel=statistics.median(bottom_rels) if bottom_rels else None,
+                ally_tokens=draft_ally_tokens,
+            )
         else:
             ally_row = "bottom"
         if ally_row == "top":
@@ -661,7 +841,9 @@ def extract_game_from_candidates(
     reason = "no_candidate"
     best_partial: dict | None = None
     for frame in candidate_frames:
-        slots = extract_slots(load_frame(float(frame["t"])), templates, names_by_id, layout)
+        frame_rgb = load_frame(float(frame["t"]))
+        frame_layout = layout if layout is not None else detect_layout(frame_rgb, templates, names_by_id)
+        slots = extract_slots(frame_rgb, templates, names_by_id, frame_layout)
         if loading_picks is not None:
             blue_heroes, red_heroes = list(loading_picks[0]), list(loading_picks[1])
             picks_source = "loading_ocr"
@@ -756,7 +938,9 @@ def estimate_pick_orders(
     wanted = {"blue_picks": set(blue_heroes), "red_picks": set(red_heroes)}
     first_seen: dict[str, dict[str, float]] = {"blue_picks": {}, "red_picks": {}}
     for frame in sorted(session, key=lambda item: item["t"]):
-        slots = extract_slots(load_frame(float(frame["t"])), templates, names_by_id, layout)
+        frame_rgb = load_frame(float(frame["t"]))
+        frame_layout = layout if layout is not None else detect_layout(frame_rgb, templates, names_by_id)
+        slots = extract_slots(frame_rgb, templates, names_by_id, frame_layout)
         for key, heroes in wanted.items():
             seen = first_seen[key]
             for slot in slots[key]:
@@ -853,6 +1037,7 @@ def extract_games(
             draft_words=draft_words,
             ocr=ocr,
             frames_dir=frames_dir,
+            draft_ally_tokens=draft_ally_tokens(session, known_names),
         )
         loading_picks = (loading[0], loading[1]) if loading else None
         game, reason = extract_game_from_candidates(
@@ -929,7 +1114,8 @@ def write_review_sheets(
         draft_end_s = float(game.get("draft_end_s", game.get("timestamp_s", 0.0)))
         frame = np.asarray(load_frame(draft_end_s))
         height, width = frame.shape[:2]
-        slots = extract_slots(frame, templates, names_by_id, layout)
+        frame_layout = layout if layout is not None else detect_layout(frame, templates, names_by_id)
+        slots = extract_slots(frame, templates, names_by_id, frame_layout)
         cell_w, cell_h, icon = 200, 130, 96
         sheet = Image.new("RGB", (cell_w * 5, cell_h * 4), (18, 18, 24))
         draw = ImageDraw.Draw(sheet)
@@ -938,7 +1124,7 @@ def write_review_sheets(
             side, _, kind_key = key.partition("_")
             kind = "pick" if kind_key.startswith("pick") else "ban"
             for index, slot in enumerate(slots[key], start=1):
-                rect = (layout or LAYOUT_FULL_720P)[key][index - 1]
+                rect = frame_layout[key][index - 1]
                 crop = crop_rect(frame, scale_rect(rect, width, height))
                 tile = Image.fromarray(np.asarray(crop, dtype=np.uint8)).resize((icon, icon))
                 x = (index - 1) * cell_w
