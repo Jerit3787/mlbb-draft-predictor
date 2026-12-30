@@ -1,8 +1,12 @@
 # Changelog
 
-Notable changes to Draft Room, newest first. Versions follow the project's design phases (there are no git tags); dates are commit dates. Design specs and plans for each phase are in [docs/superpowers/](docs/superpowers/).
+Notable changes to Draft Room, newest first. Versions group changes by theme (there are no git tags); dates are those of the last commit, in Malaysia time. Every merge to `main` is published at once, so **Unreleased** holds only work that is not merged yet. When it is merged, it moves to a dated version. Design specs and plans for each phase are in [docs/superpowers/](docs/superpowers/).
 
 ## [Unreleased]
+
+Nothing yet.
+
+## v4.2 — Your own domain and profiles · 2026-12-31
 
 ### Added
 - **Check on ranked games:** `npm run check:ranked` compares the Ranked predictions with real results from streamer videos. The first 137 games are an encouraging sign, not proof. See `docs/model.md`.
@@ -10,22 +14,48 @@ Notable changes to Draft Room, newest first. Versions follow the project's desig
 - **Edit a logged game** in My results: result, date, side, heroes, bans and the hero you played.
 - A link to the source code on GitHub, at the bottom of the page.
 - **Your own domain** through an optional Cloudflare Tunnel, set up by `scripts/setup_tunnel.sh` with `cloudflared login`, and `UPDATE_HOSTS` to choose the addresses where the Updates menu shows. The server refuses updates everywhere else. Needs `docker compose pull`.
+
+## v4.1 — Daily data and analysis · 2026-12-30
+
+### Added
 - **What your games show** in My results: your games by hero, lane and side, and the enemy heroes you lost and won most against. Choose the hero you played after logging a game, or later in the list.
 - **What stands out** in Meta & pool: bans you may not need, strong heroes that are usually open, steady risers and fallers, differences at your rank, and what changed for your pool. The hero detail has a line of the win rate by week.
-- **Buffs and nerfs:** heroes changed by a patch that their numbers do not fully include yet are marked in the suggestions. The hero detail names every change of the last four weeks, and Meta & pool lists them by patch. The refresh reads new patches from MLBBDex.
-- **Daily app refresh:** a workflow rebuilds, checks and commits the app data every night, not just the rate snapshot. A failed check leaves the published data as it was. Changes in points still compare with a week earlier.
-- **Data age in the header:** `data 3 days old`, turning amber with `run git pull` from 3 days.
-- **Docker image** on GHCR for Intel/AMD and ARM servers, published after every passing change to `main` and after the daily refresh. See `docs/deploy.md`.
-- **Updates dialog** on a server: see what is new, update, go back, or update automatically.
-- **Save backup / Load backup** in My results, to move the hero pool and games to another browser.
-- **Compact layout:** a shorter board puts the recommendations on the first screen on laptops and phones. On phones and tablets, controls and most header buttons sit behind **Menu**.
+
+### Changed
+- **Daily app refresh:** the workflow now rebuilds, checks and commits the app data every night instead of every Monday. Changes in points still compare with a week earlier.
+- The data age in the header turns amber from 3 days instead of 10.
+
+## v4.0 — Scout sheet and self-updating server · 2026-12-28
+
+### Added
 - **Scout sheet redesign, part 3:** the dialogs. The hero picker shows every hero for a lane at once on a laptop, and all or nearly all on a phone. Meta & pool fits the screen without scrolling sideways, and its headings sort. How it works starts with a plain explanation. My results lists games in a readable form on a phone.
 - **Scout sheet redesign, part 2:** the hero detail leads with the reason, matchups and build. It now shows who counters a hero and who it is good against, in win-rate points. Everything else is in sections you open when you need them.
 - **Clearer reasons:** each suggestion now names the picks it is good into, weak to or pairs well with. Before, the text described both full teams, so it could contradict the hero's own matchups.
 - **Scout sheet redesign, part 1:** a light interface that follows the draft through Bans, Picks and Game plan, with a plain-words reason for every suggestion. Settings are one line in the header (in Menu on a phone).
+- **Docker image** on GHCR for Intel/AMD and ARM servers, published after every passing change to `main` and after the weekly refresh. See `docs/deploy.md`.
+- **Updates dialog** on a server: see what is new, update, go back, or update automatically.
+- **Save backup / Load backup** in My results, to move the hero pool and games to another browser.
+- **Buffs and nerfs:** heroes changed by a patch that their numbers do not fully include yet are marked in the suggestions. The hero detail names every change of the last four weeks, and Meta & pool lists them by patch. The weekly refresh reads new patches from MLBBDex.
+- **Compact layout:** a shorter board puts the recommendations on the first screen on laptops and phones. On phones and tablets, controls and most header buttons sit behind **Menu**.
+- **Weekly app refresh:** the Monday workflow now rebuilds, checks and commits the app data, not just the rate snapshot. A failed check leaves the published data as it was.
+- **Data age in the header:** `data 3 days old`, turning amber with `run git pull` from 10 days.
 - `pipeline.check_bundle`, a publish gate that refuses a bundle with missing heroes, lost details, less item evidence or a changed Pro lens.
 - `data/external/rone_pro_items.json`, a committed archive of pro match items that keeps evidence across seasons.
 - Hero **Dori** (#134), and ranked data from 2026-12-28.
+
+### Changed
+- `npm run refresh -- --no-train` now rebuilds all ranked data and keeps only the Pro lens; before, it exported the old ranked priors as well.
+- Pro match downloads are retried, and any that still fail are listed.
+
+### Fixed
+- The app called its data "Patch 2.1.18", a patch from September 2025, because the data source stopped listing new ones. Meta & pool now shows the days the numbers cover.
+- Meta & pool said its pro numbers came from all 11,296 pro games. They come from the 1,607 MPL games of seasons 16 to 18.
+- Tab stays inside an open dialog, and closing one opened from Menu returns the keyboard to Menu.
+- Crowd-control and skill-tag data, which was empty for every hero in the first 2026-12-28 refresh because Rone stopped sending skill tags. Heroes now keep their last known tags, and the publish gate refuses a bundle in which any hero field collapses.
+
+## v3.5 — Pro Model v4, rank tiers and cheat sheet · 2026-12-16
+
+### Added
 - **In-Game Matchup & Combo Sheet (Hero detail loading-screen cheat sheet):**
   - Exported 4-axis combat ratings (`Durability`, `Offense`, `Control`, `Difficulty`) + `recommendlevel`-driven skill-max priority (`hero.profile`), official Laning/Jungler and Teamfight skill combos (`hero.combos`, 266 combos across 133/133 heroes), and all **3 published Rone builds** per hero-lane (`489` builds via compact `alts` + deduplicated `buildCatalog`, `+149.6 KiB` total bundle addition).
   - Wired `/heroes/{id}/skill-combos` cache-first into `fetch_item_sources` (`npm run refresh`) while keeping `snapshotDate` invariant.
@@ -40,15 +70,7 @@ Notable changes to Draft Room, newest first. Versions follow the project's desig
   - Draft state **v5** (`rankTier`, auto-migrating v1–v4), backward-compatible share links (9th section for non-Mythic tiers, undo-restorable), and `rank_tier` column 18 in results CSV export.
   - UI: `Rank tier` control (disabled in `Pro · MPL`), patch version in header chip, tier-aware Ban threat & momentum tags, Primary Pick WR trend chips, Hero detail rank summary, and `Meta & pool` rank picker + **Movers** strip + sortable `Δ WR` / `Δ Ban` columns.
 
-### Fixed
-- The app called its data "Patch 2.1.18", a patch from September 2025, because the data source stopped listing new ones. Meta & pool now shows the days the numbers cover.
-- Meta & pool said its pro numbers came from all 11,296 pro games. They come from the 1,607 MPL games of seasons 16 to 18.
-- Tab stays inside an open dialog, and closing one opened from Menu returns the keyboard to Menu.
-- Crowd-control and skill-tag data, which was empty for every hero in the first 2026-12-28 refresh because Rone stopped sending skill tags. Heroes now keep their last known tags, and the publish gate refuses a bundle in which any hero field collapses.
-
 ### Changed
-- `npm run refresh -- --no-train` now rebuilds all ranked data and keeps only the Pro lens; before, it exported the old ranked priors as well.
-- Pro match downloads are retried, and any that still fail are listed.
 - README shortened to a quick overview; full documentation moved to [docs/](docs/README.md).
 - Added this changelog.
 

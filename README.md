@@ -44,7 +44,7 @@ npm run benchmark                                              # real-bundle lat
 - [Data coverage inventory](docs/data-coverage.md) — 29,160-game pro archive, Rone OpenAPI coverage, overlap reports
 - [Run it on a server](docs/deploy.md) — Docker setup, in-app updates, moving your data
 - [Development & troubleshooting](docs/development.md) — repo layout, export flow, common issues
-- [Changelog](CHANGELOG.md) — full history from v1.0 through v3.4 (Phases 1–4)
+- [Changelog](CHANGELOG.md) — every version since v1.0
 
 ## What this is not
 
