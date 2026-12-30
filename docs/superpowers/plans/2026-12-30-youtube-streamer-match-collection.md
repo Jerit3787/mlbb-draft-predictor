@@ -18,8 +18,8 @@
 - Unit tests are offline: no network, no yt-dlp/ffmpeg/video files; inject fakes. Existing Python and Node suites must stay green.
 - `pipeline/requirements.txt` gains `onnxruntime`, `rapidocr`, `Pillow` (opencv-python-headless comes with rapidocr); numpy is already required. Code must run on Python 3.12 (CI) and 3.14 (local).
 - Blue = left/ally side (streamer's team); VICTORY → `blue_win=1`, DEFEAT → `blue_win=0`. `date` = video upload date (`YYYY-MM-DD`).
-- CSV columns in this exact order:
-  `game_id, source, date, blue_team, red_team, blue_heroes, red_heroes, blue_bans, red_bans, blue_win, tournament, tier, page, series_id, game_number, duration_seconds, best_of, map_name, source_url, channel, channel_id, video_id, timestamp_s, mode, ranked_evidence, bans_complete, match_confidence`
+- CSV columns in this exact order (Task 10 appends the six full-fidelity columns):
+  `game_id, source, date, blue_team, red_team, blue_heroes, red_heroes, blue_bans, red_bans, blue_win, tournament, tier, page, series_id, game_number, duration_seconds, best_of, map_name, source_url, channel, channel_id, video_id, timestamp_s, mode, ranked_evidence, bans_complete, match_confidence, draft_start_s, draft_duration_s, result_t, blue_pick_order, red_pick_order, result_words`
 - Accuracy gate: every extracted game in the first (Sorman) VOD hand-checked, 100% correct on picks/bans/winner/mode before moving on; then 10 random games per later channel all 100% correct; recall reported, not gated.
 - Local macOS commands use `.venv/bin/python`; repo `npm` scripts keep the existing Windows `.venv\Scripts\python` convention (document the macOS equivalent).
 
@@ -809,3 +809,48 @@ git commit -m "data: add ranked drafts collected from streamer YouTube VODs"
 - [ ] **Step 6: Report results**
 
 Report to the user: games collected, per-channel counts, VODs processed, skip reasons, recall estimate for the first VOD, hand-check outcome, and any channel dropped due to layout/accuracy.
+
+---
+
+### Task 10: Full-fidelity capture (user scope update, 2026-12-30)
+
+**Files:**
+- Modify: `pipeline/streamer_vods.py`, `pipeline/tests/test_streamer_vods.py`, `docs/data-and-commands.md`, `data/external/SOURCES.md`
+
+**Interfaces:**
+- `POSTGAME_PHRASES = ("MVP", "SCOREBOARD", "KDA", "TOTAL GOLD", "MATCH RESULT", "DAMAGE DEALT")`; `classify_screen` returns `"postgame"` for these when not result/draft/lobby (priority result > draft > lobby > postgame > other).
+- `_ocr_lines_from_result(txts, scores, boxes, height) -> list[dict]` — lines for OCR results with score ≥ 0.5: `{"text": normalised, "raw": original, "score": float, "box": [x0, y0, x1, y1] | None}`.
+- `_words_from_lines(lines, height) -> list[str]` — all line texts except result tokens whose box height < 0.06 * height.
+- `RapidOcr.read_lines(image) -> list[dict]` and `read_words(image)` = `_words_from_lines(read_lines(image), height)`.
+- `scan_video_screens` entries add `"lines": [...]` and `"frame": <jpg filename>`; fake OCR objects without `read_lines` keep working (`lines: []`).
+- `estimate_pick_orders(session, load_frame, templates, names_by_id, blue_heroes, red_heroes, layout=None) -> tuple[list[str], list[str]]` — per side, the order in which final heroes first appear accepted in sampled session frames (empty list if fewer than 5 seen).
+- `extract_games` game dicts add `draft_start_s`, `draft_duration_s`, `result_t`, `result_words`, `blue_pick_order`, `red_pick_order`, `postgame_t`; return adds `events` (one per draft session: `start_s`, `end_s`, `result_t`, `ranked`, `evidence`, `outcome`) and `unmatched_results` (`t`, `words`).
+- `process_video` payload adds `events`, `unmatched_results`, `ocrLines`, `frameFiles`, `videoBytes`.
+- `CSV_COLUMNS` appends `draft_start_s, draft_duration_s, result_t, blue_pick_order, red_pick_order, result_words`; `build_dataset` summary adds `rawVideoBytes`, `frameFiles`, `ocrLines`.
+
+- [ ] **Step 1: Write failing tests** (append to `pipeline/tests/test_streamer_vods.py`)
+  - `classify_screen(["MVP", "KDA", "Total Gold"]) == "postgame"`.
+  - `_ocr_lines_from_result` keeps score ≥ 0.5 lines with normalised text/raw/score/box; `_words_from_lines` drops a small `VICTORY` box (height < 6% of frame) but keeps a large one.
+  - `scan_video_screens(force=True)` with a fake runner writing 8 dense frames and a fake OCR implementing `read_lines`/`read_words` writes `lines` and `frame` into `screens.jsonl`.
+  - `estimate_pick_orders` from partial synthetic frames returns the first-seen hero order (and `[]` when fewer than 5 heroes were seen).
+  - `extract_games` adds the new fields (`draft_start_s == 1000.0`, `draft_duration_s == 100.0`, `result_t == 2300.0`, `result_words == ["VICTORY"]`, pick orders and `postgame_t`), `events[0]["outcome"] == "game"`, and records an unranked session with `outcome == "unranked_or_unverified_mode"`.
+  - `build_dataset` writes the extended columns (read back with `csv.DictReader`, JSON columns parse) and sums archive counts.
+
+- [ ] **Step 2: Run tests to verify they fail**
+
+Run: `.venv/bin/python -m unittest pipeline.tests.test_streamer_vods -v`
+Expected: FAIL (`ImportError`/key errors for the new names/fields).
+
+- [ ] **Step 3: Implement** the interfaces above; keep older cached `screens.jsonl`/`games.json` files loadable (`.get` defaults; `postgame_t` defaults `[]`). Update docs (`docs/data-and-commands.md`, `data/external/SOURCES.md`) with the raw-archive / full-capture notes.
+
+- [ ] **Step 4: Run tests to verify they pass**
+
+Run: `.venv/bin/python -m unittest pipeline.tests.test_streamer_vods -v` then `.venv/bin/python -m unittest discover -s pipeline/tests`
+Expected: PASS.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add pipeline/streamer_vods.py pipeline/tests/test_streamer_vods.py docs/data-and-commands.md data/external/SOURCES.md
+git commit -m "feat: keep full OCR/events archive and richer match fields"
+```

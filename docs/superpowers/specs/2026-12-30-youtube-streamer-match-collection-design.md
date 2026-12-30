@@ -337,6 +337,28 @@ commit the CSV + summary. More VODs can be processed later without code changes.
   lobby rank signal, rejecting unverified drafts, and checking for custom-room
   segments (must be rejected) in the spike.
 
+## Full-fidelity capture (2026-12-30 scope update)
+
+The user asked to collect all data that could be useful later so the streams never
+need to be re-collected. Added to the pipeline (implementation plan Task 10):
+
+- **Raw archive stays complete under `data/raw/youtube/`**: downloaded video, sampled
+  640px keyframe JPEGs, `meta.json`, `screens.jsonl`, `games.json` and review sheets are
+  kept (never deleted). `screens.jsonl` now stores every OCR line with its original
+  text, confidence and bounding box (`lines`) alongside the normalised `words`, the
+  screen file name, and a `postgame` screen label for MVP/scoreboard frames, so future
+  fields (KDA, gold, medals, duration, items, player names) can be re-derived offline
+  without downloading or OCR-ing again.
+- **All events are kept**, not just accepted games: `games.json` gains `events` (every
+  draft session with start/end, ranked flag/evidence, result time and outcome, including
+  unranked/custom drafts and drafts without a result) and `unmatched_results`.
+- **Richer per-game fields** (stored in `games.json` and appended to the CSV):
+  `draft_start_s`, `draft_duration_s`, `result_t`, result OCR words, approximate pick
+  orders (`blue_pick_order`, `red_pick_order`, derived from when each hero first
+  appears in the draft session's sampled frames) and `postgame_t` (post-result
+  scoreboard frame timestamps for later stat parsing).
+- **Archive stats in the summary**: video bytes, frame files and OCR line counts.
+
 ## Follow-ups (out of scope)
 
 - Load `youtube_streamer_games.csv` in `pipeline/external_data.py` / overlap report.

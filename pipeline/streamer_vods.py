@@ -40,6 +40,7 @@ DRAFT_PHRASES = (
 )
 GRID_TABS = ("SEMUA", "TANK", "FIGHTER", "ASSASSIN", "MARKSMAN", "MAGE", "SUPPORT")
 LOBBY_PHRASES = ("MULAI GAME", "MULAI", "RANKED", "PERINGKAT", "MENCARI LAWAN")
+POSTGAME_PHRASES = ("MVP", "SCOREBOARD", "KDA", "TOTAL GOLD", "MATCH RESULT", "DAMAGE DEALT")
 RANK_TIERS = (
     "MYTHIC",
     "IMMORTAL",
@@ -81,6 +82,8 @@ def classify_screen(words: list[str]) -> str:
         return "draft"
     if any(phrase in joined for phrase in LOBBY_PHRASES):
         return "lobby"
+    if any(phrase in joined for phrase in POSTGAME_PHRASES):
+        return "postgame"
     return "other"
 
 
@@ -451,6 +454,39 @@ def extract_game_from_candidates(
     return None, reason
 
 
+def _unique_words(words: list[str]) -> list[str]:
+    return list(dict.fromkeys(words))
+
+
+def estimate_pick_orders(
+    session: list[dict],
+    load_frame: Callable[[float], np.ndarray],
+    templates: dict[int, np.ndarray],
+    names_by_id: dict[int, str],
+    blue_heroes: list[str],
+    red_heroes: list[str],
+    layout: dict[str, list[tuple[float, float, float, float]]] | None = None,
+) -> tuple[list[str], list[str]]:
+    """Approximate pick order from when each final hero first appears in session frames."""
+    wanted = {"blue_picks": set(blue_heroes), "red_picks": set(red_heroes)}
+    first_seen: dict[str, dict[str, float]] = {"blue_picks": {}, "red_picks": {}}
+    for frame in sorted(session, key=lambda item: item["t"]):
+        slots = extract_slots(load_frame(float(frame["t"])), templates, names_by_id, layout)
+        for key, heroes in wanted.items():
+            seen = first_seen[key]
+            for slot in slots[key]:
+                if slot["accepted"] and slot["hero"] in heroes and slot["hero"] not in seen:
+                    seen[slot["hero"]] = float(frame["t"])
+
+    def ordered(key: str, final: list[str]) -> list[str]:
+        seen = first_seen[key]
+        if len(seen) < 5:
+            return []
+        return sorted(final, key=lambda hero: seen.get(hero, float("inf")))
+
+    return ordered("blue_picks", blue_heroes), ordered("red_picks", red_heroes)
+
+
 def extract_games(
     screens: list[dict],
     meta: dict,
@@ -467,22 +503,44 @@ def extract_games(
     results = group_events(screens, "result")
     pairs = pair_drafts_with_results(sessions, results)
     skipped: Counter = Counter()
-
-    paired_sessions = {id(pair["session"]) for pair in pairs}
+    pair_by_session = {id(pair["session"]): pair for pair in pairs}
     paired_results = {id(pair["result"]) for pair in pairs}
-    for session in sessions:
-        if id(session) not in paired_sessions:
-            skipped["no_result"] += 1
-    for result in results:
-        if id(result) not in paired_results:
-            skipped["unmatched_result"] += 1
+
+    unmatched_results = [
+        {
+            "t": float(result[0]["t"]),
+            "words": _unique_words([word for frame in result for word in (frame.get("words") or [])]),
+        }
+        for result in results
+        if id(result) not in paired_results
+    ]
+    if unmatched_results:
+        skipped["unmatched_result"] = len(unmatched_results)
 
     games: list[dict] = []
-    for pair in pairs:
-        session = pair["session"]
+    events: list[dict] = []
+    for session in sessions:
+        pair = pair_by_session.get(id(session))
+        event = {
+            "start_s": float(session[0]["t"]),
+            "end_s": float(session[-1]["t"]),
+            "result_t": float(pair["result_s"]) if pair else None,
+            "ranked": None,
+            "evidence": "",
+            "outcome": "",
+        }
+        if pair is None:
+            skipped["no_result"] += 1
+            event["outcome"] = "no_result"
+            events.append(event)
+            continue
         ok, evidence = verify_ranked(screens, session, pair["result"])
+        event["ranked"] = ok
+        event["evidence"] = evidence
         if not ok:
             skipped["unranked_or_unverified_mode"] += 1
+            event["outcome"] = "unranked_or_unverified_mode"
+            events.append(event)
             continue
         draft_end_s = float(pair["end_s"])
         game_number = len(games) + 1
@@ -505,8 +563,38 @@ def extract_games(
         )
         if game is None:
             skipped[reason] += 1
+            event["outcome"] = reason
+            events.append(event)
             continue
-        game["result_t"] = pair["result_s"]
+        blue_order, red_order = estimate_pick_orders(
+            session,
+            load_frame,
+            templates,
+            names_by_id,
+            game["blue_heroes"],
+            game["red_heroes"],
+            layout,
+        )
+        game.update(
+            {
+                "draft_start_s": float(pair["start_s"]),
+                "draft_duration_s": round(float(pair["end_s"]) - float(pair["start_s"]), 1),
+                "result_t": float(pair["result_s"]),
+                "result_words": _unique_words(
+                    [word for frame in pair["result"] for word in (frame.get("words") or [])]
+                ),
+                "blue_pick_order": blue_order,
+                "red_pick_order": red_order,
+                "postgame_t": [
+                    float(frame["t"])
+                    for frame in screens
+                    if frame.get("screen") == "postgame"
+                    and float(pair["result_s"]) <= float(frame["t"]) <= float(pair["result_s"]) + 180.0
+                ],
+            }
+        )
+        event["outcome"] = "game"
+        events.append(event)
         games.append(game)
 
     return {
@@ -514,6 +602,8 @@ def extract_games(
         "skipped": dict(sorted(skipped.items())),
         "draft_sessions": len(sessions),
         "result_events": len(results),
+        "events": events,
+        "unmatched_results": unmatched_results,
     }
 
 
@@ -586,8 +676,20 @@ CSV_COLUMNS = [
     "ranked_evidence",
     "bans_complete",
     "match_confidence",
+    "draft_start_s",
+    "draft_duration_s",
+    "result_t",
+    "blue_pick_order",
+    "red_pick_order",
+    "result_words",
 ]
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def _num(value) -> str:
+    if value is None or value == "":
+        return ""
+    return f"{float(value):g}"
 
 
 def validate_game_row(game: dict, known_names: set[str]) -> tuple[bool, str]:
@@ -663,6 +765,12 @@ def _csv_row(game: dict) -> dict:
         "ranked_evidence": game.get("ranked_evidence", ""),
         "bans_complete": "true" if game.get("bans_complete") else "false",
         "match_confidence": f"{float(game.get('match_confidence', 0.0)):.3f}",
+        "draft_start_s": _num(game.get("draft_start_s")),
+        "draft_duration_s": _num(game.get("draft_duration_s")),
+        "result_t": _num(game.get("result_t")),
+        "blue_pick_order": json.dumps(list(game.get("blue_pick_order") or []), ensure_ascii=False),
+        "red_pick_order": json.dumps(list(game.get("red_pick_order") or []), ensure_ascii=False),
+        "result_words": json.dumps(list(game.get("result_words") or []), ensure_ascii=False),
     }
 
 
@@ -705,6 +813,9 @@ def build_dataset(
     draft_sessions = 0
     result_events = 0
     sampled_frames = 0
+    raw_video_bytes = 0
+    frame_files = 0
+    ocr_lines = 0
     channels: dict[tuple[str, str], dict] = {}
 
     for payload in videos:
@@ -715,6 +826,9 @@ def build_dataset(
         draft_sessions += int(payload.get("draft_sessions") or 0)
         result_events += int(payload.get("result_events") or 0)
         sampled_frames += int(payload.get("screenFrames") or 0)
+        raw_video_bytes += int(payload.get("videoBytes") or 0)
+        frame_files += int(payload.get("frameFiles") or 0)
+        ocr_lines += int(payload.get("ocrLines") or 0)
         for reason, count in (payload.get("skipped") or {}).items():
             skipped[str(reason)] += int(count)
         channel_entry = channels.setdefault(
@@ -759,6 +873,9 @@ def build_dataset(
         "channels": sorted(channels.values(), key=lambda item: (item["name"], item["id"])),
         "videosScanned": len(videos),
         "sampledFrames": sampled_frames,
+        "rawVideoBytes": raw_video_bytes,
+        "frameFiles": frame_files,
+        "ocrLines": ocr_lines,
         "draftSessions": draft_sessions,
         "resultEvents": result_events,
         "gamesWritten": len(rows),
@@ -1027,7 +1144,7 @@ class RapidOcr:
             self._engine = RapidOCR()
         return self._engine
 
-    def read_words(self, image) -> list[str]:
+    def read_lines(self, image) -> list[dict]:
         engine = self._get_engine()
         if isinstance(image, (str, Path)):
             with Image.open(image) as img:
@@ -1045,26 +1162,60 @@ class RapidOcr:
         boxes = getattr(result, "boxes", None)
         if boxes is None:
             boxes = [None] * len(txts)
-        words: list[str] = []
-        for text, score, box in zip(txts, scores, boxes):
-            try:
-                confidence = float(score)
-            except (TypeError, ValueError):
-                confidence = 0.0
-            if confidence < 0.5:
+        return _ocr_lines_from_result(txts, scores, boxes, height)
+
+    def read_words(self, image) -> list[str]:
+        if isinstance(image, (str, Path)):
+            with Image.open(image) as img:
+                height = img.height
+        else:
+            height = int(np.asarray(image).shape[0])
+        return _words_from_lines(self.read_lines(image), height)
+
+
+def _ocr_lines_from_result(txts, scores, boxes, height: int) -> list[dict]:
+    """Normalise raw OCR results into lines with original text, score and bbox."""
+    lines: list[dict] = []
+    box_list = boxes if boxes is not None else [None] * len(txts)
+    for text, score, box in zip(txts, scores, box_list):
+        try:
+            confidence = float(score)
+        except (TypeError, ValueError):
+            confidence = 0.0
+        if confidence < 0.5:
+            continue
+        norm = _norm(text)
+        if not norm:
+            continue
+        bbox = None
+        if box is not None:
+            points = np.asarray(box, dtype=float)
+            if points.ndim == 2 and points.shape[0] >= 2 and points.shape[1] >= 2:
+                bbox = [
+                    round(float(points[:, 0].min()), 1),
+                    round(float(points[:, 1].min()), 1),
+                    round(float(points[:, 0].max()), 1),
+                    round(float(points[:, 1].max()), 1),
+                ]
+        lines.append({"text": norm, "raw": str(text), "score": round(confidence, 3), "box": bbox})
+    return lines
+
+
+def _words_from_lines(lines: list[dict], height: int) -> list[str]:
+    """Line texts, dropping result tokens whose box is too small to be the banner."""
+    words: list[str] = []
+    for line in lines:
+        text = line.get("text") or ""
+        if not text:
+            continue
+        if _RESULT_RE.search(text):
+            bbox = line.get("box")
+            if not bbox:
                 continue
-            norm = _norm(text)
-            if not norm:
+            if float(bbox[3]) - float(bbox[1]) < 0.06 * height:
                 continue
-            if _RESULT_RE.search(norm):
-                if box is None:
-                    continue
-                points = np.asarray(box, dtype=float)
-                box_height = float(points[:, 1].max() - points[:, 1].min())
-                if box_height < 0.06 * height:
-                    continue
-            words.append(norm)
-        return words
+        words.append(text)
+    return words
 
 
 def scan_video_screens(
@@ -1075,7 +1226,7 @@ def scan_video_screens(
     runner=run_cmd,
     force: bool = False,
 ) -> list[dict]:
-    """OCR sampled frames into cached screen classifications."""
+    """OCR sampled frames into cached screen classifications with full raw lines."""
     video_dir = Path(video_dir)
     screens_path = video_dir / "screens.jsonl"
     if screens_path.is_file() and not force:
@@ -1086,8 +1237,23 @@ def scan_video_screens(
         return cached
     screens: list[dict] = []
     for t, frame_path in sample_frames(Path(video_path), video_dir / "frames", duration_s, runner=runner):
-        words = ocr.read_words(str(frame_path))
-        screens.append({"t": float(t), "screen": classify_screen(words), "words": words})
+        if hasattr(ocr, "read_lines"):
+            lines = ocr.read_lines(str(frame_path))
+            with Image.open(frame_path) as img:
+                height = img.height
+            words = _words_from_lines(lines, height)
+        else:
+            lines = []
+            words = ocr.read_words(str(frame_path))
+        screens.append(
+            {
+                "t": float(t),
+                "screen": classify_screen(words),
+                "words": words,
+                "lines": lines,
+                "frame": Path(frame_path).name,
+            }
+        )
     video_dir.mkdir(parents=True, exist_ok=True)
     with screens_path.open("w", encoding="utf-8") as handle:
         for entry in screens:
@@ -1128,6 +1294,9 @@ def process_video(
         return load_frame_rgb(video_path, t, runner=runner)
 
     out = extract_games(screens, meta, channel_name, video_id, load_frame, templates, names_by_id, known_names)
+    frames_dir = video_dir / "frames"
+    frame_files = len(list(frames_dir.glob("*.jpg"))) if frames_dir.is_dir() else 0
+    ocr_lines = sum(len(frame.get("lines") or []) for frame in screens)
     payload = {
         "video_id": video_id,
         "meta": meta,
@@ -1135,7 +1304,12 @@ def process_video(
         "skipped": out["skipped"],
         "draft_sessions": out["draft_sessions"],
         "result_events": out["result_events"],
+        "events": out.get("events", []),
+        "unmatched_results": out.get("unmatched_results", []),
         "screenFrames": len(screens),
+        "frameFiles": frame_files,
+        "ocrLines": ocr_lines,
+        "videoBytes": video_path.stat().st_size,
     }
     (video_dir / "games.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     if review:

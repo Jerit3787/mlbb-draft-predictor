@@ -313,7 +313,7 @@ class ExtractionTests(unittest.TestCase):
         screens = [
             {"t": 900.0, "screen": "lobby", "words": ["Mulai Game", "Room ID"]},
             {"t": 1000.0, "screen": "draft", "words": ["Fase Ban"]},
-            {"t": 1100.0, "screen": "draft", "words": ["Timmu Memilih"]},
+            {"t": 1050.0, "screen": "draft", "words": ["Timmu Memilih"]},
             {"t": 2300.0, "screen": "result", "words": ["VICTORY"]},
         ]
         out = extract_games(
@@ -622,3 +622,219 @@ class AdapterTests(unittest.TestCase):
         with self.assertRaises(SystemExit) as cm:
             main(["build", "--bogus"])
         self.assertEqual(cm.exception.code, 2)
+
+
+class FullFidelityTests(unittest.TestCase):
+    def test_postgame_screen_classified(self):
+        from pipeline.streamer_vods import classify_screen
+
+        self.assertEqual(classify_screen(["MVP", "KDA", "Total Gold"]), "postgame")
+        self.assertEqual(classify_screen(["Match Result", "Damage Dealt"]), "postgame")
+
+    def test_ocr_lines_and_small_result_filter(self):
+        from pipeline.streamer_vods import _ocr_lines_from_result, _words_from_lines
+
+        txts = ("VICTORY", "Fase Ban", "tiny", "VICTORY")
+        scores = (0.99, 0.90, 0.2, 0.95)
+        boxes = (
+            [[10, 20], [300, 20], [300, 120], [10, 120]],
+            [[0, 0], [50, 0], [50, 15], [0, 15]],
+            [[0, 0], [10, 0], [10, 10], [0, 10]],
+            [[0, 0], [20, 0], [20, 10], [0, 10]],
+        )
+        lines = _ocr_lines_from_result(txts, scores, boxes, height=360)
+        self.assertEqual(len(lines), 3)  # score 0.2 dropped
+        self.assertEqual(lines[0]["text"], "VICTORY")
+        self.assertEqual(lines[0]["raw"], "VICTORY")
+        self.assertEqual(lines[0]["score"], 0.99)
+        self.assertEqual(lines[0]["box"], [10.0, 20.0, 300.0, 120.0])
+        words = _words_from_lines(lines, 360)
+        self.assertEqual(words, ["VICTORY", "FASE BAN"])  # small VICTORY (10px) dropped
+
+    def test_scan_stores_lines_frame_and_postgame(self):
+        from pipeline.streamer_vods import scan_video_screens
+
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            frames_dir = d / "frames"
+            video = d / "video.mp4"
+            video.write_bytes(b"x")
+            times = [float(i * 12) for i in range(8)]
+
+            def runner(cmd):
+                import subprocess
+                from PIL import Image
+
+                if frames_dir.exists():
+                    for p in frames_dir.iterdir():
+                        p.unlink()
+                frames_dir.mkdir(parents=True, exist_ok=True)
+                for i, t in enumerate(times, 1):
+                    Image.new("RGB", (32, 18)).save(frames_dir / f"frame_{i:06d}.jpg")
+                info = "".join(f"[Parsed_showinfo_1] n:{i} pts_time:{t}\n" for i, t in enumerate(times))
+                return subprocess.CompletedProcess(cmd, 0, b"", info.encode())
+
+            class FakeOcr:
+                def read_lines(self, image):
+                    return [{"text": "MVP", "raw": "MVP", "score": 0.99, "box": [0.0, 0.0, 10.0, 10.0]}]
+
+                def read_words(self, image):
+                    return ["MVP"]
+
+            screens = scan_video_screens(video, d, FakeOcr(), duration_s=100, runner=runner, force=True)
+            self.assertEqual(len(screens), 8)
+            self.assertEqual(screens[0]["screen"], "postgame")
+            self.assertEqual(screens[0]["lines"][0]["text"], "MVP")
+            self.assertEqual(screens[0]["frame"], "frame_000001.jpg")
+            self.assertTrue((d / "screens.jsonl").is_file())
+
+    def test_estimate_pick_orders_follows_first_seen(self):
+        from pipeline.streamer_vods import (
+            LAYOUT_FULL_720P,
+            estimate_pick_orders,
+            prepare_icon,
+        )
+
+        icons = _synthetic_icons(12)
+        templates = {i: prepare_icon(img) for i, img in icons.items()}
+        names = {i: f"Hero{i}" for i in icons}
+
+        def frame_for(blue_ids, red_ids):
+            return _synthetic_draft_frame(
+                icons,
+                templates,
+                LAYOUT_FULL_720P,
+                {"blue_picks": blue_ids, "red_picks": red_ids, "blue_bans": [], "red_bans": []},
+            )
+
+        session = [{"t": t} for t in (1000.0, 1010.0, 1020.0, 1030.0, 1040.0)]
+        frames = {
+            1000.0: frame_for([3], [6]),
+            1010.0: frame_for([3, 1], [6, 7]),
+            1020.0: frame_for([3, 1], [6, 7, 8]),
+            1030.0: frame_for([3, 1, 2], [6, 7, 8, 9]),
+            1040.0: frame_for([3, 1, 2, 4, 5], [6, 7, 8, 9, 10]),
+        }
+        blue_final = [f"Hero{i}" for i in (3, 1, 2, 4, 5)]
+        red_final = [f"Hero{i}" for i in (6, 7, 8, 9, 10)]
+        blue_order, red_order = estimate_pick_orders(
+            session, lambda t: frames[t], templates, names, blue_final, red_final
+        )
+        self.assertEqual(blue_order, ["Hero3", "Hero1", "Hero2", "Hero4", "Hero5"])
+        self.assertEqual(red_order, ["Hero6", "Hero7", "Hero8", "Hero9", "Hero10"])
+        partial_blue, _ = estimate_pick_orders(
+            session[:3], lambda t: frames[t], templates, names, blue_final, red_final
+        )
+        self.assertEqual(partial_blue, [])
+
+    def test_extract_games_adds_full_fields_and_events(self):
+        from pipeline.streamer_vods import extract_games, prepare_icon
+
+        icons = _synthetic_icons(16)
+        templates = {i: prepare_icon(img) for i, img in icons.items()}
+        names = {i: f"Hero{i}" for i in icons}
+        assignment = {
+            "blue_picks": [1, 2, 3, 4, 5],
+            "red_picks": [6, 7, 8, 9, 10],
+            "blue_bans": [11, 12, 13, 14, 15],
+            "red_bans": [16, 15, 14, 13, 12],
+        }
+        frame = _synthetic_draft_frame(icons, templates, __import__("pipeline.streamer_vods", fromlist=["LAYOUT_FULL_720P"]).LAYOUT_FULL_720P, assignment)
+        screens = [
+            {"t": 900.0, "screen": "lobby", "words": ["Mulai Game", "Rank 10 ★ Mythic"]},
+            {"t": 1000.0, "screen": "draft", "words": ["Fase Ban", "Player 1", "Player 2", "Player 3", "Player 4", "Player 5"]},
+            {"t": 1050.0, "screen": "draft", "words": ["Timmu Memilih"]},
+            {"t": 2300.0, "screen": "result", "words": ["VICTORY"]},
+            {"t": 2350.0, "screen": "postgame", "words": ["MVP", "KDA"]},
+        ]
+        out = extract_games(
+            screens,
+            {"upload_date": "2026-12-30", "channel_id": "UCxxx"},
+            "Sorman",
+            "vid",
+            lambda t: frame,
+            templates,
+            names,
+            {f"Hero{i}" for i in range(1, 17)},
+        )
+        g = out["games"][0]
+        self.assertEqual(g["draft_start_s"], 1000.0)
+        self.assertEqual(g["draft_duration_s"], 50.0)
+        self.assertEqual(g["result_t"], 2300.0)
+        self.assertEqual(g["result_words"], ["VICTORY"])
+        self.assertEqual(g["blue_pick_order"], ["Hero1", "Hero2", "Hero3", "Hero4", "Hero5"])
+        self.assertEqual(g["red_pick_order"], ["Hero6", "Hero7", "Hero8", "Hero9", "Hero10"])
+        self.assertEqual(g["postgame_t"], [2350.0])
+        self.assertEqual(out["events"][0]["outcome"], "game")
+        self.assertTrue(out["events"][0]["ranked"])
+        self.assertEqual(out["unmatched_results"], [])
+
+    def test_unranked_event_is_recorded(self):
+        from pipeline.streamer_vods import extract_games, prepare_icon
+
+        icons = _synthetic_icons(16)
+        templates = {i: prepare_icon(img) for i, img in icons.items()}
+        names = {i: f"Hero{i}" for i in icons}
+        assignment = {
+            "blue_picks": [1, 2, 3, 4, 5],
+            "red_picks": [6, 7, 8, 9, 10],
+            "blue_bans": [11, 12, 13, 14, 15],
+            "red_bans": [16, 15, 14, 13, 12],
+        }
+        layout = __import__("pipeline.streamer_vods", fromlist=["LAYOUT_FULL_720P"]).LAYOUT_FULL_720P
+        frame = _synthetic_draft_frame(icons, templates, layout, assignment)
+        screens = [
+            {"t": 900.0, "screen": "lobby", "words": ["Mulai Game", "Room ID"]},
+            {"t": 1000.0, "screen": "draft", "words": ["Fase Ban"]},
+            {"t": 1050.0, "screen": "draft", "words": ["Timmu Memilih"]},
+            {"t": 2300.0, "screen": "result", "words": ["VICTORY"]},
+        ]
+        out = extract_games(
+            screens,
+            {"upload_date": "2026-12-30", "channel_id": "UCxxx"},
+            "Sorman",
+            "vid",
+            lambda t: frame,
+            templates,
+            names,
+            {f"Hero{i}" for i in range(1, 17)},
+        )
+        self.assertEqual(out["events"][0]["outcome"], "unranked_or_unverified_mode")
+        self.assertFalse(out["events"][0]["ranked"])
+        self.assertEqual(out["events"][0]["result_t"], 2300.0)
+
+    def test_build_serializes_extended_columns_and_archive_stats(self):
+        import csv as csvmod
+        from pipeline.streamer_vods import build_dataset
+
+        builder = BuildDatasetTests()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            game = builder._game(
+                draft_start_s=1000.0,
+                draft_duration_s=100.0,
+                result_t=2300.0,
+                blue_pick_order=["H1", "H2", "H3", "H4", "H5"],
+                red_pick_order=["H6", "H7", "H8", "H9", "H10"],
+                result_words=["VICTORY"],
+            )
+            builder._write_video(root / "raw", "v1", [game])
+            payload_path = root / "raw" / "videos" / "v1" / "games.json"
+            payload = json.loads(payload_path.read_text(encoding="utf-8"))
+            payload.update({"ocrLines": 42, "frameFiles": 9, "videoBytes": 1234})
+            payload_path.write_text(json.dumps(payload), encoding="utf-8")
+            summary = build_dataset(root / "raw", root / "external", heroes_path=builder._heroes_file(root))
+            with (root / "external" / "youtube_streamer_games.csv").open(newline="", encoding="utf-8") as fh:
+                rows = list(csvmod.DictReader(fh))
+            self.assertEqual(len(rows), 1)
+            row = rows[0]
+            self.assertEqual(row["draft_start_s"], "1000")
+            self.assertEqual(row["draft_duration_s"], "100")
+            self.assertEqual(row["result_t"], "2300")
+            self.assertEqual(json.loads(row["blue_pick_order"]), ["H1", "H2", "H3", "H4", "H5"])
+            self.assertEqual(json.loads(row["red_pick_order"]), ["H6", "H7", "H8", "H9", "H10"])
+            self.assertEqual(json.loads(row["result_words"]), ["VICTORY"])
+            self.assertEqual(summary["ocrLines"], 42)
+            self.assertEqual(summary["frameFiles"], 9)
+            self.assertEqual(summary["rawVideoBytes"], 1234)
