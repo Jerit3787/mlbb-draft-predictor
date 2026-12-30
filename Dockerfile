@@ -8,8 +8,9 @@ ENV NODE_ENV=production \
 # An empty folder owned by the app's user, so a new volume is writable.
 COPY --chown=node:node docker/empty /data
 COPY scripts/serve.mjs /app/scripts/
-COPY server/main.mjs server/registry.mjs server/updater.mjs server/recover.html /app/server/
+COPY server/*.mjs server/recover.html /app/server/
 
+WORKDIR /app
 USER node
 VOLUME /data
 EXPOSE 8080

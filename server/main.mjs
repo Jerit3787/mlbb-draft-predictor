@@ -1,4 +1,4 @@
-/** The container's server: the app files, plus the update controls under /api/update. */
+/** The container's server: the app files, update controls under /api/update, and profiles. */
 import { createHash, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import http from "node:http";
@@ -6,21 +6,15 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { createStaticHandler } from "../scripts/serve.mjs";
+import { HttpError, readBody } from "./http.mjs";
+import { createProfiles } from "./profiles.mjs";
 import { createRegistry } from "./registry.mjs";
 import { createUpdater } from "./updater.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const MAX_BODY_BYTES = 1024;
 const MAX_WRONG_PASSWORDS = 10;
 const LOCK_MS = 60_000;
 const FIRST_CHECK_MS = 10_000;
-
-class HttpError extends Error {
-  constructor(status, message) {
-    super(message);
-    this.status = status;
-  }
-}
 
 const digest = (text) => createHash("sha256").update(text).digest();
 
@@ -54,7 +48,7 @@ function hostName(address) {
 }
 
 /**
- * Says whether a request came to an address that may show the update controls.
+ * Says whether a request came to a private address: one that may show the update controls and make profiles.
  * Tailscale Serve and Cloudflare Tunnel both pass on the address the browser asked for.
  */
 function updateGate(setting) {
@@ -65,19 +59,6 @@ function updateGate(setting) {
     if (entries.length === 0) return !headers["cf-ray"];
     return allowed.has(hostName(headers.host ?? ""));
   };
-}
-
-async function readBody(req) {
-  let text = "";
-  for await (const chunk of req) {
-    text += chunk;
-    if (text.length > MAX_BODY_BYTES) throw new HttpError(413, "Request too large.");
-  }
-  try {
-    return text ? JSON.parse(text) : {};
-  } catch {
-    throw new HttpError(400, "Not valid JSON.");
-  }
 }
 
 export async function startApp({
@@ -99,6 +80,7 @@ export async function startApp({
   const serveFile = createStaticHandler(() => updater.root());
   const checkPassword = passwordCheck(password);
   const mayUpdate = updateGate(updateHosts);
+  const profiles = createProfiles({ dataDir });
   const recoverPage = await readFile(path.join(HERE, "recover.html"));
 
   const status = () => ({
@@ -133,6 +115,15 @@ export async function startApp({
       }
       if (!pathname.startsWith("/api/")) return await serveFile(req, res);
       if (pathname === "/api/health") return json(200, { ok: true });
+      if (/^\/api\/profiles?(\/|$)/.test(pathname)) {
+        const body = await profiles.handle(req, pathname, mayUpdate(req)).catch((error) => {
+          if (error instanceof HttpError) throw error;
+          // File errors name folders on the server, so they go to its log only.
+          console.error(`Profiles: ${error.message}`);
+          throw new HttpError(500, "The server could not do this. Its log says why.");
+        });
+        return json(200, body);
+      }
       if (pathname.startsWith("/api/update/") && !mayUpdate(req)) {
         // An open page still learns that there is a new version, and reloads itself.
         const commit = updater.status().current?.commit ?? null;

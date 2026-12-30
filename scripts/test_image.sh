@@ -69,6 +69,7 @@ curl -fs "$URL/js/app.js" >/dev/null && echo "ok: serves the app"
 code=$(curl -s -o /dev/null -w '%{http_code}' -H "Host: draft.example.com" "$URL/api/update/status")
 [ "$code" = 403 ] || { echo "FAILED: update controls on another address ($code)"; exit 1; }
 echo "ok: other addresses get no update controls"
+curl -fsS -H "Content-Type: application/json" -d '{"name":"Test","pin":"123456"}' "$URL/api/profiles" >/dev/null
 
 build "$B" 2026-01-08T00:00:00Z
 docker push -q "$IMAGE" >/dev/null
@@ -82,3 +83,8 @@ expect "goes back to the previous version" "$A"
 docker rm -f "$NAME" >/dev/null
 start
 expect "a newer pulled image wins over an older download" "$B"
+
+# The profile made at the start is still there, and its PIN can be reset in the running container.
+pin=$(docker exec "$NAME" node server/resetPin.mjs test | sed -n 's/^New PIN.*: //p')
+curl -fsS -H "Content-Type: application/json" -d "{\"name\":\"Test\",\"pin\":\"$pin\"}" "$URL/api/profiles/sign-in" >/dev/null
+echo "ok: profiles survive updates and a new container"

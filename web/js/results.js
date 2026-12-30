@@ -71,11 +71,15 @@ export function logResult(results, draft, { result, probability, lens, rankTier,
   const entries = [...(results?.entries ?? [])];
   const signature = boardSignature(draft);
   const at = now ?? new Date().toISOString();
-  const last = entries[entries.length - 1];
-  if (last && last.signature === signature) {
+  // Any earlier game with this exact board is this game, perhaps logged on another device.
+  const index = entries.findLastIndex((entry) => entry.signature === signature);
+  if (index >= 0) {
+    const [last] = entries.splice(index, 1);
+    // A corrected game keeps its date and stays without an estimate, which was for another draft.
+    if (last.edited) return { version: 1, entries: byDate([...entries, { ...last, result }]) };
     const effectiveLens = lens ?? last.lens ?? null;
     const storedRankTier = effectiveLens === "pro" ? null : rankTier ?? last.rankTier ?? null;
-    entries[entries.length - 1] = {
+    entries.push({
       ...last,
       at,
       result,
@@ -83,7 +87,7 @@ export function logResult(results, draft, { result, probability, lens, rankTier,
       rankTier: storedRankTier,
       myLane: last.myLane ?? laneOf(last, myLane),
       probability: validProbability(probability),
-    };
+    });
     return { version: 1, entries };
   }
   const storedRankTier = lens === "pro" ? null : rankTier ?? null;
@@ -107,9 +111,34 @@ export function logResult(results, draft, { result, probability, lens, rankTier,
 }
 
 export function latestEntryFor(results, draft) {
-  const entries = results?.entries ?? [];
-  const last = entries[entries.length - 1];
-  return last && last.signature === boardSignature(draft) ? last : null;
+  const signature = boardSignature(draft);
+  return (results?.entries ?? []).findLast((entry) => entry.signature === signature) ?? null;
+}
+
+const byDate = (entries) => entries.sort((a, b) => String(a.at ?? "").localeCompare(String(b.at ?? "")));
+
+/**
+ * Corrects a logged game. `fields` has result, at, ourSide, ourPicks, enemyPicks, ourBans, enemyBans
+ * and myLane. Throws an error to show the user when the game would not be possible.
+ */
+export function editResult(results, id, fields, nameOf = String) {
+  const old = (results?.entries ?? []).find((entry) => entry.id === id);
+  if (!old) throw new Error("This game was deleted.");
+  if (!RESULT_VALUES.has(fields.result)) throw new Error("Choose Won or Lost.");
+  if (Number.isNaN(new Date(fields.at || NaN).getTime())) throw new Error("Choose a date and time.");
+  const picks = [...Object.values(fields.ourPicks), ...Object.values(fields.enemyPicks)];
+  if (picks.some((hero) => hero === null)) throw new Error("Choose a hero for every lane.");
+  // Both teams may ban the same hero, but a banned hero cannot be played.
+  for (const group of [[...picks, ...fields.ourBans], [...picks, ...fields.enemyBans]]) {
+    const twice = group.find((hero, index) => group.indexOf(hero) !== index);
+    if (twice !== undefined) throw new Error(`${nameOf(twice)} is in this game twice.`);
+  }
+  const next = { ...old, ...fields, at: new Date(fields.at).toISOString(), myLane: laneOf(fields, fields.myLane) };
+  const draftOf = (entry) =>
+    JSON.stringify([entry.ourSide, ...Object.keys(fields.ourPicks).map((lane) => [entry.ourPicks[lane], entry.enemyPicks[lane]])]);
+  // The estimate was for the draft as it was logged.
+  if (draftOf(next) !== draftOf(old)) Object.assign(next, { probability: null, edited: true });
+  return { version: 1, entries: byDate(results.entries.map((entry) => (entry.id === id ? next : entry))) };
 }
 
 export function removeResult(results, id) {

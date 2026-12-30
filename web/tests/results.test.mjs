@@ -18,6 +18,7 @@ import {
   updateStoredResults,
   setMyLane,
   myHeroId,
+  editResult,
 } from "../js/results.js";
 
 const LANES = ["roam", "jungle", "mid", "gold", "exp"];
@@ -75,7 +76,11 @@ test("logging the same board again changes its entry", () => {
   results = log(results, next, "won");
   assert.equal(results.entries.length, 2);
   assert.equal(latestEntryFor(results, next).result, "won");
-  assert.equal(latestEntryFor(results, BOARD), null);
+  // Another device may have logged a game in between.
+  assert.equal(latestEntryFor(results, BOARD).result, "lost");
+  results = log(results, BOARD, "won");
+  assert.deepEqual(results.entries.map(({ result }) => result), ["won", "won"]);
+  results = log(results, next, "won");
   const entry = results.entries[1];
   assert.deepEqual(
     Object.keys(entry).sort(),
@@ -281,4 +286,57 @@ test("CSV names the played lane and hero", () => {
   const results = logResult(createEmptyResults(), BOARD, { result: "won", probability: 0.5, lens: "ranked", myLane: "mid" });
   const [, row] = resultsToCsv(results, bundle).split("\n");
   assert.ok(row.endsWith(`,mid,${bundle.heroes[2].name}`), row);
+});
+
+const fieldsOf = (entry, changes = {}) => ({
+  result: entry.result,
+  at: entry.at,
+  ourSide: entry.ourSide,
+  ourPicks: { ...entry.ourPicks },
+  enemyPicks: { ...entry.enemyPicks },
+  ourBans: entry.ourBans,
+  enemyBans: entry.enemyBans,
+  myLane: entry.myLane,
+  ...changes,
+});
+
+test("editing a game's result, date or bans keeps the app's estimate", () => {
+  let results = log(createEmptyResults(), BOARD, "won");
+  results = log(results, board([1, 2, 3, 4, 14], [6, 7, 8, 9, 10]), "won");
+  const [first, second] = results.entries;
+  const at = "2026-12-20T08:00:00.000Z";
+  const edited = editResult(results, first.id, fieldsOf(first, { result: "lost", at, ourBans: [20], myLane: "mid" }));
+  // The games stay in order of date.
+  assert.deepEqual(edited.entries.map(({ id }) => id), [second.id, first.id]);
+  const entry = edited.entries[1];
+  assert.deepEqual([entry.result, entry.at, entry.ourBans, entry.myLane], ["lost", at, [20], "mid"]);
+  assert.deepEqual([entry.probability, entry.edited], [0.55, undefined]);
+  assert.equal(myHeroId(entry), 3);
+});
+
+test("editing a hero or the side removes the estimate for good", () => {
+  const results = log(createEmptyResults(), BOARD, "won");
+  const [entry] = results.entries;
+  const heroes = editResult(results, entry.id, fieldsOf(entry, { ourPicks: { ...entry.ourPicks, mid: 30 } }));
+  assert.deepEqual([heroes.entries[0].probability, heroes.entries[0].edited], [null, true]);
+  assert.equal(summarizeResults(heroes).called, 0);
+  assert.equal(summarizeResults(heroes).wins, 1);
+  assert.equal(editResult(results, entry.id, fieldsOf(entry, { ourSide: "red" })).entries[0].probability, null);
+  // The board still belongs to this game, and tapping a result does not bring the estimate back.
+  const again = log(heroes, BOARD, "lost");
+  assert.equal(again.entries.length, 1);
+  assert.deepEqual([again.entries[0].result, again.entries[0].probability, again.entries[0].at], ["lost", null, heroes.entries[0].at]);
+});
+
+test("an impossible game is refused", () => {
+  const results = log(createEmptyResults(), BOARD, "won");
+  const [entry] = results.entries;
+  const edit = (changes) => () => editResult(results, entry.id, fieldsOf(entry, changes), (id) => `Hero ${id}`);
+  assert.throws(edit({ ourPicks: { ...entry.ourPicks, mid: 6 } }), /Hero 6 is in this game twice/);
+  assert.throws(edit({ enemyBans: [3] }), /Hero 3 is in this game twice/);
+  assert.throws(edit({ ourBans: [40, 40] }), /Hero 40 is in this game twice/);
+  assert.throws(edit({ ourPicks: { ...entry.ourPicks, mid: null } }), /every lane/);
+  assert.throws(edit({ at: "" }), /date/);
+  assert.throws(() => editResult(results, "gone", fieldsOf(entry)), /deleted/);
+  assert.doesNotThrow(edit({ ourBans: [40], enemyBans: [40] }));
 });

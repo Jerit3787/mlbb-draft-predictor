@@ -69,9 +69,31 @@ Check it: the public address must open the app without **Menu → Updates**, and
 
 **Who can open it:** anyone with the address. To allow only certain people, add a [Cloudflare Access application](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/) for the hostname.
 
+## Profiles
+
+Each person can have a profile with their own games, hero pool, lane focus and rank tier. It is stored on the server, so it is the same on all their devices. Without one, games stay in the browser.
+
+- **Make one:** open **Menu → My results → New profile** at an address that shows updates (`UPDATE_HOSTS`). Other addresses cannot make profiles, so strangers cannot fill your server. The server holds up to 50.
+- **Use it:** on any address, open **My results → Sign in** with the name and PIN. Several people can be signed in on one device and switch in the **Profile** list.
+- **Change it:** **Manage** has the name, PIN, sign out and delete.
+- **Shared devices:** anyone using a device can open the profiles signed in on it. Use **Sign out on this device** when you are done.
+- **Forgotten PIN:** run this on the server. It prints a new PIN and signs out the person's devices.
+
+  ```bash
+  docker compose exec draft-room node server/resetPin.mjs "Name"
+  ```
+
+Ten wrong PINs lock sign-in to that profile for 15 minutes. PINs are stored scrambled, but whoever runs the server can read the games.
+
+Profiles are in the `draft-room-data` volume, which updates keep. `docker compose down -v` deletes it. To copy them to a folder first:
+
+```bash
+docker compose cp draft-room:/data/profiles ./profiles-backup
+```
+
 ## Move your pool and results
 
-They are stored per browser and address, so the server starts empty. In the old app, open **My results → Save backup**. On the server's address, use **My results → Load backup**.
+Without a profile they are stored per browser and address, so the server starts empty. In the old app, open **My results → Save backup**. On the server's address, use **My results → Load backup**.
 
 ## Updates
 

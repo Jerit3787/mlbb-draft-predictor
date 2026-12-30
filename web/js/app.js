@@ -27,10 +27,12 @@ import {
   restoreDraftFromStorage,
   boardSnapshot,
   serializeDraft,
+  MAX_BANS,
 } from "./state.js";
 import { dataAge } from "./dataAge.js";
 import { changesSince, describeUpdate, releaseName, reloadAction } from "./updates.js";
 import { createBackup, loadBackup } from "./backup.js";
+import { createProfiles } from "./profiles.js";
 import { soundForAction, createSoundPlayer } from "./sounds.js";
 import {
   POOL_STORAGE_KEY,
@@ -79,6 +81,7 @@ import {
   RESULTS_STORAGE_KEY,
   MIN_GAMES_TO_JUDGE,
   createEmptyResults,
+  editResult,
   logResult,
   latestEntryFor,
   removeResult,
@@ -172,6 +175,9 @@ const app = {
   // Set only when the server can update itself (the Docker image).
   updates: { open: false, status: null, commit: null, loaded: null, password: "", working: "", message: "" },
   results: createEmptyResults(),
+  // An open form keeps its element, so drawing the list again does not lose what was typed.
+  gameEdit: null, // { id, node }
+  profileForm: null, // { kind, node }
   command: { open: false, text: "", highlight: 0, rows: [], status: "", statusError: false },
   toastTimer: null,
   detailContextKey: null,
@@ -311,7 +317,23 @@ function persistDraft() {
   }
 }
 
+/** The open profile's settings and games, or this browser's own when no profile is open. */
+const profiles = createProfiles({ storage: browserStorage(), onChange: handleProfileSync });
+
+function browserStorage() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
 function loadPool() {
+  if (profiles.active()) return deserializePool(JSON.stringify({ version: 1, tiers: profiles.data().tiers }), app.bundle);
+  return loadBrowserPool();
+}
+
+function loadBrowserPool() {
   try {
     return deserializePool(window.localStorage.getItem(POOL_STORAGE_KEY), app.bundle);
   } catch {
@@ -320,6 +342,15 @@ function loadPool() {
 }
 
 function persistPool() {
+  if (profiles.active()) {
+    // Heroes this copy of the app does not know stay in the profile.
+    const known = (id) => app.heroById.has(Number(id));
+    profiles.update((data) => ({
+      ...data,
+      tiers: { ...Object.fromEntries(Object.entries(data.tiers).filter(([id]) => !known(id))), ...app.pool.tiers },
+    }));
+    return;
+  }
   try {
     window.localStorage.setItem(POOL_STORAGE_KEY, serializePool(app.pool));
   } catch {
@@ -328,6 +359,11 @@ function persistPool() {
 }
 
 function loadResults() {
+  if (profiles.active()) return deserializeResults(JSON.stringify({ version: 1, entries: profiles.data().entries }));
+  return loadBrowserResults();
+}
+
+function loadBrowserResults() {
   try {
     return deserializeResults(window.localStorage.getItem(RESULTS_STORAGE_KEY));
   } catch {
@@ -336,20 +372,62 @@ function loadResults() {
 }
 
 function changeResults(mutate) {
-  let storage = null;
-  try {
-    storage = window.localStorage;
-  } catch {
-    storage = null;
+  if (profiles.active()) {
+    profiles.update((data) => ({ ...data, entries: mutate({ version: 1, entries: data.entries }).entries }));
+    app.results = loadResults();
+    return;
   }
+  const storage = browserStorage();
   app.results = storage ? updateStoredResults(storage, mutate, app.results) : mutate(app.results);
 }
 
 function handleStorage(event) {
-  if (event.key !== RESULTS_STORAGE_KEY) return;
+  // Another tab logged a game, or opened a profile.
+  if (event.key === RESULTS_STORAGE_KEY || profiles.owns(event.key)) showStoredData();
+}
+
+/** Shows the games and pool of the open profile, or of this browser. */
+function showStoredData() {
+  if (!app.draft) return;
+  const before = JSON.stringify([app.pool, app.results]);
+  app.pool = loadPool();
   app.results = loadResults();
-  renderPredictionBar();
-  if (app.resultsOpen) renderResultsBody();
+  renderResultsButton();
+  // Nothing new, so an open list or half-filled form is left alone.
+  if (JSON.stringify([app.pool, app.results]) === before) return;
+  render();
+  if (app.resultsOpen && !app.gameEdit && !app.profileForm) renderResultsBody();
+}
+
+function handleProfileSync() {
+  showStoredData();
+  const status = $("profile-status");
+  if (status) status.textContent = profileStatusText();
+}
+
+/** Lane focus and rank tier belong to the profile. They change only when it is opened, not mid-draft. */
+function openedProfile() {
+  let next = app.draft;
+  const { laneFocus, rankTier } = profiles.active() ? profiles.data().prefs : {};
+  try {
+    if (laneFocus) next = setLaneFocus(next, laneFocus);
+    if (rankTier) next = setRankTier(next, rankTier);
+  } catch {
+    // A setting from another version of the app.
+  }
+  app.profileForm = null;
+  app.gameEdit = null;
+  app.resultsShown = RECENT_GAMES;
+  commit(next);
+  showStoredData();
+  renderResultsBody();
+  profiles.sync();
+}
+
+function saveProfilePrefs() {
+  if (!profiles.active()) return;
+  const { laneFocus, rankTier } = app.draft;
+  profiles.update((data) => ({ ...data, prefs: { ...data.prefs, laneFocus, rankTier } }));
 }
 
 function poolTierCount(pool) {
@@ -540,7 +618,7 @@ function resultLogNode() {
   return h(
     "div",
     { class: "result-log" },
-    h("span", { class: "result-log-label", text: logged ? "Saved:" : "How did it go?" }),
+    h("span", { class: "result-log-label", text: logged ? `Saved${profiles.active() ? ` for ${profiles.active().name}` : ""}:` : "How did it go?" }),
     button("won", "We won"),
     button("lost", "We lost"),
     logged ? playedSelect(logged) : null
@@ -588,14 +666,18 @@ function renderResultsBody() {
   const summary = summarizeResults(app.results);
   if (summary.games === 0) {
     body.replaceChildren(
-      h("p", { text: "No games yet. When both teams have five picks, tap We won or We lost under the board." }),
-      backupNode()
+      ...[
+        profileNode(),
+        h("p", { text: "No games yet. When both teams have five picks, tap We won or We lost under the board." }),
+        backupNode(),
+      ].filter(Boolean)
     );
     return;
   }
   const pct = (value) => (value === null ? "\u2014" : `${Math.round(value * 100)}%`);
   const recent = [...app.results.entries].slice(-app.resultsShown).reverse();
   const nodes = [
+    profileNode(),
     h("p", { class: "dialog-lead results-record", text: `${summary.wins} won, ${summary.losses} lost` }),
     h("p", {
       text:
@@ -693,6 +775,7 @@ function gamesAnalysisNodes() {
 }
 
 function gameRow(entry) {
+  if (app.gameEdit?.id === entry.id) return h("li", { class: "game-editing" }, app.gameEdit.node);
   const won = entry.result === "won";
   const estimate = entry.probability === null || entry.probability === undefined ? null : Math.round(entry.probability * 100);
   const when = formatResultDate(entry.at);
@@ -708,24 +791,385 @@ function gameRow(entry) {
       h("p", {}, h("span", { class: "muted", text: "Them: " }), teamNames(entry.enemyPicks)),
       playedSelect(entry)
     ),
-    h("button", {
-      class: "icon-btn",
-      type: "button",
-      "data-action": "delete-result",
-      "data-id": entry.id,
-      "aria-label": `Delete the game of ${when}`,
-      text: "\u00d7",
-    })
+    h(
+      "div",
+      { class: "game-actions" },
+      h("button", {
+        class: "btn",
+        type: "button",
+        "data-action": "edit-result",
+        "data-id": entry.id,
+        "aria-label": `Edit the game of ${when}`,
+        text: "Edit",
+      }),
+      h("button", {
+        class: "icon-btn",
+        type: "button",
+        "data-action": "delete-result",
+        "data-id": entry.id,
+        "aria-label": `Delete the game of ${when}`,
+        text: "\u00d7",
+      })
+    )
   );
+}
+
+/* Editing a logged game */
+
+/** A date as <input type="datetime-local"> wants it, in the user's time zone. */
+function localDateTime(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
+function gameForm(entry) {
+  const heroes = [...app.bundle.heroes].sort((a, b) => a.name.localeCompare(b.name));
+  const select = (name, options, value, label) => {
+    const node = h(
+      "select",
+      { name, "aria-label": label },
+      ...options.map(([key, text]) => h("option", { value: key, text }))
+    );
+    node.value = value;
+    return node;
+  };
+  const heroSelect = (name, id, label, empty) => {
+    const options = [["", empty], ...heroes.map((hero) => [String(hero.id), hero.name])];
+    if (id != null && !app.heroById.has(Number(id))) options.push([String(id), heroName(id)]);
+    return select(name, options, id == null ? "" : String(id), label);
+  };
+  const field = (text, control, extra = "") => h("label", { class: `form-field ${extra}` }, h("span", { text }), control);
+  const { lanes } = app.bundle;
+  const bans = (key, team) =>
+    h(
+      "div",
+      { class: "game-form-bans" },
+      h("span", { text: `${team} bans` }),
+      ...Array.from({ length: MAX_BANS }, (_, i) =>
+        heroSelect(`${key}-${i}`, entry[key]?.[i], `${team} ban ${i + 1}`, "No ban")
+      )
+    );
+  const lane = lanes.includes(entry.myLane) ? entry.myLane : "";
+  return h(
+    "form",
+    { class: "inline-form game-form", "data-form": "edit-game", "aria-label": "Edit this game" },
+    h(
+      "div",
+      { class: "form-grid" },
+      field("Result", select("result", [["won", "Won"], ["lost", "Lost"]], entry.result)),
+      field("Date", h("input", { type: "datetime-local", name: "at", required: true, value: localDateTime(entry.at) }), "form-wide"),
+      field("Your side", select("ourSide", [["blue", "Blue"], ["red", "Red"]], entry.ourSide ?? "blue")),
+      field("You played", select("myLane", [["", "Not chosen"], ...lanes.map((key) => [key, laneLabel(key)])], lane), "form-wide")
+    ),
+    h(
+      "div",
+      { class: "game-form-picks" },
+      h("span"),
+      h("strong", { text: "Your team" }),
+      h("strong", { text: "Their team" }),
+      ...lanes.flatMap((key) => [
+        h("span", { text: laneLabel(key) }),
+        heroSelect(`ourPicks-${key}`, entry.ourPicks?.[key], `Your ${laneLabel(key)}`, "Choose a hero"),
+        heroSelect(`enemyPicks-${key}`, entry.enemyPicks?.[key], `Their ${laneLabel(key)}`, "Choose a hero"),
+      ])
+    ),
+    h("details", {}, h("summary", { text: "Bans" }), h("div", { class: "form-grid" }, bans("ourBans", "Your"), bans("enemyBans", "Their"))),
+    entry.probability === null || entry.probability === undefined
+      ? null
+      : h("p", {
+          class: "muted",
+          text: "If you change a hero or the side, the app's estimate is removed, because it was for a different draft. The game still counts in your win rates.",
+        }),
+    h("p", { class: "form-error", role: "alert" }),
+    h(
+      "div",
+      { class: "dialog-actions" },
+      h("button", { class: "btn btn-primary", type: "submit", text: "Save game" }),
+      h("button", { class: "btn", type: "button", "data-action": "cancel-edit", text: "Cancel" })
+    )
+  );
+}
+
+function openGameEdit(id) {
+  const entry = app.results.entries.find((item) => item.id === id);
+  if (!entry) return;
+  app.gameEdit = { id, node: gameForm(entry) };
+  renderResultsBody();
+  app.gameEdit.node.querySelector("select").focus();
+}
+
+function closeGameEdit() {
+  const id = app.gameEdit?.id;
+  app.gameEdit = null;
+  renderResultsBody();
+  document.querySelector(`[data-action="edit-result"][data-id="${CSS.escape(id ?? "")}"]`)?.focus();
+}
+
+function saveGameEdit(form) {
+  const { id } = app.gameEdit;
+  const values = new FormData(form);
+  const hero = (name) => (values.get(name) ? Number(values.get(name)) : null);
+  const picks = (key) => Object.fromEntries(app.bundle.lanes.map((lane) => [lane, hero(`${key}-${lane}`)]));
+  const bans = (key) => Array.from({ length: MAX_BANS }, (_, i) => hero(`${key}-${i}`)).filter((ban) => ban !== null);
+  const old = app.results.entries.find((entry) => entry.id === id);
+  const at = values.get("at");
+  const fields = {
+    result: values.get("result"),
+    // The field has no seconds, so an unchanged date keeps the exact time.
+    at: old && at === localDateTime(old.at) ? old.at : at,
+    ourSide: values.get("ourSide"),
+    ourPicks: picks("ourPicks"),
+    enemyPicks: picks("enemyPicks"),
+    ourBans: bans("ourBans"),
+    enemyBans: bans("enemyBans"),
+    myLane: values.get("myLane") || null,
+  };
+  changeResults((current) => editResult(current, id, fields, heroName));
+  closeGameEdit();
+  renderPredictionBar();
+  showToast("Game saved.");
+}
+
+/* Profiles */
+
+function renderResultsButton() {
+  const name = profiles.active()?.name;
+  $("results-btn").textContent = name ? `My results: ${name}` : "My results";
+}
+
+function profileStatusText() {
+  return {
+    saved: "Saved on the server, for all your devices.",
+    sending: "Saving\u2026",
+    offline: "Not on the server yet. This device keeps your changes and tries again.",
+    "signed-out": "This device was signed out. Sign in again to save your changes.",
+  }[profiles.active() ? profiles.status() : ""] ?? "These games are only in this browser. A profile keeps them for all your devices.";
+}
+
+function profileNode() {
+  const active = profiles.active();
+  const known = profiles.list();
+  const server = profiles.server();
+  if (!server && known.length === 0) return null;
+  const choice = h(
+    "select",
+    { id: "profile-choice" },
+    h("option", { value: "", text: "This browser" }),
+    ...known.map(({ id, name }) => h("option", { value: id, text: name }))
+  );
+  choice.value = active?.id ?? "";
+  const button = (kind, text) =>
+    h("button", {
+      class: "btn",
+      type: "button",
+      "data-action": "profile-form",
+      "data-kind": kind,
+      "aria-expanded": app.profileForm?.kind === kind ? "true" : "false",
+      text,
+    });
+  return h(
+    "section",
+    { class: "profile-panel", "aria-label": "Profile" },
+    h(
+      "div",
+      { class: "profile-row" },
+      h("label", { class: "profile-choice" }, h("span", { text: "Profile" }), choice),
+      button("sign-in", "Sign in"),
+      server?.create ? button("create", "New profile") : null,
+      active ? button("manage", "Manage") : null
+    ),
+    h("p", { id: "profile-status", class: "muted", role: "status", text: profileStatusText() }),
+    app.profileForm?.node ?? null
+  );
+}
+
+function profileForm(kind) {
+  const input = (name, label, props) =>
+    h("label", { class: "form-field" }, h("span", { text: label }), h("input", { name, required: true, maxlength: 64, ...props }));
+  const nameInput = (value = "") => input("name", "Name", { type: "text", maxlength: 24, autocomplete: "username", value });
+  const newPin = (name, label) => input(name, label, { type: "password", minlength: 6, autocomplete: "new-password" });
+  const pin = (label) => input("pin", label, { type: "password", autocomplete: "current-password" });
+  const error = () => h("p", { class: "form-error", role: "alert" });
+  const cancel = () => h("button", { class: "btn", type: "button", "data-action": "close-profile-form", text: "Cancel" });
+  const submit = (text) => h("button", { class: "btn btn-primary", type: "submit", text });
+  if (kind === "manage") {
+    return h(
+      "div",
+      { class: "profile-manage" },
+      h(
+        "form",
+        { class: "inline-form", "data-form": "rename-profile" },
+        nameInput(profiles.active().name),
+        error(),
+        h("div", { class: "dialog-actions" }, submit("Save name"))
+      ),
+      h(
+        "form",
+        { class: "inline-form", "data-form": "change-pin" },
+        h("div", { class: "form-grid" }, pin("Current PIN"), newPin("newPin", "New PIN")),
+        h("p", { class: "muted", text: "Changing the PIN signs out your other devices." }),
+        error(),
+        h("div", { class: "dialog-actions" }, submit("Change PIN"))
+      ),
+      h(
+        "form",
+        { class: "inline-form", "data-form": "delete-profile" },
+        pin("PIN, to delete this profile"),
+        error(),
+        h("div", { class: "dialog-actions" }, h("button", { class: "btn btn-danger", type: "submit", text: "Delete profile" }))
+      ),
+      h(
+        "div",
+        { class: "dialog-actions" },
+        h("button", { class: "btn", type: "button", "data-action": "sign-out", text: "Sign out on this device" }),
+        h("button", { class: "btn", type: "button", "data-action": "close-profile-form", text: "Close" })
+      )
+    );
+  }
+  const create = kind === "create";
+  const games = loadBrowserResults().entries.length;
+  const heroes = poolTierCount(loadBrowserPool());
+  const copy = h("input", { type: "checkbox", name: "copy" });
+  copy.checked = create;
+  const counted = [
+    games > 0 ? `${games} game${games === 1 ? "" : "s"}` : null,
+    heroes > 0 ? `${heroes} pool hero${heroes === 1 ? "" : "es"}` : null,
+  ].filter(Boolean);
+  return h(
+    "form",
+    { class: "inline-form", "data-form": create ? "create-profile" : "sign-in" },
+    h("div", { class: "form-grid" }, nameInput(), create ? newPin("pin", "PIN, 6 or more characters") : pin("PIN")),
+    counted.length > 0
+      ? h("label", { class: "toggle-field" }, copy, h("span", { text: `Copy the ${counted.join(" and ")} saved in this browser into it` }))
+      : null,
+    create
+      ? h("p", { class: "muted", text: "You sign in with this name and PIN on your other devices." })
+      : profiles.server()?.create
+        ? null
+        : h("p", { class: "muted", text: "No profile yet? Ask the person who runs this server to make one for you." }),
+    error(),
+    h("div", { class: "dialog-actions" }, submit(create ? "Create profile" : "Sign in"), cancel())
+  );
+}
+
+function toggleProfileForm(kind) {
+  app.profileForm = app.profileForm?.kind === kind ? null : { kind, node: profileForm(kind) };
+  renderResultsBody();
+  if (app.profileForm) app.profileForm.node.querySelector("input").focus();
+  else document.querySelector(`[data-action="profile-form"][data-kind="${kind}"]`)?.focus();
+}
+
+function copyBrowserDataToProfile() {
+  const loaded = loadBackup(createBackup(loadBrowserPool(), loadBrowserResults()), {
+    pool: app.pool,
+    results: app.results,
+    bundle: app.bundle,
+  });
+  changeResults(() => loaded.results);
+  app.pool = loaded.pool;
+  persistPool();
+}
+
+const FORMS = {
+  "edit-game": (form) => saveGameEdit(form),
+  async "sign-in"(form, values) {
+    await profiles.signIn(values.get("name"), values.get("pin"));
+    showOpenedProfile(values.get("copy"));
+  },
+  async "create-profile"(form, values) {
+    await profiles.create(values.get("name"), values.get("pin"));
+    saveProfilePrefs();
+    showOpenedProfile(values.get("copy"));
+  },
+  async "rename-profile"(form, values) {
+    await profiles.rename(values.get("name"));
+    finishProfileForm("Name saved.");
+  },
+  async "change-pin"(form, values) {
+    await profiles.changePin(values.get("pin"), values.get("newPin"));
+    finishProfileForm("PIN changed. Your other devices must sign in again.");
+  },
+  async "delete-profile"(form, values) {
+    const { name } = profiles.active();
+    const count = app.results.entries.length;
+    const games = `${count} game${count === 1 ? "" : "s"}`;
+    if (!window.confirm(`Delete the profile ${name} and its ${games} on every device? This cannot be undone.`)) return;
+    await profiles.remove(values.get("pin"));
+    openedProfile();
+    showToast(`${name} was deleted.`);
+  },
+};
+
+function showOpenedProfile(copy) {
+  openedProfile();
+  if (copy) {
+    copyBrowserDataToProfile();
+    render();
+    renderResultsBody();
+  }
+  $("profile-choice")?.focus();
+  showToast(`${profiles.active().name} is open.`);
+}
+
+function finishProfileForm(message) {
+  app.profileForm = null;
+  renderResultsButton();
+  renderPredictionBar();
+  renderResultsBody();
+  $("profile-choice")?.focus();
+  showToast(message);
+}
+
+async function handleSubmit(event) {
+  const form = event.target;
+  const action = FORMS[form?.dataset?.form];
+  if (!action) return;
+  event.preventDefault();
+  const error = form.querySelector(".form-error");
+  const button = form.querySelector('[type="submit"]');
+  error.textContent = "";
+  button.disabled = true;
+  try {
+    await action(form, new FormData(form));
+  } catch (problem) {
+    error.textContent = problem.status === undefined && problem instanceof TypeError ? "The server cannot be reached. Try again." : problem.message;
+  }
+  button.disabled = false;
+}
+
+async function signOutProfile() {
+  const { name } = profiles.active();
+  if (profiles.hasUnsent() && !window.confirm(`Some of ${name}'s changes are not on the server yet. Sign out and lose them?`)) return;
+  await profiles.signOut();
+  openedProfile();
+  showToast(`${name} was signed out on this device.`);
+}
+
+const PROFILE_RETRY_MS = 60_000;
+
+async function startProfiles() {
+  await profiles.findServer();
+  if (app.resultsOpen && !app.gameEdit && !app.profileForm) renderResultsBody();
+  profiles.sync();
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) profiles.sync();
+  });
+  window.addEventListener("online", () => profiles.sync());
+  window.setInterval(() => {
+    if (profiles.active() && profiles.hasUnsent() && profiles.status() !== "signed-out") profiles.sync();
+  }, PROFILE_RETRY_MS);
 }
 
 function backupNode() {
   return h(
     "section",
     {},
-    h("h3", { text: "Move to another browser" }),
+    h("h3", { text: profiles.active() ? "Backup" : "Move to another browser" }),
     h("p", {
-      text: "Your pool and games are stored only in this browser. Save them to a file, then load it in the other browser. Loading adds to what is there.",
+      text: profiles.active()
+        ? `Save ${profiles.active().name}'s pool and games to a file, or load a file into this profile. Loading adds to what is there.`
+        : "Your pool and games are stored only in this browser. Save them to a file, then load it in the other browser. Loading adds to what is there.",
     }),
     h(
       "div",
@@ -767,11 +1211,14 @@ function openResults() {
   app.resultsOpen = true;
   renderResultsBody();
   showDialog("results");
+  profiles.sync();
 }
 
 function closeResults() {
   if (!app.resultsOpen) return;
   app.resultsOpen = false;
+  app.gameEdit = null;
+  app.profileForm = null;
   hideDialog("results");
 }
 
@@ -3129,7 +3576,7 @@ function renderUpdatesBody() {
     h("label", { class: "toggle-field" }, auto, h("span", { text: "Install new versions automatically" })),
     h("p", {
       class: "muted",
-      text: "Your draft, pool and results stay in this browser. An open draft is never reloaded without asking.",
+      text: "Updates do not change your draft, pool or games. An open draft is never reloaded without asking.",
     })
   );
   $("updates-body").replaceChildren(...nodes);
@@ -3547,6 +3994,21 @@ function handleClick(event) {
         renderResultsBody();
         renderPredictionBar();
         break;
+      case "edit-result":
+        openGameEdit(target.dataset.id);
+        break;
+      case "cancel-edit":
+        closeGameEdit();
+        break;
+      case "profile-form":
+        toggleProfileForm(target.dataset.kind);
+        break;
+      case "close-profile-form":
+        toggleProfileForm(app.profileForm.kind);
+        break;
+      case "sign-out":
+        signOutProfile();
+        break;
       case "export-results":
         exportResultsCsv();
         break;
@@ -3776,6 +4238,12 @@ function handleChange(event) {
     loadBackupFile(target);
     return;
   }
+  if (target && target.id === "profile-choice") {
+    profiles.open(target.value || null);
+    openedProfile();
+    $("profile-choice").focus();
+    return;
+  }
   if (target && target.id === "update-auto") {
     changeUpdates("auto", "Saving…", { enabled: target.checked });
     return;
@@ -3786,6 +4254,7 @@ function handleChange(event) {
         pushHistory: false,
         allowAutoTab: false,
       });
+      saveProfilePrefs();
     } catch (error) {
       showToast(error instanceof Error ? error.message : String(error));
       renderControls();
@@ -3798,6 +4267,7 @@ function handleChange(event) {
         pushHistory: false,
         allowAutoTab: false,
       });
+      saveProfilePrefs();
     } catch (error) {
       showToast(error instanceof Error ? error.message : String(error));
       renderControls();
@@ -3955,6 +4425,7 @@ function handleKeydown(event) {
 function attachEvents() {
   document.addEventListener("click", handleClick);
   document.addEventListener("change", handleChange);
+  document.addEventListener("submit", handleSubmit);
   document.addEventListener("input", handleInput);
   document.addEventListener("keydown", handleKeydown);
   window.addEventListener("hashchange", loadSharedFromHash);
@@ -3983,6 +4454,7 @@ async function init() {
     app.sounds = createSoundPlayer({ enabled: app.draft.soundsEnabled !== false });
     $("fatal").classList.add("hidden");
     $("main").hidden = false;
+    renderResultsButton();
     render();
   } catch {
     $("main").hidden = true;
@@ -3993,6 +4465,7 @@ async function init() {
   }
   loadSharedFromHash();
   startUpdates();
+  startProfiles();
 }
 
 init();
