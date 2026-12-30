@@ -9,7 +9,15 @@ the data pipeline. Raw video and intermediate files stay in ``data/raw/youtube``
 
 from __future__ import annotations
 
+import json
 import re
+from pathlib import Path
+from typing import Callable
+
+import numpy as np
+from PIL import Image, ImageFilter
+
+from . import config
 
 RESULT_TOKENS = ("VICTORY", "DEFEAT")
 DRAFT_PHRASES = (
@@ -169,3 +177,172 @@ def verify_ranked(screens: list[dict], session: list[dict], result: list[dict]) 
     if _placeholders_present(session):
         evidence += "+placeholders"
     return True, evidence
+
+
+SLOT_MIN_SCORE = 0.75
+SLOT_MIN_MARGIN = 0.08
+ICON_SIZE = 64
+_MASK_RADIUS = 28.0
+_YY, _XX = np.mgrid[0:ICON_SIZE, 0:ICON_SIZE]
+_CENTER = (ICON_SIZE - 1) / 2.0
+_ICON_MASK = (((_XX - _CENTER) ** 2 + (_YY - _CENTER) ** 2) <= _MASK_RADIUS**2).astype(np.float32)
+
+
+def _r(x0: float, y0: float, x1: float, y1: float) -> tuple[float, float, float, float]:
+    return (round(x0, 4), round(y0, 4), round(x1, 4), round(y1, 4))
+
+
+_PICK_Y = [
+    (0.0833, 0.2222),
+    (0.2153, 0.3542),
+    (0.3472, 0.4861),
+    (0.4792, 0.6181),
+    (0.6111, 0.7500),
+]
+_BAN_X_BLUE = [
+    (0.0289, 0.0648),
+    (0.0734, 0.1094),
+    (0.1180, 0.1539),
+    (0.1625, 0.1984),
+    (0.2070, 0.2430),
+]
+_BAN_X_RED = [
+    (0.7570, 0.7930),
+    (0.8016, 0.8375),
+    (0.8461, 0.8820),
+    (0.8906, 0.9266),
+    (0.9352, 0.9711),
+]
+LAYOUT_FULL_720P: dict[str, list[tuple[float, float, float, float]]] = {
+    "blue_picks": [_r(0.0375, y0, 0.1156, y1) for y0, y1 in _PICK_Y],
+    "red_picks": [_r(0.8844, y0, 0.9625, y1) for y0, y1 in _PICK_Y],
+    "blue_bans": [_r(x0, 0.0042, x1, 0.0681) for x0, x1 in _BAN_X_BLUE],
+    "red_bans": [_r(x0, 0.0042, x1, 0.0681) for x0, x1 in _BAN_X_RED],
+}
+LAYOUT_KEYS = ("blue_picks", "red_picks", "blue_bans", "red_bans")
+
+
+def scale_rect(rect: tuple[float, float, float, float], width: int, height: int) -> tuple[int, int, int, int]:
+    """Turn a normalized (x0, y0, x1, y1) rect into pixel bounds for a frame size."""
+    x0 = max(0, min(width - 1, int(round(rect[0] * width))))
+    y0 = max(0, min(height - 1, int(round(rect[1] * height))))
+    x1 = max(x0 + 1, min(width, int(round(rect[2] * width))))
+    y1 = max(y0 + 1, min(height, int(round(rect[3] * height))))
+    return x0, y0, x1, y1
+
+
+def crop_rect(image_rgb: np.ndarray, rect_scaled: tuple[int, int, int, int]) -> np.ndarray:
+    """Crop pixel bounds from an RGB frame."""
+    x0, y0, x1, y1 = rect_scaled
+    return np.asarray(image_rgb)[y0:y1, x0:x1].copy()
+
+
+def prepare_icon(image_rgb: np.ndarray) -> np.ndarray:
+    """Resize a hero icon to 64x64 gray, zero-mean and L2-normalised inside a circle mask."""
+    image = Image.fromarray(np.asarray(image_rgb, dtype=np.uint8)).convert("RGB")
+    resized = image.resize((ICON_SIZE, ICON_SIZE), Image.BILINEAR).filter(ImageFilter.GaussianBlur(1.2))
+    gray = np.asarray(resized.convert("L"), dtype=np.float32)
+    masked = gray * _ICON_MASK
+    if _ICON_MASK.any():
+        masked = masked - float(masked[_ICON_MASK > 0].mean()) * _ICON_MASK
+    norm = float(np.sqrt(np.sum(masked * masked)))
+    if norm > 1e-6:
+        masked = masked / norm
+    return masked.astype(np.float32).ravel()
+
+
+def ensure_hero_templates(
+    root: Path,
+    entries: list[dict],
+    fetcher: Callable[[str], bytes] | None = None,
+) -> dict[int, np.ndarray]:
+    """Load cached hero portraits (downloading missing ones) as prepared templates."""
+    root = Path(root)
+    hero_dir = root / "heroes"
+    hero_dir.mkdir(parents=True, exist_ok=True)
+
+    def default_fetch(url: str) -> bytes:
+        import requests
+
+        response = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
+        response.raise_for_status()
+        return response.content
+
+    fetch = fetcher or default_fetch
+    templates: dict[int, np.ndarray] = {}
+    for entry in entries:
+        hero_id = int(entry["id"])
+        path = hero_dir / f"{hero_id}.png"
+        if not path.is_file() or path.stat().st_size == 0:
+            path.write_bytes(fetch(str(entry["portrait"])))
+        with Image.open(path) as img:
+            templates[hero_id] = prepare_icon(np.asarray(img.convert("RGB")))
+    return templates
+
+
+def load_hero_entries(heroes_path: Path | None = None) -> list[dict]:
+    """Read hero id/name/portrait entries from the processed heroes file."""
+    path = Path(heroes_path) if heroes_path is not None else config.DATA_PROCESSED / "heroes.json"
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    return [
+        {"id": int(item["id"]), "name": str(item["name"]), "portrait": str(item.get("portrait") or "")}
+        for item in raw
+    ]
+
+
+def _match_scores(crop_rgb: np.ndarray, templates: dict[int, np.ndarray]) -> tuple[int, float, float]:
+    vector = prepare_icon(crop_rgb)
+    ids = list(templates.keys())
+    matrix = np.stack([np.asarray(templates[hero_id], dtype=np.float32) for hero_id in ids])
+    scores = matrix @ vector
+    order = np.argsort(scores)[::-1]
+    best = int(order[0])
+    best_score = float(scores[best])
+    second_score = float(scores[order[1]]) if len(order) > 1 else 0.0
+    return int(ids[best]), best_score, best_score - second_score
+
+
+def match_icon(crop_rgb: np.ndarray, templates: dict[int, np.ndarray]) -> tuple[int, float, float]:
+    """Return ``(hero_id, score, margin)`` for the best template match."""
+    return _match_scores(crop_rgb, templates)
+
+
+def extract_slots(
+    frame_rgb: np.ndarray,
+    templates: dict[int, np.ndarray],
+    names_by_id: dict[int, str],
+    layout: dict[str, list[tuple[float, float, float, float]]] | None = None,
+) -> dict[str, list[dict]]:
+    """Match the 20 draft slots (picks and bans on both sides) to hero templates."""
+    rects = LAYOUT_FULL_720P if layout is None else layout
+    height, width = np.asarray(frame_rgb).shape[:2]
+    slots: dict[str, list[dict]] = {}
+    for key in LAYOUT_KEYS:
+        group = []
+        for rect in rects[key]:
+            crop = crop_rect(frame_rgb, scale_rect(rect, width, height))
+            hero_id, score, margin = match_icon(crop, templates)
+            group.append(
+                {
+                    "hero_id": hero_id,
+                    "hero": names_by_id.get(hero_id, str(hero_id)),
+                    "score": round(score, 4),
+                    "margin": round(margin, 4),
+                    "accepted": bool(score >= SLOT_MIN_SCORE and margin >= SLOT_MIN_MARGIN),
+                }
+            )
+        slots[key] = group
+    return slots
+
+
+def validate_picks(blue_picks: list[str], red_picks: list[str], known_names: set[str]) -> tuple[bool, str]:
+    """Validate a draft's ten picks; mirrors the Liquipedia loader's pick rules."""
+    if any(name not in known_names for name in list(blue_picks) + list(red_picks)):
+        return False, "unresolved_pick"
+    if len(blue_picks) != 5 or len(red_picks) != 5:
+        return False, "bad_count"
+    if len(set(blue_picks)) != 5 or len(set(red_picks)) != 5:
+        return False, "dup_pick"
+    if set(blue_picks) & set(red_picks):
+        return False, "pick_both"
+    return True, "ok"
