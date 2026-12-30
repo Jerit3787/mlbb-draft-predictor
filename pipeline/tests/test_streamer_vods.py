@@ -586,6 +586,82 @@ class AdapterTests(unittest.TestCase):
             self.assertEqual(len(calls), 1)
             self.assertIn("fps=1/4", " ".join(calls[0]))
 
+    def test_sample_frames_chunks_long_videos_with_global_timestamps(self):
+        import subprocess
+        import threading
+        import time
+
+        from PIL import Image
+
+        from pipeline.streamer_vods import sample_frames
+
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            frames = d / "frames"
+            frames.mkdir()
+            (frames / "stale.jpg").write_bytes(b"old")
+            video = d / "video.mp4"
+            video.write_bytes(b"x")
+            lock = threading.Lock()
+            calls = []
+            active = 0
+            max_active = 0
+
+            def runner(cmd):
+                nonlocal active, max_active
+                out_dir = Path(cmd[-1]).parent
+                start = float(cmd[cmd.index("-ss") + 1])
+                length = float(cmd[cmd.index("-t") + 1]) if "-t" in cmd else None
+                with lock:
+                    calls.append((start, length))
+                    active += 1
+                    max_active = max(max_active, active)
+                time.sleep(0.05)
+                times = []
+                t = 0.0
+                while start + t < 800.0 and (length is None or t < length):
+                    times.append(t)
+                    t += 4.0
+                for i, t in enumerate(times, 1):
+                    out_dir.mkdir(parents=True, exist_ok=True)
+                    Image.new("RGB", (8, 8)).save(out_dir / f"frame_{i:06d}.jpg")
+                info = "".join(
+                    f"[Parsed_showinfo_1] n:{i} pts_time:{t}\n" for i, t in enumerate(times)
+                )
+                with lock:
+                    active -= 1
+                return subprocess.CompletedProcess(cmd, 0, b"", info.encode())
+
+            out = sample_frames(video, frames, duration_s=800.0, runner=runner, sample_workers=3)
+            self.assertEqual([round(t, 1) for t, _ in out], [float(t) for t in range(0, 800, 4)])
+            self.assertEqual(sorted(calls, key=lambda item: item[0]), [(0, 268), (268, 268), (536, None)])
+            self.assertGreaterEqual(max_active, 2)
+            self.assertEqual([p.name for _, p in out], [f"frame_{i:06d}.jpg" for i in range(1, 201)])
+            self.assertEqual(len(list(frames.glob("*.jpg"))), 200)
+            self.assertFalse((frames / "stale.jpg").exists())
+            self.assertEqual([p.name for p in d.iterdir() if p.name.startswith(".frames-")], [])
+
+    def test_sample_frames_serial_when_sample_workers_is_one(self):
+        import subprocess
+
+        from pipeline.streamer_vods import sample_frames
+
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            frames = d / "frames"
+            video = d / "video.mp4"
+            video.write_bytes(b"x")
+            calls = []
+
+            def runner(cmd):
+                calls.append(cmd)
+                return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+            sample_frames(video, frames, duration_s=800.0, runner=runner, sample_workers=1)
+            self.assertEqual(len(calls), 1)
+            self.assertNotIn("-ss", calls[0])
+            self.assertIn("-i", calls[0])
+
     def test_scan_video_screens_uses_cache_and_force(self):
         from pipeline.streamer_vods import scan_video_screens
 

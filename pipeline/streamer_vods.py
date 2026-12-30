@@ -15,14 +15,17 @@ import csv
 import hashlib
 import io
 import json
+import math
 import multiprocessing
 import os
 import re
+import shutil
 import statistics
 import subprocess
 import sys
+import tempfile
 from collections import Counter
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
@@ -1632,9 +1635,119 @@ def _run_frame_pass(
     return result
 
 
-def sample_frames(video_path: Path, frames_dir: Path, duration_s: float, runner=run_cmd) -> list[tuple[float, Path]]:
-    """Sample native-resolution JPEG frames every 4 seconds."""
-    del duration_s
+def _resolve_sample_workers(sample_workers: int | None) -> int:
+    """Auto sampling workers: up to 4 (6+ ffmpeg decoders contend for CPU and slow down)."""
+    if sample_workers is not None and int(sample_workers) > 0:
+        return int(sample_workers)
+    cpu = os.cpu_count() or 2
+    return max(1, min(4, cpu // 2))
+
+
+def _sample_frames_chunked(
+    video_path: Path,
+    frames_dir: Path,
+    duration_s: float,
+    workers: int,
+    runner,
+) -> list[tuple[float, Path]]:
+    """Split a long video into 4 s-aligned time ranges and sample them with parallel ffmpeg runs."""
+    chunk_len = max(4, int(math.ceil(duration_s / workers / 4.0) * 4))
+    chunks: list[tuple[int, int, int | None]] = []
+    index = 0
+    while True:
+        start = index * chunk_len
+        if start >= duration_s:
+            break
+        # The last chunk reads to EOF so a slightly short metadata duration never drops frames.
+        length: int | None = None if start + chunk_len >= duration_s else chunk_len
+        chunks.append((index, start, length))
+        index += 1
+    if len(chunks) < 2:
+        return _run_frame_pass(
+            video_path,
+            frames_dir,
+            ["-i", str(video_path)],
+            "fps=1/4",
+            runner,
+        )
+    frames_dir.mkdir(parents=True, exist_ok=True)
+    for old in frames_dir.iterdir():
+        if old.is_file():
+            old.unlink()
+    temp_root = Path(tempfile.mkdtemp(prefix=".frames-", dir=str(frames_dir.parent)))
+
+    def run_chunk(chunk: tuple[int, int, int | None]) -> list[tuple[float, Path]]:
+        idx, start, length = chunk
+        chunk_dir = temp_root / f"chunk_{idx:03d}"
+        chunk_dir.mkdir(parents=True, exist_ok=True)
+        input_args = ["-ss", str(start)]
+        if length is not None:
+            input_args += ["-t", str(length)]
+        input_args += ["-i", str(video_path)]
+        cmd = [
+            "ffmpeg",
+            "-hide_banner",
+            "-v",
+            "info",
+            *input_args,
+            "-vf",
+            "fps=1/4,showinfo",
+            "-fps_mode",
+            "vfr",
+            "-q:v",
+            "2",
+            str(chunk_dir / "frame_%06d.jpg"),
+        ]
+        proc = runner(cmd)
+        _require_ok(proc, "ffmpeg frames")
+        stderr = _decode(proc.stderr)
+        stamps = sorted((int(n), float(t)) for n, t in _SHOWINFO_RE.findall(stderr))
+        files = sorted(chunk_dir.glob("frame_*.jpg"))
+        pairs: list[tuple[float, Path]] = []
+        for n, t in stamps:
+            if 0 <= n < len(files):
+                pairs.append((start + t, files[n]))
+        return pairs
+
+    try:
+        with ThreadPoolExecutor(max_workers=min(workers, len(chunks))) as pool:
+            chunk_results = list(pool.map(run_chunk, chunks))
+        merged: list[tuple[float, Path]] = []
+        for pairs in chunk_results:
+            merged.extend(pairs)
+        merged.sort(key=lambda item: item[0])
+        unique: list[tuple[float, Path]] = []
+        for t, path in merged:
+            if unique and abs(t - unique[-1][0]) <= 0.01:
+                continue
+            unique.append((t, path))
+        result: list[tuple[float, Path]] = []
+        for i, (t, path) in enumerate(unique, 1):
+            dest = frames_dir / f"frame_{i:06d}.jpg"
+            shutil.move(str(path), str(dest))
+            result.append((t, dest))
+        return result
+    finally:
+        shutil.rmtree(temp_root, ignore_errors=True)
+
+
+def sample_frames(
+    video_path: Path,
+    frames_dir: Path,
+    duration_s: float,
+    runner=run_cmd,
+    sample_workers: int = 0,
+) -> list[tuple[float, Path]]:
+    """Sample native-resolution JPEG frames every 4 seconds (chunked in parallel for long videos)."""
+    workers = _resolve_sample_workers(sample_workers)
+    if workers > 1 and float(duration_s or 0) >= 600.0:
+        return _sample_frames_chunked(
+            Path(video_path),
+            Path(frames_dir),
+            float(duration_s),
+            workers,
+            runner,
+        )
     return _run_frame_pass(
         Path(video_path),
         Path(frames_dir),
@@ -1981,6 +2094,7 @@ def scan_video_screens(
     runner=run_cmd,
     force: bool = False,
     ocr_workers: int = 0,
+    sample_workers: int = 0,
 ) -> list[dict]:
     """OCR sampled frames into cached screen classifications with full raw lines."""
     video_dir = Path(video_dir)
@@ -1993,7 +2107,13 @@ def scan_video_screens(
                 entry["screen"] = classify_screen(entry.get("words") or [])
                 cached.append(entry)
         return cached
-    sampled = sample_frames(Path(video_path), video_dir / "frames", duration_s, runner=runner)
+    sampled = sample_frames(
+        Path(video_path),
+        video_dir / "frames",
+        duration_s,
+        runner=runner,
+        sample_workers=sample_workers,
+    )
     scanned = _ocr_frame_batch([str(frame_path) for _, frame_path in sampled], ocr, ocr_workers)
     screens: list[dict] = []
     for (t, frame_path), (lines, words, width, height) in zip(sampled, scanned):
@@ -2028,6 +2148,7 @@ def process_video(
     force: bool = False,
     redownload: bool = False,
     ocr_workers: int = 0,
+    sample_workers: int = 0,
     estimate_orders: bool = False,
 ) -> dict:
     """Run download → screen scan → extraction for one video and cache games.json."""
@@ -2044,6 +2165,7 @@ def process_video(
         runner=runner,
         force=force,
         ocr_workers=ocr_workers,
+        sample_workers=sample_workers,
     )
     frames_dir = video_dir / "frames"
     ocr_2x_path = video_dir / "ocr_2x_cache.json"
@@ -2128,6 +2250,12 @@ def main(argv: list[str] | None = None) -> int:
     p_collect.add_argument("--review", action="store_true")
     p_collect.add_argument("--no-build", action="store_true")
     p_collect.add_argument("--ocr-workers", type=int, default=0, help="parallel OCR processes (0=auto, 1=serial)")
+    p_collect.add_argument(
+        "--sample-workers",
+        type=int,
+        default=0,
+        help="parallel ffmpeg sampling chunks for long videos (0=auto, 1=serial)",
+    )
     p_collect.add_argument("--pick-orders", action="store_true", help="also estimate pick orders (slow)")
 
     sub.add_parser("build", help="build the CSV and summary from cached games")
@@ -2192,6 +2320,7 @@ def main(argv: list[str] | None = None) -> int:
             force=args.force,
             redownload=args.redownload,
             ocr_workers=args.ocr_workers,
+            sample_workers=args.sample_workers,
             estimate_orders=args.pick_orders,
         )
         results.append(
