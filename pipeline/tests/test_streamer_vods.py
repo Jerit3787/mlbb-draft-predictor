@@ -890,3 +890,96 @@ class VisionOcrTests(unittest.TestCase):
         else:
             ocr = make_ocr()
             self.assertTrue(hasattr(ocr, "read_lines") and hasattr(ocr, "read_words"))
+
+
+class LoadingScreenTests(unittest.TestCase):
+    def _loading_lines(self):
+        # Boxes in a 640x360 sampled frame: hero-name rows at ~y 102-110 (enemy)
+        # and ~y 261-270 (ally); skin/player rows sit outside those bands.
+        top = ["Belerick", "Hylos", "Gusion", "Hanabi", "Cyclops"]
+        bottom = ["Fredrinn", "Angela", "Karrie", "X Borg", "Valir"]
+        lines = []
+        for i, name in enumerate(top):
+            x = 30 + i * 80
+            lines.append({"text": "SKIN NAME", "raw": "Skin Name", "score": 1.0, "box": [x, 90.0, x + 40, 98.0]})
+            lines.append({"text": name.upper(), "raw": name, "score": 1.0, "box": [x, 102.0, x + 40, 110.0]})
+            lines.append({"text": "PLAYER", "raw": "Player", "score": 1.0, "box": [x, 113.0, x + 40, 121.0]})
+        for i, name in enumerate(bottom):
+            x = 200 + i * 80
+            lines.append({"text": "SKIN NAME", "raw": "Skin Name", "score": 1.0, "box": [x, 243.0, x + 40, 251.0]})
+            lines.append({"text": name.upper(), "raw": name, "score": 1.0, "box": [x, 261.0, x + 40, 270.0]})
+            lines.append({"text": "H31Y YT SORM", "raw": "H31Y YT Sorman", "score": 1.0, "box": [x, 272.0, x + 40, 280.0]})
+        return lines
+
+    def test_parse_loading_picks_reads_both_rows_and_ignores_skins_and_players(self):
+        from pipeline.streamer_vods import parse_loading_picks
+
+        known = {
+            "Belerick", "Hylos", "Gusion", "Hanabi", "Cyclops",
+            "Fredrinn", "Angela", "Karrie", "X.Borg", "Valir",
+        }
+        picks = parse_loading_picks(self._loading_lines(), 360, known)
+        self.assertIsNotNone(picks)
+        blue, red = picks
+        self.assertEqual(blue, ["Fredrinn", "Angela", "Karrie", "X.Borg", "Valir"])
+        self.assertEqual(red, ["Belerick", "Hylos", "Gusion", "Hanabi", "Cyclops"])
+
+    def test_find_loading_picks_window_and_size(self):
+        from pipeline.streamer_vods import find_loading_picks
+
+        known = {
+            "Belerick", "Hylos", "Gusion", "Hanabi", "Cyclops",
+            "Fredrinn", "Angela", "Karrie", "X.Borg", "Valir",
+        }
+        good = {"t": 410.0, "screen": "other", "words": [], "lines": self._loading_lines(), "size": [640, 360]}
+        before = {"t": 200.0, "screen": "other", "words": [], "lines": self._loading_lines(), "size": [640, 360]}
+        too_late = {"t": 520.0, "screen": "other", "words": [], "lines": self._loading_lines(), "size": [640, 360]}
+        found = find_loading_picks([before, good, too_late], 371.0, known)
+        self.assertIsNotNone(found)
+        blue, red, t = found
+        self.assertEqual(blue, ["Fredrinn", "Angela", "Karrie", "X.Borg", "Valir"])
+        self.assertEqual(red, ["Belerick", "Hylos", "Gusion", "Hanabi", "Cyclops"])
+        self.assertEqual(t, 410.0)
+
+    def test_extract_games_uses_loading_picks_when_icon_picks_are_blank(self):
+        from pipeline.streamer_vods import extract_games
+
+        from pipeline.streamer_vods import LAYOUT_FULL_720P, prepare_icon
+
+        icons = _synthetic_icons(16)
+        templates = {i: prepare_icon(img) for i, img in icons.items()}
+        names = {i: f"Hero{i}" for i in icons}
+        # Draft frame has bans only (pick slots blank), so only the loading screen can give picks.
+        assignment = {"blue_bans": [11, 12, 13, 14, 15], "red_bans": [16, 15, 14, 13, 12]}
+        frame = _synthetic_draft_frame(icons, templates, LAYOUT_FULL_720P, assignment)
+        loading_lines = []
+        for i, name in enumerate(["Hero6", "Hero7", "Hero8", "Hero9", "Hero10"]):
+            x = 30 + i * 80
+            loading_lines.append({"text": name.upper(), "raw": name, "score": 1.0, "box": [x, 102.0, x + 40, 110.0]})
+        for i, name in enumerate(["Hero1", "Hero2", "Hero3", "Hero4", "Hero5"]):
+            x = 200 + i * 80
+            loading_lines.append({"text": name.upper(), "raw": name, "score": 1.0, "box": [x, 261.0, x + 40, 270.0]})
+        screens = [
+            {"t": 900.0, "screen": "lobby", "words": ["Mulai Game", "Rank 10 ★ Mythic"]},
+            {"t": 1000.0, "screen": "draft", "words": ["Fase Ban", "Player 1", "Player 2", "Player 3", "Player 4", "Player 5"]},
+            {"t": 1050.0, "screen": "draft", "words": ["Timmu Memilih"]},
+            {"t": 1080.0, "screen": "other", "words": [], "lines": loading_lines, "size": [640, 360]},
+            {"t": 2300.0, "screen": "result", "words": ["VICTORY"]},
+        ]
+        out = extract_games(
+            screens,
+            {"upload_date": "2026-12-30", "channel_id": "UCxxx"},
+            "Sorman",
+            "vid",
+            lambda t: frame,
+            templates,
+            names,
+            {f"Hero{i}" for i in range(1, 17)},
+        )
+        self.assertEqual(len(out["games"]), 1, out)
+        g = out["games"][0]
+        self.assertEqual(g["blue_heroes"], ["Hero1", "Hero2", "Hero3", "Hero4", "Hero5"])
+        self.assertEqual(g["red_heroes"], ["Hero6", "Hero7", "Hero8", "Hero9", "Hero10"])
+        self.assertEqual(g["blue_bans"], ["Hero11", "Hero12", "Hero13", "Hero14", "Hero15"])
+        self.assertEqual(g["picks_source"], "loading_ocr")
+        self.assertEqual(g["loading_t"], 1080.0)

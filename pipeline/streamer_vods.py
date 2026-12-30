@@ -26,6 +26,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from . import config
+from .names import normalize_name
 
 RESULT_TOKENS = ("VICTORY", "DEFEAT")
 DRAFT_PHRASES = (
@@ -203,32 +204,37 @@ def _r(x0: float, y0: float, x1: float, y1: float) -> tuple[float, float, float,
     return (round(x0, 4), round(y0, 4), round(x1, 4), round(y1, 4))
 
 
-_PICK_Y = [
-    (0.0833, 0.2222),
-    (0.2153, 0.3542),
-    (0.3472, 0.4861),
-    (0.4792, 0.6181),
-    (0.6111, 0.7500),
-]
-_BAN_X_BLUE = [
-    (0.0289, 0.0648),
-    (0.0734, 0.1094),
-    (0.1180, 0.1539),
-    (0.1625, 0.1984),
-    (0.2070, 0.2430),
-]
-_BAN_X_RED = [
-    (0.7570, 0.7930),
-    (0.8016, 0.8375),
-    (0.8461, 0.8820),
-    (0.8906, 0.9266),
-    (0.9352, 0.9711),
-]
+# Calibrated on a real 854x480 Sorman draft frame: tight face boxes for the ally
+# pick circles, the enemy banner cards, and the 28px top ban icons.
 LAYOUT_FULL_720P: dict[str, list[tuple[float, float, float, float]]] = {
-    "blue_picks": [_r(0.0375, y0, 0.1156, y1) for y0, y1 in _PICK_Y],
-    "red_picks": [_r(0.8844, y0, 0.9625, y1) for y0, y1 in _PICK_Y],
-    "blue_bans": [_r(x0, 0.0042, x1, 0.0681) for x0, x1 in _BAN_X_BLUE],
-    "red_bans": [_r(x0, 0.0042, x1, 0.0681) for x0, x1 in _BAN_X_RED],
+    "blue_picks": [
+        _r(0.0492, 0.1021, 0.1030, 0.1979),
+        _r(0.0492, 0.2438, 0.1030, 0.3396),
+        _r(0.0492, 0.3833, 0.1030, 0.4792),
+        _r(0.0492, 0.5187, 0.1030, 0.6146),
+        _r(0.0492, 0.6625, 0.1030, 0.7583),
+    ],
+    "red_picks": [
+        _r(0.8782, 0.0979, 0.9532, 0.2021),
+        _r(0.8782, 0.2396, 0.9532, 0.3438),
+        _r(0.8782, 0.3792, 0.9532, 0.4833),
+        _r(0.8782, 0.5146, 0.9532, 0.6188),
+        _r(0.8782, 0.6583, 0.9532, 0.7625),
+    ],
+    "blue_bans": [
+        _r(0.0340, 0.0062, 0.0667, 0.0646),
+        _r(0.0826, 0.0062, 0.1153, 0.0646),
+        _r(0.1311, 0.0062, 0.1639, 0.0646),
+        _r(0.1803, 0.0062, 0.2131, 0.0646),
+        _r(0.2289, 0.0062, 0.2617, 0.0646),
+    ],
+    "red_bans": [
+        _r(0.7412, 0.0062, 0.7740, 0.0646),
+        _r(0.7892, 0.0062, 0.8220, 0.0646),
+        _r(0.8384, 0.0062, 0.8712, 0.0646),
+        _r(0.8876, 0.0062, 0.9204, 0.0646),
+        _r(0.9368, 0.0062, 0.9696, 0.0646),
+    ],
 }
 LAYOUT_KEYS = ("blue_picks", "red_picks", "blue_bans", "red_bans")
 
@@ -384,6 +390,67 @@ def filter_bans(
     return kept, complete
 
 
+def parse_loading_picks(
+    lines: list[dict],
+    height: float,
+    known_names: set[str],
+) -> tuple[list[str], list[str]] | None:
+    """Read the 10 hero names from a loading-screen OCR frame (enemy top, ally bottom)."""
+    if not lines or not height:
+        return None
+    lookup = {normalize_name(name): name for name in known_names}
+    top: list[tuple[float, str]] = []
+    bottom: list[tuple[float, str]] = []
+    for line in lines:
+        box = line.get("box")
+        text = line.get("text") or ""
+        if not box or len(box) != 4:
+            continue
+        canonical = lookup.get(normalize_name(text))
+        if not canonical:
+            continue
+        center_y = (float(box[1]) + float(box[3])) / 2.0
+        rel = center_y / float(height)
+        center_x = (float(box[0]) + float(box[2])) / 2.0
+        if 0.275 <= rel <= 0.315:
+            top.append((center_x, canonical))
+        elif 0.715 <= rel <= 0.755:
+            bottom.append((center_x, canonical))
+
+    def ordered(items: list[tuple[float, str]]) -> list[str] | None:
+        names = [name for _, name in sorted(items)]
+        if len(names) != 5 or len(set(names)) != 5:
+            return None
+        return names
+
+    red = ordered(top)
+    blue = ordered(bottom)
+    if blue is None or red is None or set(blue) & set(red):
+        return None
+    return blue, red
+
+
+def find_loading_picks(
+    screens: list[dict],
+    draft_end_s: float,
+    known_names: set[str],
+    window_s: float = 120.0,
+) -> tuple[list[str], list[str], float] | None:
+    """Find the first loading-screen frame after a draft that yields both lineups."""
+    for frame in sorted(screens, key=lambda item: float(item["t"])):
+        t = float(frame["t"])
+        if t < draft_end_s or t > draft_end_s + window_s:
+            continue
+        size = frame.get("size")
+        lines = frame.get("lines") or []
+        if not size or len(size) != 2 or not lines:
+            continue
+        picks = parse_loading_picks(lines, float(size[1]), known_names)
+        if picks is not None:
+            return picks[0], picks[1], t
+    return None
+
+
 def extract_game_from_candidates(
     candidate_frames: list[dict],
     load_frame: Callable[[float], np.ndarray],
@@ -392,34 +459,51 @@ def extract_game_from_candidates(
     known_names: set[str],
     header: dict,
     layout: dict[str, list[tuple[float, float, float, float]]] | None = None,
+    loading_picks: tuple[list[str], list[str]] | None = None,
 ) -> tuple[dict | None, str]:
-    """Try candidate frames newest to oldest; return the first valid game row."""
+    """Try candidate frames newest to oldest; return the first valid game row.
+
+    Picks come from the loading-screen OCR when given (reliable for both sides);
+    otherwise the draft pick slots are matched against the hero templates. Bans
+    always come from the draft frame's top ban slots.
+    """
     reason = "no_candidate"
+    best_partial: dict | None = None
     for frame in candidate_frames:
         slots = extract_slots(load_frame(float(frame["t"])), templates, names_by_id, layout)
-        blue_pick_slots = [slot for slot in slots["blue_picks"] if slot["accepted"]]
-        red_pick_slots = [slot for slot in slots["red_picks"] if slot["accepted"]]
-        if len(blue_pick_slots) != 5 or len(red_pick_slots) != 5:
-            reason = "low_pick_confidence"
-            continue
-        blue_heroes = [slot["hero"] for slot in blue_pick_slots]
-        red_heroes = [slot["hero"] for slot in red_pick_slots]
-        ok, pick_reason = validate_picks(blue_heroes, red_heroes, known_names)
-        if not ok:
-            reason = pick_reason
-            continue
+        if loading_picks is not None:
+            blue_heroes, red_heroes = list(loading_picks[0]), list(loading_picks[1])
+            picks_source = "loading_ocr"
+            pick_slots: list[dict] = []
+            ok, pick_reason = validate_picks(blue_heroes, red_heroes, known_names)
+            if not ok:
+                reason = pick_reason
+                continue
+        else:
+            blue_pick_slots = [slot for slot in slots["blue_picks"] if slot["accepted"]]
+            red_pick_slots = [slot for slot in slots["red_picks"] if slot["accepted"]]
+            if len(blue_pick_slots) != 5 or len(red_pick_slots) != 5:
+                reason = "low_pick_confidence"
+                continue
+            blue_heroes = [slot["hero"] for slot in blue_pick_slots]
+            red_heroes = [slot["hero"] for slot in red_pick_slots]
+            ok, pick_reason = validate_picks(blue_heroes, red_heroes, known_names)
+            if not ok:
+                reason = pick_reason
+                continue
+            picks_source = "icon_match"
+            pick_slots = blue_pick_slots + red_pick_slots
         picks_both = set(blue_heroes) | set(red_heroes)
         blue_bans, blue_complete = filter_bans(slots["blue_bans"], picks_both, known_names)
         red_bans, red_complete = filter_bans(slots["red_bans"], picks_both, known_names)
         kept_ban_scores = [
-            slot["score"]
+            float(slot["score"])
             for key, kept in (("blue_bans", blue_bans), ("red_bans", red_bans))
             for slot in slots[key]
             if slot["accepted"] and slot["hero"] in kept
         ]
-        confidence = min(
-            [slot["score"] for slot in blue_pick_slots + red_pick_slots] + kept_ban_scores
-        )
+        confidence_values = [float(slot["score"]) for slot in pick_slots] + kept_ban_scores
+        confidence = min(confidence_values) if confidence_values else 1.0
         draft_end_s = float(header["draft_end_s"])
         game = {
             "game_id": header["game_id"],
@@ -449,9 +533,18 @@ def extract_game_from_candidates(
             "ranked_evidence": header["ranked_evidence"],
             "bans_complete": bool(blue_complete and red_complete),
             "match_confidence": round(float(confidence), 3),
+            "picks_source": picks_source,
             "draft_end_s": draft_end_s,
         }
-        return game, ""
+        if blue_complete and red_complete:
+            return game, ""
+        if best_partial is None or (
+            len(blue_bans) + len(red_bans)
+            > len(best_partial["blue_bans"]) + len(best_partial["red_bans"])
+        ):
+            best_partial = game
+    if best_partial is not None:
+        return best_partial, ""
     return None, reason
 
 
@@ -559,8 +652,17 @@ def extract_games(
             "draft_end_s": draft_end_s,
         }
         candidates = choose_candidate_frames(session)
+        loading = find_loading_picks(screens, draft_end_s, known_names)
+        loading_picks = (loading[0], loading[1]) if loading else None
         game, reason = extract_game_from_candidates(
-            candidates, load_frame, templates, names_by_id, known_names, header, layout
+            candidates,
+            load_frame,
+            templates,
+            names_by_id,
+            known_names,
+            header,
+            layout,
+            loading_picks=loading_picks,
         )
         if game is None:
             skipped[reason] += 1
@@ -592,6 +694,7 @@ def extract_games(
                     if frame.get("screen") == "postgame"
                     and float(pair["result_s"]) <= float(frame["t"]) <= float(pair["result_s"]) + 180.0
                 ],
+                "loading_t": float(loading[2]) if loading else None,
             }
         )
         event["outcome"] = "game"
@@ -683,6 +786,7 @@ CSV_COLUMNS = [
     "blue_pick_order",
     "red_pick_order",
     "result_words",
+    "picks_source",
 ]
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -772,6 +876,7 @@ def _csv_row(game: dict) -> dict:
         "blue_pick_order": json.dumps(list(game.get("blue_pick_order") or []), ensure_ascii=False),
         "red_pick_order": json.dumps(list(game.get("red_pick_order") or []), ensure_ascii=False),
         "result_words": json.dumps(list(game.get("result_words") or []), ensure_ascii=False),
+        "picks_source": game.get("picks_source", ""),
     }
 
 
@@ -1075,6 +1180,7 @@ def _run_frame_pass(
     for old in frames_dir.iterdir():
         if old.is_file():
             old.unlink()
+    vf = f"{video_filter},showinfo" if video_filter else "showinfo"
     cmd = [
         "ffmpeg",
         "-hide_banner",
@@ -1082,11 +1188,11 @@ def _run_frame_pass(
         "info",
         *input_args,
         "-vf",
-        f"{video_filter},showinfo",
+        vf,
         "-fps_mode",
         "vfr",
         "-q:v",
-        "4",
+        "2",
         str(frames_dir / "frame_%06d.jpg"),
     ]
     proc = runner(cmd)
@@ -1108,7 +1214,7 @@ def sample_frames(video_path: Path, frames_dir: Path, duration_s: float, runner=
         Path(video_path),
         frames_dir,
         ["-skip_frame", "nokey", "-i", str(video_path)],
-        "scale=640:-2",
+        "",
         runner,
     )
     if duration_s <= 0 or len(frames) >= duration_s / 15.0:
@@ -1117,7 +1223,7 @@ def sample_frames(video_path: Path, frames_dir: Path, duration_s: float, runner=
         Path(video_path),
         frames_dir,
         ["-i", str(video_path)],
-        "fps=1/2,scale=640:-2",
+        "fps=1/2",
         runner,
     )
 
@@ -1364,11 +1470,13 @@ def scan_video_screens(
         if hasattr(ocr, "read_lines"):
             lines = ocr.read_lines(str(frame_path))
             with Image.open(frame_path) as img:
-                height = img.height
+                width, height = img.size
             words = _words_from_lines(lines, height)
         else:
             lines = []
             words = ocr.read_words(str(frame_path))
+            with Image.open(frame_path) as img:
+                width, height = img.size
         screens.append(
             {
                 "t": float(t),
@@ -1376,6 +1484,7 @@ def scan_video_screens(
                 "words": words,
                 "lines": lines,
                 "frame": Path(frame_path).name,
+                "size": [width, height],
             }
         )
     video_dir.mkdir(parents=True, exist_ok=True)
