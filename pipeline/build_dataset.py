@@ -306,12 +306,15 @@ def build_all(
         rank_meta = rank_meta_bundle["rankMeta"]
         stats_by_hero = rank_meta_bundle["rankStatsByHero"]
         momentum_by_hero = rank_meta_bundle["momentumByHero"]
+        trend_by_hero = rank_meta_bundle["trendByHero"]
         for hero in heroes:
             hero_id = int(hero["id"])
             if hero_id in stats_by_hero:
                 hero["rankStats"] = stats_by_hero[hero_id]
             if hero_id in momentum_by_hero:
                 hero["momentum"] = momentum_by_hero[hero_id]
+            if hero_id in trend_by_hero:
+                hero["trend"] = trend_by_hero[hero_id]
 
     pro_matchups_bundle = compute_pro_matchups(pro_games, heroes, min_date=config.PRO_INTEL_MIN_DATE)
     pro_lanes_bundle = (

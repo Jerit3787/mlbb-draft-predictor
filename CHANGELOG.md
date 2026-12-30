@@ -5,6 +5,7 @@ Notable changes to Draft Room, newest first. Versions follow the project's desig
 ## [Unreleased]
 
 ### Added
+- **What stands out** in Meta & pool: bans you may not need, strong heroes that are usually open, steady risers and fallers, differences at your rank, and what changed for your pool. The hero detail has a line of the win rate by week.
 - **Buffs and nerfs:** heroes changed by a patch that their numbers do not fully include yet are marked in the suggestions. The hero detail names every change of the last four weeks, and Meta & pool lists them by patch. The refresh reads new patches from MLBBDex.
 - **Daily app refresh:** a workflow rebuilds, checks and commits the app data every night, not just the rate snapshot. A failed check leaves the published data as it was. Changes in points still compare with a week earlier.
 - **Data age in the header:** `data 3 days old`, turning amber with `run git pull` from 3 days.

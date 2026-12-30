@@ -59,6 +59,8 @@ In **Menu**. Search by name or nickname, filter by rank (`Epic` through `Glory`;
 
 The table has three groups of columns: **Ranked** (win, picked and banned, with the weekly change underneath), **Pro games** and **Style** (crowd control, early and late game). A laptop shows them all; on a phone or tablet, choose one with the buttons above the table. Click a column heading to sort, and again to turn the order around. **Sort by** also has the weekly changes and picked-or-banned totals. Heroes without a value always come last.
 
+**What stands out** turns the numbers into decisions for the chosen rank, lane and role: bans you may not need, strong heroes that are usually open, heroes that kept rising or falling over the last three weeks, and heroes that do better or worse at this rank. With heroes in your pool, it also says what changed for them and which heroes are worth learning in your lanes. Tap a hero to open its detail, with its win rate by week. It is open on a laptop and closed on a phone. It does not change the win chance or the suggestions, and a rarely picked hero with a high win rate is often played by specialists.
+
 **Biggest changes** opens the heroes whose win or ban rate moved most. **Buffs and nerfs** lists who the patches of the last four weeks changed. In the suggestions, a mark such as `Nerfed 24 Dec` means the numbers do not fully include that change yet: with Ranked for about a week, with Pro until new pro games are added. The mark does not change the win chance.
 
  **About these numbers** says where each column comes from.

@@ -227,6 +227,37 @@ class MetaWeeklyTests(unittest.TestCase):
             summary = build_meta_summary(snap_dir, Path(tmp) / "processed")
             self.assertEqual(summary["changesVsPrevious"]["previousDate"], "2026-12-23")
 
+    def test_trend_has_one_point_a_week_ending_with_the_rate_on_screen(self):
+        from pipeline.meta_weekly import _trend_items, load_rank_meta
+
+        def dates(*days):
+            return [date for date, _ in _trend_items([(day, {}) for day in days])]
+
+        daily = [f"2026-11-{day:02d}" for day in range(1, 31)] + [f"2026-12-{day:02d}" for day in range(1, 31)]
+        self.assertEqual(
+            dates(*daily),
+            ["2026-11-25", "2026-12-02", "2026-12-09", "2026-12-16", "2026-12-23", "2026-12-30"],
+        )
+        # Six days is close enough when nothing older fits; two days is not.
+        self.assertEqual(
+            dates("2026-12-15", "2026-12-21", "2026-12-28", "2026-12-30"),
+            ["2026-12-15", "2026-12-21", "2026-12-30"],
+        )
+        self.assertEqual(dates("2026-12-28", "2026-12-30"), ["2026-12-30"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            for date, win in (("2026-12-16", 0.452), ("2026-12-23", None), ("2026-12-30", 0.4811)):
+                rows = [{"heroId": 1, "name": "Miya", "winRate": win, "pickRate": 0.01, "banRate": 0.02}] if win else []
+                windows = {f"{rank}_7": {"rank": rank, "days": 7, "heroes": rows} for rank in ("mythic", "glory")}
+                (Path(tmp) / f"{date}.json").write_text(
+                    json.dumps({"snapshotDate": date, "rankSnapshots": windows}), encoding="utf-8"
+                )
+            out = load_rank_meta(tmp, [{"id": 1, "name": "Miya", "winRate": 0.5, "pickRate": 0.01, "banRate": 0.02}])
+            self.assertEqual(out["rankMeta"]["trendDates"], ["2026-12-16", "2026-12-23", "2026-12-30"])
+            self.assertEqual(out["trendByHero"][1]["glory"], [45.2, None, 48.1])
+            # Mythic ends with the pinned rate that the table shows.
+            self.assertEqual(out["trendByHero"][1]["mythic"], [45.2, None, 50.0])
+
     def test_load_rank_meta_empty_dir_returns_none(self):
         from pipeline.meta_weekly import _safe_rate, load_rank_meta
 

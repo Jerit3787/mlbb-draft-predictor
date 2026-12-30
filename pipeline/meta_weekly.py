@@ -33,6 +33,7 @@ META_LICENSE = "Rone Arena public API; game data (c) Moonton"
 SNAPSHOT_DIR_NAME = "rone_weekly_meta"
 # The rates cover 7 days, so a closer snapshot would share days with the latest one.
 COMPARE_DAYS = 7
+TREND_POINTS = 6
 
 
 def _utc_now() -> str:
@@ -217,6 +218,25 @@ def _week_earlier(items: list[tuple[str, dict]]) -> tuple[str | None, dict | Non
     return next((item for item in reversed(items) if item[0] <= cutoff), (None, None))
 
 
+def _trend_items(items: list[tuple[str, dict]]) -> list[tuple[str, dict]]:
+    """Up to ``TREND_POINTS`` snapshots, oldest first, spaced so their 7-day windows do not overlap.
+
+    One shared day is accepted when nothing older fits, so an uneven early snapshot still counts.
+    """
+    picked = [items[-1]]
+    while len(picked) < TREND_POINTS:
+        newest = date.fromisoformat(picked[-1][0])
+        for gap in (COMPARE_DAYS, COMPARE_DAYS - 1):
+            cutoff = (newest - timedelta(days=gap)).isoformat()
+            earlier = next((item for item in reversed(items) if item[0] <= cutoff), None)
+            if earlier is not None:
+                break
+        if earlier is None:
+            break
+        picked.append(earlier)
+    return picked[::-1]
+
+
 def _window_index(snapshot: dict) -> dict[tuple, dict]:
     index: dict[tuple, dict] = {}
     for key, window in (snapshot.get("rankSnapshots") or {}).items():
@@ -350,7 +370,7 @@ def _delta_pp(after: Any, before: Any) -> float | None:
 
 
 def load_rank_meta(snapshot_dir: str | Path, heroes: list[dict]) -> dict | None:
-    """Build per-tier rankStats, momentum deltas and rankMeta from the committed snapshots.
+    """Build per-tier rankStats, momentum deltas, weekly win-rate trends and rankMeta from the committed snapshots.
 
     Mythic 7d rankStats are pinned to each hero's existing ``winRate``/``pickRate``/``banRate``
     so Mythic mode stays bit-for-bit identical to ``rank_mythic``. Momentum deltas always compare
@@ -384,6 +404,10 @@ def load_rank_meta(snapshot_dir: str | Path, heroes: list[dict]) -> dict | None:
             "previousDate": None,
             "label": "7d vs 30d",
         }
+
+    trend_items = _trend_items(items)
+    trend_idx = [_window_index(snapshot) for _, snapshot in trend_items[:-1]]
+    trend_by_hero: dict[int, dict[str, list[float | None]]] = {}
 
     rank_stats_by_hero: dict[int, dict[str, dict[str, float]]] = {}
     momentum_by_hero: dict[int, dict[str, dict[str, float | None]]] = {}
@@ -433,6 +457,14 @@ def load_rank_meta(snapshot_dir: str | Path, heroes: list[dict]) -> dict | None:
                     "pickDeltaPp": None,
                 }
 
+        def win_percent(row: dict | None) -> float | None:
+            rate = _safe_rate((row or {}).get("winRate"))
+            return None if rate is None else round(rate * 100, 1)
+
+        trend_by_hero[hero_id] = {
+            tier: [win_percent(idx.get((tier, 7, hero_key))) for idx in trend_idx] + [win_percent(tier_stats[tier])]
+            for tier in config.RANK_TIERS
+        }
         rank_stats_by_hero[hero_id] = tier_stats
         momentum_by_hero[hero_id] = tier_momentum
 
@@ -442,11 +474,13 @@ def load_rank_meta(snapshot_dir: str | Path, heroes: list[dict]) -> dict | None:
         "defaultTier": config.DEFAULT_RANK_TIER,
         "snapshotDate": latest_date,
         "momentumBasis": momentum_basis,
+        "trendDates": [day for day, _ in trend_items],
     }
     return {
         "rankMeta": rank_meta,
         "rankStatsByHero": rank_stats_by_hero,
         "momentumByHero": momentum_by_hero,
+        "trendByHero": trend_by_hero,
     }
 
 

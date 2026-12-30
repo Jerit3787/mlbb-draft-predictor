@@ -63,6 +63,7 @@ import {
   META_GROUPS,
   groupForSort,
 } from "./meta.js";
+import { standouts, weeklyTrend } from "./standouts.js";
 import { draftPrediction } from "./prediction.js";
 import { orderPickerHeroes } from "./heroSearch.js";
 import { parseCommand, commandRows, applyCommand, shouldOpenCommandBar } from "./command.js";
@@ -172,6 +173,9 @@ const app = {
   detailBuildIdx: 0,
   detailComboIdx: 0,
   detailOpen: new Set(),
+  // The hero opened from What stands out, whose weekly line leads the detail: { heroId, tier }.
+  trendLead: null,
+  standoutsSeen: false,
   lastFocus: null,
 };
 
@@ -1828,7 +1832,10 @@ function renderDetail() {
     );
   }
 
+  if (app.trendLead?.heroId !== Number(hero.id)) app.trendLead = null;
+  const leadTier = app.trendLead?.tier ?? null;
   const intel = heroProIntel(app.bundle, hero, app.draft, { perspective });
+  if (leadTier) nodes.push(trendFold(hero, leadTier));
   nodes.push(matchupSection(hero, perspective, intel));
 
   const variants = resolveBuildVariants(app.bundle, buildCardFor(app.bundle, hero.id, buildLane));
@@ -1839,6 +1846,7 @@ function renderDetail() {
     row ? chanceFold(mode, row) : null,
     skillsFold(hero),
     timingFold(hero, buildLane),
+    leadTier ? null : trendFold(hero, activeLensKey() === "pro" ? DEFAULT_RANK_TIER : activeRankTier()),
     intel ? proFold(intel) : null,
     hero.rankStats ? rankFold(hero) : null
   );
@@ -2091,6 +2099,84 @@ function proFold(intel) {
         })
       : null,
     noteEl(sources.join(" "))
+  );
+}
+
+function svgEl(tag, attributes, ...children) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, String(value));
+  node.append(...children);
+  return node;
+}
+
+/** A line of weekly win rates. Only the ends carry a number; the table below it has them all. */
+function trendChart(points) {
+  const width = 300;
+  const height = 120;
+  const [left, right, top, bottom] = [30, 34, 22, 40];
+  const days = points.map(({ date }) => Date.parse(date));
+  const wins = points.map(({ win }) => win);
+  const middle = (Math.min(...wins) + Math.max(...wins)) / 2;
+  // At least 4 points high, so an ordinary week does not look like a cliff.
+  const reach = Math.max(2, (Math.max(...wins) - Math.min(...wins)) / 2);
+  const x = (day) => left + ((day - days[0]) / (days[days.length - 1] - days[0])) * (width - left - right);
+  const y = (win) => top + ((middle + reach - win) / (2 * reach)) * (height - top - bottom);
+  const text = (content, attributes) => {
+    const node = svgEl("text", attributes);
+    node.textContent = content;
+    return node;
+  };
+  const chart = svgEl("svg", {
+    class: "trend-chart",
+    viewBox: `0 0 ${width} ${height}`,
+    role: "img",
+    "aria-label": `Win rate by week: ${points.map(({ date, win }) => `${shortDay(date)} ${win.toFixed(1)}%`).join(", ")}`,
+  });
+  if (Math.abs(50 - middle) < reach) {
+    chart.append(
+      svgEl("line", { class: "trend-even", x1: left, x2: width - right, y1: y(50), y2: y(50) }),
+      text("50%", { class: "trend-axis", x: width - right + 6, y: y(50) + 4 })
+    );
+  }
+  chart.append(
+    svgEl("polyline", { class: "trend-line", points: points.map(({ win }, idx) => `${x(days[idx])},${y(win)}`).join(" ") })
+  );
+  points.forEach(({ date, win }, idx) => {
+    const cx = x(days[idx]);
+    const title = svgEl("title", {});
+    title.textContent = `${shortDay(date)}: ${win.toFixed(1)}%`;
+    chart.append(
+      svgEl(
+        "g",
+        {},
+        title,
+        svgEl("circle", { class: "trend-hit", cx, cy: y(win), r: 14 }),
+        svgEl("circle", { class: "trend-dot", cx, cy: y(win), r: 5 })
+      )
+    );
+    if (idx > 0 && idx < points.length - 1) return;
+    // Above the dot, or below it where the line comes from above.
+    const next = points[idx === 0 ? 1 : idx - 1].win;
+    chart.append(
+      text(`${win.toFixed(1)}%`, { class: "trend-value", x: cx, y: next > win ? y(win) + 19 : y(win) - 10 }),
+      text(shortDay(date), { class: "trend-axis trend-date", x: cx, y: height - 1 })
+    );
+  });
+  return chart;
+}
+
+function trendFold(hero, tier) {
+  const points = weeklyTrend(app.bundle, hero, tier);
+  if (!points) return null;
+  const first = points[0].win;
+  const last = points[points.length - 1].win;
+  return foldEl(
+    "trend",
+    "Win rate by week",
+    `${signedPoints(last - first)} since ${shortDay(points[0].date)}`,
+    trendChart(points),
+    plainTable(["7 days to", "Wins"], points.map(({ date, win }) => [shortDay(date), `${win.toFixed(1)}%`]).reverse()),
+    noteEl(`${rankTierLabel(tier)} games.`)
   );
 }
 
@@ -2534,6 +2620,89 @@ function renderMetaBody() {
   renderMetaResults();
 }
 
+/** Who to ban, pick and practise, from the rates of the chosen rank, lane and role. */
+function standoutsFold(tier) {
+  if (!hasRankMeta() || app.meta.search.trim()) return null;
+  const found = standouts(app.bundle, { rankTier: tier, lane: app.meta.lane, role: app.meta.role, pool: app.pool });
+  const rank = rankTierLabel(tier);
+  const list = (items) =>
+    h(
+      "ul",
+      { class: "standout-list" },
+      ...items.map(({ hero, text }) =>
+        h(
+          "li",
+          {},
+          h(
+            "button",
+            { type: "button", class: "standout", dataset: { action: "standout-hero", heroId: String(hero.id) } },
+            portraitEl(hero, "small"),
+            h("span", {}, h("strong", { text: hero.name }), h("span", { class: "standout-why", text }))
+          )
+        )
+      )
+    );
+  const card = (title, ...content) => h("section", { class: "standout-group" }, h("h3", { text: title }), ...content);
+  const group = (title, { items, total }, none) =>
+    card(
+      title,
+      items.length > 0 ? list(items) : h("p", { class: "muted", text: none }),
+      total > items.length ? h("p", { class: "muted", text: `And ${total - items.length} more.` }) : null
+    );
+  const trendsNone = (word) =>
+    found.hasTrends ? `No hero kept ${word} over the last three weeks.` : "This needs three weeks of data.";
+
+  const { size, changed, learn } = found.pool;
+  const mine =
+    size === 0
+      ? [h("p", { class: "muted", text: "Set your heroes in the My pool column below to see what changed for them." })]
+      : [
+          changed.length > 0 ? list(changed) : h("p", { class: "muted", text: "Nothing big changed for your heroes." }),
+          learn.length > 0 ? h("h4", { text: "Worth learning for your lanes" }) : null,
+          learn.length > 0 ? list(learn) : null,
+        ];
+  const [overbanned] = found.skipBans.items;
+  const [strong] = found.open.items;
+  const lead = overbanned ? `${overbanned.hero.name}, banned but losing` : strong ? `${strong.hero.name}, strong and open` : rank;
+  return foldEl(
+    "meta-standouts",
+    "What stands out",
+    lead,
+    h(
+      "div",
+      { class: "standout-groups" },
+      card("Your pool", ...mine),
+      group("Bans you may not need", found.skipBans, "No hero is banned often while losing."),
+      group("Strong and usually open", found.open, "No strong hero is usually open here."),
+      group("Rising", found.rising, trendsNone("rising")),
+      group("Falling", found.falling, trendsNone("falling")),
+      group(`Better or worse in ${rank}`, found.rank, `No hero is 3 points better or worse in ${rank} than in the other ranks.`)
+    ),
+    h("p", {
+      class: "muted",
+      text: `${rank}, ${coverageLabel(app.bundle, "ranked")}. Rare heroes with a high win rate are often played by specialists, so expect less when you are new to them. This does not change the win chance or the suggestions.`,
+    })
+  );
+}
+
+/** Opens a hero from What stands out, with its weekly line first. */
+function openStandout(heroId) {
+  const mode = app.recs.mode === "ban" ? "ban" : "pick";
+  app.trendLead = { heroId, tier: metaTier() };
+  app.detailOpen.add("trend");
+  closeMeta();
+  app.draft = selectCandidate(app.draft, {
+    heroId,
+    lane: mode === "pick" ? bestLaneForHero(app.bundle, heroId, { rankTier: activeRankTier() }) : null,
+    tab: mode,
+  });
+  renderRecommendations();
+  renderDetail();
+  $("detail-panel").scrollTop = 0;
+  showDetail();
+  document.querySelector(".detail-name")?.focus({ preventScroll: true });
+}
+
 /** Who moved most this week, closed so the table starts high on the screen. */
 function metaMoversFold(tier) {
   if (!hasRankMeta()) return null;
@@ -2727,6 +2896,7 @@ function renderMetaResults() {
 
   container.replaceChildren(
     ...[
+      standoutsFold(viewTier),
       metaMoversFold(viewTier),
       metaPatchesFold(),
       heroes.length > 0 ? table : h("p", { class: "placeholder", text: "No hero matches these filters." }),
@@ -2740,6 +2910,9 @@ function openMeta() {
   app.lastFocus = document.activeElement;
   app.metaOpen = true;
   app.meta = { ...app.meta, rankTier: activeRankTier() };
+  // Open on a laptop. On a small screen it would push the table a long way down.
+  if (!app.standoutsSeen && !window.matchMedia("(max-width: 960px)").matches) app.detailOpen.add("meta-standouts");
+  app.standoutsSeen = true;
   renderMetaBody();
   showDialog("meta");
 }
@@ -3186,6 +3359,9 @@ function handleClick(event) {
       case "open-meta":
         openMeta();
         break;
+      case "standout-hero":
+        openStandout(Number(target.dataset.heroId));
+        break;
       case "meta-toggle-dir":
         app.meta = { ...app.meta, sortDir: app.meta.sortDir === "asc" ? "desc" : "asc" };
         syncMetaControls();
@@ -3544,6 +3720,10 @@ function handleChange(event) {
   if (target?.dataset?.poolHero) {
     changePoolTier(Number(target.dataset.poolHero), target.value || null);
     target.className = `meta-pool ${target.value}`;
+    // Only this section reads the pool, so the table keeps its place and focus.
+    const section = document.querySelector(".standout-groups")?.closest("details");
+    const updated = section ? standoutsFold(metaTier()) : null;
+    if (updated) section.replaceWith(updated);
     return;
   }
   if (target && target.id === "picker-pool-only" && app.picker.open) {

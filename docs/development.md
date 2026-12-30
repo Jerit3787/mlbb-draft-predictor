@@ -51,6 +51,7 @@ web/
     aliases.js             hero nickname & abbreviation table
     heroSearch.js          fuzzy hero matcher (nicknames, initials, substrings, typos)
     patches.js             recent buffs and nerfs, and whether the rates include them
+    standouts.js           "What stands out": rules over rates, weekly trends and the pool
     dataAge.js             age of the exported data for the header chip
     command.js             quick-entry command parser
     results.js             personal match-result log + calibration summary + CSV export

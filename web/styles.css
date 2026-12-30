@@ -2304,6 +2304,115 @@ select:disabled {
   margin-top: 10px;
 }
 
+.standout-groups + .muted {
+  margin-bottom: 0;
+}
+
+.standout-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 24px;
+  margin: 4px 0 14px;
+}
+
+.standout-group h3,
+.standout-group h4 {
+  margin: 0 0 4px;
+  font-size: var(--t-base);
+  font-weight: 700;
+}
+
+.standout-group h4 {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: var(--t-small);
+}
+
+.standout-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.standout {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.standout:hover {
+  background: var(--field);
+}
+
+.standout strong,
+.standout-why {
+  display: block;
+}
+
+.standout-why {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.trend-chart {
+  display: block;
+  width: 100%;
+  max-width: 380px;
+  margin-bottom: 9px;
+}
+
+.trend-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.trend-dot {
+  fill: var(--accent);
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+
+.trend-hit {
+  fill: transparent;
+}
+
+.trend-even {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.trend-value,
+.trend-axis {
+  fill: var(--ink);
+  font-size: 12px;
+}
+
+.trend-value {
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.trend-axis {
+  fill: var(--muted);
+}
+
+.trend-date {
+  text-anchor: middle;
+}
+
 .meta-table {
   width: 100%;
   border-collapse: collapse;
@@ -2488,6 +2597,10 @@ select:disabled {
 }
 
 @media (max-width: 960px) {
+  .standout-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .meta-groups {
     display: flex;
     margin-top: 10px;
@@ -2530,6 +2643,10 @@ select:disabled {
   .how-body,
   .meta-body {
     padding: 14px;
+  }
+
+  .standout-groups {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .picker-tools {
