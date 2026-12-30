@@ -16,6 +16,7 @@ import io
 import json
 import re
 import subprocess
+import sys
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -1206,7 +1207,9 @@ def _ocr_lines_from_result(txts, scores, boxes, height: int) -> list[dict]:
         bbox = None
         if box is not None:
             points = np.asarray(box, dtype=float)
-            if points.ndim == 2 and points.shape[0] >= 2 and points.shape[1] >= 2:
+            if points.ndim == 1 and points.shape[0] == 4:
+                bbox = [round(float(value), 1) for value in points]
+            elif points.ndim == 2 and points.shape[0] >= 2 and points.shape[1] >= 2:
                 bbox = [
                     round(float(points[:, 0].min()), 1),
                     round(float(points[:, 1].min()), 1),
@@ -1232,6 +1235,111 @@ def _words_from_lines(lines: list[dict], height: int) -> list[str]:
                 continue
         words.append(text)
     return words
+
+
+def _vision_box_to_pixels(box, width: int, height: int) -> list[float]:
+    """Convert Vision's normalised bottom-left bbox (x, y, w, h) to [x0, y0, x1, y1]."""
+    x, y, w, h = (float(value) for value in box)
+    x0 = x * width
+    x1 = (x + w) * width
+    y0 = (1.0 - (y + h)) * height
+    y1 = (1.0 - y) * height
+    return [round(x0, 1), round(y0, 1), round(x1, 1), round(y1, 1)]
+
+
+def _vision_lines_from_results(items, width: int, height: int) -> list[dict]:
+    texts = []
+    scores = []
+    boxes = []
+    for text, confidence, box in items:
+        texts.append(text)
+        scores.append(confidence)
+        boxes.append(_vision_box_to_pixels(box, width, height))
+    return _ocr_lines_from_result(texts, scores, boxes, height)
+
+
+class AppleVisionOcr:
+    """macOS Vision OCR (Neural Engine/GPU): about 20x faster than RapidOCR on Apple Silicon."""
+
+    def __init__(self, languages=("en-US", "id-ID")):
+        self._languages = list(languages)
+        self._vision = None
+        self._nsurl = None
+        self._nsdata = None
+
+    def _load(self):
+        if self._vision is None:
+            import Vision
+            from Foundation import NSData, NSURL
+
+            self._vision = Vision
+            self._nsurl = NSURL
+            self._nsdata = NSData
+        return self._vision, self._nsurl, self._nsdata
+
+    def _request(self, handler) -> list[tuple]:
+        vision, _, _ = self._load()
+        request = vision.VNRecognizeTextRequest.alloc().init()
+        request.setRecognitionLevel_(vision.VNRequestTextRecognitionLevelAccurate)
+        request.setRecognitionLanguages_(self._languages)
+        request.setUsesLanguageCorrection_(True)
+        ok, error = handler.performRequests_error_([request], None)
+        if not ok:
+            raise RuntimeError(f"Vision OCR failed: {error}")
+        items = []
+        for observation in request.results() or []:
+            candidates = observation.topCandidates_(1)
+            if not candidates:
+                continue
+            best = candidates[0]
+            bb = observation.boundingBox()
+            items.append(
+                (
+                    str(best.string()),
+                    float(best.confidence()),
+                    (float(bb.origin.x), float(bb.origin.y), float(bb.size.width), float(bb.size.height)),
+                )
+            )
+        return items
+
+    def read_lines(self, image) -> list[dict]:
+        vision, nsurl, nsdata = self._load()
+        if isinstance(image, (str, Path)):
+            with Image.open(image) as img:
+                width, height = img.size
+            handler = vision.VNImageRequestHandler.alloc().initWithURL_options_(
+                nsurl.fileURLWithPath_(str(image)), None
+            )
+        else:
+            arr = np.asarray(image)
+            height, width = int(arr.shape[0]), int(arr.shape[1])
+            buf = io.BytesIO()
+            Image.fromarray(np.asarray(arr, dtype=np.uint8)).save(buf, format="PNG")
+            raw = buf.getvalue()
+            handler = vision.VNImageRequestHandler.alloc().initWithData_options_(
+                nsdata.dataWithBytes_length_(raw, len(raw)), None
+            )
+        return _vision_lines_from_results(self._request(handler), width, height)
+
+    def read_words(self, image) -> list[str]:
+        if isinstance(image, (str, Path)):
+            with Image.open(image) as img:
+                height = img.height
+        else:
+            height = int(np.asarray(image).shape[0])
+        return _words_from_lines(self.read_lines(image), height)
+
+
+def make_ocr():
+    """Prefer Apple Vision OCR on macOS; fall back to RapidOCR elsewhere."""
+    if sys.platform == "darwin":
+        try:
+            import Vision  # noqa: F401
+        except Exception:
+            pass
+        else:
+            return AppleVisionOcr()
+    return RapidOcr()
 
 
 def scan_video_screens(
@@ -1377,7 +1485,7 @@ def main(argv: list[str] | None = None) -> int:
     templates = ensure_hero_templates(raw_root, entries)
     names_by_id = {entry["id"]: entry["name"] for entry in entries}
     known_names = {entry["name"] for entry in entries}
-    ocr = RapidOcr()
+    ocr = make_ocr()
 
     cached_payload = None
     channel_cache = None

@@ -857,3 +857,36 @@ class VideoMetaCacheTests(unittest.TestCase):
             fetched = get_video_meta("v2", raw, runner=runner2)
             self.assertEqual(fetched["upload_date"], "2026-12-31")
             self.assertTrue((raw / "videos" / "v2" / "meta.json").is_file())
+
+
+class VisionOcrTests(unittest.TestCase):
+    def test_vision_box_conversion_and_lines(self):
+        from pipeline.streamer_vods import _vision_box_to_pixels, _vision_lines_from_results
+
+        self.assertEqual(
+            _vision_box_to_pixels((0.1, 0.2, 0.5, 0.1), 1000, 500), [100.0, 350.0, 600.0, 400.0]
+        )
+        lines = _vision_lines_from_results(
+            [("VICTORY!", 0.99, (0.1, 0.2, 0.5, 0.1)), ("low", 0.2, (0.0, 0.0, 0.1, 0.1))],
+            1000,
+            500,
+        )
+        self.assertEqual(len(lines), 1)
+        self.assertEqual(lines[0]["text"], "VICTORY")
+        self.assertEqual(lines[0]["box"], [100.0, 350.0, 600.0, 400.0])
+
+    def test_make_ocr_returns_vision_on_mac_with_read_lines(self):
+        import sys
+        from pipeline.streamer_vods import AppleVisionOcr, make_ocr
+
+        if sys.platform == "darwin":
+            try:
+                import Vision  # noqa: F401
+            except Exception:
+                self.skipTest("pyobjc Vision not installed")
+            ocr = make_ocr()
+            self.assertIsInstance(ocr, AppleVisionOcr)
+            self.assertTrue(hasattr(ocr, "read_lines") and hasattr(ocr, "read_words"))
+        else:
+            ocr = make_ocr()
+            self.assertTrue(hasattr(ocr, "read_lines") and hasattr(ocr, "read_words"))
