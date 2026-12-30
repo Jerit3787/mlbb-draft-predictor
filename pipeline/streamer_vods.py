@@ -10,15 +10,19 @@ the data pipeline. Raw video and intermediate files stay in ``data/raw/youtube``
 from __future__ import annotations
 
 import argparse
+import bisect
 import csv
 import hashlib
 import io
 import json
+import multiprocessing
+import os
 import re
 import statistics
 import subprocess
 import sys
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
@@ -750,6 +754,22 @@ def choose_ally_row(
     return "bottom"
 
 
+_NON_LOADING_HINTS = (
+    "BATTLE SETUP",
+    "PRO SETUPS",
+    "MY SETUPS",
+    "MY SELUPS",
+    "ATTACK DEFEND",
+    "WIN RATE",
+    "IN USE",
+)
+
+
+def _looks_like_non_loading(words: list[str] | None) -> bool:
+    joined = " ".join(words or [])
+    return any(hint in joined for hint in _NON_LOADING_HINTS)
+
+
 def find_loading_picks(
     screens: list[dict],
     draft_end_s: float,
@@ -759,6 +779,7 @@ def find_loading_picks(
     ocr=None,
     frames_dir: Path | None = None,
     draft_ally_tokens: set[str] | None = None,
+    ocr_2x_cache: dict | None = None,
 ) -> tuple[list[str], list[str], float] | None:
     """Find a loading screen after a draft and return (blue_picks, red_picks, t)."""
     ordered_screens = sorted(screens, key=lambda item: float(item["t"]))
@@ -774,20 +795,32 @@ def find_loading_picks(
         used_lines = lines
         used_height = height
         parsed = parse_loading_picks(lines, height, known_names, width=float(size[0])) if lines else None
-        if parsed is None and ocr is not None and frames_dir is not None and frame.get("frame") and len(lines) >= 3:
-            frame_path = Path(frames_dir) / str(frame["frame"])
-            if frame_path.is_file():
+        if (
+            parsed is None
+            and ocr is not None
+            and frames_dir is not None
+            and frame.get("frame")
+            and len(lines) >= 3
+            and not _looks_like_non_loading(frame.get("words"))
+        ):
+            frame_name = str(frame["frame"])
+            frame_path = Path(frames_dir) / frame_name
+            lines_2x = ocr_2x_cache.get(frame_name) if ocr_2x_cache is not None else None
+            if lines_2x is None and frame_path.is_file():
                 with Image.open(frame_path) as img:
                     upscaled = img.convert("RGB").resize(
                         (img.width * 2, img.height * 2), Image.LANCZOS
                     )
                 lines_2x = ocr.read_lines(np.asarray(upscaled))
+                if ocr_2x_cache is not None:
+                    ocr_2x_cache[frame_name] = lines_2x
+            if lines_2x:
                 parsed = parse_loading_picks(
-                    lines_2x, float(upscaled.height), known_names, width=float(upscaled.width)
+                    lines_2x, height * 2.0, known_names, width=float(size[0]) * 2.0
                 )
                 if parsed is not None:
                     used_lines = lines_2x
-                    used_height = float(upscaled.height)
+                    used_height = height * 2.0
         if parsed is None:
             continue
         top_heroes, bottom_heroes = parsed
@@ -968,6 +1001,8 @@ def extract_games(
     layout: dict[str, list[tuple[float, float, float, float]]] | None = None,
     ocr=None,
     frames_dir: Path | None = None,
+    ocr_2x_cache: dict | None = None,
+    estimate_orders: bool = True,
 ) -> dict:
     """Pair drafts with results, verify ranked mode and extract validated games."""
     sessions = group_events(screens, "draft")
@@ -1038,6 +1073,7 @@ def extract_games(
             ocr=ocr,
             frames_dir=frames_dir,
             draft_ally_tokens=draft_ally_tokens(session, known_names),
+            ocr_2x_cache=ocr_2x_cache,
         )
         loading_picks = (loading[0], loading[1]) if loading else None
         game, reason = extract_game_from_candidates(
@@ -1055,15 +1091,18 @@ def extract_games(
             event["outcome"] = reason
             events.append(event)
             continue
-        blue_order, red_order = estimate_pick_orders(
-            session,
-            load_frame,
-            templates,
-            names_by_id,
-            game["blue_heroes"],
-            game["red_heroes"],
-            layout,
-        )
+        if estimate_orders:
+            blue_order, red_order = estimate_pick_orders(
+                session,
+                load_frame,
+                templates,
+                names_by_id,
+                game["blue_heroes"],
+                game["red_heroes"],
+                layout,
+            )
+        else:
+            blue_order, red_order = [], []
         game.update(
             {
                 "draft_start_s": float(pair["start_s"]),
@@ -1632,6 +1671,44 @@ def load_frame_rgb(video_path: Path, t: float, runner=run_cmd) -> np.ndarray:
     return np.asarray(image).copy()
 
 
+def cached_frame_loader(
+    screens: list[dict],
+    frames_dir: Path,
+    fallback: Callable[[float], np.ndarray] | None = None,
+    max_gap_s: float = 2.5,
+) -> Callable[[float], np.ndarray]:
+    """Load a frame from the already-saved 4 s JPEGs, falling back to ffmpeg if needed."""
+    frames_dir = Path(frames_dir)
+    frames: list[tuple[float, Path]] = []
+    for entry in screens:
+        name = entry.get("frame")
+        if not name:
+            continue
+        path = frames_dir / str(name)
+        if path.is_file():
+            frames.append((float(entry["t"]), path))
+    frames.sort(key=lambda item: item[0])
+    times = [t for t, _ in frames]
+
+    def load(t: float) -> np.ndarray:
+        t = float(t)
+        if frames:
+            idx = bisect.bisect_left(times, t)
+            best: int | None = None
+            for cand in (idx - 1, idx):
+                if 0 <= cand < len(frames):
+                    if best is None or abs(times[cand] - t) < abs(times[best] - t):
+                        best = cand
+            if best is not None and abs(times[best] - t) <= max_gap_s:
+                with Image.open(frames[best][1]) as img:
+                    return np.asarray(img.convert("RGB")).copy()
+        if fallback is None:
+            raise FileNotFoundError(f"no cached frame near {t:.1f}s")
+        return fallback(t)
+
+    return load
+
+
 class RapidOcr:
     """Thin lazy wrapper around RapidOCR returning normalised uppercase words."""
 
@@ -1745,11 +1822,22 @@ def _vision_lines_from_results(items, width: int, height: int) -> list[dict]:
 class AppleVisionOcr:
     """macOS Vision OCR (Neural Engine/GPU): about 20x faster than RapidOCR on Apple Silicon."""
 
-    def __init__(self, languages=("en-US", "id-ID")):
+    def __init__(self, languages=("en-US",), use_language_correction: bool = True):
         self._languages = list(languages)
+        self._use_language_correction = bool(use_language_correction)
         self._vision = None
         self._nsurl = None
         self._nsdata = None
+
+    def config(self) -> dict:
+        return {
+            "languages": tuple(self._languages),
+            "use_language_correction": self._use_language_correction,
+        }
+
+    @property
+    def cache_tag(self) -> str:
+        return "apple:" + ",".join(self._languages) + f":corr{int(self._use_language_correction)}"
 
     def _load(self):
         if self._vision is None:
@@ -1766,7 +1854,7 @@ class AppleVisionOcr:
         request = vision.VNRecognizeTextRequest.alloc().init()
         request.setRecognitionLevel_(vision.VNRequestTextRecognitionLevelAccurate)
         request.setRecognitionLanguages_(self._languages)
-        request.setUsesLanguageCorrection_(True)
+        request.setUsesLanguageCorrection_(self._use_language_correction)
         ok, error = handler.performRequests_error_([request], None)
         if not ok:
             raise RuntimeError(f"Vision OCR failed: {error}")
@@ -1826,6 +1914,66 @@ def make_ocr():
     return RapidOcr()
 
 
+_OCR_WORKER = None
+
+
+def _resolve_ocr_workers(ocr_workers: int | None) -> int:
+    """Auto OCR workers: up to 6 on big machines (Vision keeps improving to ~6 procs)."""
+    if ocr_workers is not None and int(ocr_workers) > 0:
+        return int(ocr_workers)
+    cpu = os.cpu_count() or 2
+    return max(1, min(6, cpu - 2))
+
+
+def _read_frame_words(ocr, frame_path: str) -> tuple[list[dict], list[str], int, int]:
+    with Image.open(frame_path) as img:
+        width, height = img.size
+    if hasattr(ocr, "read_lines"):
+        lines = ocr.read_lines(frame_path)
+        words = _words_from_lines(lines, height)
+    else:
+        lines = []
+        words = ocr.read_words(frame_path)
+    return lines, words, width, height
+
+
+def _init_ocr_worker(config: dict) -> None:
+    global _OCR_WORKER
+    if config.get("kind") == "apple_vision":
+        _OCR_WORKER = AppleVisionOcr(
+            languages=tuple(config.get("languages") or ("en-US",)),
+            use_language_correction=bool(config.get("use_language_correction", True)),
+        )
+    else:
+        _OCR_WORKER = RapidOcr()
+
+
+def _ocr_frame_task(frame_path: str) -> tuple[list[dict], list[str], int, int]:
+    global _OCR_WORKER
+    if _OCR_WORKER is None:
+        _OCR_WORKER = make_ocr()
+    return _read_frame_words(_OCR_WORKER, frame_path)
+
+
+def _ocr_frame_batch(
+    frame_paths: list[str],
+    ocr,
+    ocr_workers: int | None = 0,
+) -> list[tuple[list[dict], list[str], int, int]]:
+    workers = _resolve_ocr_workers(ocr_workers)
+    if isinstance(ocr, AppleVisionOcr) and workers > 1 and len(frame_paths) > 1:
+        config = {"kind": "apple_vision", **ocr.config()}
+        context = multiprocessing.get_context("spawn")
+        with ProcessPoolExecutor(
+            max_workers=workers,
+            mp_context=context,
+            initializer=_init_ocr_worker,
+            initargs=(config,),
+        ) as pool:
+            return list(pool.map(_ocr_frame_task, frame_paths, chunksize=8))
+    return [_read_frame_words(ocr, path) for path in frame_paths]
+
+
 def scan_video_screens(
     video_path: Path,
     video_dir: Path,
@@ -1833,6 +1981,7 @@ def scan_video_screens(
     duration_s: float,
     runner=run_cmd,
     force: bool = False,
+    ocr_workers: int = 0,
 ) -> list[dict]:
     """OCR sampled frames into cached screen classifications with full raw lines."""
     video_dir = Path(video_dir)
@@ -1845,18 +1994,10 @@ def scan_video_screens(
                 entry["screen"] = classify_screen(entry.get("words") or [])
                 cached.append(entry)
         return cached
+    sampled = sample_frames(Path(video_path), video_dir / "frames", duration_s, runner=runner)
+    scanned = _ocr_frame_batch([str(frame_path) for _, frame_path in sampled], ocr, ocr_workers)
     screens: list[dict] = []
-    for t, frame_path in sample_frames(Path(video_path), video_dir / "frames", duration_s, runner=runner):
-        if hasattr(ocr, "read_lines"):
-            lines = ocr.read_lines(str(frame_path))
-            with Image.open(frame_path) as img:
-                width, height = img.size
-            words = _words_from_lines(lines, height)
-        else:
-            lines = []
-            words = ocr.read_words(str(frame_path))
-            with Image.open(frame_path) as img:
-                width, height = img.size
+    for (t, frame_path), (lines, words, width, height) in zip(sampled, scanned):
         screens.append(
             {
                 "t": float(t),
@@ -1887,6 +2028,8 @@ def process_video(
     review: bool = False,
     force: bool = False,
     redownload: bool = False,
+    ocr_workers: int = 0,
+    estimate_orders: bool = False,
 ) -> dict:
     """Run download → screen scan → extraction for one video and cache games.json."""
     raw_root = Path(raw_root)
@@ -1901,11 +2044,28 @@ def process_video(
         float(meta.get("duration_s") or 0),
         runner=runner,
         force=force,
+        ocr_workers=ocr_workers,
     )
+    frames_dir = video_dir / "frames"
+    ocr_2x_path = video_dir / "ocr_2x_cache.json"
+    ocr_2x_tag = getattr(ocr, "cache_tag", "") or type(ocr).__name__
+    ocr_2x_cache: dict = {}
+    if ocr_2x_path.is_file():
+        try:
+            stored = json.loads(ocr_2x_path.read_text(encoding="utf-8"))
+            if (
+                isinstance(stored, dict)
+                and stored.get("tag") == ocr_2x_tag
+                and isinstance(stored.get("frames"), dict)
+            ):
+                ocr_2x_cache = stored["frames"]
+        except ValueError:
+            ocr_2x_cache = {}
 
-    def load_frame(t: float) -> np.ndarray:
+    def fallback_frame(t: float) -> np.ndarray:
         return load_frame_rgb(video_path, t, runner=runner)
 
+    load_frame = cached_frame_loader(screens, frames_dir, fallback=fallback_frame)
     out = extract_games(
         screens,
         meta,
@@ -1916,9 +2076,15 @@ def process_video(
         names_by_id,
         known_names,
         ocr=ocr,
-        frames_dir=video_dir / "frames",
+        frames_dir=frames_dir,
+        ocr_2x_cache=ocr_2x_cache,
+        estimate_orders=estimate_orders,
     )
-    frames_dir = video_dir / "frames"
+    if ocr_2x_cache:
+        ocr_2x_path.write_text(
+            json.dumps({"tag": ocr_2x_tag, "frames": ocr_2x_cache}, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
     frame_files = len(list(frames_dir.glob("*.jpg"))) if frames_dir.is_dir() else 0
     ocr_lines = sum(len(frame.get("lines") or []) for frame in screens)
     payload = {
@@ -1962,6 +2128,8 @@ def main(argv: list[str] | None = None) -> int:
     p_collect.add_argument("--redownload", action="store_true")
     p_collect.add_argument("--review", action="store_true")
     p_collect.add_argument("--no-build", action="store_true")
+    p_collect.add_argument("--ocr-workers", type=int, default=0, help="parallel OCR processes (0=auto, 1=serial)")
+    p_collect.add_argument("--pick-orders", action="store_true", help="also estimate pick orders (slow)")
 
     sub.add_parser("build", help="build the CSV and summary from cached games")
     args = parser.parse_args(argv)
@@ -2024,6 +2192,8 @@ def main(argv: list[str] | None = None) -> int:
             review=args.review,
             force=args.force,
             redownload=args.redownload,
+            ocr_workers=args.ocr_workers,
+            estimate_orders=args.pick_orders,
         )
         results.append(
             {

@@ -1260,3 +1260,150 @@ class AllyRowDetectionTests(unittest.TestCase):
         self.assertNotIn("PLAYER", tokens)
         self.assertNotIn("FREDRINN", tokens)
         self.assertNotIn("ENEMYNAME", tokens)
+
+
+class SpeedOptimizationTests(unittest.TestCase):
+    def test_cached_frame_loader_reads_saved_frame_and_falls_back(self):
+        import numpy as np
+        from PIL import Image
+        from pipeline.streamer_vods import cached_frame_loader
+
+        with tempfile.TemporaryDirectory() as tmp:
+            frames_dir = Path(tmp)
+            Image.new("RGB", (8, 6), (10, 20, 30)).save(frames_dir / "frame_000001.jpg")
+            screens = [{"t": 10.0, "frame": "frame_000001.jpg"}]
+            fallback_calls = []
+
+            def fallback(t):
+                fallback_calls.append(t)
+                return np.full((6, 8, 3), 7, dtype=np.uint8)
+
+            loader = cached_frame_loader(screens, frames_dir, fallback=fallback)
+            arr = loader(10.0)
+            self.assertEqual(tuple(arr.shape), (6, 8, 3))
+            self.assertEqual(fallback_calls, [])
+            far = loader(20.0)
+            self.assertEqual(fallback_calls, [20.0])
+            self.assertEqual(int(far[0, 0, 0]), 7)
+            with self.assertRaises(FileNotFoundError):
+                cached_frame_loader(screens, frames_dir)(30.0)
+
+    def test_find_loading_picks_caches_2x_ocr_and_skips_setup_screens(self):
+        from PIL import Image
+        from pipeline.streamer_vods import find_loading_picks
+
+        known = {"Aulus", "Claude", "Valir", "Lukas", "Kalea", "Arlott", "Edith", "Suyou", "Natan", "Chang'e"}
+        with tempfile.TemporaryDirectory() as tmp:
+            frames_dir = Path(tmp)
+            Image.new("RGB", (32, 18)).save(frames_dir / "frame_000001.jpg")
+            Image.new("RGB", (32, 18)).save(frames_dir / "frame_000002.jpg")
+            native_lines = [
+                {"text": "TIP VALIR", "raw": "Tip Valir", "score": 1.0, "box": [2.0, 5.0, 10.0, 6.0]},
+                {"text": "PLAYER", "raw": "Player", "score": 1.0, "box": [12.0, 5.0, 20.0, 6.0]},
+                {"text": "START", "raw": "Start", "score": 1.0, "box": [20.0, 5.0, 28.0, 6.0]},
+            ]
+            setup_frame = {
+                "t": 1556.0,
+                "screen": "other",
+                "words": ["BATTLE SETUP", "MY SETUPS", "PRO SETUPS"],
+                "lines": native_lines,
+                "frame": "frame_000002.jpg",
+                "size": [32, 18],
+            }
+            loading_frame = {
+                "t": 1560.0,
+                "screen": "other",
+                "words": ["TIP VALIR", "PLAYER", "START"],
+                "lines": native_lines,
+                "frame": "frame_000001.jpg",
+                "size": [32, 18],
+            }
+            full_2x = []
+            for i, name in enumerate(["AULUS", "CLAUDE", "VALIR", "LUKAS", "KALEA"]):
+                x = 2 + i * 5
+                full_2x.append({"text": name, "raw": name, "score": 1.0, "box": [x, 9.0, x + 4, 11.5]})
+            for i, name in enumerate(["ARLOTT", "EDITH", "SUYOU", "NATAN", "CHANG E"]):
+                x = 28 + i * 5
+                full_2x.append({"text": name, "raw": name, "score": 1.0, "box": [x, 25.0, x + 4, 28.0]})
+            calls = []
+
+            class FakeOcr:
+                def read_lines(self, image):
+                    calls.append(1)
+                    return full_2x
+
+            cache = {}
+            found = find_loading_picks(
+                [setup_frame, loading_frame],
+                1511.0,
+                known,
+                ocr=FakeOcr(),
+                frames_dir=frames_dir,
+                ocr_2x_cache=cache,
+            )
+            self.assertIsNotNone(found)
+            self.assertEqual(len(calls), 1)
+            self.assertIn("frame_000001.jpg", cache)
+            self.assertNotIn("frame_000002.jpg", cache)
+            found2 = find_loading_picks(
+                [setup_frame, loading_frame],
+                1511.0,
+                known,
+                ocr=FakeOcr(),
+                frames_dir=frames_dir,
+                ocr_2x_cache=cache,
+            )
+            self.assertEqual(found2, found)
+            self.assertEqual(len(calls), 1)
+
+    def test_extract_games_can_skip_pick_order_estimation(self):
+        from pipeline.streamer_vods import LAYOUT_FULL_720P, extract_games, prepare_icon
+
+        icons = _synthetic_icons(16)
+        templates = {i: prepare_icon(img) for i, img in icons.items()}
+        names = {i: f"Hero{i}" for i in icons}
+        frame = _synthetic_draft_frame(
+            icons,
+            templates,
+            LAYOUT_FULL_720P,
+            {
+                "blue_picks": [1, 2, 3, 4, 5],
+                "red_picks": [6, 7, 8, 9, 10],
+                "blue_bans": [11, 12, 13, 14, 15],
+                "red_bans": [16, 15, 14, 13, 12],
+            },
+        )
+        screens = [
+            {"t": 900.0, "screen": "lobby", "words": ["Mulai Game", "Rank 10 ★ Mythic"]},
+            {"t": 1000.0, "screen": "draft", "words": ["Fase Ban", "Player 1", "Player 2", "Player 3", "Player 4", "Player 5"]},
+            {"t": 1050.0, "screen": "draft", "words": ["Timmu Memilih"]},
+            {"t": 2300.0, "screen": "result", "words": ["VICTORY"]},
+        ]
+        out = extract_games(
+            screens,
+            {"upload_date": "2026-12-30", "channel_id": "UCxxx"},
+            "Sorman",
+            "vid",
+            lambda t: frame,
+            templates,
+            names,
+            {f"Hero{i}" for i in range(1, 17)},
+            estimate_orders=False,
+        )
+        game = out["games"][0]
+        self.assertEqual(game["blue_pick_order"], [])
+        self.assertEqual(game["red_pick_order"], [])
+        self.assertEqual(game["blue_heroes"], ["Hero1", "Hero2", "Hero3", "Hero4", "Hero5"])
+
+    def test_ocr_worker_defaults_and_vision_config(self):
+        from pipeline.streamer_vods import AppleVisionOcr, _resolve_ocr_workers
+
+        self.assertEqual(_resolve_ocr_workers(1), 1)
+        self.assertEqual(_resolve_ocr_workers(4), 4)
+        self.assertGreaterEqual(_resolve_ocr_workers(0), 1)
+        ocr = AppleVisionOcr()
+        self.assertEqual(
+            ocr.config(),
+            {"languages": ("en-US",), "use_language_correction": True},
+        )
+        self.assertIn("corr1", ocr.cache_tag)
