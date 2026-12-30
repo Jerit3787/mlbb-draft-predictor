@@ -170,7 +170,7 @@ const app = {
   howOpen: false,
   resultsOpen: false,
   // Set only when the server can update itself (the Docker image).
-  updates: { open: false, status: null, loaded: null, password: "", working: "", message: "" },
+  updates: { open: false, status: null, commit: null, loaded: null, password: "", working: "", message: "" },
   results: createEmptyResults(),
   command: { open: false, text: "", highlight: 0, rows: [], status: "", statusError: false },
   toastTimer: null,
@@ -793,13 +793,19 @@ function downloadFile(text, type, name, extension) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/** What to do about old data. Visitors who cannot update the server get no advice. */
+function ageHint() {
+  if (app.updates.status) return " · see Updates";
+  return app.updates.commit ? "" : " · run git pull";
+}
+
 function renderHeader() {
   const meta = app.bundle.meta ?? {};
   const chipScope = activeLensKey() === "pro" ? "Pro · MPL" : rankTierLabel(activeRankTier());
   const age = dataAge(meta.snapshotDate);
   const chip = $("meta-chip");
   chip.textContent = `${chipScope} · ${coverageLabel(app.bundle, activeLensKey())}${
-    age.stale ? ` · ${age.label} · ${app.updates.status ? "see Updates" : "run git pull"}` : ""
+    age.stale ? ` · ${age.label}${ageHint()}` : ""
   }`;
   chip.title = `Snapshot ${meta.snapshotDate ?? "—"}`;
   chip.classList.toggle("chip-stale", age.stale);
@@ -3046,7 +3052,7 @@ function closeUpdates() {
 function pendingReload() {
   return reloadAction({
     loaded: app.updates.loaded,
-    current: app.updates.status?.current?.commit,
+    current: app.updates.commit,
     boardEmpty: !boardHasContent(),
     dialogOpen: anyModalOpen() || app.command.open,
   });
@@ -3131,14 +3137,18 @@ function renderUpdatesBody() {
 
 async function pollUpdates() {
   let status = null;
+  let elsewhere = null;
   try {
     const response = await fetch("./api/update/status", { cache: "no-store" });
     if (response.ok) status = await response.json();
+    // This address may not update the server, but the page can still follow its version.
+    else if (response.status === 403) elsewhere = (await response.json()).commit;
   } catch {
     // Not running from the Docker image, or the server is briefly away.
   }
-  if (!status) return Boolean(app.updates.status);
-  app.updates.loaded ??= status.current?.commit ?? "unknown";
+  if (!status && !elsewhere) return Boolean(app.updates.commit);
+  app.updates.commit = elsewhere ?? status.current?.commit ?? "unknown";
+  app.updates.loaded ??= app.updates.commit;
   app.updates.status = status;
   if (pendingReload() === "reload") {
     window.location.reload();
@@ -3172,6 +3182,7 @@ async function changeUpdates(action, working, body = {}) {
     const reply = await response.json();
     if (!response.ok) throw new Error(reply.error);
     app.updates.status = reply;
+    app.updates.commit = reply.current?.commit ?? "unknown";
     app.updates.message = "";
     // The user asked for this switch, and the draft is saved, so reload at once.
     if (action === "install" || action === "rollback") {

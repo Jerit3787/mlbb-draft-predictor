@@ -47,6 +47,26 @@ function passwordCheck(password) {
   };
 }
 
+/** "https://Draft.example.com:8443/" and "draft.example.com." both give "draft.example.com". */
+function hostName(address) {
+  const url = `http://${address.replace(/^https?:\/\//i, "")}`;
+  return URL.canParse(url) ? new URL(url).hostname.replace(/\.$/, "") : "";
+}
+
+/**
+ * Says whether a request came to an address that may show the update controls.
+ * Tailscale Serve and Cloudflare Tunnel both pass on the address the browser asked for.
+ */
+function updateGate(setting) {
+  const entries = setting.split(/[\s,]+/).filter(Boolean);
+  const allowed = new Set(entries.map(hostName).filter(Boolean));
+  return ({ headers }) => {
+    // Nothing chosen: open everywhere except through Cloudflare, which is the public internet.
+    if (entries.length === 0) return !headers["cf-ray"];
+    return allowed.has(hostName(headers.host ?? ""));
+  };
+}
+
 async function readBody(req) {
   let text = "";
   for await (const chunk of req) {
@@ -68,6 +88,7 @@ export async function startApp({
   image,
   token = "",
   password = "",
+  updateHosts = "",
   checkHours = 0,
 }) {
   const updater = await createUpdater({
@@ -77,6 +98,7 @@ export async function startApp({
   });
   const serveFile = createStaticHandler(() => updater.root());
   const checkPassword = passwordCheck(password);
+  const mayUpdate = updateGate(updateHosts);
   const recoverPage = await readFile(path.join(HERE, "recover.html"));
 
   const status = () => ({
@@ -105,11 +127,17 @@ export async function startApp({
       if (!URL.canParse(req.url, "http://localhost")) throw new HttpError(400, "Not a valid address.");
       const { pathname } = new URL(req.url, "http://localhost");
       if (pathname === "/recover") {
+        if (!mayUpdate(req)) throw new HttpError(404, "Not found.");
         res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
         return res.end(recoverPage);
       }
       if (!pathname.startsWith("/api/")) return await serveFile(req, res);
       if (pathname === "/api/health") return json(200, { ok: true });
+      if (pathname.startsWith("/api/update/") && !mayUpdate(req)) {
+        // An open page still learns that there is a new version, and reloads itself.
+        const commit = updater.status().current?.commit ?? null;
+        return json(403, { error: "Updates are not available at this address.", commit });
+      }
       if (pathname === "/api/update/status") return json(200, status());
 
       const name = pathname.replace("/api/update/", "");
@@ -154,6 +182,7 @@ if (isMain) {
     image: env.UPDATE_IMAGE,
     token: env.GHCR_TOKEN,
     password: env.UPDATE_PASSWORD,
+    updateHosts: env.UPDATE_HOSTS,
     checkHours: Number(env.UPDATE_CHECK_HOURS || 6),
   });
   console.log(`Draft Room running at ${app.url}`);

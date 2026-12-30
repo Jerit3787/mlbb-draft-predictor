@@ -19,7 +19,50 @@ You need a server with Docker and the compose plugin. The image works on Intel/A
 
 Open `http://<server address>:8080`. Set `DRAFT_ROOM_PORT` in `.env` for another port.
 
-**On the internet:** the draft board has no login, so anyone who can reach the address can use it. Updates need the password, which is only safe to send over HTTPS. Put a reverse proxy with HTTPS in front, or keep the app on your home network or VPN.
+**On the internet:** the draft board has no login, so anyone who can reach the address can use it. Updates need the password, which is only safe to send over HTTPS. Put it on your own domain as below, or keep the app on your home network or VPN.
+
+## Choose where updates show
+
+Set `UPDATE_HOSTS` in `.env` to the addresses where you want **Menu → Updates**, separated by commas:
+
+```
+UPDATE_HOSTS=myserver.my-tailnet.ts.net
+```
+
+Every other address gets the app without the update controls. The server refuses them there too, along with `/recover`, even with the right password. Open pages still reload when a new version is installed.
+
+- Use only the name, as in the address bar. A port or `https://` is ignored. `*` does not work.
+- A short name such as `myserver`, or an IP address, counts as another address. List each one you use.
+- Left empty, updates show everywhere except through Cloudflare.
+
+This goes by the address the visitor asked for, so it is a second lock beside the password. Someone who can reach the port directly can pretend to use another address. With Tailscale Serve and the tunnel, set `DRAFT_ROOM_PORT=127.0.0.1:8080` to close the port to everyone else.
+
+## Put it on your own domain
+
+[Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/) gives the app a public HTTPS address without opening a port on your router. Your domain must already be on Cloudflare. Tailscale keeps working beside it.
+
+1. **Set `UPDATE_HOSTS`** as above, to your Tailscale address and not your public domain.
+2. **Create the tunnel.** In the Cloudflare dashboard, open *Networking → Tunnels* and select *Create a tunnel*. Name it, choose *Docker*, and copy only the token from the command it shows: the long text that starts with `eyJ`. Do not run the command.
+3. **Add to `.env`:**
+
+   ```
+   COMPOSE_PROFILES=tunnel
+   TUNNEL_TOKEN=eyJ...
+   ```
+
+   Anyone with this token can run your tunnel, so keep it secret.
+4. **Start it:**
+
+   ```bash
+   docker compose up -d
+   ```
+
+5. **Connect your domain.** In the tunnel's *Routes* tab, choose *Add route → Published application*. Enter the subdomain, choose the domain, and use `http://draft-room:8080` as the service URL. Leave *HTTP Host Header* empty.
+6. **Turn off browser caching.** Cloudflare may tell browsers to keep files for 4 hours, so visitors can get a mix of old and new files after an update. Under the domain's *Caching → Configuration*, set *Browser Cache TTL* to *Respect Existing Headers*. This applies to the whole domain. For this app only, use a Cache Rule for its hostname with *Browser TTL* set to *Respect origin*.
+
+Check it: the public address must open the app without **Menu → Updates**, and your Tailscale address must still show it.
+
+**Who can open it:** anyone with the address. To allow only certain people, add a [Cloudflare Access application](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/) for the hostname.
 
 ## Move your pool and results
 
@@ -34,7 +77,7 @@ Every change to `main` that passes its checks is published within a few minutes,
 - **Go back** returns to the previous version. Automatic updates then skip the version you left.
 - An open draft is never reloaded without asking.
 
-If a version is so broken that the app does not open, go to `/recover` on the same address.
+If a version is so broken that the app does not open, go to `/recover` on an address that shows updates.
 
 App updates do not replace the server code, Node or the base system. Every few months, or when the app asks for it, run these in the folder with `docker-compose.yml`:
 
@@ -48,5 +91,7 @@ docker compose up -d
 
 ## Troubleshooting
 
+- **No Updates in the menu:** the name in the address bar is not in `UPDATE_HOSTS`. Change `.env`, then run `docker compose up -d`.
+- **The domain does not open:** look at `docker compose logs tunnel`. A message about the token, or *Unauthorized*, means `TUNNEL_TOKEN` is wrong. Error 502 means the service URL is not `http://draft-room:8080`.
 - **"refused GHCR_TOKEN":** the token has expired or lacks `read:packages`. Put a new one in `.env`, then run `docker compose up -d`.
 - **Logs:** `docker compose logs draft-room`

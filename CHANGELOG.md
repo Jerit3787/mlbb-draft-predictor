@@ -5,6 +5,7 @@ Notable changes to Draft Room, newest first. Versions follow the project's desig
 ## [Unreleased]
 
 ### Added
+- **Your own domain** through an optional Cloudflare Tunnel in `docker-compose.yml`, and `UPDATE_HOSTS` to choose the addresses where the Updates menu shows. The server refuses updates everywhere else. Needs `docker compose pull`.
 - **What your games show** in My results: your games by hero, lane and side, and the enemy heroes you lost and won most against. Choose the hero you played after logging a game, or later in the list.
 - **What stands out** in Meta & pool: bans you may not need, strong heroes that are usually open, steady risers and fallers, differences at your rank, and what changed for your pool. The hero detail has a line of the win rate by week.
 - **Buffs and nerfs:** heroes changed by a patch that their numbers do not fully include yet are marked in the suggestions. The hero detail names every change of the last four weeks, and Meta & pool lists them by patch. The refresh reads new patches from MLBBDex.

@@ -9,8 +9,22 @@ services:
       GHCR_TOKEN: ${GHCR_TOKEN:-}
       UPDATE_PASSWORD: ${UPDATE_PASSWORD:-}
       UPDATE_CHECK_HOURS: ${UPDATE_CHECK_HOURS:-6}
+      UPDATE_HOSTS: ${UPDATE_HOSTS:-}
     volumes:
       - draft-room-data:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  # Puts the app on your own domain. Runs only with COMPOSE_PROFILES=tunnel in .env.
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: [tunnel]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on: [draft-room]
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]

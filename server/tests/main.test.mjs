@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
+import http from "node:http";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -121,4 +122,65 @@ test("a malformed address is refused without stopping the server", async (t) => 
   });
   assert.match(reply, /^HTTP\/1\.1 400/);
   assert.equal((await fetch(`${app.url}/api/health`)).status, 200);
+});
+
+/** Asks as a proxy does: the address in the browser arrives as the Host header. */
+function ask(app, pathname, { host, method = "GET", headers = {} }) {
+  return new Promise((resolve, reject) => {
+    const request = http.request(`${app.url}${pathname}`, { method, headers: { ...headers, Host: host } }, (reply) => {
+      let text = "";
+      reply.on("data", (chunk) => (text += chunk)).on("end", () => resolve({ status: reply.statusCode, text }));
+    });
+    request.on("error", reject).end();
+  });
+}
+
+const PRIVATE = "server.example.ts.net";
+const PUBLIC = "draft.example.com";
+const signedIn = { method: "POST", headers: { "X-Update-Password": PASSWORD } };
+
+test("with UPDATE_HOSTS set, other addresses get the app but no update controls", async (t) => {
+  const { app, status } = await setup(t, { updateHosts: PRIVATE });
+  for (const host of [PUBLIC, `evil-${PRIVATE}`, `${PRIVATE}.example.com`, "127.0.0.1:8080"]) {
+    assert.equal((await ask(app, "/", { host })).status, 200, host);
+    assert.equal((await ask(app, "/api/health", { host })).status, 200, host);
+    assert.equal((await ask(app, "/recover", { host })).status, 404, host);
+    const reply = await ask(app, "/api/update/status", { host });
+    assert.equal(reply.status, 403, host);
+    // Only what an open page needs to notice a new version.
+    assert.deepEqual(Object.keys(JSON.parse(reply.text)).sort(), ["commit", "error"]);
+    for (const action of ["check", "install", "rollback", "auto"]) {
+      assert.equal((await ask(app, `/api/update/${action}`, { ...signedIn, host })).status, 403, `${host} ${action}`);
+    }
+  }
+  assert.equal((await status()).commit, release("a", 1).commit);
+});
+
+test("the listed addresses keep the update controls", async (t) => {
+  const { app } = await setup(t, { updateHosts: `https://${PRIVATE}/, 100.64.0.1 [fd7a::1]` });
+  for (const host of [PRIVATE, PRIVATE.toUpperCase(), `${PRIVATE}:8443`, `${PRIVATE}.`, "100.64.0.1:8080", "[fd7a::1]:8080"]) {
+    assert.equal((await ask(app, "/api/update/status", { host })).status, 200, host);
+    assert.equal((await ask(app, "/recover", { host })).status, 200, host);
+  }
+  assert.equal((await ask(app, "/api/update/install", { ...signedIn, host: PRIVATE })).status, 200);
+});
+
+test("a forwarded name does not open the controls", async (t) => {
+  const { app } = await setup(t, { updateHosts: PRIVATE });
+  const headers = { "X-Forwarded-Host": PRIVATE, Forwarded: `host=${PRIVATE}` };
+  assert.equal((await ask(app, "/api/update/status", { host: PUBLIC, headers })).status, 403);
+});
+
+test("a setting with no usable address closes the controls everywhere", async (t) => {
+  const { app } = await setup(t, { updateHosts: "http://" });
+  assert.equal((await ask(app, "/api/update/status", { host: PRIVATE })).status, 403);
+});
+
+test("without UPDATE_HOSTS, only visitors through Cloudflare are kept out", async (t) => {
+  const { app } = await setup(t);
+  const headers = { "Cf-Ray": "230b030023ae2822-SJC" };
+  assert.equal((await ask(app, "/api/update/status", { host: PRIVATE })).status, 200);
+  assert.equal((await ask(app, "/api/update/status", { host: PUBLIC, headers })).status, 403);
+  const chosen = await setup(t, { updateHosts: PUBLIC });
+  assert.equal((await ask(chosen.app, "/api/update/status", { host: PUBLIC, headers })).status, 200);
 });
