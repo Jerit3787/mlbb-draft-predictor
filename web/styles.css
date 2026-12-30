@@ -1042,6 +1042,11 @@ select:disabled {
   align-content: start;
 }
 
+.footer a {
+  justify-self: start;
+  color: inherit;
+}
+
 .toast {
   position: fixed;
   z-index: 80;
