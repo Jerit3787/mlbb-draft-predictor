@@ -1,45 +1,45 @@
 {
   "source": "youtube-streams",
-  "generatedAt": "2026-12-30T13:45:28Z",
+  "generatedAt": "2026-12-30T16:16:39Z",
   "channels": [
     {
       "id": "UCa4Wknt_b-s_Zr15ezGXykA",
       "name": "Dagon Gaming",
-      "videos": 2,
-      "games": 27
+      "videos": 4,
+      "games": 48
     },
     {
       "id": "UCkXKSVgwhwGVsE8_1nznbGg",
       "name": "HIKARI Mlbb",
-      "videos": 2,
-      "games": 16
+      "videos": 4,
+      "games": 47
     },
     {
       "id": "UCKDyQSOOZkO-pVMssEjqhqQ",
       "name": "Sorman",
-      "videos": 2,
-      "games": 19
+      "videos": 4,
+      "games": 42
     }
   ],
-  "videosScanned": 6,
-  "sampledFrames": 19799,
-  "rawVideoBytes": 5314888358,
-  "frameFiles": 19799,
-  "ocrLines": 275181,
-  "draftSessions": 64,
-  "resultEvents": 64,
-  "gamesWritten": 62,
+  "videosScanned": 12,
+  "sampledFrames": 45274,
+  "rawVideoBytes": 12826894094,
+  "frameFiles": 45274,
+  "ocrLines": 672858,
+  "draftSessions": 152,
+  "resultEvents": 147,
+  "gamesWritten": 137,
   "duplicates": 0,
   "skippedReasons": {
-    "low_pick_confidence": 1,
-    "no_result": 1,
+    "low_pick_confidence": 9,
+    "no_result": 6,
     "unmatched_result": 1
   },
   "dateRange": {
-    "oldest": "2026-12-27",
+    "oldest": "2026-12-25",
     "latest": "2026-12-30"
   },
-  "blueWinRate": 0.6774193548387096,
-  "heroesWithPicks": 123,
-  "csvSha256": "726eeecbd63268148480ee9bba345415c202258b97a8e28dee68789255101ab7"
+  "blueWinRate": 0.6934306569343066,
+  "heroesWithPicks": 130,
+  "csvSha256": "05536e2d4329c86ad16b13af91596eb746ccf537904a03346bd0c079cc34f052"
 }
