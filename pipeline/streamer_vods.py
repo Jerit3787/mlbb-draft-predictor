@@ -1178,6 +1178,7 @@ def write_review_sheets(
     return paths
 
 
+# Published, so nothing here may hold on-screen text: it shows other players' nicknames.
 CSV_COLUMNS = [
     "game_id",
     "source",
@@ -1211,7 +1212,6 @@ CSV_COLUMNS = [
     "result_t",
     "blue_pick_order",
     "red_pick_order",
-    "result_words",
     "picks_source",
 ]
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -1301,7 +1301,6 @@ def _csv_row(game: dict) -> dict:
         "result_t": _num(game.get("result_t")),
         "blue_pick_order": json.dumps(list(game.get("blue_pick_order") or []), ensure_ascii=False),
         "red_pick_order": json.dumps(list(game.get("red_pick_order") or []), ensure_ascii=False),
-        "result_words": json.dumps(list(game.get("result_words") or []), ensure_ascii=False),
         "picks_source": game.get("picks_source", ""),
     }
 

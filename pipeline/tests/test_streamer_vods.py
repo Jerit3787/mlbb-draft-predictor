@@ -821,7 +821,8 @@ class FullFidelityTests(unittest.TestCase):
             self.assertEqual(row["result_t"], "2300")
             self.assertEqual(json.loads(row["blue_pick_order"]), ["H1", "H2", "H3", "H4", "H5"])
             self.assertEqual(json.loads(row["red_pick_order"]), ["H6", "H7", "H8", "H9", "H10"])
-            self.assertEqual(json.loads(row["result_words"]), ["VICTORY"])
+            # The result screen shows other players' nicknames, so its text stays out of the public file.
+            self.assertNotIn("result_words", row)
             self.assertEqual(summary["ocrLines"], 42)
             self.assertEqual(summary["frameFiles"], 9)
             self.assertEqual(summary["rawVideoBytes"], 1234)
@@ -923,7 +924,7 @@ class LoadingScreenTests(unittest.TestCase):
         too_late = {"t": 520.0, "screen": "other", "words": [], "lines": self._loading_lines(), "size": [640, 360]}
         found = find_loading_picks(
             [before, good, too_late], 371.0, known,
-            draft_words=["H31Y YT SORM", "LIZABETH", "BTKP C H", "GEEK AG D R", "PIRRSSS"],
+            draft_words=["H31Y YT SORM", "ALLYNAMEA", "ALLY B C D", "ALLY C D E F", "ALLYNAMED"],
         )
         self.assertIsNotNone(found)
         blue, red, t = found
@@ -992,7 +993,7 @@ class LoadingLayoutVariantsTests(unittest.TestCase):
         # 854x480 loading screen: top row ally (RZ party), bottom row enemy.
         lines = []
         top = ["Aulus", "Claude", "Valir", "Lukas", "Kalea"]
-        top_players = ["RZ Fierro", "RZ Hikari", "RZ Surma", "Darkk", "AMG Raph"]
+        top_players = ["RZ MATEONE", "RZ Hikari", "RZ MATETWO", "MATETHREE", "AMG Raph"]
         for i, (hero, player) in enumerate(zip(top, top_players)):
             x = 40 + i * 105
             lines.append({"text": "SKIN", "raw": "Skin", "score": 1.0, "box": [x, 118.0, x + 50, 128.0]})
@@ -1017,9 +1018,9 @@ class LoadingLayoutVariantsTests(unittest.TestCase):
         top, bottom = parsed
         self.assertEqual(top, ["Aulus", "Claude", "Valir", "Lukas", "Kalea"])
         self.assertEqual(bottom, ["Arlott", "Edith", "Suyou", "Natan", "Chang'e"])
-        draft_words = ["RZ FIERRO", "RZ HIKARI", "DARKK", "RZ SURMA", "AMG RAPH FT VIO", "ENEMY TEAM PICK"]
+        draft_words = ["RZ MATEONE", "RZ HIKARI", "MATETHREE", "RZ MATETWO", "MATE FOUR LONG NAM", "ENEMY TEAM PICK"]
         self.assertEqual(choose_ally_row(draft_words, lines, 480, known), "top")
-        sorman_words = ["H31Y YT SORM", "LIZABETH", "BTKP C H", "GEEK AG D R", "PIRRSSS", "PLAYER 1"]
+        sorman_words = ["H31Y YT SORM", "ALLYNAMEA", "ALLY B C D", "ALLY C D E F", "ALLYNAMED", "PLAYER 1"]
         self.assertEqual(choose_ally_row(sorman_words, lines, 480, known), "bottom")
 
     def test_find_loading_picks_maps_top_row_to_blue_when_ally_names_are_top(self):
@@ -1029,7 +1030,7 @@ class LoadingLayoutVariantsTests(unittest.TestCase):
         frame = {"t": 1560.0, "screen": "other", "words": [], "lines": self._hikari_lines(), "size": [854, 480]}
         found = find_loading_picks(
             [frame], 1511.0, known,
-            draft_words=["RZ FIERRO", "RZ HIKARI", "DARKK", "RZ SURMA", "AMG RAPH FT VIOL"],
+            draft_words=["RZ MATEONE", "RZ HIKARI", "MATETHREE", "RZ MATETWO", "MATE FOUR LONG NAML"],
         )
         self.assertIsNotNone(found)
         blue, red, t = found
@@ -1075,7 +1076,7 @@ class LoadingLayoutVariantsTests(unittest.TestCase):
 
             found = find_loading_picks(
                 [frame], 1511.0, known,
-                draft_words=["H31Y YT SORM", "LIZABETH", "BTKP", "GEEK", "PIRRSSS"],
+                draft_words=["H31Y YT SORM", "ALLYNAMEA", "ALLY B", "ALLY C", "ALLYNAMED"],
                 ocr=FakeOcr(), frames_dir=frames_dir,
             )
             self.assertIsNotNone(found)
@@ -1217,7 +1218,7 @@ class AllyRowDetectionTests(unittest.TestCase):
         draft_words = [
             "MYA MYLES",
             "8K JAYISCT",
-            "AVA REZZZZ",
+            "ABC NAMEEE",
             "SHORT LIVE",
             "PLAYER 1",
         ]
@@ -1227,7 +1228,7 @@ class AllyRowDetectionTests(unittest.TestCase):
 
         lines = [
             line("TO MYLES", 0.314),
-            line("AYA REZZZZ", 0.315),
+            line("AYA NAMEEE", 0.315),
             line("8K JAYISCT", 0.313),
             line("ROYALBOY", 0.743),
             line("MURAA", 0.743),

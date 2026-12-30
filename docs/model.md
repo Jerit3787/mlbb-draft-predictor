@@ -58,9 +58,20 @@ A larger historical experiment (16,591 games, 2017–2026) is recorded in `data/
 
 `data/processed/model.json` + `model_metrics.json`, merged into `web/data/draft-data.json` as `model` (`model.lenses.{ranked, pro}`, `model.metrics`).
 
+## First check on ranked games
+
+`npm run check:ranked` compares the Ranked lens with the 137 streamer games in `data/external/youtube_streamer_games.csv` (three streamers, 25 to 30 December 2026). With the data of 30 December, at Mythic:
+
+| | Games | Streamer won |
+|---|---|---|
+| App favoured their draft | 82 | 78% |
+| App did not | 55 | 56% |
+
+It rates a won draft above a lost one by the same streamer 65% of the time (guessing: 50%; likely range 51% to 79%). This is a first sign, not proof. The games are few, from one patch and from strong players who won 69% of them. Lanes are not in the data, so each team gets its most usual ones. The games are used only for checking, never for training, so the check stays fair.
+
 ## What the model is not
 
-- Not trained on ranked game outcomes; pro play differs from ranked.
+- Not trained on ranked game outcomes; pro play differs from ranked. See the first check below.
 - Not a pick-order, ban-aware, player-skill or Blue/Red side model. Bans are not inputs and side is context only.
 - CC/hard-CC counts and early/late curves are heuristics from skill text and win-rate-by-game-length buckets, not a combat simulation or causal power spike.
 - Every probability is an estimate, not a guaranteed win.

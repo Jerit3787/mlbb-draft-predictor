@@ -1,6 +1,7 @@
 # YouTube streamer ranked-match collection — design
 
 Date: 2026-12-30
+Changed 2026-12-31: `result_words` was removed from the published CSV, because the result screen shows other players' nicknames.
 Status: proposed
 
 ## Intent and why

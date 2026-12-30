@@ -8,6 +8,7 @@
     "refresh": ".venv\\Scripts\\python -m pipeline.refresh",
     "train": ".venv\\Scripts\\python -m pipeline.train_model",
     "benchmark": "node scripts/benchmark.mjs",
+    "check:ranked": "node scripts/check_ranked.mjs",
     "data:build": ".venv\\Scripts\\python -m pipeline.external_data",
     "data:rones": ".venv\\Scripts\\python -m pipeline.rone_expand",
     "data:meta": ".venv\\Scripts\\python -m pipeline.meta_weekly",
