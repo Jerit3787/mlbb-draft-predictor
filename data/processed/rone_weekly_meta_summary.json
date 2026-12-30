@@ -1,79 +1,79 @@
 {
-  "builtAt": "2026-12-28T08:52:19Z",
+  "builtAt": "2026-12-30T09:16:49Z",
   "changesVsPrevious": {
     "comparedHeroes": 134,
-    "currentDate": "2026-12-28",
+    "currentDate": "2026-12-30",
     "days": 7,
     "pickRateFallers": [
       {
-        "deltaBanRate": -0.060788,
-        "deltaPickRate": -0.019039,
-        "deltaWinRate": -0.052003,
+        "deltaBanRate": -0.058798,
+        "deltaPickRate": -0.01727,
+        "deltaWinRate": -0.04642,
         "heroId": 60,
         "name": "Hanabi"
       },
       {
-        "deltaBanRate": -0.044155,
-        "deltaPickRate": -0.014483,
-        "deltaWinRate": -0.008652,
-        "heroId": 1,
-        "name": "Miya"
-      },
-      {
-        "deltaBanRate": -0.021289,
-        "deltaPickRate": -0.014161,
-        "deltaWinRate": -0.035171,
+        "deltaBanRate": -0.020898,
+        "deltaPickRate": -0.013485,
+        "deltaWinRate": -0.032336,
         "heroId": 18,
         "name": "Layla"
       },
       {
-        "deltaBanRate": -0.046634,
-        "deltaPickRate": -0.012822,
-        "deltaWinRate": -0.047356,
+        "deltaBanRate": -0.04265,
+        "deltaPickRate": -0.01338,
+        "deltaWinRate": -0.00587,
+        "heroId": 1,
+        "name": "Miya"
+      },
+      {
+        "deltaBanRate": -0.045516,
+        "deltaPickRate": -0.011848,
+        "deltaWinRate": -0.043457,
         "heroId": 5,
         "name": "Nana"
       },
       {
-        "deltaBanRate": -0.015954,
-        "deltaPickRate": -0.010711,
-        "deltaWinRate": -0.009128,
+        "deltaBanRate": -0.015152,
+        "deltaPickRate": -0.010043,
+        "deltaWinRate": -0.007722,
         "heroId": 85,
         "name": "Dyrroth"
       }
     ],
     "pickRateRisers": [
       {
-        "deltaBanRate": 0.053753,
-        "deltaPickRate": 0.016757,
-        "deltaWinRate": 0.02371,
+        "deltaBanRate": 0.053414,
+        "deltaPickRate": 0.015047,
+        "deltaWinRate": 0.022069,
         "heroId": 115,
         "name": "Xavier"
       },
       {
-        "deltaBanRate": 0.064053,
-        "deltaPickRate": 0.0109,
-        "deltaWinRate": 0.018327,
+        "deltaBanRate": 0.070646,
+        "deltaPickRate": 0.010608,
+        "deltaWinRate": 0.017496,
         "heroId": 80,
         "name": "Guinevere"
       },
       {
-        "deltaBanRate": 0.049514,
-        "deltaPickRate": 0.009698,
-        "deltaWinRate": 0.021055,
+        "deltaBanRate": 0.039654,
+        "deltaPickRate": 0.007721,
+        "deltaWinRate": 0.01918,
         "heroId": 12,
         "name": "Bruno"
       },
       {
-        "deltaBanRate": 0.362659,
-        "deltaPickRate": 0.008225,
-        "deltaWinRate": -0.00506,
+        "deltaBanRate": 0.336764,
+        "deltaPickRate": 0.006874,
+        "deltaWinRate": -0.003731,
         "heroId": 134,
         "name": "Dori"
       },
       {
-        "deltaBanRate": -0.003548,
-        "deltaPickRate": 0.007185,
-        "deltaWinRate": 0.012122,
+        "deltaBanRate": -0.002235,
+        "deltaPickRate": 0.006782,
+        "deltaWinRate": 0.012816,
         "heroId": 30,
         "name": "Yi Sun-shin"
       }
@@ -82,82 +82,81 @@
     "rank": "mythic",
     "winRateFallers": [
       {
-        "deltaBanRate": -0.307515,
-        "deltaPickRate": -0.003527,
-        "deltaWinRate": -0.070849,
+        "deltaBanRate": -0.302687,
+        "deltaPickRate": -0.003055,
+        "deltaWinRate": -0.065218,
         "heroId": 35,
         "name": "Hilda"
       },
       {
-        "deltaBanRate": 0.032491,
-        "deltaPickRate": -0.006069,
-        "deltaWinRate": -0.068087,
+        "deltaBanRate": 0.061999,
+        "deltaPickRate": -0.005466,
+        "deltaWinRate": -0.062072,
         "heroId": 27,
         "name": "Sun"
       },
       {
-        "deltaBanRate": -0.003899,
-        "deltaPickRate": -0.005519,
-        "deltaWinRate": -0.054345,
+        "deltaBanRate": -0.003756,
+        "deltaPickRate": -0.005186,
+        "deltaWinRate": -0.048543,
         "heroId": 2,
         "name": "Balmond"
       },
       {
-        "deltaBanRate": -0.060788,
-        "deltaPickRate": -0.019039,
-        "deltaWinRate": -0.052003,
-        "heroId": 60,
-        "name": "Hanabi"
-      },
-      {
-        "deltaBanRate": -0.028147,
-        "deltaPickRate": -0.004812,
-        "deltaWinRate": -0.050072,
+        "deltaBanRate": -0.027004,
+        "deltaPickRate": -0.004168,
+        "deltaWinRate": -0.04846,
         "heroId": 32,
         "name": "Johnson"
+      },
+      {
+        "deltaBanRate": -0.058798,
+        "deltaPickRate": -0.01727,
+        "deltaWinRate": -0.04642,
+        "heroId": 60,
+        "name": "Hanabi"
       }
     ],
     "winRateRisers": [
       {
-        "deltaBanRate": -0.006014,
-        "deltaPickRate": 0.000956,
-        "deltaWinRate": 0.040443,
+        "deltaBanRate": -0.006136,
+        "deltaPickRate": 0.000726,
+        "deltaWinRate": 0.038085,
         "heroId": 114,
         "name": "Melissa"
       },
       {
-        "deltaBanRate": -0.002118,
-        "deltaPickRate": 0.003123,
-        "deltaWinRate": 0.037609,
+        "deltaBanRate": -0.00203,
+        "deltaPickRate": 0.00277,
+        "deltaWinRate": 0.037427,
         "heroId": 31,
         "name": "Moskov"
       },
       {
-        "deltaBanRate": 0.081137,
-        "deltaPickRate": 0.001153,
-        "deltaWinRate": 0.033474,
-        "heroId": 48,
-        "name": "Diggie"
-      },
-      {
-        "deltaBanRate": 0.216168,
-        "deltaPickRate": 0.00624,
-        "deltaWinRate": 0.025603,
+        "deltaBanRate": 0.23427,
+        "deltaPickRate": 0.006263,
+        "deltaWinRate": 0.031498,
         "heroId": 62,
         "name": "Kaja"
       },
       {
-        "deltaBanRate": -0.180964,
-        "deltaPickRate": -0.004163,
-        "deltaWinRate": 0.025225,
-        "heroId": 3,
-        "name": "Saber"
+        "deltaBanRate": 0.043222,
+        "deltaPickRate": 0.000756,
+        "deltaWinRate": 0.028883,
+        "heroId": 48,
+        "name": "Diggie"
+      },
+      {
+        "deltaBanRate": -0.002087,
+        "deltaPickRate": 0.000129,
+        "deltaWinRate": 0.024636,
+        "heroId": 94,
+        "name": "Popol and Kupa"
       }
     ]
   },
-  "historyCsv": "/home/runner/work/mlbb-draft-predictor/mlbb-draft-predictor/data/external/rone_weekly_meta/history.csv",
   "latest": {
-    "capturedAt": "2026-12-28T08:52:19Z",
+    "capturedAt": "2026-12-30T09:16:49Z",
     "counts": {
       "errors": 0,
       "heroRows": 3350,
@@ -174,77 +173,77 @@
       "1.9.42",
       "1.9.21"
     ],
-    "snapshotDate": "2026-12-28",
+    "snapshotDate": "2026-12-30",
     "topMythic7": [
       {
-        "banRate": 0.851416,
+        "banRate": 0.854891,
         "heroId": 133,
         "name": "Hirara",
-        "pickRate": 0.008848,
-        "winRate": 0.507735
+        "pickRate": 0.008264,
+        "winRate": 0.512433
       },
       {
-        "banRate": 0.825827,
+        "banRate": 0.792824,
         "heroId": 132,
         "name": "Marcel",
-        "pickRate": 0.003206,
-        "winRate": 0.567328
+        "pickRate": 0.003065,
+        "winRate": 0.562459
       },
       {
-        "banRate": 0.557637,
+        "banRate": 0.579481,
         "heroId": 70,
         "name": "Belerick",
-        "pickRate": 0.014995,
-        "winRate": 0.493397
+        "pickRate": 0.01473,
+        "winRate": 0.495823
       },
       {
-        "banRate": 0.48532,
+        "banRate": 0.514828,
         "heroId": 27,
         "name": "Sun",
-        "pickRate": 0.010954,
-        "winRate": 0.479182
+        "pickRate": 0.011557,
+        "winRate": 0.485197
       },
       {
-        "banRate": 0.451507,
-        "heroId": 134,
-        "name": "Dori",
-        "pickRate": 0.01106,
-        "winRate": 0.489627
-      },
-      {
-        "banRate": 0.427726,
+        "banRate": 0.445488,
         "heroId": 130,
         "name": "Obsidia",
-        "pickRate": 0.021756,
-        "winRate": 0.481275
+        "pickRate": 0.02144,
+        "winRate": 0.487122
       },
       {
-        "banRate": 0.424104,
+        "banRate": 0.425612,
+        "heroId": 134,
+        "name": "Dori",
+        "pickRate": 0.009709,
+        "winRate": 0.490956
+      },
+      {
+        "banRate": 0.410719,
         "heroId": 92,
         "name": "Carmilla",
-        "pickRate": 0.016404,
-        "winRate": 0.509764
+        "pickRate": 0.015985,
+        "winRate": 0.513073
       },
       {
-        "banRate": 0.326456,
+        "banRate": 0.344737,
         "heroId": 34,
         "name": "Estes",
-        "pickRate": 0.005293,
-        "winRate": 0.516873
+        "pickRate": 0.005191,
+        "winRate": 0.516139
       },
       {
-        "banRate": 0.306442,
-        "heroId": 122,
-        "name": "Nolan",
-        "pickRate": 0.014655,
-        "winRate": 0.467589
-      },
-      {
-        "banRate": 0.30899,
+        "banRate": 0.327092,
         "heroId": 62,
         "name": "Kaja",
-        "pickRate": 0.010437,
-        "winRate": 0.513526
+        "pickRate": 0.01046,
+        "winRate": 0.519421
+      },
+      {
+        "banRate": 0.308834,
+        "heroId": 122,
+        "name": "Nolan",
+        "pickRate": 0.014179,
+        "winRate": 0.467681
       }
     ]
   },
@@ -252,7 +251,8 @@
   "snapshotDates": [
     "2026-12-15",
     "2026-12-21",
-    "2026-12-28"
+    "2026-12-28",
+    "2026-12-30"
   ],
   "source": "https://arena.rone.dev/api"
 }

@@ -504,6 +504,12 @@
       "url": "https://arena.rone.dev/api/academy/meta/version + /heroes/rank",
       "bytes": 295916,
       "sha256": "407ac9a39d8f7761c5b755ddf36ab15574a339e4ff70b8a20c20320b513058f3"
+    },
+    {
+      "path": "rone_weekly_meta/2026-12-30.json",
+      "url": "https://arena.rone.dev/api/academy/meta/version + /heroes/rank",
+      "bytes": 295933,
+      "sha256": "a298e48a5de0d7bbd73c27d7421b9ee46eb4bdc5e573e6e309979f8f9c3d0547"
     }
   ]
 }
