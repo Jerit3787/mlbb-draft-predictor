@@ -511,3 +511,114 @@ class BuildDatasetTests(unittest.TestCase):
                 encoding="utf-8"
             ).splitlines()
             self.assertEqual(len(lines), 1)
+
+
+class FakeRunner:
+    def __init__(self, outputs):
+        self.outputs = list(outputs)
+        self.calls = []
+
+    def __call__(self, cmd):
+        import subprocess
+
+        self.calls.append(list(cmd))
+        out = self.outputs.pop(0)
+        stdout, stderr, code = out if isinstance(out, tuple) else (out, b"", 0)
+        if isinstance(stdout, str):
+            stdout = stdout.encode()
+        if isinstance(stderr, str):
+            stderr = stderr.encode()
+        return subprocess.CompletedProcess(cmd, code, stdout, stderr)
+
+
+class AdapterTests(unittest.TestCase):
+    def test_list_channel_streams_filters_short_and_parses(self):
+        from pipeline.streamer_vods import list_channel_streams
+
+        tsv = "v1\tUCabc\t9000\tMLBB Ranked Live\nv2\tUCabc\t600\tshort\nv3\tUCabc\t13000\tAnother stream\n"
+        runner = FakeRunner([(tsv, "", 0)])
+        res = list_channel_streams("https://www.youtube.com/channel/UCabc/streams", limit=5, runner=runner)
+        self.assertEqual(res["channel_id"], "UCabc")
+        self.assertEqual([e["video_id"] for e in res["entries"]], ["v1", "v3"])
+        self.assertIn("--flat-playlist", runner.calls[0])
+        self.assertIn("streams", runner.calls[0][-1])
+
+    def test_fetch_meta_and_download_cache(self):
+        from pipeline.streamer_vods import download_video, fetch_video_meta
+
+        runner = FakeRunner([b"Title\t20261230\t13566\tSorman\tUCabc\n"])
+        meta = fetch_video_meta("v1", runner=runner)
+        self.assertEqual(meta["upload_date"], "2026-12-30")
+        self.assertEqual(meta["duration_s"], 13566.0)
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            r2 = FakeRunner([])
+            p = d / "video.mp4"
+            p.write_bytes(b"x")
+            self.assertEqual(download_video("v1", d, runner=r2), p)
+            self.assertEqual(r2.calls, [])  # cached, no command run
+
+    def test_sample_frames_keyframes_and_sparse_fallback(self):
+        from pipeline.streamer_vods import sample_frames
+
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            frames = d / "frames"
+            video = d / "video.mp4"
+            video.write_bytes(b"x")
+
+            def make_runner(times):
+                from PIL import Image
+
+                calls = []
+
+                def r(cmd):
+                    import subprocess
+
+                    calls.append(cmd)
+                    if frames.exists():
+                        for p in frames.iterdir():
+                            p.unlink()
+                    frames.mkdir(parents=True, exist_ok=True)
+                    for i, t in enumerate(times, 1):
+                        Image.new("RGB", (32, 18)).save(frames / f"frame_{i:06d}.jpg")
+                    info = "".join(
+                        f"[Parsed_showinfo_1] n:{i} pts_time:{t}\n" for i, t in enumerate(times)
+                    )
+                    return subprocess.CompletedProcess(cmd, 0, b"", info.encode())
+
+                return r, calls
+
+            dense, calls_dense = make_runner([float(i * 12) for i in range(8)])
+            out = sample_frames(video, frames, duration_s=100, runner=dense)
+            self.assertEqual(len(out), 8)
+            self.assertEqual(len(calls_dense), 1)
+            sparse, calls_sparse = make_runner([1.0, 41.0])
+            out2 = sample_frames(video, frames, duration_s=100, runner=sparse)
+            self.assertEqual([round(t, 1) for t, _ in out2], [1.0, 41.0])
+            self.assertEqual(len(calls_sparse), 2)
+            self.assertIn("fps=1/2", " ".join(calls_sparse[1]))
+
+    def test_scan_video_screens_uses_cache_and_force(self):
+        from pipeline.streamer_vods import scan_video_screens
+
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            (d / "screens.jsonl").write_text(
+                json.dumps({"t": 10.0, "screen": "draft", "words": ["Fase Ban"]}) + "\n",
+                encoding="utf-8",
+            )
+
+            class Boom:
+                def read_words(self, img):
+                    raise AssertionError("ocr must not run when cached")
+
+            screens = scan_video_screens(d / "video.mp4", d, Boom(), duration_s=100, force=False)
+            self.assertEqual(screens[0]["screen"], "draft")
+
+    def test_cli_bad_args_exit_code(self):
+        from pipeline.streamer_vods import main
+
+        with self.assertRaises(SystemExit) as cm:
+            main(["build", "--bogus"])
+        self.assertEqual(cm.exception.code, 2)

@@ -9,11 +9,13 @@ the data pipeline. Raw video and intermediate files stay in ``data/raw/youtube``
 
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import io
 import json
 import re
+import subprocess
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -773,3 +775,472 @@ def build_dataset(
     summary_path = external_dir / "youtube_streamer_summary.json"
     summary_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     return summary
+
+
+MIN_DURATION_S = 1200
+YOUTUBE_ROOT = config.DATA_RAW / "youtube"
+INITIAL_CHANNELS = (
+    {"id": "UCKDyQSOOZkO-pVMssEjqhqQ", "name": "Sorman"},
+    {"id": "UCa4Wknt_b-s_Zr15ezGXykA", "name": "Dagon Gaming"},
+    {"id": "UCkXKSVgwhwGVsE8_1nznbGg", "name": "HIKARI Mlbb"},
+)
+_CHANNEL_ID_RE = re.compile(r"UC[\w-]{22}")
+_SHOWINFO_RE = re.compile(r"n:\s*(\d+).*?pts_time:([0-9.]+)")
+
+
+def run_cmd(cmd: list[str]) -> subprocess.CompletedProcess:
+    return subprocess.run(cmd, capture_output=True, check=False)
+
+
+def video_url(video_id: str) -> str:
+    return f"https://www.youtube.com/watch?v={video_id}"
+
+
+def channel_streams_url(channel: str) -> str:
+    text = str(channel).strip()
+    if text.startswith("http://") or text.startswith("https://"):
+        base = text.rstrip("/")
+        if base.endswith("/streams"):
+            return base
+        return base + "/streams"
+    if re.fullmatch(r"UC[\w-]{22}", text):
+        return f"https://www.youtube.com/channel/{text}/streams"
+    handle = text if text.startswith("@") else "@" + text
+    return f"https://www.youtube.com/{handle}/streams"
+
+
+def _decode(data: bytes | str | None) -> str:
+    if data is None:
+        return ""
+    if isinstance(data, bytes):
+        return data.decode("utf-8", errors="replace")
+    return data
+
+
+def _require_ok(proc: subprocess.CompletedProcess, what: str) -> None:
+    if proc.returncode != 0:
+        raise RuntimeError(f"{what} failed ({proc.returncode}): {_decode(proc.stderr).strip()[-400:]}")
+
+
+def list_channel_streams(channel: str, limit: int = 10, runner=run_cmd) -> dict:
+    """List a channel's past streams (long enough to hold matches), newest first."""
+    url = channel_streams_url(channel)
+    cmd = [
+        "yt-dlp",
+        "--flat-playlist",
+        "--print",
+        "%(id)s\t%(channel_id)s\t%(duration)s\t%(title)s",
+        url,
+    ]
+    proc = runner(cmd)
+    _require_ok(proc, "yt-dlp list")
+    entries: list[dict] = []
+    channel_id = ""
+    for line in _decode(proc.stdout).splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        parts = line.split("\t", 3)
+        if len(parts) < 4:
+            continue
+        video_id, cid, raw_duration, title = parts
+        try:
+            duration_s = float(raw_duration)
+        except ValueError:
+            continue
+        if duration_s < MIN_DURATION_S:
+            continue
+        if cid and cid != "NA" and not channel_id:
+            channel_id = cid
+        entries.append(
+            {
+                "video_id": video_id,
+                "title": title,
+                "duration_s": duration_s,
+                "url": video_url(video_id),
+            }
+        )
+        if len(entries) >= max(1, int(limit)):
+            break
+    if not channel_id:
+        match = _CHANNEL_ID_RE.search(url)
+        channel_id = match.group(0) if match else ""
+    if not entries:
+        raise RuntimeError(f"no eligible past streams found for {channel}")
+    return {"channel_id": channel_id, "channel_arg": channel, "entries": entries}
+
+
+def fetch_video_meta(video_id: str, runner=run_cmd) -> dict:
+    """Fetch title, upload date, duration, channel and channel id for one video."""
+    cmd = [
+        "yt-dlp",
+        "--skip-download",
+        "--print",
+        "%(title)s\t%(upload_date)s\t%(duration)s\t%(channel)s\t%(channel_id)s",
+        video_url(video_id),
+    ]
+    proc = runner(cmd)
+    _require_ok(proc, "yt-dlp metadata")
+    line = next((ln for ln in _decode(proc.stdout).splitlines() if ln.strip()), "")
+    parts = line.split("\t", 4)
+    if len(parts) < 5:
+        raise RuntimeError(f"unexpected metadata output for {video_id}")
+    title, raw_date, raw_duration, channel, channel_id = parts
+    raw_date = raw_date.strip()
+    if re.fullmatch(r"\d{8}", raw_date):
+        upload_date = f"{raw_date[:4]}-{raw_date[4:6]}-{raw_date[6:8]}"
+    else:
+        upload_date = raw_date[:10]
+    try:
+        duration_s = float(raw_duration)
+    except ValueError:
+        duration_s = 0.0
+    return {
+        "video_id": video_id,
+        "title": title.strip(),
+        "upload_date": upload_date,
+        "duration_s": duration_s,
+        "channel": channel.strip(),
+        "channel_id": "" if channel_id.strip() == "NA" else channel_id.strip(),
+    }
+
+
+def download_video(video_id: str, video_dir: Path, runner=run_cmd, redownload: bool = False) -> Path:
+    """Download a low-resolution video-only copy, reusing an existing file."""
+    video_dir = Path(video_dir)
+    video_dir.mkdir(parents=True, exist_ok=True)
+    path = video_dir / "video.mp4"
+    if path.is_file() and path.stat().st_size > 0 and not redownload:
+        return path
+    if path.exists():
+        path.unlink()
+    cmd = [
+        "yt-dlp",
+        "-f",
+        "bv*[height<=480][ext=mp4]/bv*[height<=480]/b[height<=480]",
+        "--no-playlist",
+        "-o",
+        str(path),
+        video_url(video_id),
+    ]
+    proc = runner(cmd)
+    _require_ok(proc, "yt-dlp download")
+    if not path.is_file() or path.stat().st_size == 0:
+        raise RuntimeError(f"yt-dlp did not write {path}")
+    return path
+
+
+def _run_frame_pass(
+    video_path: Path,
+    frames_dir: Path,
+    input_args: list[str],
+    video_filter: str,
+    runner,
+) -> list[tuple[float, Path]]:
+    frames_dir.mkdir(parents=True, exist_ok=True)
+    for old in frames_dir.iterdir():
+        if old.is_file():
+            old.unlink()
+    cmd = [
+        "ffmpeg",
+        "-hide_banner",
+        "-v",
+        "info",
+        *input_args,
+        "-vf",
+        f"{video_filter},showinfo",
+        "-fps_mode",
+        "vfr",
+        "-q:v",
+        "4",
+        str(frames_dir / "frame_%06d.jpg"),
+    ]
+    proc = runner(cmd)
+    _require_ok(proc, "ffmpeg frames")
+    stderr = _decode(proc.stderr)
+    stamps = sorted((int(n), float(t)) for n, t in _SHOWINFO_RE.findall(stderr))
+    files = sorted(frames_dir.glob("frame_*.jpg"))
+    result: list[tuple[float, Path]] = []
+    for n, t in stamps:
+        if n < len(files):
+            result.append((t, files[n]))
+    return result
+
+
+def sample_frames(video_path: Path, frames_dir: Path, duration_s: float, runner=run_cmd) -> list[tuple[float, Path]]:
+    """Sample 640px JPEG frames from keyframes, falling back to 0.5 fps when sparse."""
+    frames_dir = Path(frames_dir)
+    frames = _run_frame_pass(
+        Path(video_path),
+        frames_dir,
+        ["-skip_frame", "nokey", "-i", str(video_path)],
+        "scale=640:-2",
+        runner,
+    )
+    if duration_s <= 0 or len(frames) >= duration_s / 15.0:
+        return frames
+    return _run_frame_pass(
+        Path(video_path),
+        frames_dir,
+        ["-i", str(video_path)],
+        "fps=1/2,scale=640:-2",
+        runner,
+    )
+
+
+def load_frame_rgb(video_path: Path, t: float, runner=run_cmd) -> np.ndarray:
+    """Decode a single full-resolution frame at timestamp ``t`` as an RGB array."""
+    cmd = [
+        "ffmpeg",
+        "-v",
+        "error",
+        "-ss",
+        f"{float(t):.3f}",
+        "-i",
+        str(video_path),
+        "-frames:v",
+        "1",
+        "-f",
+        "image2pipe",
+        "-vcodec",
+        "png",
+        "-",
+    ]
+    proc = runner(cmd)
+    _require_ok(proc, "ffmpeg frame")
+    if not proc.stdout:
+        raise RuntimeError(f"ffmpeg produced no frame at {t}")
+    image = Image.open(io.BytesIO(proc.stdout)).convert("RGB")
+    return np.asarray(image).copy()
+
+
+class RapidOcr:
+    """Thin lazy wrapper around RapidOCR returning normalised uppercase words."""
+
+    def __init__(self):
+        self._engine = None
+
+    def _get_engine(self):
+        if self._engine is None:
+            from rapidocr import RapidOCR
+
+            self._engine = RapidOCR()
+        return self._engine
+
+    def read_words(self, image) -> list[str]:
+        engine = self._get_engine()
+        if isinstance(image, (str, Path)):
+            with Image.open(image) as img:
+                height = img.height
+            result = engine(str(image))
+        else:
+            arr = np.asarray(image)
+            height = int(arr.shape[0])
+            payload = arr
+            if arr.ndim == 3 and arr.shape[2] == 3:
+                payload = np.ascontiguousarray(arr[..., ::-1])
+            result = engine(payload)
+        txts = getattr(result, "txts", None) or []
+        scores = getattr(result, "scores", None) or []
+        boxes = getattr(result, "boxes", None)
+        if boxes is None:
+            boxes = [None] * len(txts)
+        words: list[str] = []
+        for text, score, box in zip(txts, scores, boxes):
+            try:
+                confidence = float(score)
+            except (TypeError, ValueError):
+                confidence = 0.0
+            if confidence < 0.5:
+                continue
+            norm = _norm(text)
+            if not norm:
+                continue
+            if _RESULT_RE.search(norm):
+                if box is None:
+                    continue
+                points = np.asarray(box, dtype=float)
+                box_height = float(points[:, 1].max() - points[:, 1].min())
+                if box_height < 0.06 * height:
+                    continue
+            words.append(norm)
+        return words
+
+
+def scan_video_screens(
+    video_path: Path,
+    video_dir: Path,
+    ocr,
+    duration_s: float,
+    runner=run_cmd,
+    force: bool = False,
+) -> list[dict]:
+    """OCR sampled frames into cached screen classifications."""
+    video_dir = Path(video_dir)
+    screens_path = video_dir / "screens.jsonl"
+    if screens_path.is_file() and not force:
+        cached = []
+        for line in screens_path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                cached.append(json.loads(line))
+        return cached
+    screens: list[dict] = []
+    for t, frame_path in sample_frames(Path(video_path), video_dir / "frames", duration_s, runner=runner):
+        words = ocr.read_words(str(frame_path))
+        screens.append({"t": float(t), "screen": classify_screen(words), "words": words})
+    video_dir.mkdir(parents=True, exist_ok=True)
+    with screens_path.open("w", encoding="utf-8") as handle:
+        for entry in screens:
+            handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    return screens
+
+
+def process_video(
+    video_id: str,
+    meta: dict,
+    raw_root: Path,
+    ocr,
+    templates: dict[int, np.ndarray],
+    names_by_id: dict[int, str],
+    known_names: set[str],
+    channel_name: str,
+    runner=run_cmd,
+    review: bool = False,
+    force: bool = False,
+    redownload: bool = False,
+) -> dict:
+    """Run download → screen scan → extraction for one video and cache games.json."""
+    raw_root = Path(raw_root)
+    video_dir = raw_root / "videos" / video_id
+    video_dir.mkdir(parents=True, exist_ok=True)
+    (video_dir / "meta.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    video_path = download_video(video_id, video_dir, runner=runner, redownload=redownload)
+    screens = scan_video_screens(
+        video_path,
+        video_dir,
+        ocr,
+        float(meta.get("duration_s") or 0),
+        runner=runner,
+        force=force,
+    )
+
+    def load_frame(t: float) -> np.ndarray:
+        return load_frame_rgb(video_path, t, runner=runner)
+
+    out = extract_games(screens, meta, channel_name, video_id, load_frame, templates, names_by_id, known_names)
+    payload = {
+        "video_id": video_id,
+        "meta": meta,
+        "games": out["games"],
+        "skipped": out["skipped"],
+        "draft_sessions": out["draft_sessions"],
+        "result_events": out["result_events"],
+        "screenFrames": len(screens),
+    }
+    (video_dir / "games.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    if review:
+        write_review_sheets(video_dir / "review", out["games"], load_frame, templates, names_by_id)
+    return payload
+
+
+def _channel_id_from_arg(channel: str) -> str:
+    match = _CHANNEL_ID_RE.search(str(channel))
+    return match.group(0) if match else ""
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m pipeline.streamer_vods")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_list = sub.add_parser("list", help="list a channel's long past streams")
+    p_list.add_argument("--channel", required=True)
+    p_list.add_argument("--limit", type=int, default=10)
+
+    p_collect = sub.add_parser("collect", help="download, scan and extract videos")
+    p_collect.add_argument("--channel", required=True)
+    p_collect.add_argument("--limit", type=int, default=2)
+    p_collect.add_argument("--video", action="append", default=[])
+    p_collect.add_argument("--force", action="store_true")
+    p_collect.add_argument("--redownload", action="store_true")
+    p_collect.add_argument("--review", action="store_true")
+    p_collect.add_argument("--no-build", action="store_true")
+
+    sub.add_parser("build", help="build the CSV and summary from cached games")
+    args = parser.parse_args(argv)
+
+    raw_root = YOUTUBE_ROOT
+    if args.command == "list":
+        payload = list_channel_streams(args.channel, limit=args.limit)
+        channels_dir = raw_root / "channels"
+        channels_dir.mkdir(parents=True, exist_ok=True)
+        channel_id = payload["channel_id"] or _channel_id_from_arg(args.channel) or "channel"
+        (channels_dir / f"{channel_id}.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(payload, indent=2))
+        return 0
+
+    if args.command == "build":
+        summary = build_dataset(raw_root, config.EXTERNAL_DIR)
+        print(json.dumps(summary, indent=2))
+        return 0
+
+    entries = load_hero_entries()
+    templates = ensure_hero_templates(raw_root, entries)
+    names_by_id = {entry["id"]: entry["name"] for entry in entries}
+    known_names = {entry["name"] for entry in entries}
+    ocr = RapidOcr()
+
+    cached_payload = None
+    channel_cache = None
+    channel_id = _channel_id_from_arg(args.channel)
+    if channel_id:
+        channel_cache = raw_root / "channels" / f"{channel_id}.json"
+        if channel_cache.is_file():
+            try:
+                cached_payload = json.loads(channel_cache.read_text(encoding="utf-8"))
+            except ValueError:
+                cached_payload = None
+
+    if args.video:
+        video_ids = list(args.video)
+    else:
+        if cached_payload is None:
+            cached_payload = list_channel_streams(args.channel, limit=max(args.limit, 10))
+            channel_cache = raw_root / "channels" / f"{cached_payload['channel_id'] or 'channel'}.json"
+            channel_cache.parent.mkdir(parents=True, exist_ok=True)
+            channel_cache.write_text(json.dumps(cached_payload, indent=2) + "\n", encoding="utf-8")
+        video_ids = [entry["video_id"] for entry in cached_payload.get("entries", [])[: args.limit]]
+
+    results = []
+    for video_id in video_ids:
+        meta = fetch_video_meta(video_id)
+        channel_name = meta.get("channel") or ""
+        payload = process_video(
+            video_id,
+            meta,
+            raw_root,
+            ocr,
+            templates,
+            names_by_id,
+            known_names,
+            channel_name,
+            review=args.review,
+            force=args.force,
+            redownload=args.redownload,
+        )
+        results.append(
+            {
+                "video_id": video_id,
+                "games": len(payload["games"]),
+                "skipped": payload["skipped"],
+            }
+        )
+    if args.no_build:
+        print(json.dumps(results, indent=2))
+    else:
+        summary = build_dataset(raw_root, config.EXTERNAL_DIR)
+        print(json.dumps(summary, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
