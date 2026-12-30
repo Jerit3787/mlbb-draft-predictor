@@ -21,6 +21,7 @@ Run from the repository root in PowerShell. `npm run refresh` and `npm run train
 | `npm run data:rones` | Fetches unused public Rone Arena hero/academy/esports endpoints cache-first into `data/raw/` and writes `data/processed/rone_extras_summary.json`. Supports `--scope all\|global\|heroes\|esports`, `--league id\|ph\|my\|kh`, `--max-fetches N`. |
 | `npm run data:meta` | Collects a dated meta snapshot (25 rank windows across epic/legend/mythic/honor/glory × 1/3/7/15/30 days + patch versions) into `data/external/rone_weekly_meta/`, and writes week-over-week movers to `data/processed/rone_weekly_meta_summary.json`. |
 | `npm run data:tournaments` | Indexes all Liquipedia S/A/B/C tournament pages via MediaWiki API into `data/external/liquipedia_tournament_catalog.json`. |
+| `npm run data:streams` | Lists streamer past streams, downloads/scans VODs, extracts ranked drafts and writes `data/external/youtube_streamer_games.csv` + summary (subcommands `list`/`collect`/`build`; macOS: `.venv/bin/python -m pipeline.streamer_vods`). |
 | `npm run data:liquipedia` | Scrapes Liquipedia tournament stage wikitext via MediaWiki API (serialized, ≥3 s gap) into `data/external/liquipedia_*_games.csv`; rerun `npm run data:build` afterwards. |
 | `npm run data:train-history` | Runs the combined historical + current model experiment (not the shipped app model) into `data/processed/model_historical_experiment.json`. |
 
@@ -57,6 +58,18 @@ Python tests:
 | Pro match item rows | Rone esports match details, kept in the committed archive `data/external/rone_pro_items.json` (522 games, Aug–Nov 2026) | Empirical counter-build swap evidence |
 | Pro draft outcomes (training + pro matchups + pro hero stats) | Committed `data/external/liquipedia_mpl_drafts.csv` (1,607 games) + 2024–2026 S-tier & A-tier Liquipedia supplements (9,689 games), **CC BY-SA 3.0** | **11,296 valid pro games / 4,467 series** (2024-01-20 → 2026-12-13); 7,850 games (2025–2026) for Pro duos/counters |
 | MPL Indonesia S18 lane splits | Committed `data/external/mpl_id_s18/mpl-drafts.csv` (id-mpl.com via MPLAnalisis), **CC BY 4.0** | **215 games / 64 heroes** (`pick_slot` 1–5 → `Exp/Jungle/Mid/Roam/Gold`) |
+
+## YouTube streamer ranked games
+
+`python -m pipeline.streamer_vods` (`npm run data:streams`; macOS `.venv/bin/python -m pipeline.streamer_vods`) collects ranked drafts from MLBB streamers' YouTube past streams:
+
+- `list --channel <url|UC…|@handle> [--limit N]` lists the channel's long past streams with `yt-dlp`.
+- `collect --channel … [--video ID …] [--limit 2] [--review] [--force] [--no-download/--redownload]` downloads a ≤480p video-only stream, samples keyframes with `ffmpeg`, OCRs them with RapidOCR (draft / lobby / VICTORY-DEFEAT screens), matches the 20 draft slots (5 picks + 5 bans per side) against Rone hero portraits, verifies the match is **ranked** from the pre-draft lobby rank indicator (or post-result rank/MMR fallback), pairs the draft with the following result and caches the extracted games under `data/raw/youtube/`.
+- `build` validates, deduplicates and writes `data/external/youtube_streamer_games.csv` and `data/external/youtube_streamer_summary.json`.
+- Only ranked matches are kept; custom-room/mabar/unverified drafts are dropped (`unranked_or_unverified_mode`). Blue is the left/ally side (the streamer's team).
+- No audio, duration, KDA or items are read: the dataset carries picks, bans, winner and provenance (`channel`, `video_id`, `timestamp_s`, `source_url`, `ranked_evidence`, `bans_complete`, `match_confidence`).
+- Raw video, frames, OCR dumps and review sheets stay in git-ignored `data/raw/youtube/`. Streamer channels: Sorman (`https://www.youtube.com/channel/UCKDyQSOOZkO-pVMssEjqhqQ`), Dagon Gaming (`https://www.youtube.com/channel/UCa4Wknt_b-s_Zr15ezGXykA`), HIKARI Mlbb (`https://www.youtube.com/channel/UCkXKSVgwhwGVsE8_1nznbGg`).
+- Derived match records only; video content is not redistributed. Game data © Moonton; not affiliated with Moonton or the streamers.
 
 ## Parsing notes
 
