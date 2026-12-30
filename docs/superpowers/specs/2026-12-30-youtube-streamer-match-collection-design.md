@@ -22,8 +22,8 @@ video id, timestamp) instead of only the post-match lineup screen.
 - A resumable, cache-first pipeline (`pipeline/streamer_vods.py`, `python -m
   pipeline.streamer_vods` / `npm run data:streams`) that lists a channel's past
   streams with `yt-dlp`, downloads low-resolution video, samples frames, detects the
-  ranked draft screen and the result screen, extracts picks/bans/winner, validates
-  them, deduplicates, and writes a dataset.
+  ranked draft screen and the result screen, verifies the match is **ranked**,
+  extracts picks/bans/winner, validates them, deduplicates, and writes a dataset.
 - Committed output:
   - `data/external/youtube_streamer_games.csv` — rows in the repo's game schema
     (`date`, `blue_heroes`, `red_heroes`, `blue_bans`, `red_bans`, `blue_win`, ...),
@@ -41,6 +41,8 @@ video id, timestamp) instead of only the post-match lineup screen.
   (wiring the CSV into `pipeline/build_dataset.py` / model evaluation is a follow-up).
 - No audio/transcripts/live-chat parsing; no OCR of KDA, items or scores (the result
   screen shows only VICTORY/DEFEAT before the streamer returns to the lobby).
+- No Classic, custom-room or tournament drafts: only matches verified as ranked are
+  kept (see "Mode verification").
 - No emulator / in-game match-history capture (approach B below) and no ingestion of
   the Kaggle dataset.
 - No redistribution of downloaded video; raw video stays git-ignored under
@@ -68,6 +70,13 @@ video id, timestamp) instead of only the post-match lineup screen.
   - The post-match screen shows **VICTORY / DEFEAT in English** for roughly 15–30 s
     (a 15 s sampling caught one frame), then an MVP screen, then the lobby, then the
     next draft. A full match cycle is roughly 15–20 min.
+  - **Ranked is not implied by the draft screen.** Ranked, Classic, custom rooms and
+    viewer "mabar" lobbies share the same Draft Pick UI. Sorman's lobby frame shows a
+    rank badge (`Rank 10 ★ Mythic` at top-left, party slots, `Mulai Game`), while his
+    overlay advertises paid mabar games. The draft's enemy column shows
+    `Player 1..5` placeholders (matchmaking hides enemy names); custom rooms show the
+    real player names. The dataset must therefore only keep matches verified as
+    ranked (user decision).
   - `yt-dlp` lists the channel's `/streams` tab, can download sections for spot
     checks, and downloads 360p/480p video-only streams (360p ≈ 690 MB for 3.8 h at
     the observed ~0.3–0.7 MB/s; audio is not needed). The n-challenge solver warning
@@ -158,11 +167,41 @@ detected text (case/accent-insensitive):
   `Musuh Memilih`, `Harus Ban`, `Perlihatkan Dahulu`, plus English variants
   `Ban Phase`, `Enemy is Picking`, `Your Team is Picking`) **or** the tab row
   `Semua` + `Tank` + `Fighter` + `Assassin` + `Marksman` + `Mage` + `Support`.
+- `lobby` / `queue`: ranked-lobby or matchmaking text (`Mulai Game`, `Mulai`,
+  `Mencari Lawan`, rank-tier names such as `Mythic`, `Immortal`, `Legend`, `Epic`,
+  `Grandmaster`, `Master`, `Elite`, `Warrior`, `Glory`, and `Rank`/star counters).
 - `other`: everything else.
 
 `draft` frames separated by ≤ 60 s form one **draft session**; `result` frames
 separated by ≤ 60 s form one **result event**. Store every sampled frame's
-classification in `screens.jsonl`.
+classification and OCR words in `screens.jsonl`.
+
+### Mode verification (ranked only)
+
+A draft is kept only when ranked evidence is found; otherwise it is dropped with skip
+reason `unranked_or_unverified_mode`.
+
+- **Lobby/queue evidence (required):** look at sampled `lobby`/`queue` frames in the
+  window from 10 min before the draft session to the draft start (last frame wins).
+  Accept when they carry a ranked indicator: a rank-tier label (`Mythic`, `Immortal`,
+  `Legend`, `Epic`, `Grandmaster`, `Master`, `Elite`, `Warrior`, `Glory`) or a rank
+  counter (`Rank <n>`, stars) together with lobby/mode text (`Mulai Game` /
+  `Ranked` / `Peringkat`). The custom-room lobby (room slots, no rank badge) does not
+  match. If no lobby/queue frame was sampled in that window, the draft is unverified
+  and dropped.
+- **Draft-screen corroboration:** the enemy column reads `Player 1`…`Player 5`
+  (matchmaking hides enemy names) rather than real player names, and ally rows carry
+  the streamer's highlighted row. This is recorded as evidence but does not by itself
+  prove ranked.
+- **Fallback evidence:** if the pre-draft lobby is not visible (streamer was already
+  in queue when recording), accept only a post-result ranked signal within 3 min of
+  the result event (rank-points/MMR change or rank banner). Otherwise drop.
+- Store `mode = ranked` and `ranked_evidence` (e.g. `lobby_rank_badge`,
+  `lobby_rank_badge+placeholders`, `post_result_mmr`) on every accepted row; the
+  exact keyword set and window are calibrated in the spike against a real ranked
+  VOD and, if available, a custom-room segment from the same channel (must be
+  rejected).
+- Summary counts dropped drafts under `unranked_or_unverified_mode` per channel.
 
 ### Draft extraction
 
@@ -210,11 +249,13 @@ game_id, source, date, blue_team, red_team,
 blue_heroes, red_heroes, blue_bans, red_bans, blue_win,
 tournament, tier, page, series_id, game_number, duration_seconds,
 best_of, map_name, source_url,
-channel, channel_id, video_id, timestamp_s, bans_complete, match_confidence
+channel, channel_id, video_id, timestamp_s, mode, ranked_evidence,
+bans_complete, match_confidence
 ```
 
 - `source` = `youtube`; `blue_team` = streamer/channel name; `red_team` = `""`;
-  `tournament` = `Ranked`; `tier`/`page`/`best_of`/`map_name` empty;
+  `tournament` = `Ranked`; `mode` = `ranked`; `ranked_evidence` = evidence code(s);
+  `tier`/`page`/`best_of`/`map_name` empty;
   `duration_seconds` empty; `series_id` = `video_id`;
   `game_number` = 1-based index within the video;
   `game_id` = `youtube:<video_id>:<draft_end_s>`;
@@ -236,10 +277,12 @@ and the CSV SHA-256.
 ### Tests and docs
 
 - `pipeline/tests/test_streamer_vods.py` (offline, synthetic): OCR keyword
-  classification (draft/result/other); session and result grouping/association;
-  synthetic-image hero matcher (threshold/margin behaviour); slot scaling for 720p and
-  other 16:9 sizes; validation/dedupe/CSV+summary build from fixture games; command
-  construction and cache-skip logic with an injected runner.
+  classification (draft/result/lobby/other); mode verification (ranked lobby accepted,
+  custom-room lobby rejected, unverified dropped); session and result
+  grouping/association; synthetic-image hero matcher (threshold/margin behaviour);
+  slot scaling for 720p and other 16:9 sizes; validation/dedupe/CSV+summary build
+  from fixture games; command construction and cache-skip logic with an injected
+  runner.
 - Update `docs/data-and-commands.md` (command table + data source row),
   `data/external/SOURCES.md` (YouTube channel attribution and "derived match records
   only" note), and the README data line if appropriate.
@@ -260,13 +303,21 @@ commit the CSV + summary. More VODs can be processed later without code changes.
 
 1. Calibration spike (first implementation step, on real frames from a Sorman VOD):
    confirm the layout coordinates and that Rone templates match draft pick/ban
-   icons; confirm RapidOCR reads draft phase text and VICTORY/DEFEAT.
-2. Run `collect` end-to-end on one Sorman VOD; manually inspect a sample of extracted
-   drafts/results against video frames at the recorded timestamps; tune thresholds;
-   zero schema-invalid rows.
+   icons; confirm RapidOCR reads draft phase text, lobby rank text and
+   VICTORY/DEFEAT; confirm a ranked match is accepted and (if a custom/mabar segment
+   is present) rejected.
+2. Run `collect --review` end-to-end on one Sorman VOD. `--review` writes per-game
+   review artefacts under `videos/<id>/review/` (contact sheet of the 20 slot crops
+   against their matched templates + result frame, and a text line of timestamps).
+   **Every extracted game of the first VOD is hand-checked for picks, bans, winner
+   and mode; all must be 100% correct before moving on.** Recall (games found ÷
+   matches visible in the VOD) is measured and reported but not gated. Tune
+   thresholds or fix the matcher until the bar is met; drop unverified games.
 3. Run the full Python unittest suite and Node tests.
-4. After the multi-channel batch, report games collected, per-channel counts, skip
-   reasons and any channel/layout that failed calibration.
+4. For each later channel: hand-check 10 random extracted games (same artefacts);
+   **all 10 must be 100% correct**, otherwise tune thresholds and re-check, or drop
+   that channel. Report games collected, per-channel counts, skip reasons, recall
+   estimate and any channel/layout that failed calibration.
 
 ## Risks
 
@@ -282,6 +333,9 @@ commit the CSV + summary. More VODs can be processed later without code changes.
   caching makes re-runs cheap.
 - **Brief result screen** could be missed by keyframes; if the first VOD shows misses,
   sample the period after a draft at a higher rate.
+- **Mode misclassification** (ranked vs custom/classic): mitigated by requiring the
+  lobby rank signal, rejecting unverified drafts, and checking for custom-room
+  segments (must be rejected) in the spike.
 
 ## Follow-ups (out of scope)
 
