@@ -70,6 +70,10 @@ code=$(curl -s -o /dev/null -w '%{http_code}' -H "Host: draft.example.com" "$URL
 [ "$code" = 403 ] || { echo "FAILED: update controls on another address ($code)"; exit 1; }
 echo "ok: other addresses get no update controls"
 curl -fsS -H "Content-Type: application/json" -d '{"name":"Test","pin":"123456"}' "$URL/api/profiles" >/dev/null
+code=$(curl -s -o /dev/null -w '%{http_code}' -H "Host: draft.example.com" -H "Content-Type: application/json" \
+  -d '{"name":"Test","pin":"123456"}' "$URL/api/profiles/sign-in")
+[ "$code" = 403 ] || { echo "FAILED: PIN sign-in on another address ($code)"; exit 1; }
+echo "ok: other addresses take no PIN"
 
 build "$B" 2026-01-08T00:00:00Z
 docker push -q "$IMAGE" >/dev/null

@@ -5,7 +5,7 @@ Notable changes to Draft Room, newest first. Versions follow the project's desig
 ## [Unreleased]
 
 ### Added
-- **Profiles** on a server: each person signs in with a name and PIN and has their own games, hero pool, lane focus and rank tier on all their devices. Changes made offline are sent later. New profiles are made at the addresses in `UPDATE_HOSTS`. Needs `docker compose pull`.
+- **Profiles** on a server: each person has their own games, hero pool, lane focus and rank tier on all their devices. Changes made offline are sent later. Profiles are made and signed in to only at the addresses in `UPDATE_HOSTS`. Other browsers, such as on your public domain (`PUBLIC_ADDRESS`), connect with a link you share, which works once. Needs `docker compose pull`.
 - **Edit a logged game** in My results: result, date, side, heroes, bans and the hero you played.
 - A link to the source code on GitHub, at the bottom of the page.
 - **Your own domain** through an optional Cloudflare Tunnel, set up by `scripts/setup_tunnel.sh` with `cloudflared login`, and `UPDATE_HOSTS` to choose the addresses where the Updates menu shows. The server refuses updates everywhere else. Needs `docker compose pull`.

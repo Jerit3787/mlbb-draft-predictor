@@ -938,20 +938,24 @@ function renderResultsButton() {
   $("results-btn").textContent = name ? `My results: ${name}` : "My results";
 }
 
+/** The address where profiles are made, signed in to and shared. Elsewhere a browser needs a link. */
+const isPrivateAddress = () => Boolean(profiles.server()?.create);
+
 function profileStatusText() {
   return {
     saved: "Saved on the server, for all your devices.",
     sending: "Saving\u2026",
     offline: "Not on the server yet. This device keeps your changes and tries again.",
-    "signed-out": "This device was signed out. Sign in again to save your changes.",
+    "signed-out": `This device was signed out. ${isPrivateAddress() ? "Sign in again" : "Ask for a new link"} to save your changes.`,
   }[profiles.active() ? profiles.status() : ""] ?? "These games are only in this browser. A profile keeps them for all your devices.";
 }
 
 function profileNode() {
   const active = profiles.active();
   const known = profiles.list();
-  const server = profiles.server();
-  if (!server && known.length === 0) return null;
+  if (!isPrivateAddress() && known.length === 0) {
+    return app.profileForm ? h("section", { class: "profile-panel", "aria-label": "Profile" }, app.profileForm.node) : null;
+  }
   const choice = h(
     "select",
     { id: "profile-choice" },
@@ -975,8 +979,9 @@ function profileNode() {
       "div",
       { class: "profile-row" },
       h("label", { class: "profile-choice" }, h("span", { text: "Profile" }), choice),
-      button("sign-in", "Sign in"),
-      server?.create ? button("create", "New profile") : null,
+      isPrivateAddress() ? button("sign-in", "Sign in") : null,
+      isPrivateAddress() ? button("create", "New profile") : null,
+      active && isPrivateAddress() ? button("share", "Share link") : null,
       active ? button("manage", "Manage") : null
     ),
     h("p", { id: "profile-status", class: "muted", role: "status", text: profileStatusText() }),
@@ -993,6 +998,7 @@ function profileForm(kind) {
   const error = () => h("p", { class: "form-error", role: "alert" });
   const cancel = () => h("button", { class: "btn", type: "button", "data-action": "close-profile-form", text: "Cancel" });
   const submit = (text) => h("button", { class: "btn btn-primary", type: "submit", text });
+  if (kind === "share") return shareForm();
   if (kind === "manage") {
     return h(
       "div",
@@ -1004,21 +1010,25 @@ function profileForm(kind) {
         error(),
         h("div", { class: "dialog-actions" }, submit("Save name"))
       ),
-      h(
-        "form",
-        { class: "inline-form", "data-form": "change-pin" },
-        h("div", { class: "form-grid" }, pin("Current PIN"), newPin("newPin", "New PIN")),
-        h("p", { class: "muted", text: "Changing the PIN signs out your other devices." }),
-        error(),
-        h("div", { class: "dialog-actions" }, submit("Change PIN"))
-      ),
-      h(
-        "form",
-        { class: "inline-form", "data-form": "delete-profile" },
-        pin("PIN, to delete this profile"),
-        error(),
-        h("div", { class: "dialog-actions" }, h("button", { class: "btn btn-danger", type: "submit", text: "Delete profile" }))
-      ),
+      isPrivateAddress()
+        ? [
+            h(
+              "form",
+              { class: "inline-form", "data-form": "change-pin" },
+              h("div", { class: "form-grid" }, pin("Current PIN"), newPin("newPin", "New PIN")),
+              h("p", { class: "muted", text: "Changing the PIN signs out every other device and cancels unused links." }),
+              error(),
+              h("div", { class: "dialog-actions" }, submit("Change PIN"))
+            ),
+            h(
+              "form",
+              { class: "inline-form", "data-form": "delete-profile" },
+              pin("PIN, to delete this profile"),
+              error(),
+              h("div", { class: "dialog-actions" }, h("button", { class: "btn btn-danger", type: "submit", text: "Delete profile" }))
+            ),
+          ]
+        : null,
       h(
         "div",
         { class: "dialog-actions" },
@@ -1028,6 +1038,7 @@ function profileForm(kind) {
     );
   }
   const create = kind === "create";
+  const join = kind === "join";
   const games = loadBrowserResults().entries.length;
   const heroes = poolTierCount(loadBrowserPool());
   const copy = h("input", { type: "checkbox", name: "copy" });
@@ -1038,25 +1049,78 @@ function profileForm(kind) {
   ].filter(Boolean);
   return h(
     "form",
-    { class: "inline-form", "data-form": create ? "create-profile" : "sign-in" },
-    h("div", { class: "form-grid" }, nameInput(), create ? newPin("pin", "PIN, 6 or more characters") : pin("PIN")),
+    { class: "inline-form", "data-form": create ? "create-profile" : join ? "join-profile" : "sign-in" },
+    join
+      ? [
+          h("strong", { text: "Someone shared a profile with you" }),
+          h("p", {
+            text: "Connect it to this browser to keep games and a hero pool on the server. The link works once, so open it in the browser you will keep using.",
+          }),
+        ]
+      : h("div", { class: "form-grid" }, nameInput(), create ? newPin("pin", "PIN, 6 or more characters") : pin("PIN")),
     counted.length > 0
       ? h("label", { class: "toggle-field" }, copy, h("span", { text: `Copy the ${counted.join(" and ")} saved in this browser into it` }))
       : null,
     create
-      ? h("p", { class: "muted", text: "You sign in with this name and PIN on your other devices." })
-      : profiles.server()?.create
-        ? null
-        : h("p", { class: "muted", text: "No profile yet? Ask the person who runs this server to make one for you." }),
+      ? h("p", { class: "muted", text: "The PIN works only at this address. Everywhere else, use Share link." })
+      : null,
     error(),
-    h("div", { class: "dialog-actions" }, submit(create ? "Create profile" : "Sign in"), cancel())
+    h("div", { class: "dialog-actions" }, submit(create ? "Create profile" : join ? "Connect this browser" : "Sign in"), cancel())
   );
 }
 
+function shareForm() {
+  return h(
+    "form",
+    { class: "inline-form", "data-form": "share-profile" },
+    h("p", {
+      text: `Make a link that connects one other browser to ${profiles.active().name}. That browser can then see and change its games. The link works once, for 7 days.`,
+    }),
+    h("label", { class: "form-field share-result hidden" }, h("span", { text: "Link" }), h("input", { name: "link", readonly: true })),
+    h("p", { class: "form-error", role: "alert" }),
+    h(
+      "div",
+      { class: "dialog-actions" },
+      h("button", { class: "btn btn-primary", type: "submit", text: "Make link" }),
+      h("button", { class: "btn hidden", type: "button", "data-action": "copy-profile-link", text: "Copy link" }),
+      h("button", { class: "btn", type: "button", "data-action": "close-profile-form", text: "Close" })
+    )
+  );
+}
+
+async function copyProfileLink(button) {
+  const input = button.closest("form").elements.link;
+  input.select();
+  try {
+    await navigator.clipboard.writeText(input.value);
+    showToast("Link copied.");
+  } catch {
+    showToast("Copy the marked link yourself.");
+  }
+}
+
+const JOIN_HASH = "#join=";
+
+/** Opens the form for a shared profile link. The address keeps the link until it is used, to move it to another browser. */
+function loadProfileLink() {
+  if (!window.location.hash.startsWith(JOIN_HASH)) return;
+  app.profileForm = { kind: "join", node: profileForm("join"), code: window.location.hash.slice(JOIN_HASH.length) };
+  if (app.resultsOpen) renderResultsBody();
+  else openResults();
+  app.profileForm.node.querySelector('[type="submit"]').focus();
+}
+
+function clearProfileLink() {
+  if (window.location.hash.startsWith(JOIN_HASH)) {
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
+}
+
 function toggleProfileForm(kind) {
+  if (app.profileForm?.kind === "join") clearProfileLink();
   app.profileForm = app.profileForm?.kind === kind ? null : { kind, node: profileForm(kind) };
   renderResultsBody();
-  if (app.profileForm) app.profileForm.node.querySelector("input").focus();
+  if (app.profileForm) app.profileForm.node.querySelector(kind === "share" ? "button" : "input").focus();
   else document.querySelector(`[data-action="profile-form"][data-kind="${kind}"]`)?.focus();
 }
 
@@ -1076,6 +1140,19 @@ const FORMS = {
   async "sign-in"(form, values) {
     await profiles.signIn(values.get("name"), values.get("pin"));
     showOpenedProfile(values.get("copy"));
+  },
+  async "join-profile"(form, values) {
+    await profiles.join(app.profileForm.code);
+    clearProfileLink();
+    showOpenedProfile(values.get("copy"));
+  },
+  async "share-profile"(form) {
+    form.elements.link.value = await profiles.link(window.location.origin + window.location.pathname);
+    form.querySelector(".share-result").classList.remove("hidden");
+    form.querySelector('[type="submit"]').textContent = "Make another link";
+    const copy = form.querySelector('[data-action="copy-profile-link"]');
+    copy.classList.remove("hidden");
+    copy.focus();
   },
   async "create-profile"(form, values) {
     await profiles.create(values.get("name"), values.get("pin"));
@@ -1218,6 +1295,7 @@ function closeResults() {
   if (!app.resultsOpen) return;
   app.resultsOpen = false;
   app.gameEdit = null;
+  if (app.profileForm?.kind === "join") clearProfileLink();
   app.profileForm = null;
   hideDialog("results");
 }
@@ -4003,6 +4081,9 @@ function handleClick(event) {
       case "profile-form":
         toggleProfileForm(target.dataset.kind);
         break;
+      case "copy-profile-link":
+        copyProfileLink(target);
+        break;
       case "close-profile-form":
         toggleProfileForm(app.profileForm.kind);
         break;
@@ -4428,7 +4509,10 @@ function attachEvents() {
   document.addEventListener("submit", handleSubmit);
   document.addEventListener("input", handleInput);
   document.addEventListener("keydown", handleKeydown);
-  window.addEventListener("hashchange", loadSharedFromHash);
+  window.addEventListener("hashchange", () => {
+    loadSharedFromHash();
+    if (app.draft) loadProfileLink();
+  });
   window.addEventListener("storage", handleStorage);
 }
 
@@ -4464,6 +4548,7 @@ async function init() {
     return;
   }
   loadSharedFromHash();
+  loadProfileLink();
   startUpdates();
   startProfiles();
 }

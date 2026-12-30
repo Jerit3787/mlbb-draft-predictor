@@ -73,17 +73,20 @@ Check it: the public address must open the app without **Menu → Updates**, and
 
 Each person can have a profile with their own games, hero pool, lane focus and rank tier. It is stored on the server, so it is the same on all their devices. Without one, games stay in the browser.
 
-- **Make one:** open **Menu → My results → New profile** at an address that shows updates (`UPDATE_HOSTS`). Other addresses cannot make profiles, so strangers cannot fill your server. The server holds up to 50.
-- **Use it:** on any address, open **My results → Sign in** with the name and PIN. Several people can be signed in on one device and switch in the **Profile** list.
-- **Change it:** **Manage** has the name, PIN, sign out and delete.
-- **Shared devices:** anyone using a device can open the profiles signed in on it. Use **Sign out on this device** when you are done.
-- **Forgotten PIN:** run this on the server. It prints a new PIN and signs out the person's devices.
+Profiles are made, opened with a PIN and shared only at the addresses in `UPDATE_HOSTS`, such as your Tailscale one. Your public domain has no sign-in: a browser there needs a link from you.
+
+- **Make one:** at your private address, open **Menu → My results → New profile**.
+- **Give someone access:** open their profile there, press **Share link**, then **Make link**, and send it to them. The link connects one browser, once, within 7 days. It opens your `PUBLIC_ADDRESS`, or the address you are on if that is empty. Until it is used, anyone with the link can use it.
+- **Another browser or phone:** make another link, or sign in with the PIN at the private address.
+- **Remove access:** **Manage → Change PIN** at the private address signs out every other browser and cancels unused links.
+- **Shared devices:** anyone using a device can open the profiles connected to it. Use **Manage → Sign out on this device** when you are done.
+- **Forgotten PIN:** run this on the server. It prints a new PIN and signs out every browser.
 
   ```bash
   docker compose exec draft-room node server/resetPin.mjs "Name"
   ```
 
-Ten wrong PINs lock sign-in to that profile for 15 minutes. PINs are stored scrambled, but whoever runs the server can read the games.
+The server holds up to 50 profiles. PINs are stored scrambled, but whoever runs the server can read the games.
 
 Profiles are in the `draft-room-data` volume, which updates keep. `docker compose down -v` deletes it. To copy them to a folder first:
 

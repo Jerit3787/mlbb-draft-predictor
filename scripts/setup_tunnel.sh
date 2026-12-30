@@ -92,6 +92,7 @@ case ",$PROFILES," in
   *,tunnel,*) ;;
   *) set_env COMPOSE_PROFILES "${PROFILES:+$PROFILES,}tunnel" ;;
 esac
+set_env PUBLIC_ADDRESS "$HOST"
 set_env TUNNEL_UID "$(id -u)"
 set_env TUNNEL_GID "$(id -g)"
 

@@ -19,7 +19,7 @@ async function setup(t) {
   writeFileSync(path.join(dir, "web/index.html"), "app");
   writeFileSync(path.join(dir, "web/version.json"), JSON.stringify({ commit: "a".repeat(40), server: 1, changes: [] }));
   const dataDir = path.join(dir, "data");
-  const start = () => startApp({ port: 0, host: "127.0.0.1", builtinRoot: path.join(dir, "web"), dataDir, updateHosts: "home.ts.net" });
+  const start = () => startApp({ port: 0, host: "127.0.0.1", builtinRoot: path.join(dir, "web"), dataDir, updateHosts: "home.ts.net", publicAddress: "https://draft.example.com/" });
   let app = await start();
   t.after(async () => {
     await app.close();
@@ -71,7 +71,7 @@ test("a profile keeps its games, pool and settings on any device", async (t) => 
   assert.equal((await call("profile/changes", { key: made.token, body: changes })).status, 200);
   await restart();
 
-  const phone = await call("profiles/sign-in", { host: "draft.example.com", body: { name: "ali b", pin: PIN } });
+  const phone = await call("profiles/sign-in", { body: { name: "ali b", pin: PIN } });
   assert.deepEqual(phone.data, { entries: [game("g1")], tiers: { 3: "main" }, prefs: { laneFocus: "mid" } });
   assert.notEqual(phone.token, made.token);
   // Each device sends only what it changed, so neither loses the other's game.
@@ -110,6 +110,42 @@ test("wrong PINs are refused, then locked, while signed-in devices keep working"
   assert.equal(tries.filter(({ status }) => status === 401).length, 9);
   assert.equal((await call("profiles/sign-in", { body: { name: "Ali", pin: PIN } })).status, 429);
   assert.equal((await call("profile", { key: token })).status, 200);
+});
+
+test("the public address takes a link instead of a PIN", async (t) => {
+  const { call, dataDir } = await setup(t);
+  const host = "draft.example.com";
+  const { id, token } = await call("profiles", { body: { name: "Ali", pin: PIN } });
+  assert.equal((await call("profiles/sign-in", { host, body: { name: "Ali", pin: PIN } })).status, 403);
+
+  const link = await call("profile/link", { key: token, body: {} });
+  assert.equal(link.host, host);
+  assert.ok(!readFileSync(path.join(dataDir, "profiles", id, "account.json"), "utf8").includes(link.code.split(".")[1]));
+  // Two taps at once: the link works for one browser only.
+  const [a, b] = await Promise.all([1, 2].map(() => call("profiles/join", { host, body: { code: link.code } })));
+  assert.deepEqual([a.status, b.status].sort(), [200, 404]);
+  const friend = a.status === 200 ? a : b;
+  assert.equal(friend.name, "Ali");
+  assert.equal((await call("profile/changes", { host, key: friend.token, body: { put: [game("g")] } })).status, 200);
+  assert.equal((await call("profile/rename", { host, key: friend.token, body: { name: "Ali 2" } })).status, 200);
+  // A shared browser cannot try PINs or let others in.
+  for (const [action, body] of [["pin", { pin: PIN, newPin: "abcdef" }], ["delete", { pin: PIN }], ["link", {}]]) {
+    assert.equal((await call(`profile/${action}`, { host, key: friend.token, body })).status, 403, action);
+  }
+  for (const code of [undefined, "", 5, "x.y", `${id}.`, `../${id}.x`, `${id}.${"0".repeat(32)}`]) {
+    assert.equal((await call("profiles/join", { host, body: { code } })).status, 404, String(code));
+  }
+});
+
+test("a link stops working after a week or a new PIN", async (t) => {
+  const { call } = await setup(t);
+  const { token } = await call("profiles", { body: { name: "Ali", pin: PIN } });
+  const old = await call("profile/link", { key: token, body: {} });
+  t.mock.timers.enable({ apis: ["Date"], now: Date.now() + 7 * 24 * 3_600_000 + 1000 });
+  assert.equal((await call("profiles/join", { body: { code: old.code } })).status, 404);
+  const link = await call("profile/link", { key: token, body: {} });
+  await call("profile/pin", { key: token, body: { pin: PIN, newPin: "abcdef" } });
+  assert.equal((await call("profiles/join", { body: { code: link.code } })).status, 404);
 });
 
 test("only the right key opens a profile", async (t) => {

@@ -59,7 +59,7 @@ test("the first run logs in, creates the tunnel and turns it on", (t) => {
   const { uid, gid } = os.userInfo();
   assert.equal(
     read("app/.env"),
-    `GHCR_TOKEN=x\n# a comment\nUPDATE_PASSWORD='a b'\nCOMPOSE_PROFILES=tunnel\nTUNNEL_UID=${uid}\nTUNNEL_GID=${gid}\n`
+    `GHCR_TOKEN=x\n# a comment\nUPDATE_PASSWORD='a b'\nCOMPOSE_PROFILES=tunnel\nPUBLIC_ADDRESS=${HOST}\nTUNNEL_UID=${uid}\nTUNNEL_GID=${gid}\n`
   );
   assert.match(text, /Set UPDATE_HOSTS/);
 });
@@ -73,7 +73,8 @@ test("a second run changes the domain without a new login or tunnel", (t) => {
   const { code, text } = run("new.example.com");
   assert.equal(code, 0, text);
   assert.doesNotMatch(text, /Set UPDATE_HOSTS/);
-  assert.equal(read("app/.env").split("\n").sort().join(), env.split("\n").sort().join());
+  const now = env.replace(HOST, "new.example.com");
+  assert.equal(read("app/.env").split("\n").sort().join(), now.split("\n").sort().join());
   assert.match(read("app/cloudflared/config.yml"), /hostname: new\.example\.com/);
   assert.equal(read("home/calls").match(/tunnel (login|create)/g).length, 2);
 });

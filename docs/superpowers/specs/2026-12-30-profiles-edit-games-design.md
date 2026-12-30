@@ -9,7 +9,8 @@
 ## Profiles
 - A profile holds logged games, the hero pool, lane focus and rank tier. The draft on the board stays on the device. Lane focus and rank tier apply when you open a profile, never in the middle of a draft because of another device.
 - Optional. Without a profile, games stay in the browser as before. That is also what happens without the Docker server.
-- Sign in with a name and PIN (6 or more characters). The device then keeps a random key, and switches between its signed-in profiles without a PIN. Changing the PIN signs out the other devices.
+- Sign in with a name and PIN (6 or more characters), only at the private addresses (`UPDATE_HOSTS`). The device then keeps a random key, and switches between its signed-in profiles without a PIN. Changing the PIN signs out the other devices.
+- **Shared links (changed the same day, at the user's request).** The public address has no sign-in, so there is no PIN to guess. A link made at the private address connects one browser, once, within 7 days. The code is random (128 bits), stored as a hash, and sits after the `#`, which browsers do not send to servers. It is used only when the person taps **Connect this browser**, so link previews and in-app browsers do not waste it. A browser on the public address can rename the profile and sign out, but not change the PIN, delete the profile or make links.
 - Names are never listed: the public address must not show who uses it.
 - New profiles can be made only where the update controls show (`UPDATE_HOSTS`), so strangers on the public domain cannot fill the server. At most 50 profiles of 500 games.
 - Ten wrong PINs lock sign-in to that profile for 15 minutes. Signed-in devices keep working.

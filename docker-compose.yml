@@ -10,6 +10,7 @@ services:
       UPDATE_PASSWORD: ${UPDATE_PASSWORD:-}
       UPDATE_CHECK_HOURS: ${UPDATE_CHECK_HOURS:-6}
       UPDATE_HOSTS: ${UPDATE_HOSTS:-}
+      PUBLIC_ADDRESS: ${PUBLIC_ADDRESS:-}
     volumes:
       - draft-room-data:/data
     read_only: true

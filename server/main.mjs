@@ -70,6 +70,7 @@ export async function startApp({
   token = "",
   password = "",
   updateHosts = "",
+  publicAddress = "",
   checkHours = 0,
 }) {
   const updater = await createUpdater({
@@ -80,7 +81,7 @@ export async function startApp({
   const serveFile = createStaticHandler(() => updater.root());
   const checkPassword = passwordCheck(password);
   const mayUpdate = updateGate(updateHosts);
-  const profiles = createProfiles({ dataDir });
+  const profiles = createProfiles({ dataDir, publicHost: hostName(publicAddress) });
   const recoverPage = await readFile(path.join(HERE, "recover.html"));
 
   const status = () => ({
@@ -174,6 +175,7 @@ if (isMain) {
     token: env.GHCR_TOKEN,
     password: env.UPDATE_PASSWORD,
     updateHosts: env.UPDATE_HOSTS,
+    publicAddress: env.PUBLIC_ADDRESS,
     checkHours: Number(env.UPDATE_CHECK_HOURS || 6),
   });
   console.log(`Draft Room running at ${app.url}`);

@@ -192,6 +192,12 @@ export function createProfiles({ storage, request = profileRequest, onChange = (
     sync,
     open: (id) => set(PROFILES_STORAGE_KEY, { ...state(), active: find(id) ? id : null }),
     signIn: async (name, pin) => open(await request("profiles/sign-in", { body: { name, pin } })),
+    join: async (code) => open(await request("profiles/join", { body: { code } })),
+    /** A link that opens this profile once in another browser. */
+    async link(here) {
+      const { code, host } = await post("profile/link", {});
+      return `${host ? `https://${host}/` : here}#join=${code}`;
+    },
     create: async (name, pin) => open(await request("profiles", { body: { name, pin } })),
     async rename(name) {
       const { id } = active();

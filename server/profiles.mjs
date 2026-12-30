@@ -1,4 +1,7 @@
-/** Profiles: each person's games, hero pool and settings, kept in dataDir/profiles behind a name and PIN. */
+/**
+ * Profiles: each person's games, hero pool and settings, kept in dataDir/profiles.
+ * PINs work only at private addresses. Elsewhere a browser joins with a link made at a private address.
+ */
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -16,6 +19,8 @@ const MAX_NAME = 24;
 const MAX_WRONG_PINS = 10;
 const LOCK_MS = 15 * 60_000;
 const MAX_HASHING = 8;
+const MAX_LINKS = 10;
+const LINK_MS = 7 * 24 * 3_600_000;
 
 const ID = /^[0-9a-f]{12}$/;
 const WORD = /^[a-z_]{1,20}$/;
@@ -99,7 +104,7 @@ function applyChanges(data, changes) {
   return { entries: entries.slice(-MAX_GAMES), tiers: Object.fromEntries([...tiers].slice(0, 1000)), prefs };
 }
 
-export function createProfiles({ dataDir }) {
+export function createProfiles({ dataDir, publicHost = "" }) {
   const root = path.join(dataDir, "profiles");
   const wrongPins = new Map();
   let hashing = 0;
@@ -170,6 +175,23 @@ export function createProfiles({ dataDir }) {
     throw new HttpError(401, "Sign in again.");
   }
 
+  const openLinks = (account) => (account.links ?? []).filter(({ expires }) => expires > Date.now());
+
+  /** Connects a browser with a shared link. Each link works once. */
+  function join({ code }) {
+    const [id, secret = ""] = String(code ?? "").split(".");
+    if (ID.test(id) && existsSync(file(id, "account.json"))) {
+      const account = read(id, "account.json");
+      const links = openLinks(account);
+      const used = links.find(({ hash: known }) => sameHex(known, sha256(secret)));
+      if (used) {
+        write(id, "account.json", { ...account, links: links.filter((link) => link !== used) });
+        return addDevice(id);
+      }
+    }
+    throw new HttpError(404, "This link was already used or is too old. Ask for a new one.");
+  }
+
   async function create({ name: rawName, pin: rawPin }) {
     const name = validName(rawName);
     checkFree(name);
@@ -208,8 +230,15 @@ export function createProfiles({ dataDir }) {
       validPin(body.newPin);
       await checkPin(account, body.pin);
       const pin = await newPin(body.newPin);
-      write(account.id, "account.json", { ...read(account.id, "account.json"), pin, devices: [device] });
+      write(account.id, "account.json", { ...read(account.id, "account.json"), pin, devices: [device], links: [] });
       return { ok: true };
+    },
+    link({ account }) {
+      const secret = randomBytes(16).toString("hex");
+      const expires = Date.now() + LINK_MS;
+      const links = [...openLinks(account), { hash: sha256(secret), expires }].slice(-MAX_LINKS);
+      write(account.id, "account.json", { ...account, links });
+      return { code: `${account.id}.${secret}`, host: publicHost || null };
     },
     async "sign-out"({ account, device }) {
       const latest = read(account.id, "account.json");
@@ -223,27 +252,35 @@ export function createProfiles({ dataDir }) {
     },
   };
 
+  // These use a PIN or give others access, so they stay off the public internet.
+  const privateActions = new Set(["pin", "delete", "link"]);
+
   return {
-    /** Answers a request under /api/profiles or /api/profile. `mayCreate`: it came to a private address. */
-    async handle(req, pathname, mayCreate) {
+    /** Answers a request under /api/profiles or /api/profile. `isPrivate`: it came to a private address. */
+    async handle(req, pathname, isPrivate) {
       const post = req.method === "POST";
       // Another website cannot send JSON here without the browser asking first.
       if (post && !/^application\/json\b/i.test(req.headers["content-type"] ?? "")) {
         throw new HttpError(415, "Send JSON.");
       }
-      if (pathname === "/api/profiles" && !post) return { create: mayCreate };
+      if (pathname === "/api/profiles" && !post) return { create: isPrivate };
       if (pathname === "/api/profile" && !post) {
         const { account } = signedIn(req);
         return { name: account.name, data: read(account.id, "data.json") };
       }
       if (!post) throw new HttpError(405, "Use POST.");
       if (pathname === "/api/profiles") {
-        if (!mayCreate) throw new HttpError(403, "New profiles cannot be made at this address.");
+        if (!isPrivate) throw new HttpError(403, "New profiles cannot be made at this address.");
         return create(await readBody(req));
       }
-      if (pathname === "/api/profiles/sign-in") return signIn(await readBody(req));
+      if (pathname === "/api/profiles/sign-in") {
+        if (!isPrivate) throw new HttpError(403, "You cannot sign in at this address. Ask for a link.");
+        return signIn(await readBody(req));
+      }
+      if (pathname === "/api/profiles/join") return join(await readBody(req));
       const action = pathname.replace("/api/profile/", "");
       if (!Object.hasOwn(own, action)) throw new HttpError(404, "Not found.");
+      if (privateActions.has(action) && !isPrivate) throw new HttpError(403, "This is not available at this address.");
       return own[action](signedIn(req), req);
     },
     /** For the server's owner: sets a new PIN and signs out every device. */
@@ -251,7 +288,7 @@ export function createProfiles({ dataDir }) {
       const account = byName(name);
       if (!account) throw new Error(`There is no profile named "${name}".`);
       const pin = await newPin(rawPin);
-      write(account.id, "account.json", { ...account, pin, devices: [] });
+      write(account.id, "account.json", { ...account, pin, devices: [], links: [] });
     },
   };
 }
