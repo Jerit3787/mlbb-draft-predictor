@@ -9,9 +9,13 @@ the data pipeline. Raw video and intermediate files stay in ``data/raw/youtube``
 
 from __future__ import annotations
 
+import csv
+import hashlib
+import io
 import json
 import re
 from collections import Counter
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
@@ -550,3 +554,222 @@ def write_review_sheets(
         sheet.save(path)
         paths.append(path)
     return paths
+
+
+CSV_COLUMNS = [
+    "game_id",
+    "source",
+    "date",
+    "blue_team",
+    "red_team",
+    "blue_heroes",
+    "red_heroes",
+    "blue_bans",
+    "red_bans",
+    "blue_win",
+    "tournament",
+    "tier",
+    "page",
+    "series_id",
+    "game_number",
+    "duration_seconds",
+    "best_of",
+    "map_name",
+    "source_url",
+    "channel",
+    "channel_id",
+    "video_id",
+    "timestamp_s",
+    "mode",
+    "ranked_evidence",
+    "bans_complete",
+    "match_confidence",
+]
+_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def validate_game_row(game: dict, known_names: set[str]) -> tuple[bool, str]:
+    """Validate one game row with the same rules as the Liquipedia scrape loader."""
+    date = str(game.get("date") or "")
+    if not _DATE_RE.match(date):
+        return False, "bad_date"
+    blue_heroes = list(game.get("blue_heroes") or [])
+    red_heroes = list(game.get("red_heroes") or [])
+    if any(name not in known_names for name in blue_heroes + red_heroes):
+        return False, "unresolved_pick"
+    if len(blue_heroes) != 5 or len(red_heroes) != 5:
+        return False, "bad_count"
+    if len(set(blue_heroes)) != 5 or len(set(red_heroes)) != 5:
+        return False, "dup_pick"
+    if set(blue_heroes) & set(red_heroes):
+        return False, "pick_both"
+    blue_bans = list(game.get("blue_bans") or [])
+    red_bans = list(game.get("red_bans") or [])
+    if any(name not in known_names for name in blue_bans + red_bans):
+        return False, "unresolved_pick"
+    picks = set(blue_heroes) | set(red_heroes)
+    if picks & (set(blue_bans) | set(red_bans)):
+        return False, "pick_and_ban"
+    if len(set(blue_bans)) != len(blue_bans) or len(set(red_bans)) != len(red_bans):
+        return False, "dup_ban"
+    try:
+        blue_win = int(game.get("blue_win"))
+    except (TypeError, ValueError):
+        return False, "bad_result"
+    if blue_win not in (0, 1):
+        return False, "bad_result"
+    return True, "ok"
+
+
+def game_key(game: dict) -> tuple:
+    """Canonical dedupe key: date, both lineups and the winner."""
+    return (
+        str(game.get("date") or ""),
+        tuple(sorted(game.get("blue_heroes") or [])),
+        tuple(sorted(game.get("red_heroes") or [])),
+        int(game.get("blue_win")),
+    )
+
+
+def _csv_row(game: dict) -> dict:
+    timestamp = float(game.get("timestamp_s", 0.0))
+    return {
+        "game_id": game.get("game_id", ""),
+        "source": game.get("source", "youtube"),
+        "date": game.get("date", ""),
+        "blue_team": game.get("blue_team", ""),
+        "red_team": game.get("red_team", ""),
+        "blue_heroes": json.dumps(list(game.get("blue_heroes") or []), ensure_ascii=False),
+        "red_heroes": json.dumps(list(game.get("red_heroes") or []), ensure_ascii=False),
+        "blue_bans": json.dumps(list(game.get("blue_bans") or []), ensure_ascii=False),
+        "red_bans": json.dumps(list(game.get("red_bans") or []), ensure_ascii=False),
+        "blue_win": int(game.get("blue_win")),
+        "tournament": game.get("tournament", ""),
+        "tier": game.get("tier", ""),
+        "page": game.get("page", ""),
+        "series_id": game.get("series_id", ""),
+        "game_number": game.get("game_number", ""),
+        "duration_seconds": game.get("duration_seconds", ""),
+        "best_of": game.get("best_of", ""),
+        "map_name": game.get("map_name", ""),
+        "source_url": game.get("source_url", ""),
+        "channel": game.get("channel", ""),
+        "channel_id": game.get("channel_id", ""),
+        "video_id": game.get("video_id", ""),
+        "timestamp_s": f"{timestamp:g}",
+        "mode": game.get("mode", "ranked"),
+        "ranked_evidence": game.get("ranked_evidence", ""),
+        "bans_complete": "true" if game.get("bans_complete") else "false",
+        "match_confidence": f"{float(game.get('match_confidence', 0.0)):.3f}",
+    }
+
+
+def build_dataset(
+    raw_root: Path,
+    external_dir: Path,
+    heroes_path: Path | None = None,
+    generated_at: str | None = None,
+) -> dict:
+    """Validate, dedupe and write the CSV + summary from cached per-video games."""
+    raw_root = Path(raw_root)
+    external_dir = Path(external_dir)
+    external_dir.mkdir(parents=True, exist_ok=True)
+    entries = load_hero_entries(heroes_path)
+    known_names = {entry["name"] for entry in entries}
+
+    videos: list[dict] = []
+    for games_path in sorted(raw_root.glob("videos/*/games.json")):
+        try:
+            payload = json.loads(games_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(payload, dict):
+            continue
+        payload.setdefault("video_id", games_path.parent.name)
+        payload.setdefault("meta", {})
+        videos.append(payload)
+    videos.sort(
+        key=lambda payload: (
+            str(payload["meta"].get("upload_date") or ""),
+            str(payload.get("video_id") or ""),
+        ),
+        reverse=True,
+    )
+
+    rows: list[dict] = []
+    seen: set[tuple] = set()
+    duplicates = 0
+    skipped: Counter = Counter()
+    draft_sessions = 0
+    result_events = 0
+    sampled_frames = 0
+    channels: dict[tuple[str, str], dict] = {}
+
+    for payload in videos:
+        meta = payload.get("meta") or {}
+        video_id = str(payload.get("video_id") or "")
+        channel_name = str(meta.get("channel") or "")
+        channel_id = str(meta.get("channel_id") or "")
+        draft_sessions += int(payload.get("draft_sessions") or 0)
+        result_events += int(payload.get("result_events") or 0)
+        sampled_frames += int(payload.get("screenFrames") or 0)
+        for reason, count in (payload.get("skipped") or {}).items():
+            skipped[str(reason)] += int(count)
+        channel_entry = channels.setdefault(
+            (channel_id, channel_name),
+            {"id": channel_id, "name": channel_name, "videos": 0, "games": 0},
+        )
+        channel_entry["videos"] += 1
+        for game in payload.get("games") or []:
+            if not isinstance(game, dict):
+                continue
+            ok, reason = validate_game_row(game, known_names)
+            if not ok:
+                skipped[reason] += 1
+                continue
+            key = game_key(game)
+            if key in seen:
+                duplicates += 1
+                continue
+            seen.add(key)
+            rows.append(_csv_row(game))
+            channel_entry["games"] += 1
+
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=CSV_COLUMNS, lineterminator="\n")
+    writer.writeheader()
+    for row in rows:
+        writer.writerow(row)
+    csv_bytes = buffer.getvalue().encode("utf-8")
+    csv_path = external_dir / "youtube_streamer_games.csv"
+    csv_path.write_bytes(csv_bytes)
+
+    dates = sorted(str(row["date"]) for row in rows)
+    blue_wins = sum(int(row["blue_win"]) for row in rows)
+    heroes_with_picks = {
+        hero
+        for row in rows
+        for hero in json.loads(row["blue_heroes"]) + json.loads(row["red_heroes"])
+    }
+    summary = {
+        "source": "youtube-streams",
+        "generatedAt": generated_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "channels": sorted(channels.values(), key=lambda item: (item["name"], item["id"])),
+        "videosScanned": len(videos),
+        "sampledFrames": sampled_frames,
+        "draftSessions": draft_sessions,
+        "resultEvents": result_events,
+        "gamesWritten": len(rows),
+        "duplicates": duplicates,
+        "skippedReasons": dict(sorted(skipped.items())),
+        "dateRange": {
+            "oldest": dates[0] if dates else None,
+            "latest": dates[-1] if dates else None,
+        },
+        "blueWinRate": (blue_wins / len(rows)) if rows else None,
+        "heroesWithPicks": len(heroes_with_picks),
+        "csvSha256": hashlib.sha256(csv_bytes).hexdigest(),
+    }
+    summary_path = external_dir / "youtube_streamer_summary.json"
+    summary_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    return summary

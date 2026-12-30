@@ -391,3 +391,123 @@ class ExtractionTests(unittest.TestCase):
             paths = write_review_sheets(Path(tmp), out["games"], lambda t: frame, templates, names)
             self.assertEqual(len(paths), 1)
             self.assertTrue(paths[0].is_file())
+
+
+class BuildDatasetTests(unittest.TestCase):
+    def _game(self, **kw):
+        g = {
+            "game_id": "youtube:v1:1100",
+            "source": "youtube",
+            "date": "2026-12-30",
+            "blue_team": "Sorman",
+            "red_team": "",
+            "blue_heroes": ["H1", "H2", "H3", "H4", "H5"],
+            "red_heroes": ["H6", "H7", "H8", "H9", "H10"],
+            "blue_bans": ["H11", "H12", "H13", "H14", "H15"],
+            "red_bans": ["H16", "H15", "H14", "H13", "H12"],
+            "blue_win": 1,
+            "tournament": "Ranked",
+            "tier": "",
+            "page": "",
+            "series_id": "v1",
+            "game_number": 1,
+            "duration_seconds": "",
+            "best_of": "",
+            "map_name": "",
+            "source_url": "https://www.youtube.com/watch?v=v1&t=1100s",
+            "channel": "Sorman",
+            "channel_id": "UCx",
+            "video_id": "v1",
+            "timestamp_s": 1100.0,
+            "mode": "ranked",
+            "ranked_evidence": "lobby_rank_badge",
+            "bans_complete": True,
+            "match_confidence": 0.91,
+        }
+        g.update(kw)
+        return g
+
+    def _write_video(self, root, vid, games, upload_date="2026-12-30"):
+        d = Path(root) / "videos" / vid
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "games.json").write_text(
+            json.dumps(
+                {
+                    "video_id": vid,
+                    "meta": {
+                        "video_id": vid,
+                        "upload_date": upload_date,
+                        "channel": "Sorman",
+                        "channel_id": "UCx",
+                    },
+                    "games": games,
+                    "skipped": {},
+                    "draft_sessions": len(games),
+                    "result_events": len(games),
+                    "screenFrames": 10,
+                }
+            ),
+            encoding="utf-8",
+        )
+
+    def _heroes_file(self, root):
+        path = Path(root) / "heroes.json"
+        path.write_text(
+            json.dumps([{"id": i, "name": f"H{i}", "portrait": ""} for i in range(1, 17)]),
+            encoding="utf-8",
+        )
+        return path
+
+    def test_build_writes_csv_and_summary_and_dedupes(self):
+        from pipeline.streamer_vods import CSV_COLUMNS, build_dataset
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._write_video(root / "raw", "v1", [self._game()])
+            dup = self._game(game_id="youtube:v2:500", video_id="v2", series_id="v2")
+            self._write_video(root / "raw", "v2", [dup], upload_date="2026-12-29")
+            summary = build_dataset(root / "raw", root / "external", heroes_path=self._heroes_file(root))
+            csv_path = root / "external" / "youtube_streamer_games.csv"
+            self.assertTrue(csv_path.is_file())
+            header = csv_path.read_text(encoding="utf-8").splitlines()[0].split(",")
+            self.assertEqual(header, CSV_COLUMNS)
+            rows = csv_path.read_text(encoding="utf-8").splitlines()[1:]
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(summary["gamesWritten"], 1)
+            self.assertEqual(summary["duplicates"], 1)
+            self.assertEqual(summary["blueWinRate"], 1.0)
+            self.assertTrue(summary["csvSha256"])
+            self.assertTrue((root / "external" / "youtube_streamer_summary.json").is_file())
+
+    def test_invalid_rows_are_skipped_by_reason(self):
+        from pipeline.streamer_vods import validate_game_row
+
+        known = {f"H{i}" for i in range(1, 17)}
+        self.assertEqual(validate_game_row(self._game(), known), (True, "ok"))
+        self.assertEqual(
+            validate_game_row(self._game(blue_bans=["H1", "H12", "H13", "H14", "H15"]), known)[1],
+            "pick_and_ban",
+        )
+        self.assertEqual(
+            validate_game_row(self._game(blue_bans=["H11", "H11", "H13", "H14", "H15"]), known)[1],
+            "dup_ban",
+        )
+        self.assertEqual(validate_game_row(self._game(blue_win=2), known)[1], "bad_result")
+        self.assertEqual(validate_game_row(self._game(date="30-12-2026"), known)[1], "bad_date")
+        self.assertEqual(
+            validate_game_row(self._game(red_heroes=["H5", "H7", "H8", "H9", "H10"]), known)[1],
+            "pick_both",
+        )
+
+    def test_empty_raw_dir_writes_header_only(self):
+        from pipeline.streamer_vods import build_dataset
+
+        with tempfile.TemporaryDirectory() as tmp:
+            summary = build_dataset(
+                Path(tmp) / "raw", Path(tmp) / "external", heroes_path=self._heroes_file(tmp)
+            )
+            self.assertEqual(summary["gamesWritten"], 0)
+            lines = (Path(tmp) / "external" / "youtube_streamer_games.csv").read_text(
+                encoding="utf-8"
+            ).splitlines()
+            self.assertEqual(len(lines), 1)
