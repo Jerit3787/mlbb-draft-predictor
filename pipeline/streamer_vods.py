@@ -11,11 +11,12 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter
 from pathlib import Path
 from typing import Callable
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from . import config
 
@@ -346,3 +347,206 @@ def validate_picks(blue_picks: list[str], red_picks: list[str], known_names: set
     if set(blue_picks) & set(red_picks):
         return False, "pick_both"
     return True, "ok"
+
+
+def choose_candidate_frames(session: list[dict], max_tail_s: float = 30.0) -> list[dict]:
+    """Candidate draft frames: the last ``max_tail_s`` seconds of a session, newest first."""
+    if not session:
+        return []
+    last_t = session[-1]["t"]
+    candidates = [frame for frame in session if frame["t"] >= last_t - max_tail_s]
+    return sorted(candidates, key=lambda frame: frame["t"], reverse=True)
+
+
+def filter_bans(
+    bans: list[dict],
+    picks_both: set[str],
+    known_names: set[str],
+) -> tuple[list[str], bool]:
+    """Keep accepted, known bans that do not collide with picks or repeat on the same side."""
+    kept: list[str] = []
+    accepted = [slot for slot in bans if slot.get("accepted")]
+    for slot in accepted:
+        hero = slot.get("hero")
+        if hero in known_names and hero not in picks_both and hero not in kept:
+            kept.append(hero)
+    complete = len(accepted) == 5 and len(kept) == 5
+    return kept, complete
+
+
+def extract_game_from_candidates(
+    candidate_frames: list[dict],
+    load_frame: Callable[[float], np.ndarray],
+    templates: dict[int, np.ndarray],
+    names_by_id: dict[int, str],
+    known_names: set[str],
+    header: dict,
+    layout: dict[str, list[tuple[float, float, float, float]]] | None = None,
+) -> tuple[dict | None, str]:
+    """Try candidate frames newest to oldest; return the first valid game row."""
+    reason = "no_candidate"
+    for frame in candidate_frames:
+        slots = extract_slots(load_frame(float(frame["t"])), templates, names_by_id, layout)
+        blue_pick_slots = [slot for slot in slots["blue_picks"] if slot["accepted"]]
+        red_pick_slots = [slot for slot in slots["red_picks"] if slot["accepted"]]
+        if len(blue_pick_slots) != 5 or len(red_pick_slots) != 5:
+            reason = "low_pick_confidence"
+            continue
+        blue_heroes = [slot["hero"] for slot in blue_pick_slots]
+        red_heroes = [slot["hero"] for slot in red_pick_slots]
+        ok, pick_reason = validate_picks(blue_heroes, red_heroes, known_names)
+        if not ok:
+            reason = pick_reason
+            continue
+        picks_both = set(blue_heroes) | set(red_heroes)
+        blue_bans, blue_complete = filter_bans(slots["blue_bans"], picks_both, known_names)
+        red_bans, red_complete = filter_bans(slots["red_bans"], picks_both, known_names)
+        kept_ban_scores = [
+            slot["score"]
+            for key, kept in (("blue_bans", blue_bans), ("red_bans", red_bans))
+            for slot in slots[key]
+            if slot["accepted"] and slot["hero"] in kept
+        ]
+        confidence = min(
+            [slot["score"] for slot in blue_pick_slots + red_pick_slots] + kept_ban_scores
+        )
+        draft_end_s = float(header["draft_end_s"])
+        game = {
+            "game_id": header["game_id"],
+            "source": "youtube",
+            "date": header["date"],
+            "blue_team": header["blue_team"],
+            "red_team": "",
+            "blue_heroes": blue_heroes,
+            "red_heroes": red_heroes,
+            "blue_bans": blue_bans,
+            "red_bans": red_bans,
+            "blue_win": int(header["blue_win"]),
+            "tournament": "Ranked",
+            "tier": "",
+            "page": "",
+            "series_id": header["video_id"],
+            "game_number": int(header["game_number"]),
+            "duration_seconds": "",
+            "best_of": "",
+            "map_name": "",
+            "source_url": header["source_url"],
+            "channel": header["channel"],
+            "channel_id": header["channel_id"],
+            "video_id": header["video_id"],
+            "timestamp_s": round(draft_end_s, 1),
+            "mode": "ranked",
+            "ranked_evidence": header["ranked_evidence"],
+            "bans_complete": bool(blue_complete and red_complete),
+            "match_confidence": round(float(confidence), 3),
+            "draft_end_s": draft_end_s,
+        }
+        return game, ""
+    return None, reason
+
+
+def extract_games(
+    screens: list[dict],
+    meta: dict,
+    channel: str,
+    video_id: str,
+    load_frame: Callable[[float], np.ndarray],
+    templates: dict[int, np.ndarray],
+    names_by_id: dict[int, str],
+    known_names: set[str],
+    layout: dict[str, list[tuple[float, float, float, float]]] | None = None,
+) -> dict:
+    """Pair drafts with results, verify ranked mode and extract validated games."""
+    sessions = group_events(screens, "draft")
+    results = group_events(screens, "result")
+    pairs = pair_drafts_with_results(sessions, results)
+    skipped: Counter = Counter()
+
+    paired_sessions = {id(pair["session"]) for pair in pairs}
+    paired_results = {id(pair["result"]) for pair in pairs}
+    for session in sessions:
+        if id(session) not in paired_sessions:
+            skipped["no_result"] += 1
+    for result in results:
+        if id(result) not in paired_results:
+            skipped["unmatched_result"] += 1
+
+    games: list[dict] = []
+    for pair in pairs:
+        session = pair["session"]
+        ok, evidence = verify_ranked(screens, session, pair["result"])
+        if not ok:
+            skipped["unranked_or_unverified_mode"] += 1
+            continue
+        draft_end_s = float(pair["end_s"])
+        game_number = len(games) + 1
+        header = {
+            "game_id": f"youtube:{video_id}:{int(draft_end_s)}",
+            "date": meta.get("upload_date", ""),
+            "blue_team": channel,
+            "channel": channel,
+            "channel_id": meta.get("channel_id", ""),
+            "video_id": video_id,
+            "game_number": game_number,
+            "source_url": f"https://www.youtube.com/watch?v={video_id}&t={int(draft_end_s)}s",
+            "ranked_evidence": evidence,
+            "blue_win": pair["blue_win"],
+            "draft_end_s": draft_end_s,
+        }
+        candidates = choose_candidate_frames(session)
+        game, reason = extract_game_from_candidates(
+            candidates, load_frame, templates, names_by_id, known_names, header, layout
+        )
+        if game is None:
+            skipped[reason] += 1
+            continue
+        game["result_t"] = pair["result_s"]
+        games.append(game)
+
+    return {
+        "games": games,
+        "skipped": dict(sorted(skipped.items())),
+        "draft_sessions": len(sessions),
+        "result_events": len(results),
+    }
+
+
+def write_review_sheets(
+    review_dir: Path,
+    games: list[dict],
+    load_frame: Callable[[float], np.ndarray],
+    templates: dict[int, np.ndarray],
+    names_by_id: dict[int, str],
+    layout: dict[str, list[tuple[float, float, float, float]]] | None = None,
+) -> list[Path]:
+    """Write one contact sheet per game showing the 20 slot crops and matched heroes."""
+    review_dir = Path(review_dir)
+    review_dir.mkdir(parents=True, exist_ok=True)
+    font = ImageFont.load_default()
+    paths: list[Path] = []
+    for game in games:
+        draft_end_s = float(game.get("draft_end_s", game.get("timestamp_s", 0.0)))
+        frame = np.asarray(load_frame(draft_end_s))
+        height, width = frame.shape[:2]
+        slots = extract_slots(frame, templates, names_by_id, layout)
+        cell_w, cell_h, icon = 200, 130, 96
+        sheet = Image.new("RGB", (cell_w * 5, cell_h * 4), (18, 18, 24))
+        draw = ImageDraw.Draw(sheet)
+        row = 0
+        for key in LAYOUT_KEYS:
+            side, _, kind_key = key.partition("_")
+            kind = "pick" if kind_key.startswith("pick") else "ban"
+            for index, slot in enumerate(slots[key], start=1):
+                rect = (layout or LAYOUT_FULL_720P)[key][index - 1]
+                crop = crop_rect(frame, scale_rect(rect, width, height))
+                tile = Image.fromarray(np.asarray(crop, dtype=np.uint8)).resize((icon, icon))
+                x = (index - 1) * cell_w
+                y = row * cell_h
+                sheet.paste(tile, (x + 5, y + 5))
+                label = f"{side}_{kind}{index}: {slot['hero']} {slot['score']:.2f}"
+                draw.text((x + 5, y + icon + 10), label, fill=(230, 230, 230), font=font)
+            row += 1
+        path = review_dir / f"{int(game['game_number']):02d}.png"
+        sheet.save(path)
+        paths.append(path)
+    return paths

@@ -237,3 +237,157 @@ class HeroEntryTests(unittest.TestCase):
             second = ensure_hero_templates(root, fixture, fetcher=fetcher)
             self.assertEqual(len(calls), 1)  # second call uses the cache
             self.assertEqual(list(second), [7])
+
+
+class ExtractionTests(unittest.TestCase):
+    def _fixture(self):
+        from pipeline.streamer_vods import LAYOUT_FULL_720P, prepare_icon
+
+        icons = _synthetic_icons(16)
+        templates = {i: prepare_icon(img) for i, img in icons.items()}
+        names = {i: f"Hero{i}" for i in icons}
+        assignment = {
+            "blue_picks": [1, 2, 3, 4, 5],
+            "red_picks": [6, 7, 8, 9, 10],
+            "blue_bans": [11, 12, 13, 14, 15],
+            "red_bans": [16, 15, 14, 13, 12],
+        }
+        frame = _synthetic_draft_frame(icons, templates, LAYOUT_FULL_720P, assignment)
+        return templates, names, frame
+
+    def _header(self, **kw):
+        base = {
+            "game_id": "youtube:vid:1100",
+            "date": "2026-12-30",
+            "blue_team": "Sorman",
+            "channel": "Sorman",
+            "channel_id": "UCxxx",
+            "video_id": "vid",
+            "game_number": 1,
+            "source_url": "https://www.youtube.com/watch?v=vid&t=1100s",
+            "ranked_evidence": "lobby_rank_badge+placeholders",
+            "blue_win": 1,
+            "draft_end_s": 1100.0,
+        }
+        base.update(kw)
+        return base
+
+    def test_extracts_complete_ranked_game(self):
+        from pipeline.streamer_vods import extract_games
+
+        templates, names, frame = self._fixture()
+        screens = [
+            {"t": 900.0, "screen": "lobby", "words": ["Mulai Game", "Rank 10 ★ Mythic"]},
+            {
+                "t": 1000.0,
+                "screen": "draft",
+                "words": ["Fase Ban", "Player 1", "Player 2", "Player 3", "Player 4", "Player 5"],
+            },
+            {"t": 1100.0, "screen": "draft", "words": ["Timmu Memilih"]},
+            {"t": 2300.0, "screen": "result", "words": ["VICTORY"]},
+        ]
+        out = extract_games(
+            screens,
+            {"upload_date": "2026-12-30", "channel_id": "UCxxx"},
+            "Sorman",
+            "vid",
+            lambda t: frame,
+            templates,
+            names,
+            {f"Hero{i}" for i in range(1, 17)},
+        )
+        self.assertEqual(len(out["games"]), 1)
+        g = out["games"][0]
+        self.assertEqual(g["blue_heroes"], ["Hero1", "Hero2", "Hero3", "Hero4", "Hero5"])
+        self.assertEqual(g["red_heroes"], ["Hero6", "Hero7", "Hero8", "Hero9", "Hero10"])
+        self.assertEqual(g["blue_bans"], ["Hero11", "Hero12", "Hero13", "Hero14", "Hero15"])
+        self.assertEqual(g["red_bans"], ["Hero16", "Hero15", "Hero14", "Hero13", "Hero12"])
+        self.assertEqual((g["blue_win"], g["mode"], g["bans_complete"]), (1, "ranked", True))
+        self.assertEqual(g["game_id"], "youtube:vid:1100")
+        self.assertEqual(g["source_url"], "https://www.youtube.com/watch?v=vid&t=1100s")
+
+    def test_unverified_mode_is_dropped(self):
+        from pipeline.streamer_vods import extract_games
+
+        templates, names, frame = self._fixture()
+        screens = [
+            {"t": 900.0, "screen": "lobby", "words": ["Mulai Game", "Room ID"]},
+            {"t": 1000.0, "screen": "draft", "words": ["Fase Ban"]},
+            {"t": 1100.0, "screen": "draft", "words": ["Timmu Memilih"]},
+            {"t": 2300.0, "screen": "result", "words": ["VICTORY"]},
+        ]
+        out = extract_games(
+            screens,
+            {"upload_date": "2026-12-30", "channel_id": "UCxxx"},
+            "Sorman",
+            "vid",
+            lambda t: frame,
+            templates,
+            names,
+            {f"Hero{i}" for i in range(1, 17)},
+        )
+        self.assertEqual(out["games"], [])
+        self.assertEqual(out["skipped"].get("unranked_or_unverified_mode"), 1)
+
+    def test_conflicting_ban_is_dropped_and_marked_incomplete(self):
+        from pipeline.streamer_vods import LAYOUT_FULL_720P, extract_game_from_candidates, prepare_icon
+
+        icons = _synthetic_icons(16)
+        templates = {i: prepare_icon(img) for i, img in icons.items()}
+        names = {i: f"Hero{i}" for i in icons}
+        assignment = {
+            "blue_picks": [1, 2, 3, 4, 5],
+            "red_picks": [6, 7, 8, 9, 10],
+            "blue_bans": [11, 12, 13, 14, 1],
+            "red_bans": [16, 15, 14, 13, 12],
+        }
+        frame = _synthetic_draft_frame(icons, templates, LAYOUT_FULL_720P, assignment)
+        candidate = [{"t": 1100.0, "screen": "draft", "words": []}]
+        game, reason = extract_game_from_candidates(
+            candidate, lambda t: frame, templates, names, {f"Hero{i}" for i in range(1, 17)}, self._header()
+        )
+        self.assertIsNotNone(game, reason)
+        self.assertNotIn("Hero1", game["blue_bans"])
+        self.assertFalse(game["bans_complete"])
+
+    def test_ambiguous_icon_falls_back_to_earlier_candidate(self):
+        import numpy as np
+        from pipeline.streamer_vods import extract_game_from_candidates
+
+        templates, names, frame = self._fixture()
+        blank = np.zeros((720, 1280, 3), dtype=np.uint8)
+        candidates = [
+            {"t": 1100.0, "screen": "draft", "words": []},
+            {"t": 1080.0, "screen": "draft", "words": []},
+        ]
+        frames = {1100.0: blank, 1080.0: frame}
+        game, reason = extract_game_from_candidates(
+            candidates, lambda t: frames[t], templates, names, {f"Hero{i}" for i in range(1, 17)}, self._header()
+        )
+        self.assertIsNotNone(game, reason)
+        self.assertEqual(game["blue_heroes"][0], "Hero1")
+
+    def test_review_sheet_is_written(self):
+        from pipeline.streamer_vods import extract_games, write_review_sheets
+
+        templates, names, frame = self._fixture()
+        screens = [
+            {"t": 900.0, "screen": "lobby", "words": ["Mulai Game", "Rank 10 ★ Mythic"]},
+            {"t": 1000.0, "screen": "draft", "words": ["Fase Ban"]},
+            {"t": 1100.0, "screen": "draft", "words": ["Timmu Memilih"]},
+            {"t": 2300.0, "screen": "result", "words": ["VICTORY"]},
+        ]
+        out = extract_games(
+            screens,
+            {"upload_date": "2026-12-30", "channel_id": "UCxxx"},
+            "Sorman",
+            "vid",
+            lambda t: frame,
+            templates,
+            names,
+            {f"Hero{i}" for i in range(1, 17)},
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = write_review_sheets(Path(tmp), out["games"], lambda t: frame, templates, names)
+            self.assertEqual(len(paths), 1)
+            self.assertTrue(paths[0].is_file())
