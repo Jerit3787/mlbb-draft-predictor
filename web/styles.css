@@ -2734,6 +2734,14 @@ select:disabled {
   }
 }
 
+.share-result {
+  margin-top: 12px;
+}
+
+.inline-form > .share-result {
+  max-width: none;
+}
+
 .form-error {
   color: var(--bad);
   font-weight: 600;

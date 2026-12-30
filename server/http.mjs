@@ -8,6 +8,8 @@ export class HttpError extends Error {
 }
 
 export async function readBody(req, maxBytes = 1024) {
+  // Refused before reading: stopping halfway cuts the connection, and the browser may never see the answer.
+  if (Number(req.headers["content-length"]) > maxBytes) throw new HttpError(413, "Request too large.");
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {

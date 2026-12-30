@@ -198,7 +198,10 @@ test("bad games are dropped and the number of games is limited", async (t) => {
   const full = await call("profile/changes", { key: token, body: { put: many } });
   assert.equal(full.data.entries.length, MAX_GAMES);
   assert.equal(full.data.entries.at(-1).id, `g${MAX_GAMES + 4}`);
-  assert.equal((await call("profile/changes", { key: token, body: { put: ["x".repeat(1100 * 1024)] } })).status, 413);
+  // Repeated, because the answer must arrive while the browser is still sending.
+  for (let i = 0; i < 20; i += 1) {
+    assert.equal((await call("profile/changes", { key: token, body: { put: ["x".repeat(4000 * 1024)] } })).status, 413);
+  }
   assert.equal((await call("profile/changes", { key: token, body: [] })).status, 400);
 });
 
