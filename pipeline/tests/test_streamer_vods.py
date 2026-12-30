@@ -1045,15 +1045,16 @@ class LoadingLayoutVariantsTests(unittest.TestCase):
             from PIL import Image
 
             Image.new("RGB", (32, 18)).save(frames_dir / "frame_000001.jpg")
-            # Native frame only has two hero names; the 2x OCR pass returns all ten.
+            # Native frame has no readable hero names; the 2x OCR pass returns all ten.
             native_lines = [
-                {"text": "AULUS", "raw": "Aulus", "score": 1.0, "box": [2.0, 5.0, 10.0, 6.0]},
-                {"text": "KALEA", "raw": "Kalea", "score": 1.0, "box": [12.0, 5.0, 20.0, 6.0]},
+                {"text": "TIP VALIR", "raw": "Tip Valir", "score": 1.0, "box": [2.0, 5.0, 10.0, 6.0]},
+                {"text": "PLAYER", "raw": "Player", "score": 1.0, "box": [12.0, 5.0, 20.0, 6.0]},
+                {"text": "START", "raw": "Start", "score": 1.0, "box": [20.0, 5.0, 28.0, 6.0]},
             ]
             frame = {
                 "t": 1560.0,
                 "screen": "other",
-                "words": ["AULUS", "KALEA"],
+                "words": ["TIP VALIR", "PLAYER", "START"],
                 "lines": native_lines,
                 "frame": "frame_000001.jpg",
                 "size": [32, 18],
@@ -1080,3 +1081,71 @@ class LoadingLayoutVariantsTests(unittest.TestCase):
             blue, red, _ = found
             self.assertEqual(blue, ["Arlott", "Edith", "Suyou", "Natan", "Chang'e"])
             self.assertEqual(red, ["Aulus", "Claude", "Valir", "Lukas", "Kalea"])
+
+
+class DagonVariantsTests(unittest.TestCase):
+    def test_parse_loading_picks_fuzzy_matches_ocr_typos(self):
+        from pipeline.streamer_vods import parse_loading_picks
+
+        known = {"Valir", "Natan", "Angela", "Zilong", "Roger", "Minotaur", "Selena", "Layla", "Jawhead", "Karina", "Clint"}
+        lines = []
+        top = ["VALIT", "NATAN", "ANGELA", "ZIONG", "ROGER"]  # OCR typos for Valir, Zilong
+        for i, name in enumerate(top):
+            x = 80 + i * 160
+            lines.append({"text": name, "raw": name, "score": 1.0, "box": [x, 132.0, x + 40, 142.0]})
+        bottom = ["MINOTAUR", "SELENA", "LAYLA", "JAWHEAD", "KARINA"]
+        for i, name in enumerate(bottom):
+            x = 400 + i * 160
+            lines.append({"text": name, "raw": name, "score": 1.0, "box": [x, 332.0, x + 40, 342.0]})
+        # skin name inside the bottom band must not be accepted as a hero
+        lines.append({"text": "TAURUS", "raw": "Taurus", "score": 1.0, "box": [410.0, 320.0, 460.0, 330.0]})
+        parsed = parse_loading_picks(lines, 480, known)
+        self.assertIsNotNone(parsed)
+        self.assertEqual(parsed[0], ["Valir", "Natan", "Angela", "Zilong", "Roger"])
+        self.assertEqual(parsed[1], ["Minotaur", "Selena", "Layla", "Jawhead", "Karina"])
+        from pipeline.streamer_vods import resolve_hero_text
+
+        self.assertEqual(resolve_hero_text("VAIR", known), "Valir")
+        self.assertEqual(resolve_hero_text("CINT", known), "Clint")
+        # ambiguous two-edit typos stay unresolved instead of guessing
+        self.assertIsNone(resolve_hero_text("YAIR", known | {"Yin"}))
+
+    def test_verify_ranked_accepts_lobby_ranked_mode_label(self):
+        from pipeline.streamer_vods import verify_ranked
+
+        def f(t, screen, words):
+            return {"t": float(t), "screen": screen, "words": list(words)}
+
+        session = [f(1000, "draft", ["Fase Ban"]), f(1100, "draft", ["Timmu Memilih"])]
+        result = [f(2200, "result", ["VICTORY"])]
+        lobby = [f(900, "lobby", ["MODE", "RANKED", "RETURN TO LOBBY"])]
+        self.assertEqual(verify_ranked(lobby, session, result), (True, "lobby_ranked_mode"))
+        lobby_badge = [f(900, "lobby", ["Mulai Game", "Rank 10 ★ Mythic"])]
+        self.assertEqual(verify_ranked(lobby_badge, session, result), (True, "lobby_rank_badge"))
+
+    def test_result_events_merge_across_mvp_gap_in_extract_games(self):
+        from pipeline.streamer_vods import extract_games, LAYOUT_FULL_720P, prepare_icon
+
+        icons = _synthetic_icons(16)
+        templates = {i: prepare_icon(img) for i, img in icons.items()}
+        names = {i: f"Hero{i}" for i in icons}
+        frame = _synthetic_draft_frame(
+            icons, templates, LAYOUT_FULL_720P,
+            {"blue_picks": [1, 2, 3, 4, 5], "red_picks": [6, 7, 8, 9, 10],
+             "blue_bans": [11, 12, 13, 14, 15], "red_bans": [16, 15, 14, 13, 12]},
+        )
+        screens = [
+            {"t": 900.0, "screen": "lobby", "words": ["MODE", "RANKED"]},
+            {"t": 1000.0, "screen": "draft", "words": ["ALLY TEAM PICK", "Player 1", "Player 2", "Player 3", "Player 4", "Player 5"]},
+            {"t": 1050.0, "screen": "draft", "words": ["ENEMY TEAM PICK"]},
+            {"t": 2300.0, "screen": "result", "words": ["VICTORY"]},
+            {"t": 2384.0, "screen": "result", "words": ["VICTORY"]},
+        ]
+        out = extract_games(
+            screens, {"upload_date": "2026-12-30", "channel_id": "UCxxx"}, "Dagon", "vid",
+            lambda t: frame, templates, names, {f"Hero{i}" for i in range(1, 17)},
+        )
+        self.assertEqual(len(out["games"]), 1, out)
+        self.assertEqual(out["result_events"], 1)
+        self.assertEqual(out["unmatched_results"], [])
+        self.assertEqual(out["games"][0]["ranked_evidence"], "lobby_ranked_mode+placeholders")

@@ -158,9 +158,16 @@ def pair_drafts_with_results(
     return pairs
 
 
-def _has_rank_signal(words: list[str]) -> bool:
+_RANKED_MODE_RE = re.compile(r"(?<![A-Z0-9])RANKED(?![A-Z0-9])")
+
+
+def _rank_signal_kind(words: list[str]) -> str | None:
     joined = _joined(words)
-    return bool(_RANK_TIER_RE.search(joined) or _RANK_COUNTER_RE.search(joined))
+    if _RANK_TIER_RE.search(joined) or _RANK_COUNTER_RE.search(joined):
+        return "badge"
+    if _RANKED_MODE_RE.search(joined):
+        return "mode"
+    return None
 
 
 def _placeholders_present(session: list[dict]) -> bool:
@@ -178,8 +185,11 @@ def verify_ranked(screens: list[dict], session: list[dict], result: list[dict]) 
         for word in (frame.get("words") or [])
     ]
     evidence = ""
-    if _has_rank_signal(lobby_words):
+    lobby_kind = _rank_signal_kind(lobby_words)
+    if lobby_kind == "badge":
         evidence = "lobby_rank_badge"
+    elif lobby_kind == "mode":
+        evidence = "lobby_ranked_mode"
     else:
         result_end = result[-1]["t"]
         post_words = [
@@ -188,7 +198,7 @@ def verify_ranked(screens: list[dict], session: list[dict], result: list[dict]) 
             if frame.get("screen") == "lobby" and result_end <= frame["t"] <= result_end + 180
             for word in (frame.get("words") or [])
         ]
-        if _has_rank_signal(post_words):
+        if _rank_signal_kind(post_words):
             evidence = "post_result_rank"
     if not evidence:
         return False, ""
@@ -400,6 +410,50 @@ def _hero_lookup(known_names: set[str]) -> dict[str, str]:
     return {normalize_name(name): name for name in known_names}
 
 
+def _levenshtein_up_to(first: str, second: str, limit: int = 2) -> int:
+    if abs(len(first) - len(second)) > limit:
+        return limit + 1
+    previous = list(range(len(second) + 1))
+    for i, ch_first in enumerate(first, start=1):
+        current = [i] + [0] * len(second)
+        row_min = current[0]
+        for j, ch_second in enumerate(second, start=1):
+            cost = 0 if ch_first == ch_second else 1
+            current[j] = min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + cost)
+            row_min = min(row_min, current[j])
+        if row_min > limit:
+            return limit + 1
+        previous = current
+    return previous[-1]
+
+
+def resolve_hero_text(text: str, known_names: set[str], lookup: dict[str, str] | None = None) -> str | None:
+    """Resolve an OCR hero name, allowing up to two typo edits when the best match is unique."""
+    lookup = lookup if lookup is not None else _hero_lookup(known_names)
+    norm = normalize_name(text)
+    if not norm:
+        return None
+    if norm in lookup:
+        return lookup[norm]
+    if len(norm) < 4:
+        return None
+    scored: list[tuple[int, str]] = []
+    for name in known_names:
+        norm_name = normalize_name(name)
+        if abs(len(norm_name) - len(norm)) > 2:
+            continue
+        distance = _levenshtein_up_to(norm, norm_name, 2)
+        if distance <= 2:
+            scored.append((distance, name))
+    if not scored:
+        return None
+    best_distance = min(distance for distance, _ in scored)
+    best_names = [name for distance, name in scored if distance == best_distance]
+    if len(best_names) == 1:
+        return best_names[0]
+    return None
+
+
 def parse_loading_picks(
     lines: list[dict],
     height: float,
@@ -416,7 +470,7 @@ def parse_loading_picks(
         text = line.get("text") or ""
         if not box or len(box) != 4:
             continue
-        canonical = lookup.get(normalize_name(text))
+        canonical = resolve_hero_text(text, known_names, lookup)
         if not canonical:
             continue
         center_y = (float(box[1]) + float(box[3])) / 2.0
@@ -550,7 +604,6 @@ def find_loading_picks(
     frames_dir: Path | None = None,
 ) -> tuple[list[str], list[str], float] | None:
     """Find a loading screen after a draft and return (blue_picks, red_picks, t)."""
-    lookup = _hero_lookup(known_names)
     ordered_screens = sorted(screens, key=lambda item: float(item["t"]))
     for frame in ordered_screens:
         t = float(frame["t"])
@@ -564,12 +617,9 @@ def find_loading_picks(
         used_lines = lines
         used_height = height
         parsed = parse_loading_picks(lines, height, known_names) if lines else None
-        if parsed is None and ocr is not None and frames_dir is not None and frame.get("frame"):
-            hero_hits = sum(
-                1 for line in lines if lookup.get(normalize_name(line.get("text") or ""))
-            )
+        if parsed is None and ocr is not None and frames_dir is not None and frame.get("frame") and len(lines) >= 3:
             frame_path = Path(frames_dir) / str(frame["frame"])
-            if hero_hits >= 2 and frame_path.is_file():
+            if frame_path.is_file():
                 with Image.open(frame_path) as img:
                     upscaled = img.convert("RGB").resize(
                         (img.width * 2, img.height * 2), Image.LANCZOS
@@ -737,7 +787,7 @@ def extract_games(
 ) -> dict:
     """Pair drafts with results, verify ranked mode and extract validated games."""
     sessions = group_events(screens, "draft")
-    results = group_events(screens, "result")
+    results = group_events(screens, "result", max_gap_s=120.0)
     pairs = pair_drafts_with_results(sessions, results)
     skipped: Counter = Counter()
     pair_by_session = {id(pair["session"]): pair for pair in pairs}
