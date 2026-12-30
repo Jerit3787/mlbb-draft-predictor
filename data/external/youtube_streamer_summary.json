@@ -1,0 +1,45 @@
+{
+  "source": "youtube-streams",
+  "generatedAt": "2026-12-30T13:45:28Z",
+  "channels": [
+    {
+      "id": "UCa4Wknt_b-s_Zr15ezGXykA",
+      "name": "Dagon Gaming",
+      "videos": 2,
+      "games": 27
+    },
+    {
+      "id": "UCkXKSVgwhwGVsE8_1nznbGg",
+      "name": "HIKARI Mlbb",
+      "videos": 2,
+      "games": 16
+    },
+    {
+      "id": "UCKDyQSOOZkO-pVMssEjqhqQ",
+      "name": "Sorman",
+      "videos": 2,
+      "games": 19
+    }
+  ],
+  "videosScanned": 6,
+  "sampledFrames": 19799,
+  "rawVideoBytes": 5314888358,
+  "frameFiles": 19799,
+  "ocrLines": 275181,
+  "draftSessions": 64,
+  "resultEvents": 64,
+  "gamesWritten": 62,
+  "duplicates": 0,
+  "skippedReasons": {
+    "low_pick_confidence": 1,
+    "no_result": 1,
+    "unmatched_result": 1
+  },
+  "dateRange": {
+    "oldest": "2026-12-27",
+    "latest": "2026-12-30"
+  },
+  "blueWinRate": 0.6774193548387096,
+  "heroesWithPicks": 123,
+  "csvSha256": "726eeecbd63268148480ee9bba345415c202258b97a8e28dee68789255101ab7"
+}
