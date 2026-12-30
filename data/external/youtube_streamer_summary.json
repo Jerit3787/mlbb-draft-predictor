@@ -1,6 +1,6 @@
 {
   "source": "youtube-streams",
-  "generatedAt": "2026-12-30T16:16:39Z",
+  "generatedAt": "2026-12-30T18:04:51Z",
   "channels": [
     {
       "id": "UCa4Wknt_b-s_Zr15ezGXykA",
@@ -15,31 +15,43 @@
       "games": 47
     },
     {
+      "id": "UCgu3P8n4f5CPNLWDaKqVcQA",
+      "name": "MAKDI OFFICIAL",
+      "videos": 3,
+      "games": 64
+    },
+    {
+      "id": "UCC-2ycjovzKIFCDWL667_vw",
+      "name": "Soloz",
+      "videos": 4,
+      "games": 39
+    },
+    {
       "id": "UCKDyQSOOZkO-pVMssEjqhqQ",
       "name": "Sorman",
       "videos": 4,
       "games": 42
     }
   ],
-  "videosScanned": 12,
-  "sampledFrames": 45274,
-  "rawVideoBytes": 12826894094,
-  "frameFiles": 45274,
-  "ocrLines": 672858,
-  "draftSessions": 152,
-  "resultEvents": 147,
-  "gamesWritten": 137,
+  "videosScanned": 19,
+  "sampledFrames": 88242,
+  "rawVideoBytes": 27026336392,
+  "frameFiles": 88242,
+  "ocrLines": 1743389,
+  "draftSessions": 266,
+  "resultEvents": 259,
+  "gamesWritten": 240,
   "duplicates": 0,
   "skippedReasons": {
-    "low_pick_confidence": 9,
-    "no_result": 6,
-    "unmatched_result": 1
+    "low_pick_confidence": 13,
+    "no_result": 13,
+    "unmatched_result": 6
   },
   "dateRange": {
-    "oldest": "2026-12-25",
+    "oldest": "2026-12-21",
     "latest": "2026-12-30"
   },
-  "blueWinRate": 0.6934306569343066,
-  "heroesWithPicks": 130,
-  "csvSha256": "5010064c4d011e18991fffd46678a2b71f5e828c7430f2ee06167936208c17ac"
+  "blueWinRate": 0.6791666666666667,
+  "heroesWithPicks": 134,
+  "csvSha256": "bbc8dbd606a1f3ed460985eaa4cec27c979a07877529f5f29f6cca3d46336696"
 }

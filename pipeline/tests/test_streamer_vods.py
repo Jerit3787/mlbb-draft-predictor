@@ -988,6 +988,66 @@ class LoadingScreenTests(unittest.TestCase):
         self.assertEqual(top, ["Belerick", "Hylos", "Gusion", "Hanabi", "Cyclops"])
         self.assertEqual(bottom, ["Fredrinn", "Angela", "Karrie", "X.Borg", "Valir"])
 
+    def _shifted_loading_lines(
+        self,
+        top_rel,
+        bottom_rel,
+        top_players=None,
+        bottom_players=None,
+        width=854.0,
+        height=480.0,
+    ):
+        top = ["Yu Zhong", "Kaja", "Dori", "Fanny", "Moskov"]
+        bottom = ["Lapu-Lapu", "Julian", "Pharsa", "Layla", "Tigreal"]
+        top_players = top_players or [f"TOP{i}" for i in range(5)]
+        bottom_players = bottom_players or [f"BOT{i}" for i in range(5)]
+        lines = []
+        for names, players, rel, x_start, step in (
+            (top, top_players, top_rel, 60.0, 150.0),
+            (bottom, bottom_players, bottom_rel, 260.0, 110.0),
+        ):
+            cy = rel * height
+            for i, (name, player) in enumerate(zip(names, players)):
+                x = x_start + i * step
+                lines.append({"text": "SKIN", "raw": "Skin", "score": 1.0, "box": [x, cy - 22, x + 60, cy - 12]})
+                lines.append({"text": name.upper(), "raw": name, "score": 1.0, "box": [x, cy - 6, x + 50, cy + 6]})
+                lines.append({"text": player.upper(), "raw": player, "score": 1.0, "box": [x, cy + 12, x + 50, cy + 22]})
+        return lines
+
+    def test_parse_loading_picks_accepts_soloz_and_makdi_row_positions(self):
+        from pipeline.streamer_vods import parse_loading_picks
+
+        known = {"Yu Zhong", "Kaja", "Dori", "Fanny", "Moskov", "Lapu-Lapu", "Julian", "Pharsa", "Layla", "Tigreal"}
+        for top_rel, bottom_rel in ((0.304, 0.766), (0.345, 0.777)):
+            picks = parse_loading_picks(self._shifted_loading_lines(top_rel, bottom_rel), 480, known, width=854)
+            self.assertIsNotNone(picks, (top_rel, bottom_rel))
+            self.assertEqual(picks[0], ["Yu Zhong", "Kaja", "Dori", "Fanny", "Moskov"])
+            self.assertEqual(picks[1], ["Lapu-Lapu", "Julian", "Pharsa", "Layla", "Tigreal"])
+
+    def test_find_loading_picks_handles_delayed_shifted_loading_screen(self):
+        from pipeline.streamer_vods import find_loading_picks
+
+        known = {"Yu Zhong", "Kaja", "Dori", "Fanny", "Moskov", "Lapu-Lapu", "Julian", "Pharsa", "Layla", "Tigreal"}
+        lines = self._shifted_loading_lines(
+            0.345,
+            0.777,
+            top_players=["PAK JABIT", "SITI ARQYY", "RATAKIEE", "KYOYO", "6AJ2"],
+            bottom_players=["7GL MAKDY", "NXT O KING", "NXT 35283", "OL WOLFY", "HWAVEN"],
+        )
+        # MAKDI loading screens can appear ~148 s after the draft ends.
+        frame = {"t": 504.0, "screen": "other", "words": [], "lines": lines, "size": [854, 480]}
+        found = find_loading_picks(
+            [frame],
+            376.0,
+            known,
+            draft_words=["7GL MAKDY", "NXT O KING", "NXT 35283", "OL WOLFY", "HWAVEN"],
+        )
+        self.assertIsNotNone(found)
+        blue, red, t = found
+        self.assertEqual(blue, ["Lapu-Lapu", "Julian", "Pharsa", "Layla", "Tigreal"])
+        self.assertEqual(red, ["Yu Zhong", "Kaja", "Dori", "Fanny", "Moskov"])
+        self.assertEqual(t, 504.0)
+
     def test_find_loading_picks_window_and_size(self):
         from pipeline.streamer_vods import find_loading_picks
 
@@ -1259,6 +1319,36 @@ class LayoutDetectionTests(unittest.TestCase):
         self.assertFalse(
             any(s["accepted"] for key in ("blue_bans", "red_bans") for s in slots[key])
         )
+
+    def test_detect_layout_selects_wide_and_shifted_ban_layouts(self):
+        from pipeline.streamer_vods import (
+            LAYOUT_COMPACT_480P,
+            LAYOUT_FULL_720P,
+            LAYOUT_SHIFTED_3BAN,
+            LAYOUT_SHIFTED_480P,
+            LAYOUT_WIDE_480P,
+            detect_layout,
+            prepare_icon,
+        )
+
+        icons = _synthetic_icons(16)
+        templates = {i: prepare_icon(img) for i, img in icons.items()}
+        names = {i: f"Hero{i}" for i in icons}
+        assignment = {
+            "blue_picks": [1, 2, 3, 4, 5],
+            "red_picks": [6, 7, 8, 9, 10],
+            "blue_bans": [11, 12, 13, 14, 15],
+            "red_bans": [16, 15, 14, 13, 12],
+        }
+        for layout, size in (
+            (LAYOUT_FULL_720P, (1280, 720)),
+            (LAYOUT_COMPACT_480P, (854, 480)),
+            (LAYOUT_WIDE_480P, (854, 480)),
+            (LAYOUT_SHIFTED_480P, (854, 480)),
+            (LAYOUT_SHIFTED_3BAN, (854, 480)),
+        ):
+            frame = _synthetic_draft_frame(icons, templates, layout, assignment, size=size)
+            self.assertIs(detect_layout(frame, templates, names), layout)
 
 
 class LoadingRowClusteringTests(unittest.TestCase):

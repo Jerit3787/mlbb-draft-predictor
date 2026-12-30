@@ -283,9 +283,49 @@ LAYOUT_COMPACT_480P: dict[str, list[tuple[float, float, float, float]]] = {
         _r_px(623 + i * 39.25, 6, 649 + i * 39.25, 32) for i in range(5)
     ],
 }
+# Soloz (854x480): wider top ban row, 30px circles at y 3-33, centers x
+# 42 + i*43.25 (ally) and 640 + i*43 (enemy).
+LAYOUT_WIDE_480P: dict[str, list[tuple[float, float, float, float]]] = {
+    "blue_picks": LAYOUT_FULL_720P["blue_picks"],
+    "red_picks": LAYOUT_FULL_720P["red_picks"],
+    "blue_bans": [
+        _r_px(42 + i * 43.25 - 15, 3, 42 + i * 43.25 + 15, 33) for i in range(5)
+    ],
+    "red_bans": [
+        _r_px(640 + i * 43 - 15, 3, 640 + i * 43 + 15, 33) for i in range(5)
+    ],
+}
+# MAKDI OFFICIAL (854x480): game viewport shifted down ~28px by a stream
+# header, 28px ban circles at y 32-60, centers x 69 + i*40.25 (ally) and
+# 624 + i*40.25 (enemy).
+LAYOUT_SHIFTED_480P: dict[str, list[tuple[float, float, float, float]]] = {
+    "blue_picks": LAYOUT_FULL_720P["blue_picks"],
+    "red_picks": LAYOUT_FULL_720P["red_picks"],
+    "blue_bans": [
+        _r_px(69 + i * 40.25 - 14, 32, 69 + i * 40.25 + 14, 60) for i in range(5)
+    ],
+    "red_bans": [
+        _r_px(624 + i * 40.25 - 14, 32, 624 + i * 40.25 + 14, 60) for i in range(5)
+    ],
+}
+# MAKDI OFFICIAL at Epic rank (3 bans per side, still shifted down): 30px
+# circles at y 32-62, centers x 72 + i*49.5 (ally) and 683 + i*49.5 (enemy).
+LAYOUT_SHIFTED_3BAN: dict[str, list[tuple[float, float, float, float]]] = {
+    "blue_picks": LAYOUT_FULL_720P["blue_picks"],
+    "red_picks": LAYOUT_FULL_720P["red_picks"],
+    "blue_bans": [
+        _r_px(72 + i * 49.5 - 15, 32, 72 + i * 49.5 + 15, 62) for i in range(3)
+    ],
+    "red_bans": [
+        _r_px(683 + i * 49.5 - 15, 32, 683 + i * 49.5 + 15, 62) for i in range(3)
+    ],
+}
 LAYOUTS: tuple[dict[str, list[tuple[float, float, float, float]]], ...] = (
     LAYOUT_FULL_720P,
     LAYOUT_COMPACT_480P,
+    LAYOUT_WIDE_480P,
+    LAYOUT_SHIFTED_480P,
+    LAYOUT_SHIFTED_3BAN,
 )
 
 
@@ -530,6 +570,10 @@ def resolve_hero_text(text: str, known_names: set[str], lookup: dict[str, str] |
     return match[0] if match else None
 
 
+_TOP_ROW_BAND = (0.15, 0.50)
+_BOTTOM_ROW_BAND = (0.50, 0.90)
+
+
 def parse_loading_picks(
     lines: list[dict],
     height: float,
@@ -567,9 +611,9 @@ def parse_loading_picks(
             "distance": distance,
             "score": float(line.get("score") or 0.0),
         }
-        if 0.27 <= rel <= 0.305:
+        if _TOP_ROW_BAND[0] <= rel <= _TOP_ROW_BAND[1]:
             rows["top"].append(item)
-        elif 0.685 <= rel <= 0.755:
+        elif _BOTTOM_ROW_BAND[0] <= rel <= _BOTTOM_ROW_BAND[1]:
             rows["bottom"].append(item)
 
     def best_row(items: list[dict]) -> list[str] | None:
@@ -778,7 +822,7 @@ def find_loading_picks(
     draft_end_s: float,
     known_names: set[str],
     draft_words: list[str] | None = None,
-    window_s: float = 120.0,
+    window_s: float = 240.0,
     ocr=None,
     frames_dir: Path | None = None,
     draft_ally_tokens: set[str] | None = None,
@@ -837,9 +881,9 @@ def find_loading_picks(
                 if not match or not box or len(box) != 4:
                     continue
                 rel = (float(box[1]) + float(box[3])) / 2.0 / used_height
-                if match[0] in top_heroes and 0.27 <= rel <= 0.305:
+                if match[0] in top_heroes and _TOP_ROW_BAND[0] <= rel <= _TOP_ROW_BAND[1]:
                     top_rels.append(rel)
-                elif match[0] in bottom_heroes and 0.685 <= rel <= 0.755:
+                elif match[0] in bottom_heroes and _BOTTOM_ROW_BAND[0] <= rel <= _BOTTOM_ROW_BAND[1]:
                     bottom_rels.append(rel)
             ally_row = choose_ally_row(
                 draft_words,
@@ -1434,6 +1478,8 @@ INITIAL_CHANNELS = (
     {"id": "UCKDyQSOOZkO-pVMssEjqhqQ", "name": "Sorman"},
     {"id": "UCa4Wknt_b-s_Zr15ezGXykA", "name": "Dagon Gaming"},
     {"id": "UCkXKSVgwhwGVsE8_1nznbGg", "name": "HIKARI Mlbb"},
+    {"id": "UCgu3P8n4f5CPNLWDaKqVcQA", "name": "MAKDI OFFICIAL"},
+    {"id": "UCC-2ycjovzKIFCDWL667_vw", "name": "Soloz"},
 )
 _CHANNEL_ID_RE = re.compile(r"UC[\w-]{22}")
 _SHOWINFO_RE = re.compile(r"n:\s*(\d+).*?pts_time:([0-9.]+)")
