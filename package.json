@@ -13,6 +13,7 @@
     "data:meta": ".venv\\Scripts\\python -m pipeline.meta_weekly",
     "data:liquipedia": ".venv\\Scripts\\python -m pipeline.liquipedia_scrape",
     "data:tournaments": ".venv\\Scripts\\python -m pipeline.liquipedia_catalog",
+    "data:streams": ".venv\\Scripts\\python -m pipeline.streamer_vods",
     "data:train-history": ".venv\\Scripts\\python -m pipeline.train_historical"
   }
 }
