@@ -510,6 +510,12 @@
       "url": "https://arena.rone.dev/api/academy/meta/version + /heroes/rank",
       "bytes": 295933,
       "sha256": "a298e48a5de0d7bbd73c27d7421b9ee46eb4bdc5e573e6e309979f8f9c3d0547"
+    },
+    {
+      "path": "rone_weekly_meta/2026-12-31.json",
+      "url": "https://api.gms.moontontech.com/api/gms/source/2713644/2718124 + /gms/source/2669606/2756567..2756570",
+      "bytes": 295970,
+      "sha256": "3d49028f87dba7fddcada7ead2fadfaff2baae70cb6655617ffa8d84a2cd717a"
     }
   ]
 }

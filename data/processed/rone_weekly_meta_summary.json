@@ -1,8 +1,8 @@
 {
-  "builtAt": "2026-12-30T09:16:49Z",
+  "builtAt": "2026-12-31T11:48:03Z",
   "changesVsPrevious": {
     "comparedHeroes": 134,
-    "currentDate": "2026-12-30",
+    "currentDate": "2026-12-31",
     "days": 7,
     "pickRateFallers": [
       {
@@ -156,7 +156,7 @@
     ]
   },
   "latest": {
-    "capturedAt": "2026-12-30T09:16:49Z",
+    "capturedAt": "2026-12-31T11:48:03Z",
     "counts": {
       "errors": 0,
       "heroRows": 3350,
@@ -173,7 +173,7 @@
       "1.9.42",
       "1.9.21"
     ],
-    "snapshotDate": "2026-12-30",
+    "snapshotDate": "2026-12-31",
     "topMythic7": [
       {
         "banRate": 0.854891,
@@ -247,12 +247,13 @@
       }
     ]
   },
-  "license": "Rone Arena public API; game data (c) Moonton",
+  "license": "Moonton public game services (api.gms.moontontech.com); fetched directly",
   "snapshotDates": [
     "2026-12-15",
     "2026-12-21",
     "2026-12-28",
-    "2026-12-30"
+    "2026-12-30",
+    "2026-12-31"
   ],
-  "source": "https://arena.rone.dev/api"
+  "source": "https://api.gms.moontontech.com/api"
 }
