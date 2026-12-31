@@ -4,6 +4,10 @@ Notable changes to Draft Room, newest first. Versions group changes by theme (th
 
 ## [Unreleased]
 
+Nothing yet.
+
+## v4.7 — Refresh only when there is news · 2026-12-31
+
 ### Added
 - **The real date of the rates:** the app shows when Moonton last updated the ranked rates, instead of the day they were downloaded. The header warns about rates that are 4 or more days old (was 3).
 
