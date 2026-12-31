@@ -4,6 +4,10 @@ Notable changes to Draft Room, newest first. Versions group changes by theme (th
 
 ## [Unreleased]
 
+Nothing yet.
+
+## v4.5 — Stronger win chances · 2026-12-31
+
 ### Changed
 - **Stronger Ranked win chances:** they were too close to 50%. In 502 real ranked games, results swung about twice as much as the app showed, so chances are now 1.5 times stronger: 60% became 65%, and 40% became 35%. The order of the suggestions stays the same. The Pro lens is unchanged.
 - The pool bonus in Ranked (now 3.0, 1.5 and 0.8 points) and the limits for "hard to counter" and "easy to counter" grew with it, so they mean the same as before.
