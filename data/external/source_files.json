@@ -472,8 +472,8 @@
     {
       "path": "patch_notes.json",
       "url": "https://mlbbdex.com/en/api-doc",
-      "bytes": 2911,
-      "sha256": "1858fee5341def75a3814d0b4ff8436a4951c25ad6c3048640dc12c9ba1e1193"
+      "bytes": 2837,
+      "sha256": "142e1a171467229f6bca59ab68d3b9285987ab2c40ffa5ad7573b67727c48dc5"
     },
     {
       "path": "rone_openapi.json",

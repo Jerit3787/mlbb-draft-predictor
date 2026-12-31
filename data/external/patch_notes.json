@@ -8,16 +8,15 @@
     {
       "version": "2.2.38a",
       "date": "2026-12-24",
-      "url": "https://mlbbhub.com/patch-notes/original/2.2.38a",
-      "source": "by hand, checked against https://www.mlcounters.app/patch",
+      "url": "https://liquipedia.net/mobilelegends/Patch_2.2.38a",
+      "source": "mlbbdex",
       "changes": {
-        "Kaja": "buff",
-        "Karrie": "buff",
         "Baxia": "buff",
-        "Xavier": "nerf",
+        "Freya": "adjust",
+        "Kaja": "buff",
         "Kalea": "nerf",
-        "Marcel": "nerf",
-        "Freya": "adjust"
+        "Karrie": "buff",
+        "Marcel": "nerf"
       },
       "newHeroes": []
     },
