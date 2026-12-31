@@ -12,6 +12,8 @@ export const MODEL_LENSES = ["ranked", "pro"];
 export const DEFAULT_MODEL_LENS = "ranked";
 export const RANK_TIERS = ["epic", "legend", "mythic", "honor", "glory"];
 export const DEFAULT_RANK_TIER = "mythic";
+/** How many of our five draft together. The game has no ranked party of four. */
+export const PARTY_SIZES = [1, 2, 3, 5];
 export const PREFERENCES = ["preferPool", "poolOnly", "prioritizeBan", "soundsEnabled"];
 export const DEFAULT_PREFERENCES = {
   preferPool: true,
@@ -170,6 +172,35 @@ function normalizedRankTier(value) {
   return RANK_TIERS.includes(value) ? value : DEFAULT_RANK_TIER;
 }
 
+/** A party of two or three chooses its lanes, oldest choice first. A squad always has all five. */
+function normalizedParty(source, lanes) {
+  const party = PARTY_SIZES.includes(source?.party) ? source.party : 1;
+  if (party === 1) return { party, partyLanes: [] };
+  if (party === lanes.length) return { party, partyLanes: [...lanes] };
+  const chosen = Array.isArray(source.partyLanes) ? source.partyLanes : [];
+  return { party, partyLanes: [...new Set(chosen)].filter((lane) => lanes.includes(lane)).slice(0, party) };
+}
+
+export function setParty(state, party) {
+  if (!PARTY_SIZES.includes(party)) throw new Error(`Invalid party size: ${party}`);
+  const lanes = Object.keys(state.ourPicks ?? {});
+  const mine = state.laneFocus === "all" ? [] : [state.laneFocus];
+  // A squad's lanes were not chosen one by one, so they say nothing about a smaller party.
+  const before = state.party === lanes.length ? [] : (state.partyLanes ?? []);
+  return { ...state, ...normalizedParty({ party, partyLanes: [...mine, ...before] }, lanes) };
+}
+
+/** Adds or removes a friend's lane. When the party is full, the lane chosen first makes room; yours stays. */
+export function togglePartyLane(state, lane) {
+  const lanes = Object.keys(state.ourPicks ?? {});
+  if (!lanes.includes(lane)) throw new Error(`Invalid lane: ${lane}`);
+  const chosen = state.partyLanes ?? [];
+  if (state.party === 1 || state.party === lanes.length || lane === state.laneFocus) return state;
+  if (chosen.includes(lane)) return { ...state, partyLanes: chosen.filter((other) => other !== lane) };
+  const drop = chosen.length < state.party ? null : chosen.find((other) => other !== state.laneFocus);
+  return { ...state, partyLanes: [...chosen.filter((other) => other !== drop), lane] };
+}
+
 export function createEmptyDraft(bundle) {
   const lanes = bundleLanes(bundle);
   return {
@@ -181,6 +212,8 @@ export function createEmptyDraft(bundle) {
     ourBans: [],
     enemyBans: [],
     laneFocus: "all",
+    party: 1,
+    partyLanes: [],
     modelLens: DEFAULT_MODEL_LENS,
     rankTier: DEFAULT_RANK_TIER,
     tab: "ban",
@@ -341,7 +374,11 @@ export function setLaneFocus(state, laneFocus) {
   if (laneFocus !== "all" && !lanes.includes(laneFocus)) {
     throw new Error(`Invalid lane focus: ${laneFocus}`);
   }
-  return { ...state, laneFocus };
+  const next = { ...state, laneFocus };
+  if (laneFocus === "all" || !(state.party > 1) || state.partyLanes.includes(laneFocus)) return next;
+  // Your new lane takes the place of your old one, not of a friend's.
+  const friends = state.partyLanes.filter((lane) => lane !== state.laneFocus);
+  return { ...next, ...normalizedParty({ party: state.party, partyLanes: [laneFocus, ...friends] }, lanes) };
 }
 
 export function setTab(state, tab) {
@@ -398,6 +435,7 @@ export function resetBoard(state, bundle) {
     ourBans: [],
     enemyBans: [],
     laneFocus,
+    ...normalizedParty(state, lanes),
     modelLens: normalizedLens(state.modelLens),
     rankTier: normalizedRankTier(state.rankTier),
     tab: prefs.prioritizeBan ? "ban" : "pick",
@@ -494,6 +532,8 @@ export function serializeDraft(state) {
     ourBans: state.ourBans,
     enemyBans: state.enemyBans,
     laneFocus: state.laneFocus,
+    party: state.party,
+    partyLanes: state.partyLanes,
     modelLens: normalizedLens(state.modelLens),
     rankTier: normalizedRankTier(state.rankTier),
     tab: state.tab,
@@ -591,6 +631,7 @@ export function deserializeDraft(json, bundle) {
       ourBans,
       enemyBans,
       laneFocus,
+      ...normalizedParty(raw, lanes),
       modelLens,
       rankTier,
       tab,

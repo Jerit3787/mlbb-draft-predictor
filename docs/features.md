@@ -77,6 +77,10 @@ Shown in **Pro games** in the hero detail whenever a hero has recent pro pair da
 - Deserialiser: picks → flex → our bans → enemy bans; drops invalid/duplicate entries; migrates v1–v4 (`rankTier` defaults to `"mythic"`); unknown versions load an empty draft.
 - Undo snapshots board fields only (max 50); share-link undo snapshots also carry `ourSide`, `modelLens`, and `rankTier`.
 
+## Party suggestions
+
+`web/js/party.js` scores heroes for two to five lanes together. It adds one lane at a time and keeps the 120 best combinations, so it does not try them all. The enemy's best answer is then worked out for each one that is left, as for a single pick. No hero appears in more than three rows, because the strongest one would fill the list. The pairings are the same ones the Ranked win chance uses, and they do not count in the Pro lens.
+
 ## Performance
 
 `npm run benchmark` (133 heroes, median of 7 runs, 300 ms budget):

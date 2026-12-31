@@ -56,7 +56,7 @@ export function heroMatchups(bundle, draft, heroId, { perspective = "ours", limi
 }
 
 /** A hero prior of 0.08 is about a 52% win rate, after allowing for few games. */
-const STRONG_PRIOR = 0.08;
+export const STRONG_PRIOR = 0.08;
 
 /**
  * What stands out about one hero for us, given the real picks so far (open places are not

@@ -563,7 +563,7 @@ function heroName(ctx, heroId) {
   return ctx.heroById.get(heroId)?.hero?.name ?? "";
 }
 
-function isCompletionError(error) {
+export function isCompletionError(error) {
   return error instanceof Error && error.message === "Cannot complete draft";
 }
 

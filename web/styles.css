@@ -884,6 +884,70 @@ select:disabled {
   margin-top: 10px;
 }
 
+.party-lanes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 10px 0 4px;
+  font-weight: 600;
+}
+
+.group-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rec-row.group {
+  padding: 6px 0;
+}
+
+.rec-row.group:hover {
+  background: none;
+}
+
+.group-heroes {
+  display: grid;
+  gap: 2px;
+}
+
+.group-hero {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 3px 6px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.group-hero:hover {
+  background: var(--field);
+}
+
+.group-hero.selected {
+  background: var(--accent-tint);
+  box-shadow: inset 3px 0 var(--accent);
+}
+
+/* Four or five heroes go side by side, above the numbers. */
+.rec-row.team .group-heroes {
+  grid-column: 1 / -1;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.rec-row.team {
+  grid-template-columns: 116px minmax(0, 0.6fr) minmax(0, 1.4fr);
+  gap: 4px 14px;
+}
+
+.rec-row.team .rec-why {
+  display: block;
+}
+
 .pool-badge {
   display: inline-block;
   margin-left: 6px;
@@ -1408,6 +1472,28 @@ select:disabled {
 
   .rec-row {
     min-height: 48px;
+  }
+
+  .rec-row.team {
+    grid-template-columns: 78px minmax(0, 1fr);
+  }
+
+  .rec-row.team .rec-why {
+    grid-column: 1 / -1;
+    font-size: var(--t-small);
+  }
+
+  .rec-row.team .group-hero {
+    flex-direction: column;
+    justify-content: start;
+    gap: 3px;
+    padding: 3px 1px;
+    text-align: center;
+  }
+
+  .rec-row.team .rec-name {
+    font-size: var(--t-small);
+    overflow-wrap: anywhere;
   }
 
   .rec-row .portrait {

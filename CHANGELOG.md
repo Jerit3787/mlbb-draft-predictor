@@ -4,7 +4,8 @@ Notable changes to Draft Room, newest first. Versions group changes by theme (th
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+- **Party suggestions:** choose Duo, Trio or Squad under **Playing as**, and Picks suggests heroes that work together for your party's lanes, with the win chance of the whole group. When one lane is left, it suggests the best partner for the heroes already picked. Your hero pool counts in your own lane.
 
 ## v4.3 — Bans by rank · 2026-12-31
 

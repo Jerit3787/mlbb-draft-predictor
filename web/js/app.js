@@ -20,6 +20,9 @@ import {
   selectCandidate,
   resetBoard,
   desiredTab,
+  PARTY_SIZES,
+  setParty,
+  togglePartyLane,
   tabOrder,
   applyAutoTab,
   undoDraft,
@@ -64,6 +67,7 @@ import {
   META_GROUPS,
   groupForSort,
 } from "./meta.js";
+import { PARTY_NAMES, groupReason, partyPlan, recommendGroups } from "./party.js";
 import { standouts, weeklyTrend } from "./standouts.js";
 import { analyseGames } from "./myGames.js";
 import { draftPrediction } from "./prediction.js";
@@ -458,6 +462,7 @@ function rerankPickRowsOnly() {
     return;
   }
   if (app.draft.tab !== "pick" || app.recs.mode !== "pick") return;
+  if (app.recs.party) return computeRecommendations();
   const rows = rankPickRows(app.bundle, app.recs.rawRows ?? [], app.pool, {
     preferPool: app.draft.preferPool,
     poolOnly: app.draft.poolOnly,
@@ -1353,6 +1358,7 @@ function renderHeader() {
   $("settings-btn").textContent = [
     activeLensLabel(),
     `You are ${app.draft.ourSide}`,
+    ...(app.draft.party > 1 ? [PARTY_NAMES[app.draft.party]] : []),
     app.draft.poolOnly ? `${lane}, pool only` : lane,
   ].join(" \u00b7 ");
 }
@@ -1381,6 +1387,10 @@ function renderControls() {
   }
   select.replaceChildren(...options);
   select.value = app.draft.laneFocus;
+  $("party").replaceChildren(
+    ...PARTY_SIZES.map((size) => h("option", { value: String(size), text: size > 1 ? `${PARTY_NAMES[size]} (${size})` : PARTY_NAMES[size] }))
+  );
+  $("party").value = String(app.draft.party);
 
   for (const button of document.querySelectorAll(".seg-btn[data-side]")) {
     const active = button.dataset.side === app.draft.ourSide;
@@ -1720,15 +1730,15 @@ function reconcileSelection() {
   }
   let next = null;
   if (current && !recs.error && current.tab === recs.mode) {
-    const existing = recs.rows.find((row) =>
+    const existing = (recs.members ?? recs.rows).find((row) =>
       recs.mode === "pick"
         ? Number(row.heroId) === Number(current.heroId) && row.lane === current.lane
         : Number(row.heroId) === Number(current.heroId)
     );
     if (existing) next = current;
   }
-  if (!next && recs.rows.length > 0) {
-    const first = recs.rows[0];
+  if (!next && (recs.members ?? recs.rows).length > 0) {
+    const first = (recs.members ?? recs.rows)[0];
     next = {
       heroId: first.heroId,
       lane: recs.mode === "pick" ? first.lane : null,
@@ -1779,17 +1789,36 @@ function computeRecommendations() {
       return;
     }
     if (tab === "pick") {
-      const result = recommendPicks(app.bundle, app.draft, {
-        k: 12,
-        laneFocus: app.draft.laneFocus,
-        lens,
-        rankTier,
-      });
+      const plan = partyPlan(app.draft);
+      if (plan.kind === "choose" || plan.kind === "group") {
+        const groups = plan.kind === "group" ? recommendGroups(app.bundle, app.draft, plan.lanes, { lens, rankTier, pool: app.pool }) : [];
+        app.recs = {
+          mode: "pick",
+          party: plan,
+          groups,
+          members: groups.flatMap(({ picks }) => Object.entries(picks).map(([lane, heroId]) => ({ lane, heroId }))),
+          rows: [],
+          rawRows: [],
+          baseline: null,
+          available: true,
+          reason: null,
+          error: null,
+          strategy: null,
+        };
+        reconcileSelection();
+        return;
+      }
+      const solo = plan.kind === "solo";
+      const laneFocus = solo ? app.draft.laneFocus : plan.lanes[0] ?? "all";
+      // The hero pool is yours, so it says nothing about a friend's or a teammate's lane.
+      const yours = solo || laneFocus === app.draft.laneFocus;
+      const result = recommendPicks(app.bundle, app.draft, { k: 12, laneFocus, lens, rankTier });
       const rows = rankPickRows(app.bundle, result.rows, app.pool, {
-        preferPool: app.draft.preferPool,
-        poolOnly: app.draft.poolOnly,
+        preferPool: yours && app.draft.preferPool,
+        poolOnly: yours && app.draft.poolOnly,
       });
       app.recs = {
+        party: solo ? null : { ...plan, yours },
         mode: "pick",
         rows,
         rawRows: result.rows,
@@ -1948,6 +1977,99 @@ function recommendationButton(mode, row, bestValue) {
   );
 }
 
+/** The lanes of a duo or trio, above its suggestions. A squad has all five. */
+function partyLanes() {
+  const { party, partyLanes: chosen, laneFocus } = app.draft;
+  if (party === 1 || party === app.bundle.lanes.length) return null;
+  return h(
+    "div",
+    { class: "party-lanes", role: "group", "aria-label": `Lanes of your ${PARTY_NAMES[party].toLowerCase()}` },
+    h("span", { text: `Your ${PARTY_NAMES[party].toLowerCase()}'s lanes` }),
+    h(
+      "div",
+      { class: "segmented" },
+      ...app.bundle.lanes.map((lane) => {
+        const active = chosen.includes(lane);
+        return h("button", {
+          type: "button",
+          class: `seg-btn${active ? " active" : ""}`,
+          dataset: { action: "party-lane", lane },
+          "aria-pressed": active ? "true" : "false",
+          title: lane === laneFocus ? "Your lane. Change it under Lane focus." : null,
+          text: lane === laneFocus ? `${laneLabel(lane)} (you)` : laneLabel(lane),
+        });
+      })
+    )
+  );
+}
+
+function groupRow(group, best) {
+  const members = Object.entries(group.picks);
+  const fill = h("span", { class: "rec-bar" });
+  fill.style.width = `${pickBar(group.probability, best)}%`;
+  const lens = activeLensKey();
+  const rankTier = activeRankTier();
+  return h(
+    "li",
+    { class: `rec-row group${members.length > 3 ? " team" : ""}` },
+    h(
+      "span",
+      { class: "group-heroes" },
+      ...members.map(([lane, heroId]) => {
+        const hero = app.heroById.get(heroId);
+        const selected = isRowSelected("pick", { heroId, lane });
+        const tier = lane === app.draft.laneFocus ? group.poolTier : null;
+        return h(
+          "button",
+          {
+            type: "button",
+            class: `group-hero${selected ? " selected" : ""}`,
+            dataset: { action: "rec-row", heroId: String(heroId), lane },
+            "aria-pressed": selected ? "true" : "false",
+          },
+          portraitEl(hero, "small"),
+          h(
+            "span",
+            {},
+            h("span", { class: "rec-name", text: hero.name }),
+            " ",
+            h("span", { class: "rec-lane", text: laneLabel(lane) }),
+            tier ? h("span", { class: `pool-badge ${tier}`, title: "In your hero pool", text: capitalize(tier) }) : null
+          )
+        );
+      })
+    ),
+    h("span", { class: "rec-value" }, h("span", { class: "rec-prob", text: formatPercent(group.probability) }), fill),
+    h(
+      "span",
+      { class: "rec-reply" },
+      members.length > 3 && group.worstReply ? h("span", { class: "rec-lane", text: "Their best answer " }) : null,
+      group.worstReply ? heroName(group.worstReply.heroId) : "No enemy picks left"
+    ),
+    h("span", {
+      class: "rec-why",
+      text: groupReason(app.bundle, app.draft, group.picks, { lens, rankTier, tierLabel: rankTierLabel(rankTier), nameOf: heroName }),
+    })
+  );
+}
+
+/** The Picks list for a party that still has two or more lanes to fill. */
+function partyList() {
+  const { party, groups } = app.recs;
+  const note = (text) => h("p", { class: "placeholder rec-empty", text });
+  if (party.kind === "choose") {
+    const left = app.draft.party - app.draft.partyLanes.length;
+    return note(`Choose ${left} ${app.draft.partyLanes.length > 0 ? "more " : ""}${left === 1 ? "lane" : "lanes"} to see heroes that work together.`);
+  }
+  if (groups.length === 0) {
+    return note(
+      app.draft.poolOnly ? "No hero from your pool is free for your lane. Turn off pool only to see more." : "No free heroes fit these lanes."
+    );
+  }
+  const best = Math.max(...groups.map(({ probability }) => probability));
+  return h("div", { class: "rec-list" }, party.lanes.length > 3 ? null : recommendationHead("pick"), h("ul", { class: "group-list" }, ...groups.map((group) => groupRow(group, best))));
+}
+
 const RECS_SHOWN = 12;
 
 function recommendationList(mode, rows) {
@@ -2058,8 +2180,20 @@ function renderStrategy(body, read, plan) {
 function recommendationSub(tab) {
   if (tab === "strategy") return "A guide from past games, not a simulation of this match.";
   if (tab === "pick") {
-    const parts = ["Win chance is after their best answer to each pick."];
-    if (app.draft.poolOnly) parts.push("Showing your hero pool only.");
+    const party = app.recs.party;
+    if (party?.kind === "choose") return "";
+    const parts = [
+      party?.kind === "group"
+        ? "Win chance is with all of them on your team, after their best answer."
+        : "Win chance is after their best answer to each pick.",
+    ];
+    if (party?.kind === "others") parts.unshift("Your party has picked.");
+    if (party && !app.draft.partyLanes.includes(app.draft.laneFocus)) {
+      if (poolTierCount(app.pool) > 0) parts.push("Set Lane focus to your lane to use your hero pool.");
+      return parts.join(" ");
+    }
+    if (party && party.kind !== "group" && !party.yours) return parts.join(" ");
+    if (app.draft.poolOnly) parts.push(party ? "Your lane shows your hero pool only." : "Showing your hero pool only.");
     if (app.draft.preferPool && poolTierCount(app.pool) > 0) {
       const bonus = (tier) => `${capitalize(tier)} +${POOL_BONUS_PP[tier].toFixed(1)}`;
       parts.push(`Your pool ranks higher (${["main", "comfort", "learning"].map(bonus).join(", ")}); the chance shown is unchanged.`);
@@ -2085,6 +2219,16 @@ function renderRecommendations() {
     button.setAttribute("aria-selected", active ? "true" : "false");
   }
   const titles = { ban: "Best bans for you", pick: "Best picks for you", strategy: "You against them" };
+  const party = tab === "pick" ? app.recs.party : null;
+  if (party) {
+    const lane = laneLabel(party.lanes[0] ?? "all");
+    titles.pick = {
+      choose: "Best picks for your party",
+      group: `Best ${{ 2: "pairs", 3: "trios" }[party.lanes.length] ?? "teams"} for your party`,
+      partner: `Best ${lane} pick for your party`,
+      others: "Best picks for your other teammates",
+    }[party.kind];
+  }
   $("rec-title").textContent = titles[tab] ?? titles.pick;
   $("rec-sub").textContent = recommendationSub(tab);
   $("workspace").classList.toggle("no-detail", !app.draft.selected);
@@ -2117,6 +2261,12 @@ function renderRecommendations() {
   }
 
   if (tab === "pick") {
+    const lanes = recs.party ? partyLanes() : null;
+    const show = (node) => body.replaceChildren(...[lanes, node].filter(Boolean));
+    if (recs.groups) {
+      show(partyList());
+      return;
+    }
     if (recs.rows.length === 0) {
       const ourTeamFull = app.bundle.lanes.every((lane) => app.draft.ourPicks[lane] !== null);
       let emptyText = ourTeamFull ? "Your team is full. Game plan shows how to play it." : "No open lanes match this focus.";
@@ -2131,7 +2281,7 @@ function renderRecommendations() {
       );
       return;
     }
-    body.replaceChildren(recommendationList("pick", recs.rows));
+    show(recommendationList("pick", recs.rows));
     return;
   }
 
@@ -4257,7 +4407,7 @@ function handleClick(event) {
       }
       case "back-to-list": {
         $("recommendations").scrollIntoView({ behavior: "smooth", block: "start" });
-        document.querySelector(".rec-row.selected")?.focus({ preventScroll: true });
+        document.querySelector(".rec-row.selected, .group-hero.selected")?.focus({ preventScroll: true });
         break;
       }
       case "show-all-recs": {
@@ -4266,6 +4416,10 @@ function handleClick(event) {
         document.querySelectorAll(".rec-row")[RECS_SHOWN]?.focus();
         break;
       }
+      case "party-lane":
+        commit(togglePartyLane(app.draft, target.dataset.lane), { pushHistory: false, allowAutoTab: false });
+        document.querySelector(`[data-action="party-lane"][data-lane="${target.dataset.lane}"]`)?.focus();
+        break;
       case "rec-row": {
         if (!app.recs.mode) break;
         const lane = target.dataset.lane ? target.dataset.lane : null;
@@ -4328,6 +4482,10 @@ function handleChange(event) {
   }
   if (target && target.id === "update-auto") {
     changeUpdates("auto", "Saving…", { enabled: target.checked });
+    return;
+  }
+  if (target && target.id === "party") {
+    commit(setParty(app.draft, Number(target.value)), { pushHistory: false, allowAutoTab: false });
     return;
   }
   if (target && target.id === "lane-focus") {
