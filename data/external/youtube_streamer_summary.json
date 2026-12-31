@@ -1,7 +1,19 @@
 {
   "source": "youtube-streams",
-  "generatedAt": "2026-12-31T05:47:40Z",
+  "generatedAt": "2026-12-31T10:40:52Z",
   "channels": [
+    {
+      "id": "UCkP9AibvWrfAuacrPu8wlkg",
+      "name": "CODE001 GAMING",
+      "videos": 1,
+      "games": 0
+    },
+    {
+      "id": "UC9xeCUvN7W5Ujl61YDAbxGw",
+      "name": "CalmRage",
+      "videos": 7,
+      "games": 27
+    },
     {
       "id": "UCESmqqsRWsicB9yqXZ_w04w",
       "name": "DJY",
@@ -15,16 +27,40 @@
       "games": 48
     },
     {
+      "id": "UC98F-LZAxGThGaDHmWN5r0g",
+      "name": "Drax guyz",
+      "videos": 1,
+      "games": 6
+    },
+    {
       "id": "UCA8mA5NUWYPI4PWNpnFS38g",
       "name": "FredoSameon Buddies",
       "videos": 1,
       "games": 20
     },
     {
+      "id": "UC57jGWArTpyARR_t1gXfp8A",
+      "name": "Gaming Rexx",
+      "videos": 2,
+      "games": 1
+    },
+    {
       "id": "UCkXKSVgwhwGVsE8_1nznbGg",
       "name": "HIKARI Mlbb",
       "videos": 4,
       "games": 47
+    },
+    {
+      "id": "UCJg_IeUgiGWrul7tnhL22VQ",
+      "name": "ITZ DUBEY GAMER",
+      "videos": 1,
+      "games": 5
+    },
+    {
+      "id": "UCmSGPpkgT01QB_gZEwJWDNw",
+      "name": "KroX playss",
+      "videos": 2,
+      "games": 11
     },
     {
       "id": "UCgu3P8n4f5CPNLWDaKqVcQA",
@@ -43,27 +79,39 @@
       "name": "Sorman",
       "videos": 4,
       "games": 42
+    },
+    {
+      "id": "UCzkMZV7P2cag5l77-coKC2g",
+      "name": "VIRAL GORD",
+      "videos": 6,
+      "games": 21
+    },
+    {
+      "id": "UCX81jryo_QvUXXcGmryVr8Q",
+      "name": "Zapitive Gaming",
+      "videos": 9,
+      "games": 65
     }
   ],
-  "videosScanned": 29,
-  "sampledFrames": 147461,
-  "rawVideoBytes": 46793398703,
-  "frameFiles": 147461,
-  "ocrLines": 3193268,
-  "draftSessions": 413,
-  "resultEvents": 407,
-  "gamesWritten": 366,
+  "videosScanned": 58,
+  "sampledFrames": 209917,
+  "rawVideoBytes": 57548188668,
+  "frameFiles": 209917,
+  "ocrLines": 3845430,
+  "draftSessions": 580,
+  "resultEvents": 592,
+  "gamesWritten": 502,
   "duplicates": 9,
   "skippedReasons": {
-    "low_pick_confidence": 22,
-    "no_result": 16,
-    "unmatched_result": 10
+    "low_pick_confidence": 48,
+    "no_result": 21,
+    "unmatched_result": 33
   },
   "dateRange": {
-    "oldest": "2026-12-19",
-    "latest": "2026-12-30"
+    "oldest": "2026-12-01",
+    "latest": "2026-12-31"
   },
-  "blueWinRate": 0.674863387978142,
+  "blueWinRate": 0.6274900398406374,
   "heroesWithPicks": 134,
-  "csvSha256": "4e9f05b87a80f35d68ad01718471a766347439ac4c098f5ba6858b40c56001aa"
+  "csvSha256": "41f364b80a33ddf1ec5a450cf11f2d42607a240bfe102f256ddc798be9712e82"
 }

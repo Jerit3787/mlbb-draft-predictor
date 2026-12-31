@@ -60,14 +60,14 @@ A larger historical experiment (16,591 games, 2017–2026) is recorded in `data/
 
 ## First check on ranked games
 
-`npm run check:ranked` compares the Ranked lens with the 366 streamer games in `data/external/youtube_streamer_games.csv` (seven streamers, 19 to 30 December 2026). With the data of 30 December, at Mythic:
+`npm run check:ranked` compares the Ranked lens with the 502 streamer games in `data/external/youtube_streamer_games.csv` (14 streamers with games, 1 to 31 December 2026). With the data of 30 December, at Mythic:
 
 | | Games | Streamer won |
 |---|---|---|
-| App favoured their draft | 222 | 77% |
-| App did not | 144 | 52% |
+| App favoured their draft | 297 | 73% |
+| App did not | 205 | 48% |
 
-It rates a won draft above a lost one by the same streamer 65% of the time (guessing: 50%; likely range 60% to 72%). This is a first sign, not proof. The games are few, from one patch and from strong players who won 67% of them. Lanes are not in the data, so each team gets its most usual ones. The games are used only for checking, never for training, so the check stays fair.
+It rates a won draft above a lost one by the same streamer 65% of the time (guessing: 50%; likely range 60% to 71%). This is a first sign, not proof. The games are few, span one month and several ranks, and come from strong players who won 63% of them. Lanes are not in the data, so each team gets its most usual ones. The games are used only for checking, never for training, so the check stays fair.
 
 ## What the model is not
 

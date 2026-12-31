@@ -1556,6 +1556,14 @@ INITIAL_CHANNELS = (
     {"id": "UCC-2ycjovzKIFCDWL667_vw", "name": "Soloz"},
     {"id": "UCESmqqsRWsicB9yqXZ_w04w", "name": "DJY"},
     {"id": "UCA8mA5NUWYPI4PWNpnFS38g", "name": "FredoSameon Buddies"},
+    {"id": "UCX81jryo_QvUXXcGmryVr8Q", "name": "Zapitive Gaming"},
+    {"id": "UC9xeCUvN7W5Ujl61YDAbxGw", "name": "CalmRage"},
+    {"id": "UCmSGPpkgT01QB_gZEwJWDNw", "name": "KroX playss"},
+    {"id": "UCzkMZV7P2cag5l77-coKC2g", "name": "VIRAL GORD"},
+    {"id": "UCJg_IeUgiGWrul7tnhL22VQ", "name": "ITZ DUBEY GAMER"},
+    {"id": "UC98F-LZAxGThGaDHmWN5r0g", "name": "Drax guyz"},
+    {"id": "UC57jGWArTpyARR_t1gXfp8A", "name": "Gaming Rexx"},
+    {"id": "UCkP9AibvWrfAuacrPu8wlkg", "name": "CODE001 GAMING"},
 )
 _CHANNEL_ID_RE = re.compile(r"UC[\w-]{22}")
 _SHOWINFO_RE = re.compile(r"n:\s*(\d+).*?pts_time:([0-9.]+)")
