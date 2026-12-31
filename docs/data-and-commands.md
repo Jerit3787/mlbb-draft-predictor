@@ -29,7 +29,7 @@ Run from the repository root in PowerShell. `npm run refresh` and `npm run train
 Python tests:
 
 ```powershell
-.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 268 Python tests
+.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 272 Python tests
 ```
 
 ### CI & scheduled workflows
@@ -43,9 +43,9 @@ Python tests:
 
   The working files in `data/processed/` are committed on Sundays (UTC) only, to keep the repository small. On other days they are older than the app data, so run `npm run refresh` before you export from them.
 
-  When the data source is busy or cannot be reached, the job waits 1 minute, then 2, 5, 10 and 15, and tries again: for up to an hour in step 1, and up to half an hour for each of the two downloads in step 2. The log names the reason. Set `MOONTON_WAIT_MINUTES` (`RONE_WAIT_MINUTES` is still accepted as a fallback) to get the same on your computer; by default nothing waits.
+  When the data source is busy or cannot be reached, the job waits 1 minute, then 2, 5, 10 and 15, and tries again: for up to an hour in step 1, and up to half an hour for each of the two downloads in step 2. The log names the reason. A firewall block (HTTP 405) is not waited out: the run stops and the next night tries again. Set `MOONTON_WAIT_MINUTES` (`RONE_WAIT_MINUTES` is still accepted as a fallback) to get the same on your computer; by default nothing waits.
 
-  If step 1 fails, nothing changes and the next night tries again. If step 2 or 3 fails, the run turns red and the app data stays as it was. The gate lists every reason, such as a missing hero, lost builds or combos, fewer pro item games, or any hero field that vanishes from more than a fifth of the heroes that had it. Large win-rate moves are allowed. To retry, use **Run workflow** on the Actions page.
+  If step 1 fails, nothing changes and the next night tries again. If step 2 or 3 fails, the run turns red and the app data stays as it was. The gate lists every reason, such as a missing hero, lost builds, combos, teammate or counter data, fewer pro item games, or any hero field that vanishes from more than a fifth of the heroes that had it. Large win-rate moves are allowed. To retry, use **Run workflow** on the Actions page.
 
 ## Live app data sources
 
@@ -81,7 +81,7 @@ Python tests:
 - **Pro item archive.** Rone lists only the current season, so finished matches are merged into `data/external/rone_pro_items.json` and never removed. Matches are fetched again until 14 days after they were played, then never requested again, even with `--force`.
 - **Hero names.** `pipeline/names.py` lowercases, strips punctuation, and applies `HERO_NAME_ALIASES` (e.g. `wu zetian` → `zetian`, plus scrape abbreviations).
 - **Spell payloads.** Moonton's spell/build payloads store real names/icons under nested `__data` while outer fields hold `@__data...` placeholders; the parser resolves the nested values automatically.
-- **Moonton GMS fetch.** Sequential, ≥1.5 s throttle, retries 405 HTML firewall blocks, 429 and 5xx with backoff, and caches every normalized raw response under `data/raw/` (git-ignored). Hero/academy bulk endpoints are paginated once and split into the per-hero cache files.
+- **Moonton GMS fetch.** Sequential, ≥1.5 s throttle, names itself honestly, retries 429 and 5xx with backoff, and caches every normalized raw response under `data/raw/` (git-ignored). Hero/academy bulk endpoints are paginated once and split into the per-hero cache files; an answer with fewer records than the source announced is an error. An HTTP 405 is a firewall block: the client stops at once and sends nothing more in that run.
 - **Liquipedia validation.** Keeps rows with 5 distinct picks per side, disjoint between sides, no hero both picked and banned, and 5 distinct bans per side. Duplicate bans *across* teams (blind ranked bans) are valid. Handles ISO dates, full/abbreviated months, and dot dates.
 - **CC / hard CC.** A skill counts toward `ccSkills` when tagged `CC` (`Remove CC` alone does not count) and toward `hardCcSkills` when its stripped description matches curated patterns in `pipeline/config.py` (`stun`, `airborne`, `knockback`, `pull`/`drag`, `taunt`, `fear`, `charm`, `petrify`, `freeze`, `immobilize`/`root`, `suppress`, `sleep`) with negation guards.
 - **Missing skill tags.** The GMS hero payloads can omit skill tags (seen in December 2026). While they are missing, each hero keeps its last known CC and skill tags from the committed `heroes.json`. A hero never seen with tags (Dori) counts skills whose text matches a hard-CC pattern. Text alone overcounts for about a quarter of heroes, so it is only a fallback.

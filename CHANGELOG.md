@@ -4,7 +4,12 @@ Notable changes to Draft Room, newest first. Versions group changes by theme (th
 
 ## [Unreleased]
 
-Nothing yet.
+### Changed
+- **Game data comes straight from Moonton:** hero, rank, matchup, build and guide data is now fetched from Moonton's public game services instead of through Rone Arena, with far fewer requests. Pro match details still come through Rone Arena.
+- The daily refresh stops at once when Moonton's firewall refuses it, and tries again the next night.
+
+### Fixed
+- The refresh no longer accepts an incomplete download, and the publish check also refuses lost teammate or counter data.
 
 ## v4.5 — Stronger win chances · 2026-12-31
 

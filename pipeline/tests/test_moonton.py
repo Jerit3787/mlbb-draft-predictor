@@ -232,7 +232,7 @@ class MoontonClientTests(unittest.TestCase):
         self.assertEqual(again, body)
         self.assertEqual(len(session.calls), 1)
 
-    def test_default_session_headers_use_moonton_origin_and_browser_ua(self):
+    def test_default_session_headers_say_what_the_client_is(self):
         from pipeline.moonton import MoontonClient
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -243,10 +243,11 @@ class MoontonClientTests(unittest.TestCase):
                 client = MoontonClient(raw_dir=tmp, min_interval=0)
                 client.get_json("/academy/equipment", {"size": 20}, cache_name="equipment")
                 headers = session.headers.update.call_args[0][0]
-                self.assertEqual(headers["Origin"], "https://www.mobilelegends.com")
-                self.assertEqual(headers["Referer"], "https://www.mobilelegends.com/")
+                self.assertIn("mlbb-draft-assistant", headers["User-Agent"])
+                self.assertNotIn("Mozilla", headers["User-Agent"])
+                self.assertNotIn("Origin", headers)
+                self.assertNotIn("Referer", headers)
                 self.assertEqual(headers["x-lang"], "en")
-                self.assertIn("Mozilla/5.0", headers["User-Agent"])
                 self.assertEqual(headers["Content-Type"], "application/json;charset=UTF-8")
                 session.post.assert_called_once()
                 url = session.post.call_args.args[0]
@@ -266,17 +267,21 @@ class MoontonClientTests(unittest.TestCase):
         self.assertEqual(forced["data"]["records"][0]["data"]["game_version"], "2.2.0")
         self.assertEqual(len(session.calls), 2)
 
-    def test_waf_405_html_retries_with_upstream_backoff(self):
+    def test_firewall_block_stops_at_once_and_sends_nothing_more(self):
+        from pipeline.fetch import BusyError
+        from pipeline.moonton import BlockedError
+
         fake_time = FakeTime()
-        session = FakePostSession([
-            FakeResponse(405, {}, content_type="text/html"),
-            FakeResponse(200, {"code": 0, "data": {"records": []}}),
-        ])
-        client = self.make_client(session, fake_time=fake_time, upstream_backoff=10.0)
-        body = client.get_json("/academy/equipment", {"size": 1}, cache_name="equipment")
-        self.assertEqual(body["code"], 0)
-        self.assertEqual(len(session.calls), 2)
-        self.assertEqual(fake_time.sleeps, [10.0])
+        session = FakePostSession([FakeResponse(405, {}, content_type="text/html")])
+        client = self.make_client(session, fake_time=fake_time, wait_budget=3600)
+        with self.assertRaisesRegex(BlockedError, "405") as caught:
+            client.get_json("/academy/equipment", {"size": 1}, cache_name="equipment")
+        self.assertNotIsInstance(caught.exception, BusyError)
+        # Callers that carry on after one failed address must not keep knocking.
+        with self.assertRaises(BlockedError):
+            client.get_json("/academy/spells", {"size": 1}, cache_name="spells")
+        self.assertEqual(len(session.calls), 1)
+        self.assertEqual(fake_time.sleeps, [])
 
     def test_429_and_5xx_retry(self):
         fake_time = FakeTime()
@@ -345,6 +350,27 @@ class MoontonClientTests(unittest.TestCase):
         rows = client.collect("2669606", "2756564", {"pageSize": 1, "pageIndex": 1}, page_size=3)
         self.assertEqual(len(rows), 2)
         self.assertEqual(len(session.calls), 1)
+
+    def test_collect_keeps_going_when_the_source_sends_smaller_pages(self):
+        rows = [{"data": {"hero_id": i}} for i in range(1, 6)]
+        session = FakePostSession([FakeResponse(200, records(rows[i : i + 2], total=5)) for i in (0, 2, 4)])
+        client = self.make_client(session)
+        self.assertEqual(client.collect("2713644", "2777391", {}, page_size=300), rows)
+
+    def test_collect_refuses_an_incomplete_answer(self):
+        from pipeline.fetch import FetchError
+
+        pages = [records([{"data": {"hero_id": 1}}, {"data": {"hero_id": 2}}], total=5), records([], total=5)]
+        client = self.make_client(FakePostSession([FakeResponse(200, page) for page in pages]))
+        with self.assertRaisesRegex(FetchError, "2 of 5"):
+            client.collect("2713644", "2777391", {}, page_size=2)
+
+    def test_collect_refuses_to_stop_at_the_page_limit(self):
+        from pipeline.fetch import FetchError
+
+        session = FakePostSession([FakeResponse(200, records([{"data": {"hero_id": i}}], total=5)) for i in (1, 2)])
+        with self.assertRaisesRegex(FetchError, "2 of 5"):
+            self.make_client(session).collect("2713644", "2777391", {}, page_size=1, max_pages=2)
 
 
 if __name__ == "__main__":

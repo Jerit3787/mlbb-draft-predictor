@@ -31,7 +31,7 @@ Verify everything locally:
 
 ```powershell
 npm test                                                       # 334 JS unit tests
-.venv\Scripts\python -m unittest discover -s pipeline\tests -v  # 268 Python tests
+.venv\Scripts\python -m unittest discover -s pipeline\tests -v  # 272 Python tests
 npm run benchmark                                              # real-bundle latency check (< 300 ms budget)
 ```
 
@@ -55,6 +55,7 @@ Not an official Moonton tool, not connected to the game (no OCR or overlay), not
 > Personal, non-commercial project. Not affiliated with Moonton.
 > Game data from Moonton's public game services (api.gms.moontontech.com). Game data © Moonton.
 > Pro match details from official MPL league sites via Rone Arena.
+> The Moonton client is adapted from Rone Arena API (https://github.com/ridwaanhall/rone-arena-api), BSD 3-Clause; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 > Pro draft data from Liquipedia Mobile Legends (https://liquipedia.net/mobilelegends), CC BY-SA 3.0.
 > CSV mirror: RynLarps/mlbb-draft-predictor (GitHub).
 > Sound cues are original synthesized Web Audio tones, not Moonton audio.

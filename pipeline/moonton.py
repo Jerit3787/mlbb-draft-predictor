@@ -11,6 +11,10 @@ Rone-style paths and query parameters the pipeline already used and maps them
 to the upstream source id and payload.  Bulk endpoints are also exposed so the
 refresh can fetch every hero's data in a handful of paginated queries instead
 of one request per hero.
+
+The query mapping, the text cleaning and the list of internal fields are adapted from
+Rone Arena API, Copyright (c) 2024-2026, ridwaanhall / RoneAI, BSD 3-Clause License.
+The full licence text is in ``THIRD_PARTY_NOTICES.md``.
 """
 
 from __future__ import annotations
@@ -39,8 +43,8 @@ from .fetch import (
 HERO_SOURCE = "2669606"
 ACADEMY_SOURCE = "2713644"
 
-# Upstream source ids, decrypted from the public Rone Arena client's routing
-# table and confirmed against direct GMS responses.
+# Upstream source ids. They come from the routing table in Rone Arena's open-source code,
+# which stores them encrypted, and were confirmed against direct GMS responses.
 HERO_LIST = "2756564"
 HERO_STATS_BY_DAYS = {
     "1": "2756567",
@@ -84,10 +88,8 @@ RANK_SORT_FIELDS = {
 WALLPAPER_RESOLUTIONS = {"desktop": "1920x1080", "mobile": "1080x1920"}
 
 DEFAULT_LANG = "en"
-DEFAULT_UA = (
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 13_6) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36"
-)
+# Says what this is. The source answers it, so there is no reason to pose as a browser.
+DEFAULT_UA = "mlbb-draft-assistant/0.1 (personal project)"
 
 # Fields the content source adds to records; drop them like the old proxy did.
 _INTERNAL_FIELDS = frozenset(
@@ -617,8 +619,12 @@ def _records_of(body: Any) -> list[dict]:
     return [record for record in records if isinstance(record, dict)] if isinstance(records, list) else []
 
 
+class BlockedError(FetchError):
+    """The source's firewall refused us. Asking again is not the answer, so nothing retries this."""
+
+
 class MoontonClient:
-    """Sequential direct GMS client with disk cache, throttle and WAF backoff."""
+    """Sequential direct GMS client with disk cache and throttle. It stops at a firewall block."""
 
     def __init__(
         self,
@@ -649,6 +655,7 @@ class MoontonClient:
         self._wait_left = wait_budget
         self._waits = 0
         self._last_request: float | None = None
+        self._blocked: str | None = None
 
     def _get_session(self) -> Any:
         if self._session is None:
@@ -658,9 +665,6 @@ class MoontonClient:
                     "User-Agent": DEFAULT_UA,
                     "Accept": "application/json",
                     "Content-Type": "application/json;charset=UTF-8",
-                    "Origin": "https://www.mobilelegends.com",
-                    "Referer": "https://www.mobilelegends.com/",
-                    "DNT": "1",
                     "x-lang": self.lang,
                 }
             )
@@ -704,6 +708,8 @@ class MoontonClient:
         return self._with_budget(lambda: self._query(source, endpoint, payload))
 
     def _query(self, source: str, endpoint: str, payload: dict[str, Any]) -> Any:
+        if self._blocked:
+            raise BlockedError(self._blocked)
         session = self._get_session()
         url = self._source_url(source, endpoint)
         attempts = self.max_retries + 1
@@ -722,8 +728,7 @@ class MoontonClient:
                 continue
 
             status = response.status_code
-            waf_block = status == 405
-            busy = status in BUSY_STATUSES or status == 405 or 500 <= status < 600
+            busy = status in BUSY_STATUSES or 500 <= status < 600
             if status == 200:
                 try:
                     body = response.json()
@@ -736,11 +741,9 @@ class MoontonClient:
                     )
                 return public_json(body)
 
-            if waf_block:
-                last_error = f"HTTP 405 firewall block from {url}"
-                if attempt < attempts - 1:
-                    self._sleep(self.upstream_backoff * (2**attempt))
-                continue
+            if status == 405:
+                self._blocked = f"HTTP 405 firewall block from {url}; sending no more requests"
+                raise BlockedError(self._blocked)
 
             if status == 429:
                 last_error = f"HTTP 429 from {url}{_explain(response)}"
@@ -809,25 +812,31 @@ class MoontonClient:
         page_size: int = 300,
         max_pages: int = 100,
     ) -> list[dict]:
-        """Fetch every page of a query and return the combined records."""
+        """Fetch every page of a query and return the combined records.
+
+        The source may send smaller pages than asked for, so only its own total says when
+        the answer is complete. Fewer records than that total is an error.
+        """
         records: list[dict] = []
-        page = 1
-        while page <= max_pages:
+        total = None
+        for page in range(1, max_pages + 1):
             query = dict(payload)
             query["pageSize"] = page_size
             query["pageIndex"] = page
             body = self.request(source, endpoint, query)
             page_records = _records_of(body)
-            if not page_records:
-                break
             records.extend(page_records)
             data = body.get("data") if isinstance(body, dict) else None
             total = data.get("total") if isinstance(data, dict) else None
-            if isinstance(total, int) and len(records) >= total:
+            if not page_records:
                 break
-            if len(page_records) < page_size:
+            if isinstance(total, int):
+                if len(records) >= total:
+                    break
+            elif len(page_records) < page_size:
                 break
-            page += 1
+        if isinstance(total, int) and len(records) < total:
+            raise FetchError(f"GMS {source}/{endpoint} sent only {len(records)} of {total} records")
         return records
 
 

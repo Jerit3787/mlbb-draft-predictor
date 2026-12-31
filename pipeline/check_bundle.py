@@ -53,6 +53,12 @@ def _details(bundle: dict, hero: dict) -> dict[str, bool]:
     }
 
 
+def _pair_counts(bundle: dict, key: str) -> dict[int, int]:
+    """How many other heroes each hero has a number for."""
+    model = bundle["model"]
+    return {hero_id: sum(1 for value in row if value) for hero_id, row in zip(model["heroIds"], model.get(key) or [])}
+
+
 def check_bundle(new: dict, old: dict, snapshot: dict) -> list[str]:
     """Every reason not to publish ``new`` over ``old``; empty when it is safe."""
     problems: list[str] = []
@@ -83,6 +89,16 @@ def check_bundle(new: dict, old: dict, snapshot: dict) -> list[str]:
     for field, count in sorted(_field_coverage(old).items()):
         if count >= MIN_FIELD_HEROES and coverage[field] < MIN_FIELD_SHARE * count:
             problems.append(f"{field} is filled for {coverage[field]} heroes, down from {count}")
+
+    for key, label in (("allyMatrix", "Teammate"), ("counterMatrix", "Counter")):
+        pairs = _pair_counts(new, key)
+        thinner = [
+            hero_id
+            for hero_id, count in _pair_counts(old, key).items()
+            if hero_id in in_model and pairs.get(hero_id, 0) < MIN_FIELD_SHARE * count
+        ]
+        if thinner:
+            problems.append(f"{label} data shrank for {len(thinner)} heroes")
 
     games_before = old["meta"]["itemData"]["proGames"]
     games_now = new["meta"]["itemData"]["proGames"]

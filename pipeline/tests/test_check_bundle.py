@@ -62,6 +62,24 @@ class CheckBundleTests(unittest.TestCase):
 
         self.assertEqual(self.problems(change, snapshot((1, 2, 3))), [])
 
+    def test_lost_pair_data(self):
+        from pipeline.check_bundle import check_bundle
+
+        def with_pairs():
+            result = bundle()
+            result["model"]["allyMatrix"] = [[0.0, 0.01], [0.01, 0.0]]
+            result["model"]["counterMatrix"] = [[0.0, 0.02], [-0.02, 0.0]]
+            return result
+
+        self.assertEqual(check_bundle(with_pairs(), with_pairs(), snapshot()), [])
+        for key, label in (("allyMatrix", "Teammate"), ("counterMatrix", "Counter")):
+            new = with_pairs()
+            new["model"][key] = [[0.0, 0.0], [0.0, 0.0]]
+            problems = check_bundle(new, with_pairs(), snapshot())
+            self.assertEqual(len(problems), 1, problems)
+            self.assertIn(f"{label} data", problems[0])
+            self.assertIn("2 heroes", problems[0])
+
     def test_missing_heroes(self):
         def drop_sun(new):
             new["heroes"].pop()

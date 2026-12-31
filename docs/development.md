@@ -31,7 +31,7 @@ pipeline/                  Python data + model pipeline
   train_model.py           v3 dual-lens features, variant selection, grouped CV, calibration, metrics
   train_historical.py      combined historical + current model experiment runner
   export_app.py            bundle builder + atomic directory export
-  tests/                   168 unittest tests (including 5-tier dual-language JS/Python parity check)
+  tests/                   272 unittest tests (including 5-tier dual-language JS/Python parity check)
 data/
   raw/                     git-ignored raw Moonton & Liquipedia API caches
   external/                committed Liquipedia CSVs, historical/MPL/static datasets, SOURCES.md, source_files.json
@@ -86,8 +86,8 @@ The real bundle changes every day, so tests must not assert facts about the curr
 ## Verification
 
 ```powershell
-npm test                                                       # 333 web and server tests
-.venv\Scripts\python -m unittest discover -s pipeline\tests -v # 268 Python tests
+npm test                                                       # 334 web and server tests
+.venv\Scripts\python -m unittest discover -s pipeline\tests -v # 272 Python tests
 npm run benchmark                                              # all 5 medians < 300 ms
 ```
 
