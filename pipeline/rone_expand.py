@@ -1,4 +1,4 @@
-"""Fetch and summarize the unused public Rone Arena data surface.
+"""Fetch and summarize the public expanded game-data surface (direct Moonton GMS).
 
 This is an auxiliary data-collection command; it does not change the model or app bundle.
 Everything is cached under data/raw/ and compact summaries are written to data/processed/.
@@ -14,7 +14,8 @@ from pathlib import Path
 from typing import Any
 
 from . import config
-from .fetch import RoneClient, load_raw, raw_exists, wait_budget
+from .fetch import RoneClient, load_raw, raw_exists, wait_budget, write_raw
+from .moonton import HERO_SKILL_COMBOS, HERO_SOURCE, MoontonClient, skill_combos_bulk_query
 from .pro_item_archive import is_settled, load_archive
 
 
@@ -118,15 +119,42 @@ def _safe(value: str) -> str:
     return re.sub(r"[^a-zA-Z0-9_-]+", "_", str(value)).strip("_") or "unknown"
 
 
-def _default_client(raw_dir: Path, max_retries: int = 0) -> RoneClient:
-    return RoneClient(
-        raw_dir=raw_dir,
-        min_interval=config.MIN_REQUEST_INTERVAL,
-        max_retries=max_retries,
-        upstream_backoff=0.25,
-        timeout=15.0,
-        wait_budget=wait_budget(),
-    )
+class _PipelineClient:
+    """Route game data to Moonton GMS directly; keep Rone only for MPL pages."""
+
+    def __init__(self, raw_dir: Path, max_retries: int = 0):
+        self.moonton = MoontonClient(
+            raw_dir=raw_dir,
+            max_retries=max_retries,
+            timeout=30.0,
+            wait_budget=wait_budget(),
+        )
+        self.rone = RoneClient(
+            raw_dir=raw_dir,
+            min_interval=config.MIN_REQUEST_INTERVAL,
+            max_retries=max_retries,
+            upstream_backoff=0.25,
+            timeout=15.0,
+            wait_budget=wait_budget(),
+        )
+
+    def _is_esports_or_legacy(self, path: str) -> bool:
+        return path.startswith("/esports/") or path in ("/addon/ip", "/academy/heroes/ratings")
+
+    def get_json(self, path, params=None, *, cache_name, force=False):
+        if self._is_esports_or_legacy(path):
+            return self.rone.get_json(path, params=params, cache_name=cache_name, force=force)
+        return self.moonton.get_json(path, params=params, cache_name=cache_name, force=force)
+
+    def post_source(self, source, endpoint, payload, *, cache_name, force=False):
+        return self.moonton.post_source(source, endpoint, payload, cache_name=cache_name, force=force)
+
+    def collect(self, source, endpoint, payload, **kwargs):
+        return self.moonton.collect(source, endpoint, payload, **kwargs)
+
+
+def _default_client(raw_dir: Path, max_retries: int = 0) -> _PipelineClient:
+    return _PipelineClient(raw_dir, max_retries=max_retries)
 
 
 def _cached_getter(
@@ -197,9 +225,11 @@ ITEM_SOURCE_RETRIES = 2
 
 def fetch_item_sources(raw_dir=config.DATA_RAW, client=None, force=False, *, archive_path=None) -> dict:
     """Phase 3 inputs, cache-first, under the same ``extra_*`` names as ``fetch_expanded``:
-    the item catalogue, each hero's player guides and pro match details.
+    the item catalogue, each hero's player guides and skill combos, and pro items.
 
-    Matches already settled in the archive are never requested again, even with ``force``.
+    Hero/item data comes directly from Moonton GMS.  Pro match details still
+    use the league-site proxy until their scraper is moved in-tree; matches
+    already settled in the archive are never requested again, even with ``force``.
     """
     raw_dir = Path(raw_dir)
     client = client or _default_client(raw_dir, max_retries=ITEM_SOURCE_RETRIES)
@@ -210,17 +240,59 @@ def fetch_item_sources(raw_dir=config.DATA_RAW, client=None, force=False, *, arc
     get = _cached_getter(raw_dir, client, force, counts, errors)
 
     get("/academy/equipment/expanded", {"size": 300}, "extra_global_academy_equipment_expanded")
-    for hero_id in _hero_ids_from_cache(raw_dir):
+    hero_ids = _hero_ids_from_cache(raw_dir)
+    for hero_id in hero_ids:
         get(
             f"/academy/heroes/{hero_id}/recommended",
             {"size": 50},
             f"extra_hero_{hero_id:03d}_academy_recommended",
         )
-        get(
-            f"/heroes/{hero_id}/skill-combos",
-            None,
-            f"extra_hero_{hero_id:03d}_skill_combos",
-        )
+
+    combo_targets = [(hero_id, f"extra_hero_{hero_id:03d}_skill_combos") for hero_id in hero_ids]
+    need_combos = force or any(not raw_exists(raw_dir, cache) for _, cache in combo_targets)
+    if combo_targets and need_combos and hasattr(client, "collect"):
+        counts["planned"] += len(combo_targets)
+        combo_records = None
+        try:
+            combo_records = client.collect(HERO_SOURCE, HERO_SKILL_COMBOS, skill_combos_bulk_query())
+        except Exception as exc:  # noqa: BLE001 - keep other item sources even if one fails
+            counts["failed"] += len(combo_targets)
+            errors.append(
+                {
+                    "path": "/heroes/{id}/skill-combos",
+                    "cacheName": "extra_hero_skill_combos",
+                    "error": f"{type(exc).__name__}: {exc}",
+                }
+            )
+        if combo_records is not None:
+            grouped: dict[int, list[dict]] = {}
+            for record in combo_records:
+                data = record.get("data") if isinstance(record.get("data"), dict) else {}
+                try:
+                    hero_id = int(data.get("hero_id"))
+                except (TypeError, ValueError):
+                    continue
+                grouped.setdefault(hero_id, []).append(record)
+            fetched_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            for hero_id, cache_name in combo_targets:
+                existed = raw_exists(raw_dir, cache_name)
+                if existed and not force:
+                    counts["requests"] += 1
+                    counts["cached"] += 1
+                    continue
+                selected = grouped.get(hero_id, [])[:50]
+                body = {
+                    "code": 0,
+                    "message": "OK",
+                    "data": {"records": selected, "total": len(selected)},
+                }
+                write_raw(raw_dir, cache_name, path=f"/heroes/{hero_id}/skill-combos", body=body, fetched_at=fetched_at)
+                counts["requests"] += 1
+                counts["fetched"] += 1
+    else:
+        for hero_id, cache_name in combo_targets:
+            get(f"/heroes/{hero_id}/skill-combos", None, cache_name)
+
     for league in ITEM_SOURCE_LEAGUES:
         match_ids: set[str] = set()
         for suffix in ("schedule", "playoffs"):
@@ -566,7 +638,7 @@ def main(argv: list[str] | None = None) -> None:
     summary = summarize_expanded()
     counts = fetch["counts"]
     print(
-        f"Rone expanded data ({fetch['scope']}"
+        f"Expanded game data ({fetch['scope']}"
         f"{'/' + fetch['league'] if fetch['league'] else ''}): planned {counts['planned']} endpoints, "
         f"fetched {counts['fetched']}, cached {counts['cached']}, "
         f"deferred {counts['deferred']}, failed {counts['failed']}; "

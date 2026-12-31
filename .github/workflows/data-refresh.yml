@@ -38,7 +38,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Collect dated meta snapshot
         env:
-          RONE_WAIT_MINUTES: 60
+          MOONTON_WAIT_MINUTES: 60
         run: python -m pipeline.meta_weekly --force
       # Pushed on its own first: these rates cannot be collected again later.
       - name: Commit snapshot if the meta changed
@@ -54,7 +54,7 @@ jobs:
       # From here on, any failure leaves the published app data as it was.
       - name: Rebuild app data, keeping the Pro lens
         env:
-          RONE_WAIT_MINUTES: 30
+          MOONTON_WAIT_MINUTES: 30
         run: |
           cp web/data/draft-data.json "$RUNNER_TEMP/previous-bundle.json"
           python -m pipeline.refresh --no-train

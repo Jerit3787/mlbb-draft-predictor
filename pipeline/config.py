@@ -7,6 +7,11 @@ DATA_RAW = ROOT / "data" / "raw"
 DATA_PROCESSED = ROOT / "data" / "processed"
 WEB_DATA = ROOT / "web" / "data"
 
+# Direct Moonton game-services content source (no Rone Arena middleman).
+MOONTON_BASE_URL = "https://api.gms.moontontech.com/api"
+MOONTON_MIN_REQUEST_INTERVAL = 1.5
+
+# Legacy Rone Arena hosts are only used for the MPL esports proxy for now.
 BASE_URLS = ("https://arena.rone.dev/api", "https://arena.fastapicloud.dev/api")
 RANK = "mythic"
 DAYS = 7
@@ -148,10 +153,10 @@ RANKED_LENS_WEIGHTS = {
 # probably between 1.5 and 3.3. This is the careful end. It makes chances stronger, not reordered.
 RANKED_CHANCE_STRETCH = 1.5
 
-SOURCE_NAME = "Rone Arena API (https://arena.rone.dev)"
+SOURCE_NAME = "Moonton public game services (https://api.gms.moontontech.com)"
 ATTRIBUTION = (
-    "Data from Rone Arena API (https://arena.rone.dev). Game data © Moonton. "
-    "Item guides and esports match data from Rone Arena."
+    "Game data from Moonton's public game services (api.gms.moontontech.com). Game data © Moonton. "
+    "Pro match details from official MPL league sites via Rone Arena."
 )
 NON_AFFILIATION = "Not affiliated with Moonton."
 

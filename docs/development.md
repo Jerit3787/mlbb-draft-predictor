@@ -10,7 +10,8 @@
 ```text
 pipeline/                  Python data + model pipeline
   config.py                endpoints, constants, attributions, hard-CC patterns, model grids, CSV provenance
-  fetch.py                 cached/throttled RoneClient + raw helpers
+  moonton.py               direct Moonton GMS client + endpoint mapping + bulk pages
+  fetch.py                 cached/throttled generic GET client (MPL proxy/patches) + raw helpers
   refresh.py               one-command fetch -> build -> train -> export
   fantasy.py               hero/rank/lane/pair/build parsers
   names.py                 shared hero-name normalization + aliases
@@ -19,20 +20,20 @@ pipeline/                  Python data + model pipeline
   liquipedia_catalog.py    Liquipedia tournament catalog indexer (S/A/B/C tiers)
   historical.py            historical Liquipedia-derived tournament game loader + stats
   external_data.py         source manifest, historical/MPL/static/Rone catalog + overlap builder
-  rone_expand.py           caches expanded public Rone hero/academy/esports endpoints
+  rone_expand.py           caches expanded Moonton hero/academy endpoints + MPL esports proxy
   meta_weekly.py           dated meta snapshots + week-over-week movers
   hero_insights.py         CC/hard-CC traits, damage type, skill tags + lane timing curves
   item_insights.py         item catalogue + counter tags, hero item affinity, pro counter evidence
   patches.py               who the latest official patches changed, from MLBBDex
   pro_item_archive.py      committed archive of finished pro matches (heroes, items, winners)
   check_bundle.py          publish gate: refuses a refreshed bundle that lost data
-  build_dataset.py         assembles data/processed/* from Rone cache + Liquipedia CSVs
+  build_dataset.py         assembles data/processed/* from Moonton cache + Liquipedia CSVs
   train_model.py           v3 dual-lens features, variant selection, grouped CV, calibration, metrics
   train_historical.py      combined historical + current model experiment runner
   export_app.py            bundle builder + atomic directory export
   tests/                   168 unittest tests (including 5-tier dual-language JS/Python parity check)
 data/
-  raw/                     git-ignored raw Rone & Liquipedia API caches
+  raw/                     git-ignored raw Moonton & Liquipedia API caches
   external/                committed Liquipedia CSVs, historical/MPL/static datasets, SOURCES.md, source_files.json
   processed/               committed processed datasets, model artifacts, coverage & overlap reports
 web/
@@ -86,18 +87,18 @@ The real bundle changes every day, so tests must not assert facts about the curr
 
 ```powershell
 npm test                                                       # 333 web and server tests
-.venv\Scripts\python -m unittest discover -s pipeline\tests -v # 250 Python tests
+.venv\Scripts\python -m unittest discover -s pipeline\tests -v # 268 Python tests
 npm run benchmark                                              # all 5 medians < 300 ms
 ```
 
 ## Troubleshooting
 
 - **`Could not load draft data. Run the refresh command first.`** — `web/data/draft-data.json` is missing or invalid. Run `npm run refresh` and start `npm run dev` from the repository root.
-- **First refresh takes minutes / data looks stale** — run `git pull` first; app data is rebuilt every day. A full Rone fetch makes about 1,200 throttled sequential requests (around 30 minutes); raw responses are cached under `data/raw/`. Reruns skip HTTP unless `--force` is passed. If upstream returns 429/503, the client backs off and retries; an interrupted run resumes from cache.
+- **First refresh takes minutes / data looks stale** — run `git pull` first; app data is rebuilt every day. A full Moonton fetch makes about 300 throttled sequential requests (around 8–10 minutes with the 1.5 s spacing); raw responses are sliced and cached under `data/raw/`. Reruns skip HTTP unless `--force` is passed. If upstream returns a 405 HTML firewall block, 429 or 5xx, the client backs off and retries; an interrupted run resumes from cache.
 - **Refresh failed mid-way / keep old bundle** — run `npm run refresh -- --allow-stale` to retain the previous `web/data` and report the error.
 - **`py` cannot find numpy/scipy/requests** — invoke `.venv\Scripts\python` directly or use `npm run refresh` / `npm run train`.
 - **Port 5173 in use** — override in PowerShell: `$env:PORT=5174; npm run dev`.
-- **Portraits or item icons do not load** — images come from remote Rone Arena/Moonton URLs via `wsrv.nl`; offline or blocked hosts show fallback initials while recommendations and builds still work.
+- **Portraits or item icons do not load** — images come from remote Moonton CDN URLs via `wsrv.nl`; offline or blocked hosts show fallback initials while recommendations and builds still work.
 - **Slow recommendations on an older laptop** — recomputation runs synchronously on a compiled `Float64Array` fast path (~4–48 ms median on the test machine). Run `npm run benchmark` to check your machine against the 300 ms budget.
 - **Sound toggle is On but silent** — browsers suspend audio until the first user gesture; blocked/missing Web Audio APIs fail silently without affecting drafting.
 - **Saved draft opens on a different tab** — saved drafts restore their saved tab and pause auto-tab until Reset; fresh boards start on Ban with auto-tab active.

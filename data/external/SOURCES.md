@@ -61,7 +61,7 @@
 - **License:** MIT.
 - **Retrieved:** 2026-12-15
 - **Scale:** 134 heroes, 89 items, 7 emblems, 26 talent entries. Contains base stats, growth, skill metadata, item modifiers, emblem/talent modifiers and icons.
-- **Use:** static attribute/reference layer; the app's live Mythic rates, skills and builds still come from Rone Arena.
+- **Use:** static attribute/reference layer; the app's live Mythic rates, skills and builds come directly from Moonton's public GMS endpoints.
 
 ## `rone_openapi.json` (Rone Arena endpoint inventory)
 
@@ -74,16 +74,16 @@
 
 ## `rone_weekly_meta/` (dated live meta snapshots)
 
-- **Source:** public Rone Arena API `https://arena.rone.dev/api` (`/academy/meta/version` and `/heroes/rank`).
-- **License / attribution:** Data from Rone Arena API; game data (c) Moonton. Not affiliated with Moonton.
-- **Cadence:** daily (weekly until the end of 2026) via `npm run data:meta`; the `Daily data refresh` GitHub Actions workflow runs at 00:17 Asia/Kuala_Lumpur (16:17 UTC) and commits the dated snapshot. Each UTC date is cached under git-ignored `data/raw/meta_weekly/<date>/`.
+- **Source:** Moonton public game services directly (`https://api.gms.moontontech.com/api/gms/source/2713644/2718124` and hero-stats sources `2756567`, `2756568`, `2756569`, `2756565`, `2756570`). Historical snapshots before 2026-12-31 were collected through the Rone Arena API; the directory name is kept for continuity.
+- **License / attribution:** Moonton public game services; game data (c) Moonton. Not affiliated with Moonton.
+- **Cadence:** daily via `npm run data:meta`; the `Daily data refresh` GitHub Actions workflow runs at 00:17 Asia/Kuala_Lumpur (16:17 UTC) and commits the dated snapshot. Each UTC date is cached under git-ignored `data/raw/meta_weekly/<date>/`.
 - **Contents:** `<date>.json` with patch versions and 25 rank windows (epic/legend/mythic/honor/glory x 1/3/7/15/30 days; hero win/pick/ban rates). `data/processed/rone_weekly_meta_summary.json` records the latest top-Mythic presence leaders and week-over-week win/pick movers.
-- **Limitations:** Rone rank rates are live ranked-ladder estimates, not official Moonton telemetry; snapshots are additive and never overwrite older dates.
+- **Limitations:** Rank rates are live ladder aggregates published by Moonton's game services, not official telemetry with game counts; snapshots are additive and never overwrite older dates.
 
 ## `rone_pro_items.json` (pro match item archive)
 
 - **Source:** public Rone Arena API `https://arena.rone.dev/api` (`/esports/{id,ph,my}/matches/{match_id}`).
-- **License / attribution:** Data from Rone Arena API; game data (c) Moonton. Not affiliated with Moonton.
+- **License / attribution:** Pro match data from official MPL league sites through Rone Arena; game data (c) Moonton. Not affiliated with Moonton.
 - **Cadence:** updated by every `pipeline.refresh` that fetches, including the daily workflow.
 - **Contents:** one line per finished match, keyed by raw cache name: date and, per game, each team's result, hero names and final item IDs. No image URLs.
 - **Limitations:** matches are only added or completed, never removed, because Rone lists only the current season. Some leagues do not report winners.

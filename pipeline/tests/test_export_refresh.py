@@ -373,42 +373,105 @@ class FakeClient:
         return self.bodies[cache_name]
 
 
+def full_hero_record(hero_id, name, lanes=("Gold", "Exp")):
+    return {
+        "data": {
+            "hero_id": hero_id,
+            "hero": {
+                "data": {
+                    "name": name,
+                    "head": f"https://img/{hero_id}.png",
+                    "sortid": [{"data": {"sort_title": "Marksman"}}],
+                    "roadsort": [{"data": {"road_sort_title": lane}} for lane in lanes],
+                    "heroskilllist": [{"skilllistid": 1, "skilllist": []}],
+                }
+            },
+        }
+    }
+
+
+class FakeMoontonClient:
+    def __init__(self, bodies, raw_dir=None):
+        self.bodies = bodies
+        self.raw_dir = raw_dir
+        self.calls = []
+
+    def _store(self, cache_name, body, path="/test"):
+        if self.raw_dir is not None:
+            from pipeline.fetch import write_raw
+
+            write_raw(Path(self.raw_dir), cache_name, path=path, body=body, fetched_at="2026-12-15T00:00:00Z")
+        return body
+
+    def get_json(self, path, params=None, *, cache_name, force=False):
+        self.calls.append({"method": "get_json", "path": path, "params": params, "cache_name": cache_name, "force": force})
+        if cache_name not in self.bodies:
+            raise AssertionError(f"unexpected cache_name {cache_name} for {path}")
+        return self._store(cache_name, self.bodies[cache_name], path=path)
+
+    def post_source(self, source, endpoint, payload, *, cache_name, force=False):
+        self.calls.append(
+            {
+                "method": "post_source",
+                "source": source,
+                "endpoint": endpoint,
+                "payload": payload,
+                "cache_name": cache_name,
+                "force": force,
+            }
+        )
+        if cache_name not in self.bodies:
+            raise AssertionError(f"unexpected cache_name {cache_name} for {source}/{endpoint}")
+        return self._store(cache_name, self.bodies[cache_name], path=f"/gms/source/{source}/{endpoint}")
+
+    def collect(self, source, endpoint, payload, **kwargs):
+        self.calls.append({"method": "collect", "source": source, "endpoint": endpoint, "payload": payload})
+        key = f"collect:{source}:{endpoint}"
+        if key not in self.bodies:
+            raise AssertionError(f"unexpected collect {source}/{endpoint}")
+        return self.bodies[key]
+
+
 def fetch_bodies():
     return {
-        "heroes": api_records([]),
-        "positions": positions(
-            [
-                position_record(1, "Miya", ["Gold", "Exp"]),
-                position_record(2, "Estes", []),
-            ]
-        ),
+        "heroes": api_records([
+            full_hero_record(1, "Miya", ["Gold", "Exp"]),
+            full_hero_record(2, "Estes", []),
+        ]),
         "rank_mythic": api_records([]),
         "equipment": api_records([]),
         "spells": api_records([]),
         "emblems": api_records([]),
-        "hero_001_teammates": api_records([]),
-        "hero_001_counters": api_records([]),
-        "hero_001_gold_timeline": api_records([]),
-        "hero_001_gold_builds": api_records([]),
-        "hero_001_exp_timeline": api_records([]),
-        "hero_001_exp_builds": api_records([]),
-        "hero_002_teammates": api_records([]),
-        "hero_002_counters": api_records([]),
-        "hero_002_lane": api_records(
-            [
-                {
-                    "data": {
-                        "hero_id": 2,
-                        "hero": {"data": {"roadsort": [{"data": {"road_sort_title": "Mid"}}]}},
-                    }
+        "hero_002_lane": api_records([
+            {
+                "data": {
+                    "hero_id": 2,
+                    "hero": {"data": {"roadsort": [{"data": {"road_sort_title": "Mid"}}]}},
                 }
-            ]
-        ),
-        "hero_002_mid_timeline": api_records([]),
-        "hero_002_mid_builds": api_records([]),
-        "hero_001_detail": {"code": 0, "data": {"records": []}},
-        "hero_002_detail": {"code": 0, "data": {"records": []}},
+            }
+        ]),
+        "collect:2713644:2777391": [
+            {"data": {"main_heroid": 1, "camp_type": "1", "kind": "t1"}},
+            {"data": {"main_heroid": 1, "camp_type": 0, "kind": "c1"}},
+            {"data": {"main_heroid": 2, "camp_type": "1", "kind": "t2"}},
+            {"data": {"main_heroid": 2, "camp_type": 0, "kind": "c2"}},
+        ],
+        "collect:2713644:2777027": [
+            {"data": {"heroid": 1, "real_road": 5, "kind": "tl1g"}},
+            {"data": {"heroid": 1, "real_road": 1, "kind": "tl1e"}},
+            {"data": {"heroid": 2, "real_road": 2, "kind": "tl2m"}},
+        ],
+        "collect:2713644:2776688": [
+            {"data": {"heroid": 1, "real_road": 5, "kind": "b1g"}},
+            {"data": {"heroid": 1, "real_road": 1, "kind": "b1e"}},
+            {"data": {"heroid": 2, "real_road": 2, "kind": "b2m"}},
+        ],
     }
+
+
+class NoNetworkMoontonClient:
+    def __getattr__(self, name):
+        raise AssertionError(f"network used: {name}")
 
 
 class FetchAllTests(unittest.TestCase):
@@ -418,62 +481,74 @@ class FetchAllTests(unittest.TestCase):
         self.addCleanup(self._tmp.cleanup)
 
     def test_fetch_all_endpoint_plan(self):
+        from pipeline.fetch import load_raw
         from pipeline.refresh import fetch_all
 
-        client = FakeClient(fetch_bodies())
+        client = FakeMoontonClient(fetch_bodies(), self.raw_dir)
         summary = fetch_all(self.raw_dir, client=client)
         calls = client.calls
-        by_name = {c["cache_name"]: c for c in calls}
 
-        # Globals and exact params.
-        self.assertEqual(by_name["heroes"]["path"], "/heroes")
-        self.assertEqual(by_name["heroes"]["params"], {"size": 300, "order": "asc"})
-        self.assertEqual(by_name["positions"]["path"], "/heroes/positions")
+        post_calls = [c for c in calls if c["method"] == "post_source"]
+        self.assertEqual(len(post_calls), 1)
+        self.assertEqual(post_calls[0]["source"], "2669606")
+        self.assertEqual(post_calls[0]["endpoint"], "2756564")
+        self.assertEqual(post_calls[0]["cache_name"], "heroes")
+        self.assertEqual(post_calls[0]["payload"]["filters"], [])
+        self.assertNotIn("fields", post_calls[0]["payload"])
+
+        by_name = {c["cache_name"]: c for c in calls if c["method"] == "get_json"}
         self.assertEqual(
-            by_name["rank_mythic"],
-            {
-                "path": "/heroes/rank",
-                "params": {"days": 7, "rank": "mythic", "sort_field": "win_rate", "sort_order": "desc", "size": 300},
-                "cache_name": "rank_mythic",
-                "force": False,
-            },
+            by_name["rank_mythic"]["params"],
+            {"days": 7, "rank": "mythic", "sort_field": "win_rate", "sort_order": "desc", "size": 300},
         )
-        self.assertEqual(by_name["equipment"]["path"], "/academy/equipment")
-        self.assertEqual(by_name["spells"]["path"], "/academy/spells")
-        self.assertEqual(by_name["emblems"]["path"], "/academy/emblems")
-
-        # Hero 1 has two lanes: teammates, counters, timeline+build for each lane.
-        for name in ("hero_001_teammates", "hero_001_counters"):
-            self.assertEqual(by_name[name]["params"], {"rank": "mythic", "size": 300})
-            self.assertEqual(by_name[name]["path"], "/academy/heroes/1/" + ("teammates" if "teammates" in name else "counters"))
-        for lane in ("gold", "exp"):
-            timeline = by_name[f"hero_001_{lane}_timeline"]
-            self.assertEqual(timeline["path"], "/academy/heroes/1/win-rate/timeline")
-            self.assertEqual(timeline["params"], {"lane": lane, "rank": "mythic", "size": 1})
-            builds = by_name[f"hero_001_{lane}_builds"]
-            self.assertEqual(builds["path"], "/academy/heroes/1/builds")
-            self.assertEqual(builds["params"], {"lane": lane, "rank": "mythic", "size": 3})
-
-        # Hero 2 had no lanes in positions, so its lane endpoint is fetched first, then mid calls.
-        self.assertEqual(by_name["hero_002_lane"]["path"], "/academy/heroes/2/lane")
+        for name, path in (
+            ("rank_mythic", "/heroes/rank"),
+            ("equipment", "/academy/equipment"),
+            ("spells", "/academy/spells"),
+            ("emblems", "/academy/emblems"),
+            ("hero_002_lane", "/academy/heroes/2/lane"),
+        ):
+            self.assertEqual(by_name[name]["path"], path)
         self.assertEqual(by_name["hero_002_lane"]["params"], {"size": 1})
-        self.assertIn("hero_002_mid_timeline", by_name)
-        self.assertIn("hero_002_mid_builds", by_name)
-        self.assertNotIn("hero_002_gold_timeline", by_name)
+        self.assertNotIn("hero_001_detail", by_name)
+        self.assertFalse(any(c["path"].startswith("/heroes/1") for c in by_name.values()))
 
-        # Hero detail calls (one per hero) and no Rone esports calls at all.
-        self.assertEqual(by_name["hero_001_detail"]["path"], "/heroes/1")
-        self.assertEqual(by_name["hero_001_detail"]["params"], None)
-        self.assertEqual(by_name["hero_002_detail"]["path"], "/heroes/2")
-        self.assertEqual(by_name["hero_002_detail"]["params"], None)
-        self.assertFalse(any("/esports" in c["path"] or c["cache_name"].startswith("esports_") for c in calls))
+        collects = {c["endpoint"]: c for c in calls if c["method"] == "collect"}
+        self.assertEqual(set(collects), {"2777391", "2777027", "2776688"})
+        for endpoint, call in collects.items():
+            self.assertEqual(call["source"], "2713644")
+            self.assertEqual(call["payload"]["filters"], [{"field": "big_rank", "operator": "eq", "value": "7"}])
+
+        self.assertEqual(load_raw(self.raw_dir, "hero_001_detail")["data"]["records"][0]["data"]["hero_id"], 1)
+        self.assertEqual(load_raw(self.raw_dir, "hero_002_detail")["data"]["records"][0]["data"]["hero_id"], 2)
+        self.assertEqual(len(load_raw(self.raw_dir, "positions")["data"]["records"]), 2)
+        self.assertEqual(load_raw(self.raw_dir, "hero_001_teammates")["data"]["records"][0]["data"]["kind"], "t1")
+        self.assertEqual(load_raw(self.raw_dir, "hero_001_counters")["data"]["records"][0]["data"]["kind"], "c1")
+        self.assertEqual(load_raw(self.raw_dir, "hero_002_teammates")["data"]["records"][0]["data"]["kind"], "t2")
+        self.assertEqual(load_raw(self.raw_dir, "hero_001_gold_timeline")["data"]["records"][0]["data"]["kind"], "tl1g")
+        self.assertEqual(load_raw(self.raw_dir, "hero_001_exp_builds")["data"]["records"][0]["data"]["kind"], "b1e")
+        self.assertEqual(load_raw(self.raw_dir, "hero_002_mid_timeline")["data"]["records"][0]["data"]["kind"], "tl2m")
+        self.assertFalse(any(c["path"].startswith("/esports") for c in calls if c["method"] == "get_json"))
+        self.assertFalse((self.raw_dir / "hero_002_gold_timeline.json").exists())
 
         self.assertEqual(set(summary), {"requests", "cached", "fetched"})
-        self.assertEqual(summary["requests"], len(calls))
+        self.assertEqual(summary["requests"], 19)
         self.assertEqual(summary["cached"], 0)
-        self.assertEqual(summary["fetched"], len(calls))
+        self.assertEqual(summary["fetched"], 19)
 
-    def test_fetch_all_counts_cached_items_and_honours_force(self):
+    def test_fetch_all_second_run_uses_cache_and_force_refetches(self):
+        from pipeline.refresh import fetch_all
+
+        fetch_all(self.raw_dir, client=FakeMoontonClient(fetch_bodies(), self.raw_dir))
+        cached = fetch_all(self.raw_dir, client=NoNetworkMoontonClient())
+        self.assertEqual(cached, {"requests": 19, "cached": 19, "fetched": 0})
+
+        client = FakeMoontonClient(fetch_bodies(), self.raw_dir)
+        forced = fetch_all(self.raw_dir, client=client, force=True)
+        self.assertEqual(forced, {"requests": 19, "cached": 0, "fetched": 19})
+        self.assertTrue(all(c["force"] is True for c in client.calls if c["method"] in ("get_json", "post_source")))
+
+    def test_fetch_all_uses_positions_endpoint_for_legacy_minimal_hero_cache(self):
         from pipeline.fetch import write_raw
         from pipeline.refresh import fetch_all
 
@@ -481,20 +556,23 @@ class FetchAllTests(unittest.TestCase):
             self.raw_dir,
             "heroes",
             path="/heroes",
-            body=api_records([]),
+            body=api_records([
+                {"data": {"hero_id": 1, "hero": {"data": {"name": "Miya", "head": "x"}}}},
+            ]),
             fetched_at="2026-12-15T00:00:00Z",
         )
-        client = FakeClient(fetch_bodies())
+        bodies = fetch_bodies()
+        bodies["positions"] = positions([position_record(1, "Miya", ["Gold"])])
+        bodies["hero_001_detail"] = api_records([{"data": {"hero_id": 1, "hero": {"data": {"name": "Miya"}}}}])
+        bodies["collect:2713644:2777391"] = [{"data": {"main_heroid": 1, "camp_type": "1", "kind": "t1"}}]
+        bodies["collect:2713644:2777027"] = [{"data": {"heroid": 1, "real_road": 5, "kind": "tl1g"}}]
+        bodies["collect:2713644:2776688"] = [{"data": {"heroid": 1, "real_road": 5, "kind": "b1g"}}]
+        client = FakeMoontonClient(bodies, self.raw_dir)
         summary = fetch_all(self.raw_dir, client=client)
         self.assertEqual(summary["cached"], 1)
-        self.assertEqual(summary["fetched"], summary["requests"] - 1)
-        self.assertTrue(all(c["force"] is False for c in client.calls))
-
-        client2 = FakeClient(fetch_bodies())
-        summary2 = fetch_all(self.raw_dir, client=client2, force=True)
-        self.assertEqual(summary2["cached"], 0)
-        self.assertEqual(summary2["fetched"], summary2["requests"])
-        self.assertTrue(all(c["force"] is True for c in client2.calls))
+        paths = [c["path"] for c in client.calls if c["method"] == "get_json"]
+        self.assertIn("/heroes/positions", paths)
+        self.assertIn("/heroes/1", paths)
 
 
 class RunRefreshTests(unittest.TestCase):
@@ -654,7 +732,7 @@ class ItemDataBundleTests(unittest.TestCase):
         self.assertEqual(bundle["items"], items)
         self.assertEqual(bundle["counterEvidence"], evidence)
         self.assertEqual(bundle["meta"]["itemData"]["proGames"], 1)
-        self.assertIn("esports match data", bundle["meta"]["attribution"])
+        self.assertIn("MPL league sites", bundle["meta"]["attribution"])
 
 
 class FetchItemSourcesTests(unittest.TestCase):
@@ -776,6 +854,64 @@ class FetchItemSourcesTests(unittest.TestCase):
         summary = fetch_item_sources(self.raw_dir, client=FlakyClient(bodies))
         self.assertEqual(summary["failed"], 1)
         self.assertEqual([e["path"] for e in summary["errors"]], ["/esports/ph/matches/m1"])
+        self.assertIn("HTTP 503", summary["errors"][0]["error"])
+
+    def test_fetch_item_sources_bulk_collects_skill_combos(self):
+        from pipeline.fetch import load_raw, write_raw
+        from pipeline.rone_expand import fetch_item_sources
+
+        bodies = self.bodies()
+        for name in ("extra_hero_001_skill_combos", "extra_hero_002_skill_combos"):
+            bodies.pop(name)
+        write_raw(self.raw_dir, "heroes", path="/heroes", body=bodies["heroes"], fetched_at="2026-12-15T00:00:00Z")
+
+        class CollectClient(FakeClient):
+            def __init__(self, payloads):
+                super().__init__(payloads)
+                self.collects = []
+
+            def collect(self, source, endpoint, payload, **kwargs):
+                self.collects.append({"source": source, "endpoint": endpoint, "payload": payload})
+                return [
+                    {"data": {"hero_id": 1, "title": "one"}},
+                    {"data": {"hero_id": 1, "title": "one-alt"}},
+                    {"data": {"hero_id": 2, "title": "two"}},
+                ]
+
+        client = CollectClient(bodies)
+        summary = fetch_item_sources(self.raw_dir, client=client)
+        self.assertEqual(len(client.collects), 1)
+        self.assertEqual(client.collects[0]["source"], "2669606")
+        self.assertEqual(client.collects[0]["endpoint"], "2674711")
+        self.assertEqual(client.collects[0]["payload"]["object"], [2684183])
+        self.assertFalse(any("/skill-combos" in call["path"] for call in client.calls))
+        self.assertEqual(
+            [r["data"]["title"] for r in load_raw(self.raw_dir, "extra_hero_001_skill_combos")["data"]["records"]],
+            ["one", "one-alt"],
+        )
+        self.assertEqual(
+            [r["data"]["title"] for r in load_raw(self.raw_dir, "extra_hero_002_skill_combos")["data"]["records"]],
+            ["two"],
+        )
+        self.assertEqual(summary["failed"], 0)
+
+    def test_fetch_item_sources_bulk_combo_failure_does_not_cache_empty(self):
+        from pipeline.fetch import raw_exists, write_raw
+        from pipeline.rone_expand import fetch_item_sources
+
+        bodies = self.bodies()
+        for name in ("extra_hero_001_skill_combos", "extra_hero_002_skill_combos"):
+            bodies.pop(name)
+        write_raw(self.raw_dir, "heroes", path="/heroes", body=bodies["heroes"], fetched_at="2026-12-15T00:00:00Z")
+
+        class FailingClient(FakeClient):
+            def collect(self, source, endpoint, payload, **kwargs):
+                raise RuntimeError("HTTP 503")
+
+        summary = fetch_item_sources(self.raw_dir, client=FailingClient(bodies))
+        self.assertFalse(raw_exists(self.raw_dir, "extra_hero_001_skill_combos"))
+        self.assertFalse(raw_exists(self.raw_dir, "extra_hero_002_skill_combos"))
+        self.assertEqual(summary["failed"], 2)
         self.assertIn("HTTP 503", summary["errors"][0]["error"])
 
     def test_refresh_prints_failed_downloads(self):

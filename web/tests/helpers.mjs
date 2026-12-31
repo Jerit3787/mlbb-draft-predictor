@@ -93,8 +93,8 @@ export function makeBundle({ heroCount = 14, seed = 7, overrides = {} } = {}) {
     meta: {
       generatedAt: "2026-12-15T00:00:00Z",
       snapshotDate: "2026-12-15",
-      source: "Rone Arena API (https://arena.rone.dev)",
-      attribution: "Data from Rone Arena API (https://arena.rone.dev). Game data © Moonton.",
+      source: "Moonton public game services (https://api.gms.moontontech.com)",
+      attribution: "Game data from Moonton's public game services. Game data © Moonton.",
       rank: "mythic",
       heroCount,
       proGameCount: 0,

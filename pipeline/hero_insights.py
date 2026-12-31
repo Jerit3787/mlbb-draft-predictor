@@ -1,4 +1,4 @@
-"""Derive CC skill traits and game-length win-rate curves from Rone payloads."""
+"""Derive CC skill traits and game-length win-rate curves from Moonton GMS payloads."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from typing import Any
 from . import config
 
 _TAG_RE = re.compile(r"<[^>]+>")
-# Official Rone skill tags kept as hero-level booleans (lower-case tag names).
+# Official skill tags kept as hero-level booleans (lower-case tag names).
 SKILL_TAG_KEYS = ("heal", "shield", "burst", "mobility")
 _HARD_CC = [
     (name, re.compile(pattern, re.IGNORECASE))
@@ -72,7 +72,7 @@ def _damage_type(physical: int, magic: int, roles: list[str] | None) -> str:
     return "mixed"
 
 
-# Trait fields that come from Rone's skill tags.
+# Trait fields that come from the official skill tags.
 TAG_TRAITS = ("ccSkills", "hardCcSkills", "softCcSkills", "hardCcTypes", "ccSkillDetails", "skillTags")
 
 
@@ -95,7 +95,7 @@ def parse_hero_traits(
     ``roles`` only feeds the damage-type fallback for heroes whose skill text has
     no ``Physical Damage`` / ``Magic Damage`` labels.
 
-    Rone can answer without any skill tags. A hero with ``previous`` traits then keeps the
+    The source can answer without any skill tags. A hero with ``previous`` traits then keeps the
     tag-based ones. A hero never seen with tags counts skills whose text matches a hard-CC
     pattern; that overcounts for some heroes, so it is only the last resort.
     """
@@ -179,7 +179,7 @@ def _valid_rate(value: Any) -> float | None:
 
 
 def parse_lane_curves(timeline_body: Any) -> list[dict]:
-    """Map a Rone timeline response's ``time_win_rate`` buckets to a sorted list."""
+    """Map a timeline response's ``time_win_rate`` buckets to a sorted list."""
     data = _records_data(timeline_body)
     buckets = data.get("time_win_rate")
     if not isinstance(buckets, list):
@@ -305,7 +305,7 @@ def _normalize_combo_title(raw: Any) -> str:
 
 
 def parse_skill_combos(combos_body: Any, detail_body: Any) -> list[dict]:
-    """Parse official Rone skill combos into ordered compact [key, name] step sequences."""
+    """Parse official skill combos into ordered compact [key, name] step sequences."""
     if not isinstance(combos_body, dict):
         return []
     data = combos_body.get("data")

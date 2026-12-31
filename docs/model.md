@@ -4,7 +4,7 @@ Draft Room scores a completed 10-hero draft with one of two **antisymmetric** lo
 
 | Lens | What it is | Trained on |
 | --- | --- | --- |
-| `Ranked` (default; `Epic` / `Legend` / `Mythic` / `Honor` / `Glory`) | Empirical-Bayes current-patch model: per-tier 7-day hero priors + Mythic ally synergy, enemy counters, frontline and hard-CC guardrails | Not fit on game outcomes (none are public); built from Rone Arena 7-day rank snapshots (`data/external/rone_weekly_meta/`) + Mythic academy pairs |
+| `Ranked` (default; `Epic` / `Legend` / `Mythic` / `Honor` / `Glory`) | Empirical-Bayes current-patch model: per-tier 7-day hero priors + Mythic ally synergy, enemy counters, frontline and hard-CC guardrails | Not fit on game outcomes (none are public); built from Moonton GMS 7-day rank snapshots (`data/external/rone_weekly_meta/`) + Mythic academy pairs |
 | `Pro · MPL` | Recency-weighted, Team-Elo de-confounded logistic model | **11,296 Liquipedia pro games / 4,467 series**, 2024-01-20 → 2026-12-13 (MPL S16–S18 CSV + deduplicated 2024–2026 S-tier and A-tier Liquipedia tournaments: 5,196 S-tier incl. 4,336 Tier-1 MPL/MSC/M-Series, 6,100 A-tier) |
 
 ## Features
@@ -12,14 +12,14 @@ Draft Room scores a completed 10-hero draft with one of two **antisymmetric** lo
 Every draft `(A, B)` uses the same `H + 7` feature contract, each feature negating when teams swap:
 
 1. **Hero strength** — one weight per hero (`+1` on A, `−1` on B).
-2. **Mythic meta prior** — shrunk Mythic win-rate log-odds, `win_logit × pickRate / (pickRate + 0.002)`. `0.002` matches Rone's per-slot pick rates (they sum to 1.0).
+2. **Mythic meta prior** — shrunk Mythic win-rate log-odds, `win_logit × pickRate / (pickRate + 0.002)`. `0.002` matches Moonton's per-slot pick rates (they sum to 1.0).
 3. **Ally synergy** — reliability-weighted teammate deltas within A minus within B.
 4. **Counter edge** — `Σ 0.5 × (c(a,b) − c(b,a)) × sqrt(rel_a × rel_b)` from Mythic counter deltas.
 5. **Composition** — concave frontline (`min(tanks + fighters, 2)`), diminishing hard CC (`ln(1 + hardCcSkills)`), early/late game-length win rates.
 
 There is no intercept, so `p(A beats B) + p(B beats A) = 1` exactly, and Python/JS logits match to 9 decimals across all 5 rank tiers and `Pro · MPL` (`pipeline/tests/test_parity.py`).
 
-**Rank-tier priors (`model.rankPriors`):** Each tier (`epic`, `legend`, `mythic`, `honor`, `glory`) has its own shrunk prior vector using the same `META_PICK_SHRINK = 0.002` formula (`rankPriors.mythic` is pinned to `model.heroPrior`). Under `Ranked`, selecting a tier swaps the `meta` prior and neutral-completion lane scores while ally synergy, enemy counters, and lane timelines stay Mythic-wide (Rone only publishes academy pairs for Mythic). Under `Pro · MPL`, `rankTier` is ignored so pro calibration stays exact.
+**Rank-tier priors (`model.rankPriors`):** Each tier (`epic`, `legend`, `mythic`, `honor`, `glory`) has its own shrunk prior vector using the same `META_PICK_SHRINK = 0.002` formula (`rankPriors.mythic` is pinned to `model.heroPrior`). Under `Ranked`, selecting a tier swaps the `meta` prior and neutral-completion lane scores while ally synergy, enemy counters, and lane timelines stay Mythic-wide (the pipeline fetches academy pairs for Mythic only). Under `Pro · MPL`, `rankTier` is ignored so pro calibration stays exact.
 
 **Ranked lens weights:** meta `0.6`, ally synergy `×1.80`, counter `×2.20`, frontline `+0.06`, hard CC `+0.04`. The sum is then made `1.5` times stronger (temperature `0.667`, `RANKED_CHANCE_STRETCH`), because real games swing more than the weights say; see [First check on ranked games](#first-check-on-ranked-games). This changes the chance shown, not the order of the suggestions.
 

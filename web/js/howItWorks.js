@@ -73,7 +73,7 @@ function sources({ bundle, meta, metrics, pro, games }) {
       {
         facts: [
           ["Heroes", count(meta.heroCount ?? bundle.heroes?.length)],
-          ["Ranked data", `Rone Arena, ${day(meta.snapshotDate)}`],
+          ["Ranked data", `Moonton game services, ${day(meta.snapshotDate)}`],
           ["Fetched", span[0] === span[1] ? span[0] : `${span[0]} to ${span[1]}`],
           ["App data built", day(meta.generatedAt)],
           ["Pro games", `${count(games)} in ${count(pro.series ?? meta.proSeriesCount)} series, from Liquipedia`],
@@ -102,7 +102,7 @@ function rankedModel({ metrics }) {
   return {
     key: "how-ranked",
     title: "How Ranked is built",
-    figure: "Rone Arena",
+    figure: "Moonton",
     blocks: [
       {
         text: "It adds up five things for both teams. Numbers based on few games are pulled towards average. It was not trained on the results of ranked games.",
@@ -121,7 +121,7 @@ function rankedModel({ metrics }) {
         ],
       },
       {
-        text: "Your rank changes the hero win rates and which heroes fill open places. Pairs, matchups and game-length numbers come from Mythic at every rank, because Rone Arena only publishes those.",
+        text: "Your rank changes the hero win rates and which heroes fill open places. Pairs, matchups and game-length numbers come from Mythic at every rank.",
       },
     ],
   };
@@ -249,7 +249,7 @@ function limits() {
     "The pro duos and counters in the hero detail are for information and don't change the win chance. They need at least 20 games. Pro lane splits come from MPL Indonesia season 18 and need at least 5.",
     "Crowd control is counted from the game's skill tags and descriptions, so it is a rough guide.",
     "Early and late numbers compare win rates by game length. They don't prove that a hero gets stronger at that point.",
-    "Builds, ratings, skill order and combos are published by Rone Arena and don't change the win chance.",
+    "Builds, ratings, skill order and combos are published by Moonton and don't change the win chance.",
     "Weekly changes compare the last 7 days with 7 days that ended at least a week earlier. Without such data, they compare with the last 30 days.",
   ];
   return { key: "how-limits", title: "Known limits", figure: `${list.length}`, blocks: [{ list }] };

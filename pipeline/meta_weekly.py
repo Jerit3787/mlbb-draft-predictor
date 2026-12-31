@@ -8,8 +8,8 @@ module writes fresh, date-stamped snapshots instead:
 * a compact snapshot is committed to ``data/external/rone_weekly_meta/<date>.json``
 * ``data/processed/rone_weekly_meta_summary.json`` records counts + week-over-week movers
 
-The collector only uses public Rone Arena endpoints and does not touch the
-shipped app bundle or model.
+The collector reads Moonton's public game-services (GMS) endpoints directly
+and does not touch the shipped app bundle or model.
 """
 
 from __future__ import annotations
@@ -23,12 +23,13 @@ from pathlib import Path
 from typing import Any
 
 from . import config
-from .fetch import RoneClient, wait_budget
+from .fetch import wait_budget
+from .moonton import MoontonClient
 
 META_RANKS = ("epic", "legend", "mythic", "honor", "glory")
 META_WINDOWS = (1, 3, 7, 15, 30)
-META_SOURCE_URL = "https://arena.rone.dev/api"
-META_LICENSE = "Rone Arena public API; game data (c) Moonton"
+META_SOURCE_URL = config.MOONTON_BASE_URL
+META_LICENSE = "Moonton public game services (api.gms.moontontech.com); fetched directly"
 
 SNAPSHOT_DIR_NAME = "rone_weekly_meta"
 # The rates cover 7 days, so a closer snapshot would share days with the latest one.
@@ -94,12 +95,12 @@ def collect_meta_snapshot(
     external_dir = Path(external_dir or config.EXTERNAL_DIR)
     processed_dir = Path(processed_dir or config.DATA_PROCESSED)
     day_raw = raw_root / snapshot_date
-    client = client or RoneClient(
+    client = client or MoontonClient(
         raw_dir=day_raw,
-        min_interval=config.MIN_REQUEST_INTERVAL,
+        min_interval=config.MOONTON_MIN_REQUEST_INTERVAL,
         max_retries=2,
-        timeout=15.0,
-        upstream_backoff=1.0,
+        timeout=30.0,
+        upstream_backoff=2.0,
         wait_budget=wait_budget(),
     )
 
@@ -194,7 +195,7 @@ def collect_meta_snapshot(
     _upsert_manifest_entry(
         external_dir,
         f"{SNAPSHOT_DIR_NAME}/{snapshot_path.name}",
-        url=f"{META_SOURCE_URL}/academy/meta/version + /heroes/rank",
+        url=f"{META_SOURCE_URL}/gms/source/2713644/2718124 + /gms/source/2669606/2756567..2756570",
     )
 
     summary = build_meta_summary(snapshot_dir, processed_dir)

@@ -11,7 +11,7 @@ Runs entirely in your browser on an exported local bundle — zero npm runtime d
 - **Flex & real-match board** — one-click lane swaps, off-lane pick toggle, `+ Flex` for enemy heroes whose lane is not known yet, blind duplicate-ban tracking, and a live win-chance bar.
 - **Strategy & counter-build swaps** — whole-board comparison (roles, frontline, CC/hard CC, damage mix, early/late timing) plus up to two pro-evidenced item swaps per hero and a team anti-heal check.
 - **Live-draft speed & personal tracking** — keyboard quick-entry bar (`/`) with fuzzy nickname search (`yss`, `yz`, `esme`), `Ctrl+Z` undo, **My pool** comfort tiers, **My results** log of your games, with editing, CSV export and optional profiles for several people, and shareable board links.
-- **Expanded data archive** — **29,160 deduplicated pro games** (2017–2026 across all Liquipedia S-tier and A-tier pages + B/C batches), MPL ID/MY box scores, 25 Rone rank-window snapshots, and app data rebuilt every day (`git pull` to get it).
+- **Expanded data archive** — **29,160 deduplicated pro games** (2017–2026 across all Liquipedia S-tier and A-tier pages + B/C batches), MPL ID/MY box scores, 25 Moonton rank-window snapshots, and app data rebuilt every day (`git pull` to get it).
 
 ## Quick start
 
@@ -21,7 +21,7 @@ Requires **Node.js 24+** and **Python 3.14** (`py` on Windows). From the reposit
 py -m venv .venv
 .venv\Scripts\python -m pip install -r pipeline\requirements.txt
 
-npm run refresh   # cache-first Rone fetch -> build -> train -> export web/data/draft-data.json
+npm run refresh   # cache-first Moonton GMS fetch -> build -> train -> export web/data/draft-data.json
 npm run dev       # serve at http://127.0.0.1:5173
 ```
 
@@ -30,8 +30,8 @@ Open <http://127.0.0.1:5173> on a laptop or second screen while MLBB is open on 
 Verify everything locally:
 
 ```powershell
-npm test                                                       # 187 JS unit tests
-.venv\Scripts\python -m unittest discover -s pipeline\tests -v  # 122 Python tests
+npm test                                                       # 334 JS unit tests
+.venv\Scripts\python -m unittest discover -s pipeline\tests -v  # 268 Python tests
 npm run benchmark                                              # real-bundle latency check (< 300 ms budget)
 ```
 
@@ -53,7 +53,8 @@ Not an official Moonton tool, not connected to the game (no OCR or overlay), not
 ## Attribution
 
 > Personal, non-commercial project. Not affiliated with Moonton.
-> Data from Rone Arena API (https://arena.rone.dev). Game data © Moonton.
+> Game data from Moonton's public game services (api.gms.moontontech.com). Game data © Moonton.
+> Pro match details from official MPL league sites via Rone Arena.
 > Pro draft data from Liquipedia Mobile Legends (https://liquipedia.net/mobilelegends), CC BY-SA 3.0.
 > CSV mirror: RynLarps/mlbb-draft-predictor (GitHub).
 > Sound cues are original synthesized Web Audio tones, not Moonton audio.

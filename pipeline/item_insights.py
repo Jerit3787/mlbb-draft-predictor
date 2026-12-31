@@ -1,6 +1,6 @@
 """Item catalogue, hero item affinity and pro counter-item evidence (Phase 3).
 
-Everything here reads cached Rone Arena payloads and the committed match archive only:
+Everything here reads cached Moonton GMS payloads and the committed match archive only:
 - ``extra_global_academy_equipment_expanded`` (item stats and passives),
 - ``extra_hero_NNN_academy_recommended`` (player guides),
 - ``extra_esports_{id,ph,my}_match_*`` and ``rone_pro_items.json`` (pro games with final items).

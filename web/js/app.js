@@ -1341,7 +1341,7 @@ function renderHeader() {
   chip.classList.toggle("chip-stale", age.stale);
   $("attribution").textContent =
     meta.attribution ??
-    "Data from Rone Arena API (https://arena.rone.dev). Game data © Moonton.";
+    "Data from Moonton public game services. Game data © Moonton.";
   const proAttr = $("pro-attribution");
   if (proAttr) proAttr.textContent = meta.proData?.attribution ?? PRO_ATTRIBUTION;
   const proMirror = $("pro-mirror");
@@ -2427,7 +2427,7 @@ function buildSection(hero, lane, variants, activeIdx, counter) {
       noteEl(
         `Used in ${formatPercent(active.pickRate)} of games and wins ${formatPercent(
           active.winRate
-        )}. Published by Rone Arena; it does not change the win chance.`
+        )}. Published by Moonton; it does not change the win chance.`
       )
     );
   }
@@ -3135,7 +3135,7 @@ function renderHowBody() {
   const meta = app.bundle.meta ?? {};
   const { intro, details } = howItWorks(app.bundle);
   const credits = [
-    meta.attribution ?? "Data from Rone Arena API (https://arena.rone.dev). Game data \u00a9 Moonton.",
+    meta.attribution ?? "Data from Moonton public game services. Game data \u00a9 Moonton.",
     meta.proData?.attribution ?? PRO_ATTRIBUTION,
     PRO_MIRROR_CREDIT,
     meta.proIntel?.laneSplits ? MPL_ID_S18_ATTRIBUTION : "",
@@ -3571,7 +3571,7 @@ function metaNotesFold(tierName) {
       "ul",
       { class: "plain-list" },
       ...[
-        `Ranked: ${tierName} rates over 7 days from Rone Arena, ${snapshot}. The small number is the change in points.`,
+        `Ranked: ${tierName} rates over 7 days from Moonton game services, ${snapshot}. The small number is the change in points.`,
         `Pro games: ${pro.csvGames ? `${pro.csvGames.toLocaleString("en-US")} ` : ""}MPL games from seasons 16 to 18.`,
         "CC skills can slow or stop a hero. Hard CC stops them completely, for example a stun, knock-up or freeze. Both are counted from the skill descriptions.",
         "Early and Late: win rate in games of 10 to 14 minutes and of 18 minutes or more, in points against the hero's average.",

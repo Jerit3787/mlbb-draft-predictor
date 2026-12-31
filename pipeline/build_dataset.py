@@ -1,4 +1,4 @@
-"""Assemble processed datasets from cached Rone responses and Liquipedia CSV."""
+"""Assemble processed datasets from cached Moonton responses and Liquipedia CSV."""
 
 from __future__ import annotations
 

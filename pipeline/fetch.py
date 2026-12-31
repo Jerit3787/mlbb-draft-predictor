@@ -1,4 +1,4 @@
-"""Cached, throttled HTTP client for the Rone Arena API."""
+"""Cached, throttled HTTP client for the legacy Rone Arena proxy and generic GET sources."""
 
 from __future__ import annotations
 
@@ -30,7 +30,8 @@ class BusyError(FetchError):
 
 def wait_budget() -> float:
     """Seconds a client may wait in total for a busy source. The daily job sets it; the default is none."""
-    return 60 * float(os.environ.get("RONE_WAIT_MINUTES") or 0)
+    minutes = os.environ.get("MOONTON_WAIT_MINUTES") or os.environ.get("RONE_WAIT_MINUTES") or 0
+    return 60 * float(minutes)
 
 
 def _explain(response: Any) -> str:
@@ -130,7 +131,7 @@ class RoneClient:
                 {
                     "User-Agent": (
                         "mlbb-draft-assistant/0.1 (personal project; "
-                        "data via Rone Arena API)"
+                        "public data sources)"
                     ),
                     "Accept": "application/json",
                 }

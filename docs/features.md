@@ -40,7 +40,7 @@ Ignores lane focus and pool-only (adds a scope note if either is on). Runs `reco
 
 For each of your heroes (and pick suggestions as if placed), the hero panel shows up to two core-item swaps against the enemy picks so far (Enemy Flex included).
 
-- **Data.** Item counter tags come from Rone's item catalogue (stats and passive text): anti-heal, magic defence, anti-attack-speed, anti-crit. Which items a hero builds comes from player guides plus that hero's final items in **522 pro games** (MPL ID/PH/MY, Aug–Nov 2026). Damage type and heal/shield tags come from skill text and tags.
+- **Data.** Item counter tags come from Moonton's item catalogue (stats and passive text): anti-heal, magic defence, anti-attack-speed, anti-crit. Which items a hero builds comes from player guides plus that hero's final items in **522 pro games** (MPL ID/PH/MY, Aug–Nov 2026). Damage type and heal/shield tags come from skill text and tags.
 - **Evidence rule.** A threat gets a swap for a role only when pros of that role build the counter at least **5 pp more often** when the threat is present, over at least **30 games**. Every swap shows its numbers, e.g. `Pro tanks facing a marksman build it 59% of games (33% without).`
 - **Rules.** Max 2 swaps per hero; core item 1 is never swapped; the swap replaces whichever of core items 2–3 the hero relies on least; the new item must appear in ≥ 5% of that hero's builds.
 - **Anti-heal is a team check:** if the enemy has a healer/shielder and nobody on your team carries anti-heal, it is suggested for the hero most likely to build it.
@@ -54,9 +54,9 @@ The hero detail lists edges from the ranked matchup table (`model.counterMatrix`
 
 The hero detail is also a loading-screen cheat sheet (**Build** and **Skills and combos**; reference only — never alters model probabilities):
 
-- **Combat profile & skill max priority (`hero.profile`):** 4-axis Rone Arena ratings (`Durability`, `Offense`, `Control`, `Difficulty`) plus official skill-leveling order (`Ult → S1 → S2`, handling 4-skill, 4th-special-skill, and no-Ult heroes accurately across all 133 heroes).
+- **Combat profile & skill max priority (`hero.profile`):** 4-axis Moonton combat ratings (`Durability`, `Offense`, `Control`, `Difficulty`) plus official skill-leveling order (`Ult → S1 → S2`, handling 4-skill, 4th-special-skill, and no-Ult heroes accurately across all 133 heroes).
 - **Official skill combos (`hero.combos`):** tabbed `Laning` / `Jungler` and `Teamfight` hotkey sequences (`Ult → S2 → S1 → BA`, skill names in legend and tooltips) with Moonton's concise execution notes across all 133 heroes.
-- **Multi-build switcher (`builds` + `buildCatalog`):** up to **3 published Rone Arena builds** per hero-lane (`Build 1 / Build 2 / Build 3`, sorted by pick rate then win rate; 489 total builds across 163 hero-lanes) with core items, emblem, talents, and battle spell. Counter-build swaps remain anchored to Build 1. Ban targets show builds for the hero's best lane.
+- **Multi-build switcher (`builds` + `buildCatalog`):** up to **3 published Moonton builds** per hero-lane (`Build 1 / Build 2 / Build 3`, sorted by pick rate then win rate; 489 total builds across 163 hero-lanes) with core items, emblem, talents, and battle spell. Counter-build swaps remain anchored to Build 1. Ban targets show builds for the hero's best lane.
 
 ## Pro draft intel
 

@@ -2,7 +2,7 @@
 
 The collector lists a channel's past live streams with ``yt-dlp``, downloads a
 low-resolution video, samples keyframes with ``ffmpeg``, classifies screens with
-RapidOCR, matches hero icons against the Rone portraits and writes ranked games
+RapidOCR, matches hero icons against the Moonton portraits and writes ranked games
 (5 picks + bans per side + winner) into a game CSV compatible with the rest of
 the data pipeline. Raw video and intermediate files stay in ``data/raw/youtube``.
 """

@@ -9,17 +9,17 @@ Run from the repository root in PowerShell. `npm run refresh` and `npm run train
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Serves `web/` on `127.0.0.1:5173` (set `PORT` to override). |
-| `npm run refresh` | Runs `pipeline.refresh`: fetch missing Rone live/hero responses (cache-first) → build datasets from Rone + committed Liquipedia CSVs → train/validate → export bundle atomically. |
-| `npm run refresh -- --no-fetch` | Rebuild, train, and export from cached Rone raw data and committed Liquipedia CSVs. |
+| `npm run refresh` | Runs `pipeline.refresh`: fetch missing Moonton GMS live/hero responses directly (cache-first) → build datasets from Moonton + committed Liquipedia CSVs → train/validate → export bundle atomically. |
+| `npm run refresh -- --no-fetch` | Rebuild, train, and export from cached Moonton raw data and committed Liquipedia CSVs. |
 | `npm run refresh -- --no-train` | Rebuild and export everything ranked, and keep the Pro lens as last trained. This is what the daily job runs. Heroes the Pro lens has never seen get a neutral weight until the next training run. |
 | `npm run refresh -- --allow-stale` | On failure, keep the previous `web/data` bundle and exit 0 with the error printed. |
-| `npm run refresh -- --force` | Ignore cached Rone responses and refetch them (Liquipedia CSVs are committed inputs, not fetched by `refresh`). |
+| `npm run refresh -- --force` | Ignore cached Moonton responses and refetch them (Liquipedia CSVs are committed inputs, not fetched by `refresh`). |
 | `npm run train` | Re-run training and validation only on existing `data/processed/` inputs. |
-| `npm test` | Runs Node's built-in test runner over `web/tests/*.test.mjs` (**333 JS tests**). |
+| `npm test` | Runs Node's built-in test runner over `web/tests/*.test.mjs` (**334 JS tests**). |
 | `npm run benchmark` | Times optimizer calls (including empty-board Strategy) on the real bundle against the 300 ms median budget. |
 | `npm run data:build` | Validates `data/external/source_files.json`, parses historical Liquipedia + MPL ID S18 + MPL MY + static attributes + Rone OpenAPI catalog, and updates `data/processed/external_data_summary.json` and overlap reports. |
-| `npm run data:rones` | Fetches unused public Rone Arena hero/academy/esports endpoints cache-first into `data/raw/` and writes `data/processed/rone_extras_summary.json`. Supports `--scope all\|global\|heroes\|esports`, `--league id\|ph\|my\|kh`, `--max-fetches N`. |
-| `npm run data:meta` | Collects a dated meta snapshot (25 rank windows across epic/legend/mythic/honor/glory × 1/3/7/15/30 days + patch versions) into `data/external/rone_weekly_meta/`, and writes week-over-week movers to `data/processed/rone_weekly_meta_summary.json`. |
+| `npm run data:rones` | Fetches expanded public Moonton GMS hero/academy endpoints (and the MPL esports proxy) cache-first into `data/raw/` and writes `data/processed/rone_extras_summary.json`. Supports `--scope all\|global\|heroes\|esports`, `--league id\|ph\|my\|kh`, `--max-fetches N`. |
+| `npm run data:meta` | Collects a dated meta snapshot directly from Moonton GMS (25 rank windows across epic/legend/mythic/honor/glory × 1/3/7/15/30 days + patch versions) into `data/external/rone_weekly_meta/`, and writes week-over-week movers to `data/processed/rone_weekly_meta_summary.json`. |
 | `npm run data:tournaments` | Indexes all Liquipedia S/A/B/C tournament pages via MediaWiki API into `data/external/liquipedia_tournament_catalog.json`. |
 | `npm run check:ranked` | Compares the app's Ranked predictions with the results in `youtube_streamer_games.csv`. Run it after adding games. |
 | `npm run data:streams` | Lists streamer past streams, downloads/scans VODs, extracts ranked drafts and writes `data/external/youtube_streamer_games.csv` + summary (subcommands `list`/`collect`/`build`; macOS: `.venv/bin/python -m pipeline.streamer_vods`). |
@@ -29,7 +29,7 @@ Run from the repository root in PowerShell. `npm run refresh` and `npm run train
 Python tests:
 
 ```powershell
-.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 250 Python tests
+.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 268 Python tests
 ```
 
 ### CI & scheduled workflows
@@ -43,7 +43,7 @@ Python tests:
 
   The working files in `data/processed/` are committed on Sundays (UTC) only, to keep the repository small. On other days they are older than the app data, so run `npm run refresh` before you export from them.
 
-  When the data source is busy or cannot be reached, the job waits 1 minute, then 2, 5, 10 and 15, and tries again: for up to an hour in step 1, and up to half an hour for each of the two downloads in step 2. The log names the reason. Set `RONE_WAIT_MINUTES` to get the same on your computer; by default nothing waits.
+  When the data source is busy or cannot be reached, the job waits 1 minute, then 2, 5, 10 and 15, and tries again: for up to an hour in step 1, and up to half an hour for each of the two downloads in step 2. The log names the reason. Set `MOONTON_WAIT_MINUTES` (`RONE_WAIT_MINUTES` is still accepted as a fallback) to get the same on your computer; by default nothing waits.
 
   If step 1 fails, nothing changes and the next night tries again. If step 2 or 3 fails, the run turns red and the app data stays as it was. The gate lists every reason, such as a missing hero, lost builds or combos, fewer pro item games, or any hero field that vanishes from more than a fifth of the heroes that had it. Large win-rate moves are allowed. To retry, use **Run workflow** on the Actions page.
 
@@ -51,14 +51,14 @@ Python tests:
 
 | Data | Source / endpoint | Used for |
 | --- | --- | --- |
-| Hero list, roles, lanes, portraits | Rone Arena `/heroes`, `/heroes/positions`, fallback `/academy/heroes/{id}/lane` | Hero metadata, lane eligibility |
-| Mythic ranked rates | Rone Arena `/heroes/rank?rank=mythic&days=7` | Win/pick/ban rates, shrunk hero prior, ban threat context |
-| Hero skills, tags, speciality, combat ratings & combos | Rone Arena `/heroes/{id}` (`hero_{id}_detail`) + `/heroes/{id}/skill-combos` | CC/hard-CC counts & types, damage type, heal/shield tags, 4-axis combat profile, skill max priority, official Laning/Teamfight combos |
-| Teammate + counter pair deltas | Rone Arena `/academy/heroes/{id}/teammates`, `/counters` (Mythic) | Reliability-weighted ally synergy and enemy counter features |
-| Lane win rate + timeline | Rone Arena `/academy/heroes/{id}/win-rate/timeline?lane={lane}&rank=mythic` | Static lane fit, lane total win rate, game-length curves |
-| Recommended builds & guides | Rone Arena `/academy/heroes/{id}/builds?lane={lane}&rank=mythic&size=3` + guides | Up to 3 reference builds per hero-lane (489 builds via deduplicated `buildCatalog`) and hero item affinity |
-| Equipment, spells, emblems/talents | Rone Arena `/academy/equipment`, `/academy/spells`, `/academy/emblems` | Resolving build names/icons and item counter tags |
-| Pro match item rows | Rone esports match details, kept in the committed archive `data/external/rone_pro_items.json` (522 games, Aug–Nov 2026) | Empirical counter-build swap evidence |
+| Hero list, roles, lanes, portraits | Moonton GMS `2756564` (hero list/details) and `2766683` (academy lanes fallback) | Hero metadata, lane eligibility |
+| Mythic ranked rates | Moonton GMS `2756569` (7-day hero stats) | Win/pick/ban rates, shrunk hero prior, ban threat context |
+| Hero skills, tags, speciality, combat ratings & combos | Moonton GMS `2756564` hero detail + `2674711` skill combos | CC/hard-CC counts & types, damage type, heal/shield tags, 4-axis combat profile, skill max priority, official Laning/Teamfight combos |
+| Teammate + counter pair deltas | Moonton GMS `2777391` academy matchups (Mythic) | Reliability-weighted ally synergy and enemy counter features |
+| Lane win rate + timeline | Moonton GMS `2777027` win-rate timeline (Mythic) | Static lane fit, lane total win rate, game-length curves |
+| Recommended builds & guides | Moonton GMS `2776688` builds (Mythic) + `2718124` hero guides | Up to 3 reference builds per hero-lane (489 builds via deduplicated `buildCatalog`) and hero item affinity |
+| Equipment, spells, emblems/talents | Moonton GMS `2775075`/`2713995`, `2718122`, `2718121` | Resolving build names/icons and item counter tags |
+| Pro match item rows | Official MPL league pages via Rone esports match details, kept in the committed archive `data/external/rone_pro_items.json` (522 games, Aug–Nov 2026) | Empirical counter-build swap evidence |
 | Pro draft outcomes (training + pro matchups + pro hero stats) | Committed `data/external/liquipedia_mpl_drafts.csv` (1,607 games) + 2024–2026 S-tier & A-tier Liquipedia supplements (9,689 games), **CC BY-SA 3.0** | **11,296 valid pro games / 4,467 series** (2024-01-20 → 2026-12-13); 7,850 games (2025–2026) for Pro duos/counters |
 | MPL Indonesia S18 lane splits | Committed `data/external/mpl_id_s18/mpl-drafts.csv` (id-mpl.com via MPLAnalisis), **CC BY 4.0** | **215 games / 64 heroes** (`pick_slot` 1–5 → `Exp/Jungle/Mid/Roam/Gold`) |
 
@@ -77,24 +77,25 @@ Python tests:
 
 ## Parsing notes
 
-- **Snapshot date vs. generation time.** `snapshotDate` is the calendar date of the **oldest raw Rone response used** (including hero detail files); `generatedAt` is when the bundle was exported. Rebuilding with `--no-fetch` updates `generatedAt` without advancing `snapshotDate`; pass `--force` to refetch upstream Rone data.
+- **Snapshot date vs. generation time.** `snapshotDate` is the calendar date of the **oldest raw Moonton response used** (including hero detail files); `generatedAt` is when the bundle was exported. Rebuilding with `--no-fetch` updates `generatedAt` without advancing `snapshotDate`; pass `--force` to refetch upstream Moonton data.
 - **Pro item archive.** Rone lists only the current season, so finished matches are merged into `data/external/rone_pro_items.json` and never removed. Matches are fetched again until 14 days after they were played, then never requested again, even with `--force`.
 - **Hero names.** `pipeline/names.py` lowercases, strips punctuation, and applies `HERO_NAME_ALIASES` (e.g. `wu zetian` → `zetian`, plus scrape abbreviations).
-- **Spell payloads.** Rone's spell/build payloads store real names/icons under nested `__data` while outer fields hold `@__data...` placeholders; the parser resolves the nested values automatically.
-- **Rone fetch.** Sequential, ≥0.25 s throttle, retries 429/5xx with backoff, falls back between API hosts, and caches every raw response under `data/raw/` (git-ignored).
+- **Spell payloads.** Moonton's spell/build payloads store real names/icons under nested `__data` while outer fields hold `@__data...` placeholders; the parser resolves the nested values automatically.
+- **Moonton GMS fetch.** Sequential, ≥1.5 s throttle, retries 405 HTML firewall blocks, 429 and 5xx with backoff, and caches every normalized raw response under `data/raw/` (git-ignored). Hero/academy bulk endpoints are paginated once and split into the per-hero cache files.
 - **Liquipedia validation.** Keeps rows with 5 distinct picks per side, disjoint between sides, no hero both picked and banned, and 5 distinct bans per side. Duplicate bans *across* teams (blind ranked bans) are valid. Handles ISO dates, full/abbreviated months, and dot dates.
 - **CC / hard CC.** A skill counts toward `ccSkills` when tagged `CC` (`Remove CC` alone does not count) and toward `hardCcSkills` when its stripped description matches curated patterns in `pipeline/config.py` (`stun`, `airborne`, `knockback`, `pull`/`drag`, `taunt`, `fear`, `charm`, `petrify`, `freeze`, `immobilize`/`root`, `suppress`, `sleep`) with negation guards.
-- **Missing skill tags.** Rone stopped sending skill tags in late December 2026. While they are missing, each hero keeps its last known CC and skill tags from the committed `heroes.json`. A hero never seen with tags (Dori) counts skills whose text matches a hard-CC pattern. Text alone overcounts for about a quarter of heroes, so it is only a fallback.
+- **Missing skill tags.** The GMS hero payloads can omit skill tags (seen in December 2026). While they are missing, each hero keeps its last known CC and skill tags from the committed `heroes.json`. A hero never seen with tags (Dori) counts skills whose text matches a hard-CC pattern. Text alone overcounts for about a quarter of heroes, so it is only a fallback.
 - **Timing curves.** Buckets `10–12`, `12–14`, `14–16`, `16–18`, `18–20`, `20+`. Early = mean of buckets ending `≤ 14` min; late = mean of buckets starting `≥ 18` min. Shape is the delta vs the lane's total win rate in pp.
 
 ## Attribution & licensing
 
 Keep these exact strings with any use:
 
-- `Data from Rone Arena API (https://arena.rone.dev). Game data © Moonton.`
+- `Game data from Moonton's public game services (api.gms.moontontech.com). Game data © Moonton.`
+- `Pro match details from official MPL league sites via Rone Arena.`
 - `Pro draft data from Liquipedia Mobile Legends (https://liquipedia.net/mobilelegends), CC BY-SA 3.0.`
 - `CSV mirror: RynLarps/mlbb-draft-predictor (GitHub).`
 - `MPL Indonesia S18 lane splits from id-mpl.com via MPLAnalisis (CC BY 4.0).`
 - `Not affiliated with Moonton.`
 
-Rone Arena is free for personal, non-commercial use. Liquipedia-derived data is **CC BY-SA 3.0** (attribution + share-alike; keep `data/external/SOURCES.md` with the CSVs). Additional vendored sources carry their own licenses (`CC BY 4.0`, `AGPL-3.0`, `MIT`) — see [`data/external/SOURCES.md`](../data/external/SOURCES.md). Sound cues are original synthesized Web Audio tones, not Moonton audio.
+Moonton game data is fetched from its public game services for personal, non-commercial use. Liquipedia-derived data is **CC BY-SA 3.0** (attribution + share-alike; keep `data/external/SOURCES.md` with the CSVs). Additional vendored sources carry their own licenses (`CC BY 4.0`, `AGPL-3.0`, `MIT`) — see [`data/external/SOURCES.md`](../data/external/SOURCES.md). Sound cues are original synthesized Web Audio tones, not Moonton audio.

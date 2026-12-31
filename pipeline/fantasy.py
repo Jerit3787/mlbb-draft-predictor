@@ -1,4 +1,4 @@
-"""Parsers for Rone Arena fantasy data: heroes, Mythic stats, pairs and builds."""
+"""Parsers for Moonton GMS hero data: heroes, Mythic stats, pairs and builds."""
 
 from __future__ import annotations
 
@@ -297,7 +297,7 @@ def _id_key(value: Any) -> str:
 
 
 def _clean_localized(value: Any) -> str | None:
-    """Return a usable string, ignoring Rone's unresolved '@__data...' placeholders."""
+    """Return a usable string, ignoring unresolved '@__data...' placeholders."""
     if not isinstance(value, str):
         return None
     text = value.strip()
