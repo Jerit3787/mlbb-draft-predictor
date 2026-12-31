@@ -316,6 +316,13 @@ class BuildAllTests(unittest.TestCase):
         write_fixture_tree(self.raw_dir)
         write_fixture_csv(self.csv_path)
 
+    def test_summary_keeps_the_time_moonton_updated_the_rates(self):
+        from pipeline.build_dataset import build_all
+
+        write_raw(self.raw_dir, "rank_mythic", {**rank_body(), "sourceUpdatedAt": "2026-12-14T21:41:07Z"})
+        summary = build_all(self.raw_dir, self.out_dir, external_csv=self.csv_path)
+        self.assertEqual(summary["ratesUpdatedAt"], "2026-12-14T21:41:07Z")
+
     def test_build_all_writes_files_and_summary(self):
         from pipeline import config
         from pipeline.build_dataset import build_all

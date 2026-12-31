@@ -1,5 +1,7 @@
 /** Recent balance changes, and whether the rates on screen already include them. */
 
+import { ratesDay } from "./dataAge.js";
+
 const RATE_DAYS = 7;
 const DAY_MS = 86_400_000;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -21,14 +23,14 @@ export function coverageLabel(bundle, lens) {
   const meta = bundle?.meta ?? {};
   return lens === "pro"
     ? `games to ${shortDay(meta.proData?.dateRange?.latest)}`
-    : `${RATE_DAYS} days to ${shortDay(meta.snapshotDate)}`;
+    : `${RATE_DAYS} days to ${shortDay(ratesDay(meta))}`;
 }
 
 /** How much of a lens's rates were played after ``date``: "all", "some" or "none". */
 export function coverageSince(bundle, lens, date) {
   const meta = bundle?.meta ?? {};
   if (lens === "pro") return date > (meta.proData?.dateRange?.latest ?? "") ? "none" : "some";
-  const end = meta.snapshotDate ?? "";
+  const end = ratesDay(meta) ?? "";
   if (date > end) return "none";
   const start = new Date(Date.parse(end) - RATE_DAYS * DAY_MS).toISOString().slice(0, 10);
   return date < start ? "all" : "some";

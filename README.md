@@ -30,8 +30,8 @@ Open <http://127.0.0.1:5173> on a laptop or second screen while MLBB is open on 
 Verify everything locally:
 
 ```powershell
-npm test                                                       # 334 JS unit tests
-.venv\Scripts\python -m unittest discover -s pipeline\tests -v  # 272 Python tests
+npm test                                                       # 337 JS unit tests
+.venv\Scripts\python -m unittest discover -s pipeline\tests -v  # 289 Python tests
 npm run benchmark                                              # real-bundle latency check (< 300 ms budget)
 ```
 

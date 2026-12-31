@@ -15,7 +15,7 @@ Run from the repository root in PowerShell. `npm run refresh` and `npm run train
 | `npm run refresh -- --allow-stale` | On failure, keep the previous `web/data` bundle and exit 0 with the error printed. |
 | `npm run refresh -- --force` | Ignore cached Moonton responses and refetch them (Liquipedia CSVs are committed inputs, not fetched by `refresh`). |
 | `npm run train` | Re-run training and validation only on existing `data/processed/` inputs. |
-| `npm test` | Runs Node's built-in test runner over `web/tests/*.test.mjs` (**334 JS tests**). |
+| `npm test` | Runs Node's built-in test runner over `web/tests/*.test.mjs` (**337 JS tests**). |
 | `npm run benchmark` | Times optimizer calls (including empty-board Strategy) on the real bundle against the 300 ms median budget. |
 | `npm run data:build` | Validates `data/external/source_files.json`, parses historical Liquipedia + MPL ID S18 + MPL MY + static attributes + Rone OpenAPI catalog, and updates `data/processed/external_data_summary.json` and overlap reports. |
 | `npm run data:rones` | Fetches expanded public Moonton GMS hero/academy endpoints (and the MPL esports proxy) cache-first into `data/raw/` and writes `data/processed/rone_extras_summary.json`. Supports `--scope all\|global\|heroes\|esports`, `--league id\|ph\|my\|kh`, `--max-fetches N`. |
@@ -29,13 +29,13 @@ Run from the repository root in PowerShell. `npm run refresh` and `npm run train
 Python tests:
 
 ```powershell
-.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 272 Python tests
+.venv\Scripts\python -m unittest discover -s pipeline\tests -v   # 289 Python tests
 ```
 
 ### CI & scheduled workflows
 
 - **CI** (`.github/workflows/ci.yml`): runs on every push/PR — Python `unittest` suite, external source-manifest rebuild, and Node test suite.
-- **Daily data refresh** (`.github/workflows/data-refresh.yml`): every day at 00:17 Asia/Kuala_Lumpur (16:17 UTC), in about 15 minutes. GitHub can start it several hours late:
+- **Daily data refresh** (`.github/workflows/data-refresh.yml`): every day at 00:17 Asia/Kuala_Lumpur (16:17 UTC). GitHub can start it several hours late. It first asks Moonton when the rates were last updated (`python -m pipeline.whats_new`), because that does not happen every day. With nothing new it ends within a minute. It takes a new snapshot only for new rates, and rebuilds the app data for new rates, new patch notes or new pro matches, on Sundays (UTC), after 7 days without a rebuild, and when started with **Run workflow**. A full run takes about 6 minutes:
   1. Collects the dated meta snapshot and commits it on its own (`data: daily meta snapshot`).
   2. Rebuilds the app data with `pipeline.refresh --no-train`.
   3. Runs the publish gate (`python -m pipeline.check_bundle --baseline <previous bundle>`) and both test suites.
@@ -43,9 +43,9 @@ Python tests:
 
   The working files in `data/processed/` are committed on Sundays (UTC) only, to keep the repository small. On other days they are older than the app data, so run `npm run refresh` before you export from them.
 
-  When the data source is busy or cannot be reached, the job waits 1 minute, then 2, 5, 10 and 15, and tries again: for up to an hour in step 1, and up to half an hour for each of the two downloads in step 2. The log names the reason. A firewall block (HTTP 405) is not waited out: the run stops and the next night tries again. Set `MOONTON_WAIT_MINUTES` (`RONE_WAIT_MINUTES` is still accepted as a fallback) to get the same on your computer; by default nothing waits.
+  When the data source is busy or cannot be reached, the job waits 1 minute, then 2, 5, 10 and 15, and tries again: for up to an hour in the check and in step 1, and up to half an hour for each of the two downloads in step 2. The log names the reason. A firewall block (HTTP 405) is not waited out: the run stops and the next night tries again. Set `MOONTON_WAIT_MINUTES` (`RONE_WAIT_MINUTES` is still accepted as a fallback) to get the same on your computer; by default nothing waits.
 
-  If step 1 fails, nothing changes and the next night tries again. If step 2 or 3 fails, the run turns red and the app data stays as it was. The gate lists every reason, such as a missing hero, lost builds, combos, teammate or counter data, fewer pro item games, or any hero field that vanishes from more than a fifth of the heroes that had it. Large win-rate moves are allowed. To retry, use **Run workflow** on the Actions page.
+  If the check or step 1 fails, nothing changes and the next night tries again. If step 2 or 3 fails, the run turns red and the app data stays as it was. The gate lists every reason, such as a missing hero, lost builds, combos, teammate or counter data, fewer pro item games, or any hero field that vanishes from more than a fifth of the heroes that had it. Large win-rate moves are allowed. To retry, use **Run workflow** on the Actions page.
 
 ## Live app data sources
 
@@ -77,6 +77,7 @@ Python tests:
 
 ## Parsing notes
 
+- **Rates date.** `ratesUpdatedAt` is when Moonton last updated the 7-day Mythic rates (UTC). The app shows it, in the viewer's own day, as the date of the ranked rates.
 - **Snapshot date vs. generation time.** `snapshotDate` is the calendar date of the **oldest raw Moonton response used** (including hero detail files); `generatedAt` is when the bundle was exported. Rebuilding with `--no-fetch` updates `generatedAt` without advancing `snapshotDate`; pass `--force` to refetch upstream Moonton data.
 - **Pro item archive.** Rone lists only the current season, so finished matches are merged into `data/external/rone_pro_items.json` and never removed. Matches are fetched again until 14 days after they were played, then never requested again, even with `--force`.
 - **Hero names.** `pipeline/names.py` lowercases, strips punctuation, and applies `HERO_NAME_ALIASES` (e.g. `wu zetian` → `zetian`, plus scrape abbreviations).

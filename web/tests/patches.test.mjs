@@ -31,6 +31,14 @@ test("dates are short and safe", () => {
   assert.equal(coverageLabel(bundle, "pro"), "games to 13 Dec");
 });
 
+test("the rates are dated by when Moonton updated them, in the viewer's own day", () => {
+  const ratesUpdatedAt = new Date(2026, 11, 26, 5, 41).toISOString();
+  const dated = { meta: { ...bundle.meta, ratesUpdatedAt } };
+  assert.equal(coverageLabel(dated, "ranked"), "7 days to 26 Dec");
+  assert.equal(coverageSince(dated, "ranked", "2026-12-27"), "none");
+  assert.equal(coverageSince(dated, "ranked", "2026-12-19"), "some");
+});
+
 test("ranked rates include a change fully once it is older than their 7 days", () => {
   assert.equal(coverageSince(bundle, "ranked", "2026-12-20"), "all");
   assert.equal(coverageSince(bundle, "ranked", "2026-12-21"), "some");

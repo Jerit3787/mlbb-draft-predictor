@@ -16,7 +16,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    # A normal run takes 15 minutes. The rest is for waiting while the data source is busy.
+    # A full run takes about 6 minutes. The rest is for waiting while the data source is busy.
     timeout-minutes: 180
     outputs:
       published: ${{ steps.publish.outputs.commit }}
@@ -36,12 +36,20 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      # Moonton does not update every day. Without news, the steps below are skipped.
+      - name: Look for new data
+        id: news
+        env:
+          MOONTON_WAIT_MINUTES: 60
+        run: python -m pipeline.whats_new ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
       - name: Collect dated meta snapshot
+        if: steps.news.outputs.snapshot == 'true'
         env:
           MOONTON_WAIT_MINUTES: 60
         run: python -m pipeline.meta_weekly --force
       # Pushed on its own first: these rates cannot be collected again later.
       - name: Commit snapshot if the meta changed
+        if: steps.news.outputs.snapshot == 'true'
         run: |
           git add data/external/rone_weekly_meta data/external/source_files.json data/processed/rone_weekly_meta_summary.json
           if git diff --cached --quiet; then
@@ -53,20 +61,25 @@ jobs:
           git push
       # From here on, any failure leaves the published app data as it was.
       - name: Rebuild app data, keeping the Pro lens
+        if: steps.news.outputs.rebuild == 'true'
         env:
           MOONTON_WAIT_MINUTES: 30
         run: |
           cp web/data/draft-data.json "$RUNNER_TEMP/previous-bundle.json"
           python -m pipeline.refresh --no-train
       - name: Check the new bundle
+        if: steps.news.outputs.rebuild == 'true'
         run: python -m pipeline.check_bundle --baseline "$RUNNER_TEMP/previous-bundle.json"
       # Pushes made with the workflow token do not start ci.yml, so test here.
       - name: Run Python tests
+        if: steps.news.outputs.rebuild == 'true'
         run: python -m unittest discover -s pipeline/tests
       - name: Run web/model tests
+        if: steps.news.outputs.rebuild == 'true'
         run: npm test
       - name: Publish app data
         id: publish
+        if: steps.news.outputs.rebuild == 'true'
         run: |
           git add web/data data/external
           # The working files are large and nothing needs them daily: the next run rebuilds them.

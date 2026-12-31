@@ -398,6 +398,8 @@ def build_all(
         "unresolvedHeroes": liq_summary["unresolvedPicks"],
         "itemData": item_data["summary"],
     }
+    if rank_body.get("sourceUpdatedAt"):
+        summary["ratesUpdatedAt"] = rank_body["sourceUpdatedAt"]
     if rank_meta is not None:
         summary["rankMeta"] = rank_meta
     if pro_intel_summary:

@@ -4,7 +4,11 @@ Notable changes to Draft Room, newest first. Versions group changes by theme (th
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+- **The real date of the rates:** the app shows when Moonton last updated the ranked rates, instead of the day they were downloaded. The header warns about rates that are 4 or more days old (was 3).
+
+### Changed
+- The nightly refresh first asks whether Moonton has new rates and skips the download when there is nothing new. Patch notes and pro matches are still checked every night, and everything is fetched again on Sundays.
 
 ## v4.6 — Data straight from Moonton · 2026-12-31
 

@@ -158,6 +158,14 @@ def public_json(data: Any, *, key: str | None = None) -> Any:
     return data
 
 
+def _updated_at(body: Any) -> str | None:
+    """When the source last updated the records of an answer, before that field is dropped."""
+    stamps = [r["_updatedAt"] for r in _records_of(body) if isinstance(r.get("_updatedAt"), (int, float))]
+    if not stamps:
+        return None
+    return datetime.fromtimestamp(max(stamps) // 1000, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def _where(field: str, operator: str, value: Any) -> dict[str, Any]:
     return {"field": field, "operator": operator, "value": value}
 
@@ -275,6 +283,7 @@ def hero_stats_query(*, size: int, rank: str, days: Any, sort_field: str = "win_
         "data.sub_hero.hero_channel",
         "data.sub_hero.increase_win_rate",
         "data.sub_hero.heroid",
+        "_updatedAt",
     ]
     payload = _query(
         size,
@@ -739,7 +748,9 @@ class MoontonClient:
                         f"GMS error for {url}: code={body.get('code')!r} "
                         f"message={str(body.get('message') or '')[:160]}"
                     )
-                return public_json(body)
+                updated = _updated_at(body)
+                body = public_json(body)
+                return {**body, "sourceUpdatedAt": updated} if updated else body
 
             if status == 405:
                 self._blocked = f"HTTP 405 firewall block from {url}; sending no more requests"
@@ -838,6 +849,12 @@ class MoontonClient:
         if isinstance(total, int) and len(records) < total:
             raise FetchError(f"GMS {source}/{endpoint} sent only {len(records)} of {total} records")
         return records
+
+
+def rates_updated_at(client: MoontonClient) -> str | None:
+    """When Moonton last updated the rates the app shows, or None if it does not say."""
+    query = hero_stats_query(size=300, rank=config.RANK, days=config.DAYS)
+    return client.request(query["source"], query["endpoint"], query["payload"]).get("sourceUpdatedAt")
 
 
 def full_hero_catalog_query(*, size: int = 300, index: int = 1) -> dict[str, Any]:

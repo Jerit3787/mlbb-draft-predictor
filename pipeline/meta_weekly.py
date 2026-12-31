@@ -124,6 +124,7 @@ def collect_meta_snapshot(
     versions = [v for v in versions if v]
 
     rank_snapshots: dict[str, dict] = {}
+    rates_updated = None
     for rank in META_RANKS:
         for days in META_WINDOWS:
             key = f"{rank}_{days}"
@@ -150,6 +151,8 @@ def collect_meta_snapshot(
                     }
                 )
                 continue
+            if (rank, days) == (config.RANK, config.DAYS):
+                rates_updated = body.get("sourceUpdatedAt")
             rows = _compact_rank_rows(body)
             if rows:
                 rank_snapshots[key] = {
@@ -165,6 +168,7 @@ def collect_meta_snapshot(
     snapshot = {
         "snapshotDate": snapshot_date,
         "capturedAt": _utc_now(),
+        "ratesUpdatedAt": rates_updated,
         "source": META_SOURCE_URL,
         "license": META_LICENSE,
         "metaVersions": versions,

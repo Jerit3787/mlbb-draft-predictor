@@ -21,6 +21,7 @@ pipeline/                  Python data + model pipeline
   historical.py            historical Liquipedia-derived tournament game loader + stats
   external_data.py         source manifest, historical/MPL/static/Rone catalog + overlap builder
   rone_expand.py           caches expanded Moonton hero/academy endpoints + MPL esports proxy
+  whats_new.py             nightly check: is there anything to fetch or rebuild?
   meta_weekly.py           dated meta snapshots + week-over-week movers
   hero_insights.py         CC/hard-CC traits, damage type, skill tags + lane timing curves
   item_insights.py         item catalogue + counter tags, hero item affinity, pro counter evidence
@@ -31,7 +32,7 @@ pipeline/                  Python data + model pipeline
   train_model.py           v3 dual-lens features, variant selection, grouped CV, calibration, metrics
   train_historical.py      combined historical + current model experiment runner
   export_app.py            bundle builder + atomic directory export
-  tests/                   272 unittest tests (including 5-tier dual-language JS/Python parity check)
+  tests/                   289 unittest tests (including 5-tier dual-language JS/Python parity check)
 data/
   raw/                     git-ignored raw Moonton & Liquipedia API caches
   external/                committed Liquipedia CSVs, historical/MPL/static datasets, SOURCES.md, source_files.json
@@ -86,8 +87,8 @@ The real bundle changes every day, so tests must not assert facts about the curr
 ## Verification
 
 ```powershell
-npm test                                                       # 334 web and server tests
-.venv\Scripts\python -m unittest discover -s pipeline\tests -v # 272 Python tests
+npm test                                                       # 337 web and server tests
+.venv\Scripts\python -m unittest discover -s pipeline\tests -v # 289 Python tests
 npm run benchmark                                              # all 5 medians < 300 ms
 ```
 

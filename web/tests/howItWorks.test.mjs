@@ -19,6 +19,15 @@ test("howItWorks explains the app with the published figures", () => {
   assert.doesNotMatch(JSON.stringify({ intro, details }), /undefined|NaN|\[object/);
 });
 
+test("howItWorks dates the ranked data by Moonton's update", () => {
+  const ratesUpdatedAt = new Date(2026, 11, 14, 5, 41).toISOString();
+  const { details } = howItWorks(makeBundle({ overrides: { meta: { ratesUpdatedAt } } }));
+  const data = details.find((detail) => detail.key === "how-data");
+  assert.equal(data.figure, "2026-12-14");
+  const facts = Object.fromEntries(data.blocks.find((block) => block.facts).facts);
+  assert.equal(facts["Ranked data"], "Moonton game services, updated 2026-12-14");
+});
+
 test("howItWorks copes with app data that has no test figures", () => {
   const { intro, details } = howItWorks(makeBundle());
   assert.equal(intro.length, 4);

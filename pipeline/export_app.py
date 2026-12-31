@@ -58,6 +58,8 @@ def build_bundle(
         "proData": pro_data,
         "itemData": summary.get("itemData", {}),
     }
+    if summary.get("ratesUpdatedAt"):
+        meta["ratesUpdatedAt"] = summary["ratesUpdatedAt"]
     if summary.get("rankMeta"):
         meta["rankMeta"] = summary["rankMeta"]
     if summary.get("proIntel"):

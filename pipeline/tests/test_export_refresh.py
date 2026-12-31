@@ -303,6 +303,15 @@ class ExportBundleTests(unittest.TestCase):
         for key, value in self.fixture["model"].items():
             self.assertEqual(model[key], value)
 
+    def test_build_bundle_forwards_the_time_moonton_updated_the_rates(self):
+        from pipeline.export_app import build_bundle
+
+        self.assertNotIn("ratesUpdatedAt", build_bundle(self.processed)["meta"])
+        path = self.processed / "dataset_summary.json"
+        summary = json.loads(path.read_text(encoding="utf-8"))
+        path.write_text(json.dumps({**summary, "ratesUpdatedAt": "2026-12-29T21:41:07Z"}), encoding="utf-8")
+        self.assertEqual(build_bundle(self.processed)["meta"]["ratesUpdatedAt"], "2026-12-29T21:41:07Z")
+
     def test_build_bundle_forwards_optional_rank_meta(self):
         from pipeline.export_app import build_bundle
 
@@ -775,6 +784,15 @@ class FetchItemSourcesTests(unittest.TestCase):
         self.assertFalse(any("_kh_" in c["cache_name"] for c in client.calls))
         self.assertEqual(summary["requests"], len(client.calls))
         self.assertEqual(summary["requests"], 1 + 2 * 2 + 3 * 3)
+
+    def test_fetch_pro_matches_asks_for_nothing_else(self):
+        from pipeline.rone_expand import fetch_pro_matches
+
+        client = FakeClient(self.bodies())
+        summary = fetch_pro_matches(self.raw_dir, client=client)
+        self.assertEqual(len(client.calls), 3 * 3)
+        self.assertTrue(all(call["path"].startswith("/esports/") for call in client.calls))
+        self.assertEqual(summary["errors"], [])
 
     def test_fetch_item_sources_skips_unplayed_matches(self):
         from pipeline.fetch import write_raw

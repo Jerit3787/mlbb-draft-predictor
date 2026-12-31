@@ -4,6 +4,7 @@
  * of { text }, { list }, { facts: [[label, value]] } or { table: { head, rows } }.
  */
 
+import { ratesDay } from "./dataAge.js";
 import { POOL_BONUS_PP } from "./pool.js";
 
 const NONE = "\u2014";
@@ -68,12 +69,12 @@ function sources({ bundle, meta, metrics, pro, games }) {
   return {
     key: "how-data",
     title: "Where the data comes from",
-    figure: day(meta.snapshotDate),
+    figure: day(ratesDay(meta)),
     blocks: [
       {
         facts: [
           ["Heroes", count(meta.heroCount ?? bundle.heroes?.length)],
-          ["Ranked data", `Moonton game services, ${day(meta.snapshotDate)}`],
+          ["Ranked data", `Moonton game services, updated ${day(ratesDay(meta))}`],
           ["Fetched", span[0] === span[1] ? span[0] : `${span[0]} to ${span[1]}`],
           ["App data built", day(meta.generatedAt)],
           ["Pro games", `${count(games)} in ${count(pro.series ?? meta.proSeriesCount)} series, from Liquipedia`],

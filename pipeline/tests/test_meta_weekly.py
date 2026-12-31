@@ -86,6 +86,25 @@ class MetaWeeklyTests(unittest.TestCase):
             files = sorted(path.name for path in (external / "rone_weekly_meta").iterdir())
             self.assertEqual(files, ["2026-12-08.json", "2026-12-15.json"])
 
+    def test_snapshot_keeps_the_time_the_app_rates_were_updated(self):
+        from pipeline.meta_weekly import META_RANKS, META_WINDOWS, collect_meta_snapshot
+
+        payloads = {("/academy/meta/version", None, None): {"data": {"records": []}}}
+        for rank in META_RANKS:
+            for days in META_WINDOWS:
+                body = _rank_body(1, "Miya", 0.5, 0.05, 0.01)
+                body["sourceUpdatedAt"] = f"2026-12-29T{days:02d}:00:00Z"
+                payloads[("/heroes/rank", rank, days)] = body
+        with tempfile.TemporaryDirectory() as tmp:
+            result = collect_meta_snapshot(
+                snapshot_date="2026-12-31",
+                raw_root=Path(tmp) / "raw",
+                external_dir=Path(tmp) / "external",
+                processed_dir=Path(tmp) / "processed",
+                client=FakeMetaClient(payloads),
+            )
+        self.assertEqual(result["snapshot"]["ratesUpdatedAt"], "2026-12-29T07:00:00Z")
+
     def test_partial_failure_still_writes_snapshot_and_records_error(self):
         from pipeline.meta_weekly import collect_meta_snapshot
 

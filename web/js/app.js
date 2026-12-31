@@ -31,7 +31,7 @@ import {
   serializeDraft,
   MAX_BANS,
 } from "./state.js";
-import { dataAge } from "./dataAge.js";
+import { dataAge, ratesDay } from "./dataAge.js";
 import { changesSince, describeUpdate, releaseName, reloadAction } from "./updates.js";
 import { createBackup, loadBackup } from "./backup.js";
 import { createProfiles } from "./profiles.js";
@@ -1332,12 +1332,13 @@ function ageHint() {
 function renderHeader() {
   const meta = app.bundle.meta ?? {};
   const chipScope = activeLensKey() === "pro" ? "Pro · MPL" : rankTierLabel(activeRankTier());
-  const age = dataAge(meta.snapshotDate);
+  const rates = ratesDay(meta);
+  const age = dataAge(rates);
   const chip = $("meta-chip");
   chip.textContent = `${chipScope} · ${coverageLabel(app.bundle, activeLensKey())}${
     age.stale ? ` · ${age.label}${ageHint()}` : ""
   }`;
-  chip.title = `Snapshot ${meta.snapshotDate ?? "—"}`;
+  chip.title = `Moonton updated the ranked rates on ${shortDay(rates)}`;
   chip.classList.toggle("chip-stale", age.stale);
   $("attribution").textContent =
     meta.attribution ??
@@ -1346,7 +1347,7 @@ function renderHeader() {
   if (proAttr) proAttr.textContent = meta.proData?.attribution ?? PRO_ATTRIBUTION;
   const proMirror = $("pro-mirror");
   if (proMirror) proMirror.textContent = PRO_MIRROR_CREDIT;
-  $("footer-snapshot").textContent = meta.snapshotDate ? `Snapshot ${meta.snapshotDate}` : "";
+  $("footer-snapshot").textContent = rates ? `Ranked rates updated ${shortDay(rates)}` : "";
   const soundEnabled = app.draft.soundsEnabled !== false;
   const soundBtn = $("sound-btn");
   if (soundBtn) {
@@ -3561,7 +3562,6 @@ function metaPoolSelect(hero) {
 function metaNotesFold(tierName) {
   const meta = app.bundle.meta ?? {};
   const pro = meta.proData ?? {};
-  const snapshot = (hasRankMeta() && meta.rankMeta?.snapshotDate) || meta.snapshotDate || "\u2014";
   const bonus = (tier) => `${capitalize(tier)} ${POOL_BONUS_PP[activeLensKey()][tier].toFixed(1)}`;
   return foldEl(
     "meta-notes",
@@ -3571,7 +3571,7 @@ function metaNotesFold(tierName) {
       "ul",
       { class: "plain-list" },
       ...[
-        `Ranked: ${tierName} rates over 7 days from Moonton game services, ${snapshot}. The small number is the change in points.`,
+        `Ranked: ${tierName} rates over 7 days from Moonton game services, updated ${shortDay(ratesDay(meta))}. The small number is the change in points.`,
         `Pro games: ${pro.csvGames ? `${pro.csvGames.toLocaleString("en-US")} ` : ""}MPL games from seasons 16 to 18.`,
         "CC skills can slow or stop a hero. Hard CC stops them completely, for example a stun, knock-up or freeze. Both are counted from the skill descriptions.",
         "Early and Late: win rate in games of 10 to 14 minutes and of 18 minutes or more, in points against the hero's average.",

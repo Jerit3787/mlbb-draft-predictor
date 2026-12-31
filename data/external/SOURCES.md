@@ -76,7 +76,7 @@
 
 - **Source:** Moonton public game services directly (`https://api.gms.moontontech.com/api/gms/source/2713644/2718124` and hero-stats sources `2756567`, `2756568`, `2756569`, `2756565`, `2756570`). Historical snapshots before 2026-12-31 were collected through the Rone Arena API; the directory name is kept for continuity.
 - **License / attribution:** Moonton public game services; game data (c) Moonton. Not affiliated with Moonton.
-- **Cadence:** daily via `npm run data:meta`; the `Daily data refresh` GitHub Actions workflow runs at 00:17 Asia/Kuala_Lumpur (16:17 UTC) and commits the dated snapshot. Each UTC date is cached under git-ignored `data/raw/meta_weekly/<date>/`.
+- **Cadence:** the `Daily data refresh` GitHub Actions workflow looks every day at 00:17 Asia/Kuala_Lumpur (16:17 UTC) and commits a dated snapshot when Moonton has updated its rates; `npm run data:meta` takes one by hand. `ratesUpdatedAt` in the file is the time of that update (from 2027 on). Each UTC date is cached under git-ignored `data/raw/meta_weekly/<date>/`.
 - **Contents:** `<date>.json` with patch versions and 25 rank windows (epic/legend/mythic/honor/glory x 1/3/7/15/30 days; hero win/pick/ban rates). `data/processed/rone_weekly_meta_summary.json` records the latest top-Mythic presence leaders and week-over-week win/pick movers.
 - **Limitations:** Rank rates are live ladder aggregates published by Moonton's game services, not official telemetry with game counts; snapshots are additive and never overwrite older dates.
 

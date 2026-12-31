@@ -267,6 +267,23 @@ class MoontonClientTests(unittest.TestCase):
         self.assertEqual(forced["data"]["records"][0]["data"]["game_version"], "2.2.0")
         self.assertEqual(len(session.calls), 2)
 
+    def test_answers_carry_the_time_the_source_updated_them(self):
+        from pipeline.moonton import rates_updated_at
+
+        rows = [
+            {"_updatedAt": 1798580467698, "data": {"main_heroid": 1}},
+            {"_updatedAt": 1798576867555, "data": {"main_heroid": 2}},
+        ]
+        session = FakePostSession([FakeResponse(200, records(rows)), FakeResponse(200, records(rows)), FakeResponse(200, records([]))])
+        client = self.make_client(session)
+        body = client.get_json("/heroes/rank", {"days": 7, "rank": "mythic", "size": 300}, cache_name="rank_mythic")
+        self.assertEqual(body["sourceUpdatedAt"], "2026-12-29T21:41:07Z")
+        self.assertNotIn("_updatedAt", body["data"]["records"][0])
+        self.assertEqual(rates_updated_at(client), "2026-12-29T21:41:07Z")
+        self.assertEqual(session.calls[1]["json"]["filters"], session.calls[0]["json"]["filters"])
+        self.assertIn("_updatedAt", session.calls[1]["json"]["fields"])
+        self.assertIsNone(rates_updated_at(client))
+
     def test_firewall_block_stops_at_once_and_sends_nothing_more(self):
         from pipeline.fetch import BusyError
         from pipeline.moonton import BlockedError

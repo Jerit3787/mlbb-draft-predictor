@@ -223,6 +223,30 @@ ITEM_SOURCE_LEAGUES = ("id", "ph", "my")
 ITEM_SOURCE_RETRIES = 2
 
 
+def _get_pro_matches(get, archive_path) -> None:
+    today = datetime.now(timezone.utc).date()
+    settled = {key for key, record in load_archive(archive_path).items() if is_settled(record, today)}
+    for league in ITEM_SOURCE_LEAGUES:
+        match_ids: set[str] = set()
+        for suffix in ("schedule", "playoffs"):
+            body = get(f"/esports/{league}/{suffix}", None, f"extra_esports_{league}_{suffix}")
+            _played_match_ids(body, match_ids)
+        for match_id in sorted(match_ids):
+            cache_name = f"extra_esports_{league}_match_{_safe(match_id)}"
+            if cache_name not in settled:
+                get(f"/esports/{league}/matches/{match_id}", None, cache_name)
+
+
+def fetch_pro_matches(raw_dir=config.DATA_RAW, client=None, force=False, *, archive_path=None) -> dict:
+    """Only the pro match part of ``fetch_item_sources``."""
+    raw_dir = Path(raw_dir)
+    client = client or _default_client(raw_dir, max_retries=ITEM_SOURCE_RETRIES)
+    counts = {"planned": 0, "requests": 0, "cached": 0, "fetched": 0, "failed": 0}
+    errors: list = []
+    _get_pro_matches(_cached_getter(raw_dir, client, force, counts, errors), archive_path)
+    return {**counts, "errors": errors}
+
+
 def fetch_item_sources(raw_dir=config.DATA_RAW, client=None, force=False, *, archive_path=None) -> dict:
     """Phase 3 inputs, cache-first, under the same ``extra_*`` names as ``fetch_expanded``:
     the item catalogue, each hero's player guides and skill combos, and pro items.
@@ -233,8 +257,6 @@ def fetch_item_sources(raw_dir=config.DATA_RAW, client=None, force=False, *, arc
     """
     raw_dir = Path(raw_dir)
     client = client or _default_client(raw_dir, max_retries=ITEM_SOURCE_RETRIES)
-    today = datetime.now(timezone.utc).date()
-    settled = {key for key, record in load_archive(archive_path).items() if is_settled(record, today)}
     counts = {"planned": 0, "requests": 0, "cached": 0, "fetched": 0, "failed": 0}
     errors: list = []
     get = _cached_getter(raw_dir, client, force, counts, errors)
@@ -293,15 +315,7 @@ def fetch_item_sources(raw_dir=config.DATA_RAW, client=None, force=False, *, arc
         for hero_id, cache_name in combo_targets:
             get(f"/heroes/{hero_id}/skill-combos", None, cache_name)
 
-    for league in ITEM_SOURCE_LEAGUES:
-        match_ids: set[str] = set()
-        for suffix in ("schedule", "playoffs"):
-            body = get(f"/esports/{league}/{suffix}", None, f"extra_esports_{league}_{suffix}")
-            _played_match_ids(body, match_ids)
-        for match_id in sorted(match_ids):
-            cache_name = f"extra_esports_{league}_match_{_safe(match_id)}"
-            if cache_name not in settled:
-                get(f"/esports/{league}/matches/{match_id}", None, cache_name)
+    _get_pro_matches(get, archive_path)
     return {**{key: counts[key] for key in ("fetched", "cached", "requests", "failed")}, "errors": errors}
 
 
