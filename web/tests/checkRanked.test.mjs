@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 
-import { predictGames, rankingScore, readCsv, uncertainty, usualLanes } from "../../scripts/check_ranked.mjs";
+import { chanceStrength, predictGames, rankingScore, readCsv, uncertainty, usualLanes } from "../../scripts/check_ranked.mjs";
 
 const read = (file) => fs.readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
 const bundle = JSON.parse(read("web/data/draft-data.json"));
@@ -32,6 +32,18 @@ test("tells a real difference from luck", () => {
   assert.ok(good.low > 0.9 && good.luck < 0.01);
   const none = uncertainty(make((i) => ((i * 37) % 101) / 101), 300);
   assert.ok(none.low < 0.5 && none.high > 0.5 && none.luck > 0.05);
+});
+
+test("measures whether the chances shown are strong enough, whatever the streamer's skill", () => {
+  // Two players of different skill. Their results follow twice the logit of the chance shown.
+  const games = [["a", 1.2], ["b", -0.8]].flatMap(([group, skill]) =>
+    [-0.6, -0.3, 0, 0.3, 0.6].flatMap((logit) => {
+      const wins = Math.round(200 / (1 + Math.exp(-skill - 2 * logit)));
+      return Array.from({ length: 200 }, (_, i) => game(group, "1", i < wins, 1 / (1 + Math.exp(-logit))));
+    })
+  );
+  assert.ok(Math.abs(chanceStrength(games) - 2) < 0.05);
+  assert.equal(chanceStrength([game("a", "1", true, 0.6)]), null);
 });
 
 test("gives a team its usual lanes, in any order", () => {

@@ -144,6 +144,9 @@ RANKED_LENS_WEIGHTS = {
     "early_wr": 0.0,
     "late_wr": 0.0,
 }
+# 502 real ranked games (`npm run check:ranked`) swing 2.2 times as much as the weights above say,
+# probably between 1.5 and 3.3. This is the careful end. It makes chances stronger, not reordered.
+RANKED_CHANCE_STRETCH = 1.5
 
 SOURCE_NAME = "Rone Arena API (https://arena.rone.dev)"
 ATTRIBUTION = (

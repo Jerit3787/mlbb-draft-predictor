@@ -21,7 +21,7 @@ There is no intercept, so `p(A beats B) + p(B beats A) = 1` exactly, and Python/
 
 **Rank-tier priors (`model.rankPriors`):** Each tier (`epic`, `legend`, `mythic`, `honor`, `glory`) has its own shrunk prior vector using the same `META_PICK_SHRINK = 0.002` formula (`rankPriors.mythic` is pinned to `model.heroPrior`). Under `Ranked`, selecting a tier swaps the `meta` prior and neutral-completion lane scores while ally synergy, enemy counters, and lane timelines stay Mythic-wide (Rone only publishes academy pairs for Mythic). Under `Pro · MPL`, `rankTier` is ignored so pro calibration stays exact.
 
-**Ranked lens weights:** meta `0.6`, ally synergy `×1.80`, counter `×2.20`, frontline `+0.06`, hard CC `+0.04`, temperature `1.0`.
+**Ranked lens weights:** meta `0.6`, ally synergy `×1.80`, counter `×2.20`, frontline `+0.06`, hard CC `+0.04`. The sum is then made `1.5` times stronger (temperature `0.667`, `RANKED_CHANCE_STRETCH`), because real games swing more than the weights say; see [First check on ranked games](#first-check-on-ranked-games). This changes the chance shown, not the order of the suggestions.
 
 ## Pro lens training
 
@@ -67,7 +67,11 @@ A larger historical experiment (16,591 games, 2017–2026) is recorded in `data/
 | App favoured their draft | 297 | 73% |
 | App did not | 205 | 48% |
 
-It rates a won draft above a lost one by the same streamer 65% of the time (guessing: 50%; likely range 60% to 71%). This is a first sign, not proof. The games are few, span one month and several ranks, and come from strong players who won 63% of them. Lanes are not in the data, so each team gets its most usual ones. The games are used only for checking, never for training, so the check stays fair.
+It rates a won draft above a lost one by the same streamer 65% of the time (guessing: 50%; likely range 60% to 71%). This is a first sign, not proof. The games are few, span one month and several ranks, and come from strong players who won 63% of them. Lanes are not in the data, so each team gets its most usual ones. The games are not used for training.
+
+**How strong the chances are.** Before 31 December 2026 the Ranked chances were too close to 50%: with each streamer's own skill taken out, results in these games swung 2.2 times as much as the chance shown (likely range 1.5 to 3.3), whichever large channel was left out. Ranked chances were therefore made 1.5 times stronger, the careful end of that range, so 60% became 65% and 40% became 35%. The evidence is strongest for poor drafts and weaker above 50%. On pro games the stronger Ranked chances fit slightly worse (log loss 0.694 instead of 0.691, where guessing gives 0.693); the Pro lens is the one for those games.
+
+These 502 games set that figure, so they can no longer test it. For a fair test use newer ones: `npm run check:ranked -- --since 2027-01-01`. "Real results swing 1.0 times as much" would mean the chances are right.
 
 ## What the model is not
 

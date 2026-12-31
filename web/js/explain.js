@@ -79,8 +79,9 @@ export function explanationSummary(bundle, breakdown, { rankTier = null } = {}) 
   return parts.length ? parts.join("; ") : "Balanced draft";
 }
 
-export const BLIND_SAFE_MAX_PP = 1.0;
-export const BLIND_RISKY_MIN_PP = 2.5;
+/** Win chance points of the Ranked lens; the Pro lens has no counters. */
+export const BLIND_SAFE_MAX_PP = 1.5;
+export const BLIND_RISKY_MIN_PP = 3.75;
 
 /**
  * Classify blind-pick vulnerability from counterDropPp when counter matchups are active.

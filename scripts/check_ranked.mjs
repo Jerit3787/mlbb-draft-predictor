@@ -1,4 +1,7 @@
-/** Compares the app's Ranked predictions with real ranked games: npm run check:ranked */
+/** Compares the app's Ranked predictions with real ranked games: npm run check:ranked
+ *
+ * Options after `--`: a rank tier, and `--since 2027-01-01` for only the games from that day on.
+ */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -92,6 +95,39 @@ export function rankingScore(games) {
   return pairs > 0 ? right / pairs : null;
 }
 
+/**
+ * How much more real results swing than the chance shown: 1 is right, 2 means the app is too careful
+ * by half. Each streamer has their own base chance, so skill is not mistaken for a good draft.
+ */
+export function chanceStrength(games) {
+  const groups = [...Map.groupBy(games, (game) => game.group).values()].filter((group) => new Set(group.map(({ won }) => won)).size > 1);
+  const slopeOf = (strength) => {
+    let slope = 0;
+    for (const group of groups) {
+      const logits = group.map(({ chance }) => Math.log(chance / (1 - chance)));
+      const wins = group.filter(({ won }) => won).length;
+      const expected = (base) => logits.map((logit) => 1 / (1 + Math.exp(-base - strength * logit)));
+      // The base that gives this streamer their real number of wins.
+      let [low, high] = [-60, 60];
+      for (let i = 0; i < 40; i += 1) {
+        const middle = (low + high) / 2;
+        if (expected(middle).reduce((sum, value) => sum + value, 0) < wins) low = middle;
+        else high = middle;
+      }
+      expected((low + high) / 2).forEach((value, i) => (slope += logits[i] * (Number(group[i].won) - value)));
+    }
+    return slope;
+  };
+  let [low, high] = [-10, 10];
+  if (groups.length === 0 || slopeOf(low) <= 0 || slopeOf(high) >= 0) return null;
+  for (let i = 0; i < 20; i += 1) {
+    const middle = (low + high) / 2;
+    if (slopeOf(middle) > 0) low = middle;
+    else high = middle;
+  }
+  return (low + high) / 2;
+}
+
 /** Repeatable random numbers, so the same games always give the same report. */
 function randomNumbers(seed) {
   let state = seed;
@@ -103,19 +139,25 @@ function randomNumbers(seed) {
   };
 }
 
+/** The range a figure could really have (95%). */
+function likelyRange(games, figure, rounds, random) {
+  // Whole videos are drawn, because games of one evening are alike.
+  const videos = [...Map.groupBy(games, (game) => game.video).values()];
+  const values = [];
+  for (let i = 0; i < rounds; i += 1) {
+    const value = figure(videos.flatMap(() => videos[Math.floor(random() * videos.length)]));
+    if (value !== null) values.push(value);
+  }
+  values.sort((a, b) => a - b);
+  const at = (share) => values[Math.min(values.length - 1, Math.floor(share * values.length))];
+  return { low: at(0.025), high: at(0.975) };
+}
+
 /** The range the score could really have (95%), and how often luck alone does as well. */
 export function uncertainty(games, rounds = ROUNDS) {
   const random = randomNumbers(1);
   const score = rankingScore(games);
-  // Whole videos are drawn, because games of one evening are alike.
-  const videos = [...Map.groupBy(games, (game) => game.video).values()];
-  const scores = [];
-  for (let i = 0; i < rounds; i += 1) {
-    const value = rankingScore(videos.flatMap(() => videos[Math.floor(random() * videos.length)]));
-    if (value !== null) scores.push(value);
-  }
-  scores.sort((a, b) => a - b);
-  const at = (share) => scores[Math.min(scores.length - 1, Math.floor(share * scores.length))];
+  const { low, high } = likelyRange(games, rankingScore, rounds, random);
   let luck = 0;
   const groups = [...Map.groupBy(games, (game) => game.group).values()];
   for (let i = 0; i < rounds; i += 1) {
@@ -129,7 +171,7 @@ export function uncertainty(games, rounds = ROUNDS) {
     });
     if (rankingScore(shuffled) >= score) luck += 1;
   }
-  return { low: at(0.025), high: at(0.975), luck: (luck + 1) / (rounds + 1) };
+  return { low, high, luck: (luck + 1) / (rounds + 1) };
 }
 
 const percent = (value) => `${Math.round(value * 100)}%`;
@@ -148,6 +190,12 @@ function report(bundle, rows, rankTier) {
   console.log(`\nRates a won draft above a lost one by the same streamer: ${percent(score)} (guessing: 50%)`);
   console.log(`The real figure is probably between ${percent(low)} and ${percent(high)}.`);
   console.log(`Luck alone does this well in ${luck < 0.01 ? "fewer than 1" : `about ${Math.round(luck * 100)}`} of 100 tries.`);
+  const strength = chanceStrength(games);
+  if (strength !== null) {
+    const range = likelyRange(games, chanceStrength, 200, randomNumbers(2));
+    console.log(`\nReal results swing ${strength.toFixed(1)} times as much as the chance shown (1.0 is right).`);
+    console.log(`The real figure is probably between ${range.low.toFixed(1)} and ${range.high.toFixed(1)}.\n`);
+  }
   for (const [name, group] of Map.groupBy(games, (game) => game.group)) {
     const own = rankingScore(group);
     console.log(`  ${name}: ${own === null ? "no comparison" : percent(own)} from ${group.length} games`);
@@ -158,5 +206,9 @@ function report(bundle, rows, rankTier) {
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
 if (isMain) {
   const read = (file) => fs.readFileSync(path.join(ROOT, file), "utf8");
-  report(JSON.parse(read("web/data/draft-data.json")), readCsv(read("data/external/youtube_streamer_games.csv")), process.argv[2] ?? "mythic");
+  const options = process.argv.slice(2);
+  const at = options.indexOf("--since");
+  const [, since = ""] = at < 0 ? [] : options.splice(at, 2);
+  const rows = readCsv(read("data/external/youtube_streamer_games.csv")).filter((row) => row.date >= since);
+  report(JSON.parse(read("web/data/draft-data.json")), rows, options[0] ?? "mythic");
 }

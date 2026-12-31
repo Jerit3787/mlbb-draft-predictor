@@ -17,7 +17,7 @@ For each legal `(hero, open lane)` for our side (or the focused lane):
 1. Add the candidate.
 2. **Enemy reply shortlist:** top `max(K, 12)` heroes per open enemy lane (by lens-specific priority), plus up to 6 direct counters and 4 synergy partners per lane when the lens has counter/synergy weight. Unplaced Enemy Flex heroes are resolved jointly. Score each by quick win probability and keep the top `K = 12`.
 3. Candidate value = **minimum** over those replies (their best answer), each after neutral completion.
-4. **Blind-pick safety:** `counterDropPp = max(0, (preReply − value) × 100)`. On counter-aware lenses: `Safe blind` ≤ 1.0 pp, `Counterable` ≥ 2.5 pp.
+4. **Blind-pick safety:** `counterDropPp = max(0, (preReply − value) × 100)`. On counter-aware lenses: `Safe blind` ≤ 1.5 pp, `Counterable` ≥ 3.75 pp.
 5. Keep the best lane per hero; sort by value, then pre-reply value, name, lane order.
 6. **Pool overlay** (`rankPickRows`): ranking score = `probability × 100 + poolBonus` when `preferPool` is on. Displayed probabilities never change.
 

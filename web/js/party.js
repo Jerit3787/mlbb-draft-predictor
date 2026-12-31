@@ -51,7 +51,7 @@ export function recommendGroups(bundle, draft, lanes, { lens, rankTier, pool = n
   const bans = [...ourBans, ...enemyBans];
   const taken = new Set([...Object.values(ourPicks), ...Object.values(enemyPicks), ...enemyFlex, ...bans]);
   const mine = lanes.includes(draft.laneFocus) ? draft.laneFocus : null;
-  const bonus = (picks) => (mine && draft.preferPool && POOL_BONUS_PP[poolTier(pool, picks[mine])]) || 0;
+  const bonus = (picks) => (mine && draft.preferPool && POOL_BONUS_PP[lens === "pro" ? "pro" : "ranked"][poolTier(pool, picks[mine])]) || 0;
   const rank = (row) => row.probability * 100 + bonus(row.picks);
   const best = (rows) => rows.map((row) => [rank(row), row]).sort((a, b) => b[0] - a[0]).map(([, row]) => row);
   const candidates = Object.fromEntries(

@@ -114,6 +114,7 @@ function rankedModel({ metrics }) {
           ["Matchups", `weight ${weights.counter_edge}`],
           ["Frontline", `weight ${weights.frontline}, for up to two tanks or fighters`],
           ["Hard CC", `weight ${weights.hard_cc}, with less for each extra skill`],
+          ...(lens.chanceStretch ? [["Win chance", `made ${lens.chanceStretch} times stronger, to match real ranked games`]] : []),
           ["Shrinkage", String(lens.metaPickShrink ?? NONE)],
           ["Usual range", `${pct(spread.p05)} to ${pct(spread.p95)} on 9 in 10 real pro drafts`],
           ["Extreme range", `${pct(spread.p01)} to ${pct(spread.p99)}`],
@@ -236,7 +237,7 @@ function calibration({ metrics }) {
 }
 
 function limits() {
-  const bonus = (tier) => POOL_BONUS_PP[tier].toFixed(1);
+  const bonus = (lens) => Object.values(POOL_BONUS_PP[lens]).map((points) => points.toFixed(1)).join(", ");
   const list = [
     "Every number is an estimate of draft strength, not a guarantee or an official win rate.",
     "Open places are filled with typical heroes. That is a stand-in, not a prediction of what anyone will pick.",
@@ -244,7 +245,7 @@ function limits() {
     "Pro data has the final five heroes and the bans, not the order they were picked in.",
     "Ranked bans are blind, so both teams can ban the same hero. One of the two bans is then marked as wasted.",
     "A pending flex pick is counted in the open lane that fits it best.",
-    `Your pool only changes the order of picks: Main counts as ${bonus("main")} points, Comfort ${bonus("comfort")} and Learning ${bonus("learning")}. Pool only and lane focus apply to picks, not bans or the game plan.`,
+    `Your pool only changes the order of picks: Main, Comfort and Learning count as ${bonus("ranked")} points in Ranked, and ${bonus("pro")} in Pro. Pool only and lane focus apply to picks, not bans or the game plan.`,
     "The pro duos and counters in the hero detail are for information and don't change the win chance. They need at least 20 games. Pro lane splits come from MPL Indonesia season 18 and need at least 5.",
     "Crowd control is counted from the game's skill tags and descriptions, so it is a rough guide.",
     "Early and late numbers compare win rates by game length. They don't prove that a hero gets stronger at that point.",

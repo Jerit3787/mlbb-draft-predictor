@@ -448,7 +448,7 @@ function rerankPickRowsOnly() {
       app.bundle,
       app.recs.strategy.rawPickRows ?? [],
       app.pool,
-      { preferPool: app.draft.preferPool, poolOnly: false }
+      { preferPool: app.draft.preferPool, poolOnly: false, lens: activeLensKey() }
     );
     const read = buildStrategyRead(app.bundle, app.draft, {
       pool: app.pool,
@@ -466,6 +466,7 @@ function rerankPickRowsOnly() {
   const rows = rankPickRows(app.bundle, app.recs.rawRows ?? [], app.pool, {
     preferPool: app.draft.preferPool,
     poolOnly: app.draft.poolOnly,
+    lens: activeLensKey(),
   });
   app.recs = { ...app.recs, rows };
   reconcileSelection();
@@ -1763,6 +1764,7 @@ function computeRecommendations() {
       const rankedPickRows = rankPickRows(app.bundle, picksResult.rows, app.pool, {
         preferPool: app.draft.preferPool,
         poolOnly: false,
+        lens: activeLensKey(),
       });
       const banRecs = recommendBans(app.bundle, app.draft, { k: 12, lens, rankTier });
       const read = buildStrategyRead(app.bundle, app.draft, {
@@ -1816,6 +1818,7 @@ function computeRecommendations() {
       const rows = rankPickRows(app.bundle, result.rows, app.pool, {
         preferPool: yours && app.draft.preferPool,
         poolOnly: yours && app.draft.poolOnly,
+        lens: activeLensKey(),
       });
       app.recs = {
         party: solo ? null : { ...plan, yours },
@@ -2195,7 +2198,7 @@ function recommendationSub(tab) {
     if (party && party.kind !== "group" && !party.yours) return parts.join(" ");
     if (app.draft.poolOnly) parts.push(party ? "Your lane shows your hero pool only." : "Showing your hero pool only.");
     if (app.draft.preferPool && poolTierCount(app.pool) > 0) {
-      const bonus = (tier) => `${capitalize(tier)} +${POOL_BONUS_PP[tier].toFixed(1)}`;
+      const bonus = (tier) => `${capitalize(tier)} +${POOL_BONUS_PP[activeLensKey()][tier].toFixed(1)}`;
       parts.push(`Your pool ranks higher (${["main", "comfort", "learning"].map(bonus).join(", ")}); the chance shown is unchanged.`);
     }
     return parts.join(" ");
@@ -3559,7 +3562,7 @@ function metaNotesFold(tierName) {
   const meta = app.bundle.meta ?? {};
   const pro = meta.proData ?? {};
   const snapshot = (hasRankMeta() && meta.rankMeta?.snapshotDate) || meta.snapshotDate || "\u2014";
-  const bonus = (tier) => `${capitalize(tier)} ${POOL_BONUS_PP[tier].toFixed(1)}`;
+  const bonus = (tier) => `${capitalize(tier)} ${POOL_BONUS_PP[activeLensKey()][tier].toFixed(1)}`;
   return foldEl(
     "meta-notes",
     "About these numbers",

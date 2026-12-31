@@ -5,7 +5,11 @@
 
 export const POOL_STORAGE_KEY = "mlbb-draft-assistant:pool:v1";
 export const POOL_TIERS = ["main", "comfort", "learning"];
-export const POOL_BONUS_PP = { main: 2.0, comfort: 1.0, learning: 0.5 };
+/** In win chance points. Ranked chances lie further apart than Pro ones, so the bonus is larger there. */
+export const POOL_BONUS_PP = {
+  ranked: { main: 3.0, comfort: 1.5, learning: 0.8 },
+  pro: { main: 2.0, comfort: 1.0, learning: 0.5 },
+};
 
 const BADGE_BY_TIER = { main: "MAIN", comfort: "COMFORT", learning: "LEARNING" };
 
@@ -93,7 +97,7 @@ export function deserializePool(json, bundle) {
  * Rank pick recommendation rows with optional pool bonuses.
  * Returns copies; raw row fields (probability, preReplyProbability, swingPp, ...) stay intact.
  */
-export function rankPickRows(bundle, rows, pool, { preferPool = true, poolOnly = false } = {}) {
+export function rankPickRows(bundle, rows, pool, { preferPool = true, poolOnly = false, lens = "ranked" } = {}) {
   const heroById = new Map((bundle?.heroes ?? []).map((hero) => [Number(hero.id), hero]));
   const laneOrder = new Map((bundle?.lanes ?? []).map((lane, index) => [lane, index]));
   const hasPoolTiers =
@@ -104,7 +108,7 @@ export function rankPickRows(bundle, rows, pool, { preferPool = true, poolOnly =
   for (const row of rows ?? []) {
     const tier = poolTier(pool, row.heroId);
     if (poolOnly && tier === null) continue;
-    const poolBonusPp = bonusActive && tier !== null ? POOL_BONUS_PP[tier] : 0;
+    const poolBonusPp = bonusActive && tier !== null ? POOL_BONUS_PP[lens][tier] : 0;
     prepared.push({
       ...row,
       poolTier: tier,

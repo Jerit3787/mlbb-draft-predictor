@@ -597,7 +597,7 @@ def apply_unseen_hero_fallback(
 
 
 def build_ranked_lens(hero_count: int) -> dict:
-    """Empirical-Bayes current-patch Mythic ranked lens (unit scales, temperature 1.0)."""
+    """Empirical-Bayes current-patch Mythic ranked lens (unit scales)."""
     weights = [float(config.RANKED_LENS_WEIGHTS.get(name, 0.0)) for name in config.OTHER_FEATURES]
     return {
         "label": "Ranked (Mythic)",
@@ -609,7 +609,7 @@ def build_ranked_lens(hero_count: int) -> dict:
         "heroWeights": [0.0] * hero_count,
         "otherWeights": weights,
         "otherScales": [1.0] * len(config.OTHER_FEATURES),
-        "temperature": 1.0,
+        "temperature": round(1.0 / config.RANKED_CHANCE_STRETCH, 8),
     }
 
 
@@ -946,6 +946,7 @@ def _ranked_lens_metrics(X: np.ndarray, y: np.ndarray, hero_count: int, holdout:
         "kind": "empirical-bayes-mythic",
         "metaPickShrink": float(config.META_PICK_SHRINK),
         "weights": dict(config.RANKED_LENS_WEIGHTS),
+        "chanceStretch": config.RANKED_CHANCE_STRETCH,
         "boardSpread": {**spread, "stdLogit": _round(float(np.std(z)), 6)},
         "proCheck": {
             "chronologicalHoldout": (

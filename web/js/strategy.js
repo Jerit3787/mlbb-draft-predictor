@@ -408,7 +408,7 @@ function poolOptionsBullet(bundle, draft, pool, rankedPickRows) {
         const row = rowByHero.get(Number(hero.id));
         const probability =
           row && Number.isFinite(Number(row.probability)) ? Number(row.probability) : -Infinity;
-        return { hero, tier, probability, bonus: POOL_BONUS_PP[tier] ?? 0 };
+        return { hero, tier, probability, bonus: POOL_BONUS_PP.ranked[tier] ?? 0 };
       })
       .sort(
         (a, b) =>

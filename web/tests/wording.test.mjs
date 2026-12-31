@@ -15,7 +15,7 @@ import {
   planRows,
 } from "../js/wording.js";
 
-const row = (breakdown, counterDropPp = 1.5) => ({
+const row = (breakdown, counterDropPp = 2.5) => ({
   breakdown,
   counterDropPp,
   counterAware: true,
@@ -29,8 +29,8 @@ const reason = (edges, drop, options) =>
 test("pickReason names the hero behind each strength and drawback", () => {
   assert.equal(reason({ strength: 1, goodInto: 4, weakTo: 5 }), "Strong in Mythic, good into Hero 4, but weak to Hero 5");
   assert.equal(reason({ pairsWith: 2, addsFrontline: true }), "Pairs well with Hero 2, adds a frontline");
-  assert.equal(reason({ strength: 1, clashesWith: 3 }, 3, { tierLabel: "Epic" }), "Strong in Epic, but pairs badly with Hero 3, easy to counter");
-  assert.equal(reason({ strength: -1 }, 1.5, { wrDeltaPp: -1 }), "Weaker in Mythic, win rate down 1.0 points");
+  assert.equal(reason({ strength: 1, clashesWith: 3 }, 4, { tierLabel: "Epic" }), "Strong in Epic, but pairs badly with Hero 3, easy to counter");
+  assert.equal(reason({ strength: -1 }, 2.5, { wrDeltaPp: -1 }), "Weaker in Mythic, win rate down 1.0 points");
 });
 
 test("pickReason keeps to two of each and does not contradict itself", () => {

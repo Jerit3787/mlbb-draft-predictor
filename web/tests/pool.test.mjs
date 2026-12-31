@@ -39,7 +39,8 @@ function row(heroId, probability, extra = {}) {
 test("pool constants and createEmptyPool", () => {
   assert.equal(POOL_STORAGE_KEY, "mlbb-draft-assistant:pool:v1");
   assert.deepEqual(POOL_TIERS, ["main", "comfort", "learning"]);
-  assert.deepEqual(POOL_BONUS_PP, { main: 2.0, comfort: 1.0, learning: 0.5 });
+  assert.deepEqual(POOL_BONUS_PP.pro, { main: 2.0, comfort: 1.0, learning: 0.5 });
+  assert.deepEqual(POOL_BONUS_PP.ranked, { main: 3.0, comfort: 1.5, learning: 0.8 });
   assert.deepEqual(createEmptyPool(), { version: 1, tiers: {} });
 });
 
@@ -106,7 +107,8 @@ test("rankPickRows preferPool adds bonuses for ranking only and breaks ties corr
   ];
   const snapshot = JSON.stringify(rows);
 
-  const ranked = rankPickRows(bundle, rows, pool, { preferPool: true });
+  assert.equal(rankPickRows(bundle, rows, pool).find((r) => r.heroId === 1).poolBonusPp, 3.0, "Ranked chances lie further apart");
+  const ranked = rankPickRows(bundle, rows, pool, { preferPool: true, lens: "pro" });
   assert.equal(JSON.stringify(rows), snapshot, "input rows must not be mutated");
   assert.deepEqual(
     ranked.map((r) => r.heroId),
@@ -155,7 +157,7 @@ test("rankPickRows ties: raw probability, then hero name, then lane order", () =
   let pool = createEmptyPool();
   pool = setPoolTier(pool, 1, "main"); // Alpha .46 -> 48.0
   pool = setPoolTier(pool, 2, "comfort"); // Beta .47 -> 48.0
-  const tied = rankPickRows(bundle, [row(1, 0.46), row(2, 0.47)], pool);
+  const tied = rankPickRows(bundle, [row(1, 0.46), row(2, 0.47)], pool, { lens: "pro" });
   assert.deepEqual(tied.map((r) => r.heroId), [2, 1]);
 
   let samePool = createEmptyPool();

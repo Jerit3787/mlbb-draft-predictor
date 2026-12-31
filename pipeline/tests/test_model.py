@@ -818,7 +818,7 @@ class EndToEndTrainingTests(unittest.TestCase):
             self.assertEqual(set(model), expected_model_keys)
             self.assertEqual(model["defaultLens"], "ranked")
             self.assertEqual(set(model["lenses"]), {"ranked", "pro"})
-            self.assertEqual(model["lenses"]["ranked"]["temperature"], 1.0)
+            self.assertAlmostEqual(model["lenses"]["ranked"]["temperature"], 1 / 1.5, places=8)
             self.assertEqual(model["lenses"]["ranked"]["heroWeights"], [0.0] * 12)
             self.assertEqual(model["lenses"]["pro"]["heroWeights"], model["heroWeights"])
             self.assertEqual(model["lenses"]["pro"]["otherWeights"], model["otherWeights"])
