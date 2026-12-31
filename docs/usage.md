@@ -2,7 +2,7 @@
 
 Open the app on a laptop or second screen while MLBB is open on your phone, then log bans and picks as they lock in.
 
-The screen follows the draft in three stages: **Bans**, **Picks** and **Game plan**. The board stays on top and the suggestions sit below it. You are always the top row. In Bans, the five ban slots fill the board. After that the lanes do, and the bans shrink to small portraits.
+The screen follows the draft in three stages: **Bans**, **Picks** and **Game plan**. The board stays on top and the suggestions sit below it. You are always the top row. In Bans, the ban slots fill the board: 3 for each team at Epic, 4 at Legend and 5 from Mythic, by the **Rank tier** you choose. After that the lanes do, and the bans shrink to small portraits.
 
 ## The board
 

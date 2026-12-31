@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { makeBundle, findHeroForLane, LANES } from "./helpers.mjs";
+import { recommendBans } from "../js/engine.js";
 import {
   createEmptyDraft,
   addPick,
@@ -648,6 +649,35 @@ test("resetBoard keeps preferences and chooses tab by prioritizeBan", () => {
   assert.equal(reset.soundsEnabled, false);
   assert.deepEqual(reset.ourBans, []);
   assert.equal(reset.selected, null);
+});
+
+test("Epic has 3 bans for each team, Legend 4 and the ranks above 5", () => {
+  const bundle = makeBundle();
+  const ids = bundle.heroes.map((hero) => hero.id);
+  for (const [tier, limit] of [["epic", 3], ["legend", 4], ["mythic", 5], ["honor", 5], ["glory", 5]]) {
+    let state = setRankTier(createEmptyDraft(bundle), tier);
+    for (let i = 0; i < limit; i += 1) {
+      assert.equal(desiredTab(state, true), "ban", tier);
+      state = addBan(state, bundle, "our", ids[i]);
+      state = addBan(state, bundle, "enemy", ids[i]);
+    }
+    assert.equal(desiredTab(state, true), "pick", tier);
+    for (const side of ["our", "enemy"]) assert.throws(() => addBan(state, bundle, side, ids[9]), /slots are full/);
+    const recs = recommendBans(bundle, state);
+    assert.deepEqual([recs.available, recs.reason], [false, `Your ${limit} ban slots are full.`]);
+  }
+});
+
+test("a lower rank keeps the bans that are already logged", () => {
+  const bundle = makeBundle();
+  const ids = bundle.heroes.map((hero) => hero.id);
+  let state = createEmptyDraft(bundle);
+  for (const id of ids.slice(0, 5)) state = addBan(state, bundle, "our", id);
+  state = setRankTier(state, "epic");
+  assert.equal(state.ourBans.length, 5);
+  assert.throws(() => addBan(state, bundle, "our", ids[6]), /slots are full/);
+  state = removeBan(removeBan(removeBan(state, "our", ids[0]), "our", ids[1]), "our", ids[2]);
+  assert.equal(addBan(state, bundle, "our", ids[6]).ourBans.length, 3);
 });
 
 test("desiredTab and board snapshots/restore", () => {

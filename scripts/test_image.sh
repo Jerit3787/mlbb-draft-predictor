@@ -56,8 +56,13 @@ printf '{"AccountTag":"%032d","TunnelSecret":"%s","TunnelID":"%s"}' 0 "$secret" 
 chmod 600 "$FOLDER"/cloudflared/*
 TUNNEL_UID=$(id -u) TUNNEL_GID=$(id -g) docker compose -f docker-compose.yml --project-directory "$FOLDER" \
   -p "$NAME" --profile tunnel run -d --no-deps --name "$NAME-tunnel" tunnel >/dev/null
-for _ in $(seq 1 25); do docker logs "$NAME-tunnel" 2>&1 | grep -q "Starting tunnel" && break; sleep 0.2; done
-docker logs "$NAME-tunnel" 2>&1 | grep -q "Starting tunnel" || { echo "FAILED: tunnel"; docker logs "$NAME-tunnel"; exit 1; }
+# Not `docker logs | grep -q`: grep stops at the first match, and pipefail then reports the cut-off log as a failure.
+for _ in $(seq 1 25); do
+  logs=$(docker logs "$NAME-tunnel" 2>&1)
+  [[ $logs == *"Starting tunnel"* ]] && break
+  sleep 0.2
+done
+[[ $logs == *"Starting tunnel"* ]] || { echo "FAILED: tunnel"; echo "$logs"; exit 1; }
 docker rm -f "$NAME-tunnel" >/dev/null
 echo "ok: the tunnel reads its files"
 

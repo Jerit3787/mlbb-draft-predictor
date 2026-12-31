@@ -21,7 +21,6 @@ import {
   resetBoard,
   desiredTab,
   tabOrder,
-  stateHasAnyPick,
   applyAutoTab,
   undoDraft,
   restoreDraftFromStorage,
@@ -91,7 +90,7 @@ import {
   deserializeResults,
   updateStoredResults,
 } from "./results.js";
-import { recommendPicks, recommendBans } from "./engine.js";
+import { banLimit, recommendPicks, recommendBans } from "./engine.js";
 import {
   formatPercent,
   formatPp,
@@ -1569,7 +1568,7 @@ function renderBans(side) {
     nodes.push(wrap);
   }
   // Where bans are only portraits, the first free slot is the one that shows.
-  for (let i = bans.length; i < 5; i += 1) {
+  for (let i = bans.length; i < banLimit(app.draft.rankTier); i += 1) {
     nodes.push(
       h(
         "button",
@@ -1677,9 +1676,11 @@ function renderBoard() {
     (lane) => app.draft.ourPicks[lane] !== null || app.draft.enemyPicks[lane] !== null
   );
   board.classList.toggle("no-aside", inBans && !anyLanePick);
+  // Five columns at every rank. Bans over the limit, logged before a change of rank, keep their number.
+  const slots = Math.max(banLimit(app.draft.rankTier), app.draft.ourBans.length, app.draft.enemyBans.length);
   $("board-head").replaceChildren(
     h("span", { text: inBans ? "Bans" : "" }),
-    ...(inBans ? [1, 2, 3, 4, 5] : app.bundle.lanes.map(laneLabel)).map((text) => h("span", { text })),
+    ...(inBans ? [1, 2, 3, 4, 5].map((n) => (n <= slots ? n : "")) : app.bundle.lanes.map(laneLabel)).map((text) => h("span", { text })),
     h("span", { class: "aside-label", text: inBans ? "Picks" : "Bans" })
   );
 
@@ -2137,8 +2138,8 @@ function renderRecommendations() {
   if (!recs.available || recs.rows.length === 0) {
     const text = recs.available
       ? "No legal ban targets are available."
-      : app.draft.ourBans.length >= 5
-        ? "Your five bans are in. Log the rest of theirs, or go to Picks."
+      : app.draft.ourBans.length >= banLimit(app.draft.rankTier)
+        ? "Your bans are in. Log the rest of theirs, or go to Picks."
         : recs.reason;
     body.replaceChildren(
       h("p", {
@@ -4414,7 +4415,7 @@ function handleChange(event) {
       if (key === "prioritizeBan") {
         if (value) {
           app.autoTab = true;
-          const tab = desiredTab(stateHasAnyPick(next), true);
+          const tab = desiredTab(next, true);
           if (tab) next = setTab(next, tab);
         } else {
           app.autoTab = false;

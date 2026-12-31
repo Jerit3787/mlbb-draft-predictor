@@ -10,6 +10,8 @@ export const META_PICK_SHRINK = 0.002;
 export const LANE_FIT_CLAMP = 0.03;
 export const BAN_THREAT_DECAY = 0.65;
 export const BAN_THREAT_MAX_M = 10;
+// Bans for each team. Ranks not named here, and pro games, have five.
+const BANS_BY_RANK = { epic: 3, legend: 4 };
 const COUNTER_BONUS_CAP = 6;
 const SYNERGY_BONUS_CAP = 4;
 
@@ -194,6 +196,11 @@ function compileBundle(bundle) {
   };
   contextCache.set(bundle, ctx);
   return ctx;
+}
+
+/** How many heroes each team bans at a rank. The lens does not matter: it is the rank you play at. */
+export function banLimit(rankTier) {
+  return BANS_BY_RANK[rankTier] ?? 5;
 }
 
 /**
@@ -921,8 +928,9 @@ export function recommendBans(bundle, state, { k = 12, lens = null, rankTier = n
   const activeLens = lens ?? state?.modelLens ?? null;
   const activeRankTier = effectiveRankTierFor(bundle, activeLens, rankTier ?? state?.rankTier ?? null);
 
-  if (ourBans.length >= 5) {
-    return { available: false, reason: "Your five ban slots are full.", rows: [] };
+  const limit = banLimit(state?.rankTier);
+  if (ourBans.length >= limit) {
+    return { available: false, reason: `Your ${limit} ban slots are full.`, rows: [] };
   }
   const openEnemyLanes = lanes.filter((lane) => enemy[lane] === null);
   const openEnemySlots = openEnemyLanes.length - enemyFlex.length;

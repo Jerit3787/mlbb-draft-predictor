@@ -3,9 +3,10 @@
  * Every mutation returns a new state object; inputs are never modified.
  */
 
-import { staticLaneScore } from "./engine.js";
+import { banLimit, staticLaneScore } from "./engine.js";
 
 export const DRAFT_VERSION = 5;
+/** The most any rank allows. `banLimit` has the number for one rank. */
 export const MAX_BANS = 5;
 export const MODEL_LENSES = ["ranked", "pro"];
 export const DEFAULT_MODEL_LENS = "ranked";
@@ -123,7 +124,8 @@ export function desiredTab(state, prioritizeBan) {
   if (!prioritizeBan) return null;
   if (bothTeamsFull(state)) return "strategy";
   if (stateHasAnyPick(state)) return "pick";
-  return (state?.ourBans ?? []).length >= 5 && (state?.enemyBans ?? []).length >= 5 ? "pick" : "ban";
+  const limit = banLimit(state?.rankTier);
+  return (state?.ourBans ?? []).length >= limit && (state?.enemyBans ?? []).length >= limit ? "pick" : "ban";
 }
 
 function bothTeamsFull(state) {
@@ -320,7 +322,7 @@ export function addBan(state, bundle, side, heroId) {
   if (bans.some((value) => Number(value) === id)) {
     throw new Error(`${side === "our" ? "Your" : "Enemy"} team already has this hero banned`);
   }
-  if (bans.length >= MAX_BANS) {
+  if (bans.length >= banLimit(state.rankTier)) {
     throw new Error(`${side === "our" ? "Your" : "Enemy"} ban slots are full`);
   }
   bans.push(id);

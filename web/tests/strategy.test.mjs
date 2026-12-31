@@ -469,12 +469,12 @@ test("buildStrategyRead scope note, plan bullets and empty draft", () => {
   const noScope = buildStrategyRead(bundle, draftWith(), {
     pool: createEmptyPool(),
     rankedPickRows: [],
-    banRecs: { available: false, reason: "Your five ban slots are full." },
+    banRecs: { available: false, reason: "Your 5 ban slots are full." },
   });
   assert.equal(noScope.bullets.some((b) => b.topic === "Scope"), false);
   assert.equal(
     noScope.bullets.find((b) => b.topic === "Ban plan").text,
-    "Ban plan unavailable — Your five ban slots are full."
+    "Ban plan unavailable — Your 5 ban slots are full."
   );
   assert.match(
     noScope.bullets.find((b) => b.topic === "Pick plan").text,
