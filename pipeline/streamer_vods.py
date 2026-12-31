@@ -217,6 +217,29 @@ def verify_ranked(screens: list[dict], session: list[dict], result: list[dict]) 
 
 SLOT_MIN_SCORE = 0.75
 SLOT_MIN_MARGIN = 0.08
+# Some hero portraits (Gloo, Saber, Minotaur, Lukas, ...) score 0.62-0.75
+# with a large margin, while empty/question-mark slots stay below 0.6 or have
+# a small margin (< 0.1); accept the former without loosening the margin rule.
+SLOT_FALLBACK_SCORE = 0.62
+SLOT_FALLBACK_MARGIN = 0.15
+# Empty ban slots are smooth red/blue gradients (grayscale std ~1-4); real
+# hero icons have texture (std > ~7). Reject near-uniform crops even when a
+# gradient happens to correlate with a portrait.
+SLOT_MIN_TEXTURE = 5.0
+
+
+def _slot_quality_ok(score: float, margin: float) -> bool:
+    if score >= SLOT_MIN_SCORE and margin >= SLOT_MIN_MARGIN:
+        return True
+    return score >= SLOT_FALLBACK_SCORE and margin >= SLOT_FALLBACK_MARGIN
+
+
+def _slot_texture_ok(crop_rgb: np.ndarray) -> bool:
+    image = np.asarray(crop_rgb, dtype=np.float32)
+    if image.size == 0:
+        return False
+    gray = image.mean(axis=2) if image.ndim == 3 else image
+    return float(gray.std()) >= SLOT_MIN_TEXTURE
 # Below 480p the 26-28px ban circles shrink to ~20px and template scores drift
 # into the accept range by chance (640x360 Dagon VODs), so bans are left empty.
 MIN_BAN_MATCH_WIDTH = 700
@@ -320,12 +343,52 @@ LAYOUT_SHIFTED_3BAN: dict[str, list[tuple[float, float, float, float]]] = {
         _r_px(683 + i * 49.5 - 15, 32, 683 + i * 49.5 + 15, 62) for i in range(3)
     ],
 }
+# Soloz at Epic rank (854x480, 3 bans per side): 30px circles at y 4-34,
+# centers x 46 + i*53 (ally) and 702 + i*53 (enemy).
+LAYOUT_WIDE_3BAN: dict[str, list[tuple[float, float, float, float]]] = {
+    "blue_picks": LAYOUT_FULL_720P["blue_picks"],
+    "red_picks": LAYOUT_FULL_720P["red_picks"],
+    "blue_bans": [
+        _r_px(46 + i * 53 - 15, 4, 46 + i * 53 + 15, 34) for i in range(3)
+    ],
+    "red_bans": [
+        _r_px(702 + i * 53 - 15, 4, 702 + i * 53 + 15, 34) for i in range(3)
+    ],
+}
+# DJY (854x480): game viewport under a stream header; 28px ban circles at
+# y 46-74, centers x 56 + i*40.25 (ally) and 637 + i*40.25 (enemy).
+LAYOUT_DJY_480P: dict[str, list[tuple[float, float, float, float]]] = {
+    "blue_picks": LAYOUT_FULL_720P["blue_picks"],
+    "red_picks": LAYOUT_FULL_720P["red_picks"],
+    "blue_bans": [
+        _r_px(56 + i * 40.25 - 14, 46, 56 + i * 40.25 + 14, 74) for i in range(5)
+    ],
+    "red_bans": [
+        _r_px(637 + i * 40.25 - 14, 46, 637 + i * 40.25 + 14, 74) for i in range(5)
+    ],
+}
+# FredoSameon Buddies (854x480): game viewport shifted under a stream header;
+# 30px ban circles at y 36-66, centers x 71 + i*40.25 (ally) and 623 + i*40.25
+# (enemy).
+LAYOUT_FREDO_480P: dict[str, list[tuple[float, float, float, float]]] = {
+    "blue_picks": LAYOUT_FULL_720P["blue_picks"],
+    "red_picks": LAYOUT_FULL_720P["red_picks"],
+    "blue_bans": [
+        _r_px(71 + i * 40.25 - 15, 36, 71 + i * 40.25 + 15, 66) for i in range(5)
+    ],
+    "red_bans": [
+        _r_px(623 + i * 40.25 - 15, 36, 623 + i * 40.25 + 15, 66) for i in range(5)
+    ],
+}
 LAYOUTS: tuple[dict[str, list[tuple[float, float, float, float]]], ...] = (
     LAYOUT_FULL_720P,
     LAYOUT_COMPACT_480P,
     LAYOUT_WIDE_480P,
     LAYOUT_SHIFTED_480P,
     LAYOUT_SHIFTED_3BAN,
+    LAYOUT_WIDE_3BAN,
+    LAYOUT_DJY_480P,
+    LAYOUT_FREDO_480P,
 )
 
 
@@ -438,8 +501,8 @@ def extract_slots(
                     "margin": round(margin, 4),
                     "accepted": bool(
                         not ban_unreadable
-                        and score >= SLOT_MIN_SCORE
-                        and margin >= SLOT_MIN_MARGIN
+                        and _slot_texture_ok(crop)
+                        and _slot_quality_ok(score, margin)
                     ),
                 }
             )
@@ -817,6 +880,14 @@ def _looks_like_non_loading(words: list[str] | None) -> bool:
     return any(hint in joined for hint in _NON_LOADING_HINTS)
 
 
+_SETUP_OVERLAY_HINTS = ("MY SETUPS", "PRO SETUPS", "MY SELUPS")
+
+
+def _looks_like_setup_overlay(words: list[str] | None) -> bool:
+    joined = " ".join(words or [])
+    return any(hint in joined for hint in _SETUP_OVERLAY_HINTS)
+
+
 def find_loading_picks(
     screens: list[dict],
     draft_end_s: float,
@@ -920,7 +991,10 @@ def extract_game_from_candidates(
     """
     reason = "no_candidate"
     best_partial: dict | None = None
-    for frame in candidate_frames:
+    usable_frames = [
+        frame for frame in candidate_frames if not _looks_like_setup_overlay(frame.get("words"))
+    ]
+    for frame in usable_frames or candidate_frames:
         frame_rgb = load_frame(float(frame["t"]))
         frame_layout = layout if layout is not None else detect_layout(frame_rgb, templates, names_by_id)
         slots = extract_slots(frame_rgb, templates, names_by_id, frame_layout)
@@ -1480,6 +1554,8 @@ INITIAL_CHANNELS = (
     {"id": "UCkXKSVgwhwGVsE8_1nznbGg", "name": "HIKARI Mlbb"},
     {"id": "UCgu3P8n4f5CPNLWDaKqVcQA", "name": "MAKDI OFFICIAL"},
     {"id": "UCC-2ycjovzKIFCDWL667_vw", "name": "Soloz"},
+    {"id": "UCESmqqsRWsicB9yqXZ_w04w", "name": "DJY"},
+    {"id": "UCA8mA5NUWYPI4PWNpnFS38g", "name": "FredoSameon Buddies"},
 )
 _CHANNEL_ID_RE = re.compile(r"UC[\w-]{22}")
 _SHOWINFO_RE = re.compile(r"n:\s*(\d+).*?pts_time:([0-9.]+)")

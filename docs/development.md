@@ -85,8 +85,8 @@ The real bundle changes every day, so tests must not assert facts about the curr
 ## Verification
 
 ```powershell
-npm test                                                       # 241 web and server tests
-.venv\Scripts\python -m unittest discover -s pipeline\tests -v # 168 Python tests
+npm test                                                       # 333 web and server tests
+.venv\Scripts\python -m unittest discover -s pipeline\tests -v # 248 Python tests
 npm run benchmark                                              # all 5 medians < 300 ms
 ```
 

@@ -181,6 +181,27 @@ class MatchingAndValidationTests(unittest.TestCase):
         slots2 = extract_slots(blank, twins, {1: "A", 2: "B"})
         self.assertFalse(any(s["accepted"] for group in slots2.values() for s in group))
 
+    def test_slot_quality_accepts_confident_low_score_but_rejects_blank_like(self):
+        import numpy as np
+        from pipeline.streamer_vods import _slot_quality_ok, _slot_texture_ok
+
+        self.assertTrue(_slot_quality_ok(0.90, 0.20))
+        self.assertTrue(_slot_quality_ok(0.70, 0.20))   # Gloo/Saber/Minotaur-style
+        self.assertTrue(_slot_quality_ok(0.62, 0.15))
+        self.assertFalse(_slot_quality_ok(0.70, 0.10))  # low-score + close runner-up
+        self.assertFalse(_slot_quality_ok(0.82, 0.06))  # HIKARI placeholder-like
+        self.assertFalse(_slot_quality_ok(0.58, 0.30))  # too low overall
+        gradient = np.tile(np.linspace(80, 90, 28, dtype=np.float32), (28, 1))[:, :, None]
+        self.assertFalse(_slot_texture_ok(np.repeat(gradient, 3, axis=2)))
+        noisy = np.random.default_rng(1).integers(0, 256, size=(28, 28, 3), dtype=np.uint8)
+        self.assertTrue(_slot_texture_ok(noisy))
+
+    def test_setup_overlay_detection_ignores_normal_draft_battle_setup_button(self):
+        from pipeline.streamer_vods import _looks_like_setup_overlay
+
+        self.assertTrue(_looks_like_setup_overlay(["ALLY TEAM PICK", "MY SETUPS", "PRO SETUPS"]))
+        self.assertFalse(_looks_like_setup_overlay(["ALLY TEAM PICK", "Battle Setup", "Heroes"]))
+
     def test_validate_picks_rules(self):
         from pipeline.streamer_vods import validate_picks
 
@@ -1323,9 +1344,12 @@ class LayoutDetectionTests(unittest.TestCase):
     def test_detect_layout_selects_wide_and_shifted_ban_layouts(self):
         from pipeline.streamer_vods import (
             LAYOUT_COMPACT_480P,
+            LAYOUT_DJY_480P,
+            LAYOUT_FREDO_480P,
             LAYOUT_FULL_720P,
             LAYOUT_SHIFTED_3BAN,
             LAYOUT_SHIFTED_480P,
+            LAYOUT_WIDE_3BAN,
             LAYOUT_WIDE_480P,
             detect_layout,
             prepare_icon,
@@ -1346,6 +1370,9 @@ class LayoutDetectionTests(unittest.TestCase):
             (LAYOUT_WIDE_480P, (854, 480)),
             (LAYOUT_SHIFTED_480P, (854, 480)),
             (LAYOUT_SHIFTED_3BAN, (854, 480)),
+            (LAYOUT_WIDE_3BAN, (854, 480)),
+            (LAYOUT_DJY_480P, (854, 480)),
+            (LAYOUT_FREDO_480P, (854, 480)),
         ):
             frame = _synthetic_draft_frame(icons, templates, layout, assignment, size=size)
             self.assertIs(detect_layout(frame, templates, names), layout)

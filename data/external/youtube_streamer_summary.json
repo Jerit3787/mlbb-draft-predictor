@@ -1,12 +1,24 @@
 {
   "source": "youtube-streams",
-  "generatedAt": "2026-12-30T18:04:51Z",
+  "generatedAt": "2026-12-31T05:47:40Z",
   "channels": [
+    {
+      "id": "UCESmqqsRWsicB9yqXZ_w04w",
+      "name": "DJY",
+      "videos": 1,
+      "games": 22
+    },
     {
       "id": "UCa4Wknt_b-s_Zr15ezGXykA",
       "name": "Dagon Gaming",
       "videos": 4,
       "games": 48
+    },
+    {
+      "id": "UCA8mA5NUWYPI4PWNpnFS38g",
+      "name": "FredoSameon Buddies",
+      "videos": 1,
+      "games": 20
     },
     {
       "id": "UCkXKSVgwhwGVsE8_1nznbGg",
@@ -17,14 +29,14 @@
     {
       "id": "UCgu3P8n4f5CPNLWDaKqVcQA",
       "name": "MAKDI OFFICIAL",
-      "videos": 3,
-      "games": 64
+      "videos": 7,
+      "games": 119
     },
     {
       "id": "UCC-2ycjovzKIFCDWL667_vw",
       "name": "Soloz",
-      "videos": 4,
-      "games": 39
+      "videos": 8,
+      "games": 68
     },
     {
       "id": "UCKDyQSOOZkO-pVMssEjqhqQ",
@@ -33,25 +45,25 @@
       "games": 42
     }
   ],
-  "videosScanned": 19,
-  "sampledFrames": 88242,
-  "rawVideoBytes": 27026336392,
-  "frameFiles": 88242,
-  "ocrLines": 1743389,
-  "draftSessions": 266,
-  "resultEvents": 259,
-  "gamesWritten": 240,
-  "duplicates": 0,
+  "videosScanned": 29,
+  "sampledFrames": 147461,
+  "rawVideoBytes": 46793398703,
+  "frameFiles": 147461,
+  "ocrLines": 3193268,
+  "draftSessions": 413,
+  "resultEvents": 407,
+  "gamesWritten": 366,
+  "duplicates": 9,
   "skippedReasons": {
-    "low_pick_confidence": 13,
-    "no_result": 13,
-    "unmatched_result": 6
+    "low_pick_confidence": 22,
+    "no_result": 16,
+    "unmatched_result": 10
   },
   "dateRange": {
-    "oldest": "2026-12-21",
+    "oldest": "2026-12-19",
     "latest": "2026-12-30"
   },
-  "blueWinRate": 0.6791666666666667,
+  "blueWinRate": 0.674863387978142,
   "heroesWithPicks": 134,
-  "csvSha256": "bbc8dbd606a1f3ed460985eaa4cec27c979a07877529f5f29f6cca3d46336696"
+  "csvSha256": "4e9f05b87a80f35d68ad01718471a766347439ac4c098f5ba6858b40c56001aa"
 }
