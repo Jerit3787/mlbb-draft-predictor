@@ -944,6 +944,96 @@ class VideoMetaCacheTests(unittest.TestCase):
             self.assertTrue((raw / "videos" / "v2" / "meta.json").is_file())
 
 
+class VideoRetentionTests(unittest.TestCase):
+    def _meta(self):
+        return {
+            "video_id": "v1",
+            "title": "T",
+            "upload_date": "2026-12-30",
+            "duration_s": 100.0,
+            "channel": "Channel",
+            "channel_id": "UCx",
+        }
+
+    def _out(self):
+        return {
+            "games": [],
+            "skipped": {},
+            "draft_sessions": 0,
+            "result_events": 0,
+            "events": [],
+            "unmatched_results": [],
+        }
+
+    def test_process_video_removes_video_by_default_and_keeps_with_flag(self):
+        from unittest import mock
+        from pipeline.streamer_vods import process_video
+
+        for keep in (False, True):
+            with self.subTest(keep_video=keep), tempfile.TemporaryDirectory() as tmp:
+                raw = Path(tmp)
+
+                def fake_download(video_id, video_dir, runner=None, redownload=False):
+                    path = Path(video_dir) / "video.mp4"
+                    path.write_bytes(b"video-bytes")
+                    return path
+
+                with (
+                    mock.patch("pipeline.streamer_vods.download_video", side_effect=fake_download),
+                    mock.patch("pipeline.streamer_vods.scan_video_screens", return_value=[]),
+                    mock.patch("pipeline.streamer_vods.extract_games", return_value=self._out()),
+                ):
+                    payload = process_video(
+                        "v1",
+                        self._meta(),
+                        raw,
+                        ocr=object(),
+                        templates={},
+                        names_by_id={},
+                        known_names=set(),
+                        channel_name="Channel",
+                        keep_video=keep,
+                    )
+                video = raw / "videos" / "v1" / "video.mp4"
+                self.assertEqual(video.exists(), keep)
+                self.assertEqual(payload["videoBytes"], len(b"video-bytes"))
+                stored = json.loads((raw / "videos" / "v1" / "games.json").read_text())
+                self.assertEqual(stored["videoBytes"], len(b"video-bytes"))
+
+    def test_process_video_reuses_cached_screens_without_redownloading(self):
+        from unittest import mock
+        from pipeline.streamer_vods import process_video
+
+        with tempfile.TemporaryDirectory() as tmp:
+            raw = Path(tmp)
+            video_dir = raw / "videos" / "v1"
+            (video_dir / "frames").mkdir(parents=True)
+            (video_dir / "frames" / "frame_000001.jpg").write_bytes(b"jpg")
+            (video_dir / "screens.jsonl").write_text(
+                json.dumps({"t": 4.0, "screen": "lobby", "words": ["RANKED"], "frame": "frame_000001.jpg"}) + "\n",
+                encoding="utf-8",
+            )
+            (video_dir / "games.json").write_text(json.dumps({"videoBytes": 4321}), encoding="utf-8")
+
+            with (
+                mock.patch("pipeline.streamer_vods.download_video", side_effect=AssertionError("must not download")),
+                mock.patch("pipeline.streamer_vods.extract_games", return_value=self._out()),
+            ):
+                payload = process_video(
+                    "v1",
+                    self._meta(),
+                    raw,
+                    ocr=object(),
+                    templates={},
+                    names_by_id={},
+                    known_names=set(),
+                    channel_name="Channel",
+                )
+            self.assertEqual(payload["videoBytes"], 4321)
+            self.assertFalse((video_dir / "video.mp4").exists())
+            self.assertEqual(payload["screenFrames"], 1)
+
+
 class VisionOcrTests(unittest.TestCase):
     def test_vision_box_conversion_and_lines(self):
         from pipeline.streamer_vods import _vision_box_to_pixels, _vision_lines_from_results

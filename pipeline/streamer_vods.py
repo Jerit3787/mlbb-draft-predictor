@@ -2272,24 +2272,49 @@ def process_video(
     ocr_workers: int = 0,
     sample_workers: int = 0,
     estimate_orders: bool = False,
+    keep_video: bool = False,
 ) -> dict:
-    """Run download → screen scan → extraction for one video and cache games.json."""
+    """Run download → screen scan → extraction for one video and cache games.json.
+
+    The downloaded ``video.mp4`` is removed after a successful run unless
+    ``keep_video`` is set; the sampled frames, OCR cache and games.json stay,
+    so cached screens can be re-extracted without downloading again.
+    """
     raw_root = Path(raw_root)
     video_dir = raw_root / "videos" / video_id
     video_dir.mkdir(parents=True, exist_ok=True)
     (video_dir / "meta.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
-    video_path = download_video(video_id, video_dir, runner=runner, redownload=redownload)
+    video_path = video_dir / "video.mp4"
+    games_path = video_dir / "games.json"
+    existing_payload: dict = {}
+    if games_path.is_file():
+        try:
+            loaded = json.loads(games_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                existing_payload = loaded
+        except ValueError:
+            existing_payload = {}
+    frames_dir = video_dir / "frames"
+    screens_path = video_dir / "screens.jsonl"
+    frames_ok = frames_dir.is_dir() and any(frames_dir.glob("*.jpg"))
+    rescan = bool(force or redownload or not frames_ok)
+    reuse_cached = screens_path.is_file() and frames_ok and not rescan
+    have_video = False
+    if reuse_cached:
+        have_video = video_path.is_file() and video_path.stat().st_size > 0
+    else:
+        video_path = download_video(video_id, video_dir, runner=runner, redownload=redownload)
+        have_video = True
     screens = scan_video_screens(
         video_path,
         video_dir,
         ocr,
         float(meta.get("duration_s") or 0),
         runner=runner,
-        force=force,
+        force=rescan,
         ocr_workers=ocr_workers,
         sample_workers=sample_workers,
     )
-    frames_dir = video_dir / "frames"
     ocr_2x_path = video_dir / "ocr_2x_cache.json"
     ocr_2x_tag = getattr(ocr, "cache_tag", "") or type(ocr).__name__
     ocr_2x_cache: dict = {}
@@ -2306,6 +2331,10 @@ def process_video(
             ocr_2x_cache = {}
 
     def fallback_frame(t: float) -> np.ndarray:
+        if not have_video or not video_path.is_file():
+            raise FileNotFoundError(
+                f"video for {video_id} was removed; rerun with --redownload to fetch it"
+            )
         return load_frame_rgb(video_path, t, runner=runner)
 
     load_frame = cached_frame_loader(screens, frames_dir, fallback=fallback_frame)
@@ -2330,6 +2359,10 @@ def process_video(
         )
     frame_files = len(list(frames_dir.glob("*.jpg"))) if frames_dir.is_dir() else 0
     ocr_lines = sum(len(frame.get("lines") or []) for frame in screens)
+    if have_video and video_path.is_file():
+        video_bytes = video_path.stat().st_size
+    else:
+        video_bytes = int(existing_payload.get("videoBytes") or 0)
     payload = {
         "video_id": video_id,
         "meta": meta,
@@ -2342,11 +2375,13 @@ def process_video(
         "screenFrames": len(screens),
         "frameFiles": frame_files,
         "ocrLines": ocr_lines,
-        "videoBytes": video_path.stat().st_size,
+        "videoBytes": video_bytes,
     }
-    (video_dir / "games.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    games_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     if review:
         write_review_sheets(video_dir / "review", out["games"], load_frame, templates, names_by_id)
+    if not keep_video and have_video and video_path.is_file():
+        video_path.unlink()
     return payload
 
 
@@ -2369,6 +2404,7 @@ def main(argv: list[str] | None = None) -> int:
     p_collect.add_argument("--video", action="append", default=[])
     p_collect.add_argument("--force", action="store_true")
     p_collect.add_argument("--redownload", action="store_true")
+    p_collect.add_argument("--keep-video", action="store_true", help="keep the downloaded video.mp4 after processing")
     p_collect.add_argument("--review", action="store_true")
     p_collect.add_argument("--no-build", action="store_true")
     p_collect.add_argument("--ocr-workers", type=int, default=0, help="parallel OCR processes (0=auto, 1=serial)")
@@ -2444,6 +2480,7 @@ def main(argv: list[str] | None = None) -> int:
             ocr_workers=args.ocr_workers,
             sample_workers=args.sample_workers,
             estimate_orders=args.pick_orders,
+            keep_video=args.keep_video,
         )
         results.append(
             {
