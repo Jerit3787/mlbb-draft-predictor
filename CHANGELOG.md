@@ -4,6 +4,10 @@ Notable changes to Draft Room, newest first. Versions group changes by theme (th
 
 ## [Unreleased]
 
+Nothing yet.
+
+## v4.3 — Bans by rank · 2026-12-31
+
 ### Added
 - **Bans by rank:** 3 for each team at Epic and 4 at Legend, by the rank tier you choose. The app goes on to Picks once those are in. It always had 5 before.
 
