@@ -15,8 +15,31 @@ import requests
 from . import config
 
 
+# Answers that mean "try again later". 500 is left out: some addresses always return it.
+BUSY_STATUSES = (429, 502, 503, 504)
+BUSY_WAITS = (60, 120, 300, 600, 900)
+
+
 class FetchError(RuntimeError):
     """Raised when a cached API request cannot be completed."""
+
+
+class BusyError(FetchError):
+    """The source is busy or cannot be reached, so the same request can work later."""
+
+
+def wait_budget() -> float:
+    """Seconds a client may wait in total for a busy source. The daily job sets it; the default is none."""
+    return 60 * float(os.environ.get("RONE_WAIT_MINUTES") or 0)
+
+
+def _explain(response: Any) -> str:
+    """The message an error answer carries, if any."""
+    try:
+        message = response.json().get("message")
+    except (AttributeError, ValueError):
+        return ""
+    return f" ({str(message)[:200]})" if message else ""
 
 
 def build_url(base: str, path: str, params: dict[str, Any] | None = None) -> str:
@@ -84,6 +107,7 @@ class RoneClient:
         backoff_base: float = 2.0,
         upstream_backoff: float = 10.0,
         timeout: float = 30.0,
+        wait_budget: float = 0,
     ):
         self.base_urls = tuple(base_urls)
         self.raw_dir = Path(raw_dir)
@@ -95,6 +119,8 @@ class RoneClient:
         self.backoff_base = backoff_base
         self.upstream_backoff = upstream_backoff
         self.timeout = timeout
+        self._wait_left = wait_budget
+        self._waits = 0
         self._last_request: float | None = None
 
     def _get_session(self) -> Any:
@@ -132,9 +158,29 @@ class RoneClient:
         if not force and raw_exists(self.raw_dir, cache_name):
             return load_raw(self.raw_dir, cache_name)
 
+        while True:
+            try:
+                body = self._fetch(path, params, cache_name)
+            except BusyError as exc:
+                if self._wait_left <= 0:
+                    raise
+                self._wait(exc)
+            else:
+                self._waits = 0
+                return body
+
+    def _wait(self, reason: BusyError) -> None:
+        seconds = min(BUSY_WAITS[min(self._waits, len(BUSY_WAITS) - 1)], self._wait_left)
+        self._waits += 1
+        self._wait_left -= seconds
+        print(f"{reason}\n  Waiting {seconds / 60:.1f} min; {self._wait_left / 60:.1f} min left after that.", flush=True)
+        self._sleep(seconds)
+
+    def _fetch(self, path: str, params: dict[str, Any] | None, cache_name: str) -> Any:
         session = self._get_session()
         attempts = self.max_retries + 1
         last_error = "unknown error"
+        busy = False
 
         for attempt in range(attempts):
             base = self.base_urls[attempt % len(self.base_urls)]
@@ -144,11 +190,13 @@ class RoneClient:
                 response = session.get(url, timeout=self.timeout)
             except requests.RequestException as exc:
                 last_error = f"{type(exc).__name__}: {exc}"
+                busy = True
                 if attempt < attempts - 1:
                     self._sleep(self.backoff_base * (2**attempt))
                 continue
 
             status = response.status_code
+            busy = status in BUSY_STATUSES
             if status == 200:
                 try:
                     body = response.json()
@@ -166,13 +214,13 @@ class RoneClient:
                 return body
 
             if status == 429:
-                last_error = f"HTTP 429 from {url}"
+                last_error = f"HTTP 429 from {url}{_explain(response)}"
                 if attempt < attempts - 1:
                     self._sleep(self.upstream_backoff * (2**attempt))
                 continue
 
             if 500 <= status < 600:
-                last_error = f"HTTP {status} from {url}"
+                last_error = f"HTTP {status} from {url}{_explain(response)}"
                 if attempt < attempts - 1:
                     self._sleep(self.backoff_base * (2**attempt))
                 continue
@@ -181,6 +229,6 @@ class RoneClient:
                 f"GET {url} failed with HTTP {status} for cache '{cache_name}'"
             )
 
-        raise FetchError(
+        raise (BusyError if busy else FetchError)(
             f"Failed to fetch cache '{cache_name}' after {attempts} attempts: {last_error}"
         )

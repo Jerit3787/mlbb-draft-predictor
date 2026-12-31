@@ -43,7 +43,9 @@ Python tests:
 
   The working files in `data/processed/` are committed on Sundays (UTC) only, to keep the repository small. On other days they are older than the app data, so run `npm run refresh` before you export from them.
 
-  If step 2 or 3 fails, the run turns red and the app data stays as it was. The gate lists every reason, such as a missing hero, lost builds or combos, fewer pro item games, or any hero field that vanishes from more than a fifth of the heroes that had it. Large win-rate moves are allowed. To retry, use **Run workflow** on the Actions page.
+  When the data source is busy or cannot be reached, the job waits 1 minute, then 2, 5, 10 and 15, and tries again: for up to an hour in step 1, and up to half an hour for each of the two downloads in step 2. The log names the reason. Set `RONE_WAIT_MINUTES` to get the same on your computer; by default nothing waits.
+
+  If step 1 fails, nothing changes and the next night tries again. If step 2 or 3 fails, the run turns red and the app data stays as it was. The gate lists every reason, such as a missing hero, lost builds or combos, fewer pro item games, or any hero field that vanishes from more than a fifth of the heroes that had it. Large win-rate moves are allowed. To retry, use **Run workflow** on the Actions page.
 
 ## Live app data sources
 

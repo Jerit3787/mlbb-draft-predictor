@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any
 
 from . import config
-from .fetch import RoneClient
+from .fetch import RoneClient, wait_budget
 
 META_RANKS = ("epic", "legend", "mythic", "honor", "glory")
 META_WINDOWS = (1, 3, 7, 15, 30)
@@ -100,6 +100,7 @@ def collect_meta_snapshot(
         max_retries=2,
         timeout=15.0,
         upstream_backoff=1.0,
+        wait_budget=wait_budget(),
     )
 
     errors: list[dict] = []
@@ -157,7 +158,8 @@ def collect_meta_snapshot(
                 }
 
     if not rank_snapshots:
-        raise RuntimeError(f"No rank snapshots could be collected for {snapshot_date}")
+        reason = errors[-1]["error"] if errors else "the source sent no rows"
+        raise RuntimeError(f"No rank snapshots could be collected for {snapshot_date}: {reason}")
 
     snapshot = {
         "snapshotDate": snapshot_date,

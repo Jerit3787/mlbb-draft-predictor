@@ -113,6 +113,25 @@ class MetaWeeklyTests(unittest.TestCase):
             self.assertEqual(result["snapshot"]["counts"]["errors"], 24)
             self.assertEqual(result["summary"]["latest"]["counts"]["rankWindows"], 1)
 
+    def test_total_failure_says_why(self):
+        from pipeline.meta_weekly import collect_meta_snapshot
+
+        class BusyClient:
+            def get_json(self, path, **_kwargs):
+                raise RuntimeError("HTTP 429 from the source")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with self.assertRaisesRegex(RuntimeError, "2026-12-30.*HTTP 429 from the source"):
+                collect_meta_snapshot(
+                    snapshot_date="2026-12-30",
+                    raw_root=root / "raw",
+                    external_dir=root / "external",
+                    processed_dir=root / "processed",
+                    client=BusyClient(),
+                )
+            self.assertFalse((root / "external").exists())
+
     def test_load_rank_meta_single_snapshot_uses_window_7d_vs_30d_and_pins_mythic(self):
         from pipeline.meta_weekly import load_rank_meta
 

@@ -11,7 +11,7 @@ from . import config
 from .build_dataset import build_all
 from .export_app import build_bundle, export_bundle
 from .fantasy import _normalize_lane
-from .fetch import RoneClient, raw_exists
+from .fetch import RoneClient, raw_exists, wait_budget
 from .meta_weekly import META_SOURCE_URL, _upsert_manifest_entry
 from .patches import API_PAGE, fetch_patches
 from .pro_item_archive import update_archive
@@ -63,7 +63,7 @@ def _lanes_from_lane_body(lane_body: Any) -> list[str]:
 
 def fetch_all(raw_dir: str | Path = config.DATA_RAW, client: RoneClient | None = None, force: bool = False) -> dict:
     raw_path = Path(raw_dir)
-    client = client or RoneClient(raw_dir=raw_path)
+    client = client or RoneClient(raw_dir=raw_path, wait_budget=wait_budget())
     counts = {"requests": 0, "cached": 0, "fetched": 0}
 
     def get(path: str, params: dict | None, cache_name: str) -> Any:

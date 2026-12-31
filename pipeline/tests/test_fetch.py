@@ -1,7 +1,11 @@
+import contextlib
+import io
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import requests
 
@@ -141,6 +145,61 @@ class FetchTests(unittest.TestCase):
             client.get_json("/down", cache_name="down_forever")
         self.assertIn("down_forever", str(ctx.exception))
         self.assertEqual(len(session.calls), 4)
+
+    def test_waits_longer_and_longer_while_the_source_is_busy(self):
+        fake_time = FakeTime()
+        busy = FakeResponse(429, {"message": "Try again in a minute."})
+        session = FakeSession([busy, requests.ConnectionError("cut off"), FakeResponse(503), FakeResponse(200, {"ok": 1})])
+        client = self.make_client(session, fake_time=fake_time, max_retries=0, wait_budget=3600)
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(client.get_json("/busy", cache_name="busy"), {"ok": 1})
+        self.assertEqual(fake_time.sleeps, [60, 120, 300])
+        self.assertIn("HTTP 429", out.getvalue())
+        self.assertIn("Try again in a minute.", out.getvalue())
+
+    def test_all_requests_share_one_waiting_budget(self):
+        from pipeline.fetch import FetchError
+
+        fake_time = FakeTime()
+        session = FakeSession([FakeResponse(429) for _ in range(6)])
+        client = self.make_client(session, fake_time=fake_time, max_retries=0, wait_budget=200)
+        with contextlib.redirect_stdout(io.StringIO()):
+            for name in ("one", "two", "three"):
+                with self.assertRaisesRegex(FetchError, "HTTP 429"):
+                    client.get_json(f"/{name}", cache_name=name)
+        # The last wait is cut to what is left, and the later requests do not wait at all.
+        self.assertEqual([s for s in fake_time.sleeps if s >= 1], [60, 120, 20])
+        self.assertEqual(session.actions, [])
+
+    def test_an_answer_makes_the_next_wait_short_again(self):
+        fake_time = FakeTime()
+        busy, good = FakeResponse(429), FakeResponse(200, {"ok": 1})
+        client = self.make_client(
+            FakeSession([busy, busy, good, busy, good]), fake_time=fake_time, max_retries=0, wait_budget=3600
+        )
+        with contextlib.redirect_stdout(io.StringIO()):
+            client.get_json("/one", cache_name="one")
+            client.get_json("/two", cache_name="two")
+        self.assertEqual([s for s in fake_time.sleeps if s >= 1], [60, 120, 60])
+
+    def test_does_not_wait_for_errors_that_stay(self):
+        from pipeline.fetch import FetchError
+
+        for status in (404, 500):
+            fake_time = FakeTime()
+            client = self.make_client(FakeSession([FakeResponse(status)]), fake_time=fake_time, max_retries=0, wait_budget=3600)
+            with self.assertRaisesRegex(FetchError, f"HTTP {status}"):
+                client.get_json("/broken", cache_name="broken")
+            self.assertEqual(fake_time.sleeps, [])
+
+    def test_waiting_is_off_unless_asked_for(self):
+        from pipeline.fetch import wait_budget
+
+        for value, seconds in ((None, 0), ("", 0), ("60", 3600)):
+            with mock.patch.dict(os.environ, {} if value is None else {"RONE_WAIT_MINUTES": value}):
+                if value is None:
+                    os.environ.pop("RONE_WAIT_MINUTES", None)
+                self.assertEqual(wait_budget(), seconds)
 
     def test_build_url_and_raw_roundtrip(self):
         from pipeline.fetch import build_url, load_raw, write_raw

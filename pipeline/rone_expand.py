@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from . import config
-from .fetch import RoneClient, load_raw, raw_exists
+from .fetch import RoneClient, load_raw, raw_exists, wait_budget
 from .pro_item_archive import is_settled, load_archive
 
 
@@ -125,6 +125,7 @@ def _default_client(raw_dir: Path, max_retries: int = 0) -> RoneClient:
         max_retries=max_retries,
         upstream_backoff=0.25,
         timeout=15.0,
+        wait_budget=wait_budget(),
     )
 
 
